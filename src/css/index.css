@@ -2,13 +2,19 @@
 @import "tailwind";
 
 :root {
-  --sans-font: "Noto Sans JP", sans-serif;
+  --poppins-font: "Poppins", sans-serif;
 }
-
 * {
-  font-family: var(--sans-font);
+  font-family: var(--poppins-font);
 }
-body{
-    height: 100vh;
-    width: 100%;
+body {
+  height: 100vh;
+  width: 100%;
+}
+.name h2 {
+  text-shadow: rgb(0, 0, 0) 0px 0px 1px;
+}
+.name a {
+  color: white;
+  text-shadow: rgb(255, 255, 255) 0px 0px 1px;
 }

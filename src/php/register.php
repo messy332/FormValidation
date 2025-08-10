@@ -11,7 +11,20 @@
     <title>Registration Form</title>
 </head>
 
-<body class="bg-[url(../images/bcg.png)] bg-no-repeat bg-top bg-cover overflow-hidden opacity-25">
+<body class="insert-0 bg-[url(../images/bcg.png)] bg-no-repeat bg-top bg-cover overflow-hidden -z-10">
+      <div class="absolute inset-0 bg-black/50"></div>
+
+    <div class="relative flex bg-neutral-400 z-10 p-6">
+        <nav class="flex-row">
+            <img src="../images/logo.png" class="absolute w-18 h-15 -mt-4.5" alt="logo.png">
+            <h2 class="absolute ml-20 font-extrabold text-2xl -mt-1.5">ReeParm</h2>
+            <div class="ml-300">
+                <a href="../php/login.php" class="">LOGIN</a>
+                <a href="../php/register.php" class="">REGISTER</a>
+            </div>
+        </nav>
+    </div>
+
     <form action="">
         <div>
             <div>

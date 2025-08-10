@@ -11,7 +11,7 @@
     <title>Registration Form</title>
 </head>
 
-<body class="bg-[url(../images/bcg.png)] bg-no-repeat bg-center bg-cover overflow-hidden">
+<body class="bg-[url(../images/bcg.png)] bg-no-repeat bg-top bg-cover overflow-hidden opacity-25">
     <form action="">
         <div>
             <div>

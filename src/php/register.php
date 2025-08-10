@@ -18,9 +18,9 @@
         <nav class="name flex-row">
             <img src="../images/logo.png" class="absolute w-18 h-15 -mt-4.5" alt="logo.png">
             <h2 class="absolute ml-20 font-extrabold text-2xl -mt-1">ReeParm</h2>
-            <div class="ml-325 grid-rows-2">
-                <a href="../php/login.php" class="bg-red-800 p-2">LOGIN</a>
-                <a href="../php/register.php" class="ml-5 bg-red-800 p-2">REGISTER</a>
+            <div class="ml-325 grid-rows-2 gap-4">
+                <a href="../php/login.php" class="bg-red-950 p-2">LOGIN</a>
+                <a href="../php/register.php" class="ml-5 bg-red-950 p-2">REGISTER</a>
             </div>
         </nav>
     </div>

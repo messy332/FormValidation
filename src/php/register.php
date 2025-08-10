@@ -67,7 +67,7 @@
             <a href=""></a>
 
         </div>
-        <div class="footer flex bg-neutral-400 z-10 mt-159 absolute pt-2 pb-2 pl-155 pr-255 ">
+        <div class="footer flex bg-neutral-100 z-10 mt-159 absolute pt-2 pb-2 pl-162 pr-255 ">
             <p class="-mr-100 text-xs">&copy; 2025 ReeParm. All Right Reserved. </p>
 
         </div>

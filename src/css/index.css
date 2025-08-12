@@ -24,8 +24,8 @@ body {
 footer a {
   color: var(--def_color);
 }
-/* Base styles - Mobile first */
 
+/* Base styles - Mobile first */
 nav.name {
   flex-direction: column;
   align-items: center;
@@ -64,44 +64,44 @@ footer .footer:first-child {
 /* ---------- Tablet (≥640px) ---------- */
 @media (min-width: 640px) {
   nav.name {
-      flex-direction: row;
-      align-items: center;
-      text-align: left;
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
   }
 
   nav.name h2 {
-      font-size: 1.5rem; /* text-2xl */
-      margin-left: 1rem;
-      margin-top: 0;
+    font-size: 1.5rem; /* text-2xl */
+    margin-left: 1rem;
+    margin-top: 0;
   }
 
   nav.name div {
-      flex-direction: row;
-      gap: 1.5rem;
-      margin-left: auto;
+    flex-direction: row;
+    gap: 1.5rem;
+    margin-left: auto;
   }
 
   form {
-      grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 
   footer .footer:first-child {
-      flex-direction: row;
-      justify-content: center;
-      gap: 0.5rem;
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.5rem;
   }
 }
 
 /* ---------- Medium devices (≥768px) ---------- */
 @media (min-width: 768px) {
   form {
-      grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
 /* ---------- Large devices (≥1024px) ---------- */
 @media (min-width: 1024px) {
   form {
-      grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 }

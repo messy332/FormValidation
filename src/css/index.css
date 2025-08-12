@@ -18,7 +18,6 @@ body {
 .name a {
   text-shadow: var(--text-shadow);
 }
-.name a,
-.footer a {
+.name a{
   color: var(--def_color);
 }

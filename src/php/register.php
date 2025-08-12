@@ -66,16 +66,16 @@
 
     <!-- Footer -->
     <footer>
-        <div class="flex justify-center p-4">
-            <div class="flex sm:flex-row grid-col">
-                <a href="#">Policy | </a>
-                <a href="#">Terms and Conditions | </a>
-                <a href="#">Contact Us </a>
+        <div class="footer fixed bottom-9 left-0 w-full flex justify-center p-4 text-sm">
+            <div class="flex sm:flex-row flex-col gap-1">
+                <a href="#" class="">Policy |</a>
+                <a href="#" class="">Terms and Conditions |</a>
+                <a  href="#" class="">Contact Us</a>
             </div>
-
         </div>
+
         <div class="footer fixed bottom-0 left-0 w-full flex flex-col sm:flex-row justify-center sm:justify-between items-center bg-neutral-100 z-10 p-3">
-            <p class="text-xs text-xs text-center w-full">&copy; 2025 ReeParm. All Right Reserved. </p>
+            <p class="text-sm text-center w-full">&copy; 2025 ReeParm. All Right Reserved. </p>
         </div>
     </footer>
 </body>

@@ -66,11 +66,11 @@
 
     <!-- Footer -->
     <footer>
-        <div class="footer fixed bottom-9 left-0 w-full flex justify-center p-4 text-sm bg-white/70 sm:bg-transparent">
-            <div class="flex sm:flex-row flex-col gap-1 sm:gap-2">
-                <a href="#">Policy |</a>
-                <a href="#">Terms and Conditions |</a>
-                <a href="#">Contact Us</a>
+    <div class="footer fixed bottom-9 left-0 w-full flex justify-center p-4 text-sm">
+            <div class="flex sm:flex-row flex-col gap-1">
+                <a href="#" class="">Policy |</a>
+                <a href="#" class="">Terms and Conditions |</a>
+                <a  href="#" class="">Contact Us</a>
             </div>
         </div>
 

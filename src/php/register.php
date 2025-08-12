@@ -70,7 +70,7 @@
             <div class="flex sm:flex-row flex-col gap-1">
                 <a href="#" class="">Policy |</a>
                 <a href="#" class="">Terms and Conditions |</a>
-                <a  href="#" class="">Contact Us</a>
+                <a href="#" class="">Contact Us</a>
             </div>
         </div>
 

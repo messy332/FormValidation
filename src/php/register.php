@@ -1,5 +1,5 @@
 <?php
-ob_start(function($buffer) {
+ob_start(function ($buffer) {
     // Remove tabs, newlines, multiple spaces
     $buffer = preg_replace('/\s+/', ' ', $buffer);
     return $buffer;
@@ -27,23 +27,27 @@ ob_start(function($buffer) {
     <div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-neutral-100 z-10 p-4 sm:p-1">
         <nav class="name flex flex-col sm:flex-row sm:items-center ml-4 sm:ml-6 md:ml-4 w-full">
             <img src="../images/logo.png" class="w-16 h-auto mb-2 sm:mb-0" alt="logo.png">
-            <h2 class="ml-0 sm:ml-4 font-extrabold text-xl sm:text-2xl">Prem Fitness Gym</h2>
+            <h2 class="logo-name ml-0 sm:ml-4 font-extrabold text-xl sm:text-2xl text-red-950">Prem Fitness Gym</h2>
             <div class="mt-2 sm:mt-0 flex flex-col sm:flex-row gap-4 sm:gap-6 md:mr-6 sm:mr-7 sm:ml-auto">
-            <a href="#"
+                <a href="#"
                     class="bg-red-900 px-6 py-2 rounded-sm  text-center outline outline-red-950 hover:bg-red-950 hover:rounded-lg">
                     HOME
                 </a>
                 <a href="../php/login.php"
-                    class="bg-red-900 px-6 py-2 rounded-sm text-center outline outline-red-950 hover:bg-red-950">
+                    class="bg-red-900 px-6 py-2 rounded-sm text-center outline outline-red-950 hover:bg-red-950 hover:rounded-lg">
                     LOGIN
                 </a>
             </div>
         </nav>
     </div>
 
-    <div class="">
+    <div class="bg-white/50">
         <!-- Form -->
-        <form action="" class="p-4 sm:p-6 md:p-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <form action="" class="">
+            <div class="w-full condition flex flex-col grid-col items-center text-red-950 z-10">
+                <h2 class="reg-text-shadow text-2xl font-bold">Registration Form</h2>
+                <p class="reg-text-shadow-tag text-sm">Enter your details to move next</p>
+            </div>
             <div class="">
                 <div>
                     <label for=""></label>
@@ -91,10 +95,10 @@ ob_start(function($buffer) {
     <!-- Footer -->
     <footer>
         <div class="footer fixed bottom-9 left-0 w-full flex justify-center p-4 text-sm">
-            <div class="flex sm:flex-row flex-col gap-1 hover:text-red-200">
-                <a href="#" class="">Policy |</a>
-                <a href="#" class="">Terms and Conditions |</a>
-                <a href="#" class="">Contact Us</a>
+            <div class="condition flex sm:flex-row flex-col gap-1">
+                <span><a href="#" class="">Policy</a> |</span>
+                <span><a href="#" class="">Terms and Conditions</a> |</span>
+                <span><a href="#" class="">Contact Us</a></span>
             </div>
         </div>
 

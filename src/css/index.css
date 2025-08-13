@@ -25,40 +25,42 @@ footer a {
   color: var(--def_color);
 }
 
-/* Base styles - Mobile first */
-nav.name {
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
+/* For Phone Devices */
+@media (max-width: 600px) {
+  nav.name {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
 
-nav.name img {
-  width: 4rem; /* 64px */
-}
+  nav.name img {
+    width: 4rem; /* 64px */
+  }
 
-nav.name h2 {
-  font-size: 1.25rem; /* text-xl */
-  margin-top: 0.5rem;
-}
+  nav.name h2 {
+    font-size: 1.25rem; /* text-xl */
+    margin-top: 0.5rem;
+  }
 
-nav.name div {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
+  nav.name div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
 
-/* Form - 1 column default (mobile) */
-form {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
+  /* Form - 1 column default (mobile) */
+  form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
 
-/* Footer - stack by default */
-footer .footer:first-child {
-  flex-direction: column;
-  text-align: center;
-  gap: 0.25rem;
+  /* Footer - stack by default */
+  footer .footer:first-child {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.25rem;
+  }
 }
 
 /* ---------- Tablet (≥640px) ---------- */

@@ -35,10 +35,22 @@
     <!-- Form -->
     <form action="" class="p-4 sm:p-6 md:p-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         <div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
+            <div>
+                <label for=""></label>
+                <input type="text">
+            </div>
+            <div>
+                <label for=""></label>
+                <input type="text">
+            </div>
+            <div>
+                <label for=""></label>
+                <input type="text">
+            </div>
+            <div>
+                <label for=""></label>
+                <input type="text">
+            </div>
         </div>
         <div>
             <div></div>

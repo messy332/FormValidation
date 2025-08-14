@@ -25,17 +25,17 @@ ob_start(function ($buffer) {
     <div class="absolute inset-0 bg-black/50 -z-10"></div>
 
     <!-- Navbar -->
-    <div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-gray-100 z-10 p-4 sm:p-3">
+    <div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-gray-300 z-10 p-4 sm:p-3">
         <nav class="name flex flex-col sm:flex-row sm:items-center ml-4 sm:ml-6 md:ml-4 w-full">
             <!-- <img src="../images/logo.png" class="w-16 h-auto mb-2 sm:mb-0" alt="logo.png"> -->
             <h2 class="logo-name ml-0 sm:ml-4 font-extrabold text-xl sm:text-2xl text-red-950">Prem Fitness Gym</h2>
-            <div class="mt-2 sm:mt-0 flex flex-col sm:flex-row gap-5 sm:gap-6 md:mr-7 sm:mr-7 sm:ml-auto">
+            <div class="flex mt-2 sm:mt-0 flex flex-col sm:flex-row gap-5 sm:gap-6 md:mr-7 sm:mr-7 sm:ml-auto">
                 <a href="#"
-                    class="flex bg-red-950 px-6 py-2 rounded-sm text-center outline outline-red-950 hover:bg-red-900 hover:outline-2 outline-red-200 transition duration-300">
+                    class="flex bg-red-950 px-6 py-2 rounded-lg text-center border border-red-950 hover:bg-red-900 hover:border border-red-200 transition duration-300">
                     HOME
                 </a>
                 <a href="../php/login.php"
-                    class="flex bg-red-950 px-6 py-2 rounded-sm text-center outline outline-red-950 hover:bg-red-900 hover:outline-2 outline-red-200 transition duration-300">
+                    class="flex bg-red-950 px-6 py-2 rounded-lg text-center border border-red-950 hover:bg-red-900 hover:border border-red-200 transition duration-300">
                     LOGIN
                 </a>
             </div>
@@ -44,7 +44,7 @@ ob_start(function ($buffer) {
 
     <!-------------------------------------------------------------------FORM--------------------------------------------------------------------->
 
-    <div class="box-shadow flex justify-center bg-gray-300 rounded-lg border-2 border-red-950 p-6 w-full max-w-5xl max-h-15 mt-3 mx-auto">
+    <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-6 w-full max-w-5xl max-h-15 mt-4 mx-auto">
         <form action="" class="w-full">
             <div class="condition flex flex-col items-center text-red-950 z-10">
                 <h2 class="reg-text-shadow text-xl sm:text-2xl font-bold border-2 border-red-950 w-full py-2 shadow-xl rounded-lg  text-center">

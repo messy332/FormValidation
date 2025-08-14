@@ -167,13 +167,13 @@ ob_start(function ($buffer) {
                     Already have an account?
                     <a href="../php/login.php" class="text-red-950 hover:text-red-900">Sign In</a>
                 </p>
-                <div class="footer fixed bottom-9 left-0 w-full flex justify-center p-4 text-sm">
+                <!-- <div class="footer fixed bottom-9 left-0 w-full flex justify-center p-4 text-sm">
                     <div class="condition flex sm:flex-row flex-col gap-1">
                         <span><a href="#" class="">Policy</a> |</span>
                         <span><a href="#" class="">Terms and Conditions</a> |</span>
                         <span><a href="#" class="">Contact Us</a></span>
                     </div>
-                </div>
+                </div> -->
         </form>
     </div>
 

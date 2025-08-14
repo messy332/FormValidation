@@ -17,6 +17,7 @@ ob_start(function ($buffer) {
     <script src="../js/tailwind.config.js"></script>
     <link rel="icon" href="../images/logo.png">
     <link rel="stylesheet" href="../css/index.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../css/media.css?v=<?php echo time(); ?>">
     <title>Registration Form</title>
 </head>
 
@@ -27,14 +28,14 @@ ob_start(function ($buffer) {
     <div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-gray-100 z-10 p-4 sm:p-1">
         <nav class="name flex flex-col sm:flex-row sm:items-center ml-4 sm:ml-6 md:ml-4 w-full">
             <img src="../images/logo.png" class="w-16 h-auto mb-2 sm:mb-0" alt="logo.png">
-            <h2 class="logo-name ml-0 sm:ml-4 font-extrabold text-xl sm:text-2xl text-black">Prem Fitness Gym</h2>
+            <h2 class="logo-name ml-0 sm:ml-4 font-extrabold text-xl sm:text-2xl text-red-950">Prem Fitness Gym</h2>
             <div class="mt-2 sm:mt-0 flex flex-col sm:flex-row gap-4 sm:gap-6 md:mr-6 sm:mr-7 sm:ml-auto">
                 <a href="#"
-                    class="bg-red-950 px-6 py-2 rounded-sm text-center outline outline-red-950 hover:bg-red-900 hover:outline-2 outline-red-200 transition duration-300">
+                    class="flex bg-red-950 px-6 py-2 rounded-sm text-center outline outline-red-950 hover:bg-red-900 hover:outline-2 outline-red-200 transition duration-300">
                     HOME
                 </a>
                 <a href="../php/login.php"
-                    class="bg-red-950 px-6 py-2 rounded-sm text-center outline outline-red-950 hover:bg-red-900 hover:outline-2 outline-red-200 transition duration-300">
+                    class="flex bg-red-950 px-6 py-2 rounded-sm text-center outline outline-red-950 hover:bg-red-900 hover:outline-2 outline-red-200 transition duration-300">
                     LOGIN
                 </a>
             </div>
@@ -43,7 +44,7 @@ ob_start(function ($buffer) {
 
     <!-------------------------------------------------------------------FORM--------------------------------------------------------------------->
 
-    <div class="box-shadow flex justify-center bg-white/70 rounded-sm outline-2 outline-red-950 p-6 w-full max-w-5xl h-full max-h-152 mt-3 mx-auto">
+    <div class="box-shadow flex justify-center bg-gray-300/90 rounded-sm outline-2 outline-red-950 p-6 w-full max-w-5xl h-full max-h-152 mt-3 mx-auto">
         <form action="" class="w-full">
             <div class="condition flex flex-col items-center text-red-950 z-10">
                 <h2 class="reg-text-shadow text-xl sm:text-2xl font-bold outline-2 outline-red-950 shadow-xl rounded-sm px-94 py-2 text-center">
@@ -74,7 +75,7 @@ ob_start(function ($buffer) {
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-3">
                 <div>
-                    <label for="extension_name" class="block mb-1 text-sm font-medium text-red-950">Extension Name</label>
+                    <label for="extension_name" class="block mb-1 text-xs font-medium text-red-950">Extension Name</label>
                     <select id="extension_name" name="extension_name" class="border-2 border-red-950 p-1 rounded-sm focus:outline-none focus:shadow-sm shadow-black/70 w-full">
                         <option value="">Ext. Name</option>
                         <option value="Jr.">Jr.</option>
@@ -90,9 +91,11 @@ ob_start(function ($buffer) {
                 <div>
                     <label for="sex" class="block mb-1 text-sm font-medium text-red-950">Sex</label>
                     <select id="sex" name="sex" class="border-2 border-red-950 p-1 rounded-sm focus:outline-none focus:shadow-sm shadow-black/70 w-full">
+                        <!-- <select class="border-none bg-red-950 text-white p-2 rounded"> -->
                         <option value="">Select Sex</option>
                         <option value="male">Male</option>
                         <option value="female">Female</option>
+
                     </select>
                 </div>
                 <div>
@@ -160,12 +163,12 @@ ob_start(function ($buffer) {
                     <input id="re-password" name="re-password" type="text" required class="border-2 border-red-950 p-1 rounded-sm focus:outline-none focus:shadow-sm shadow-black/70 w-full">
                 </div>
             </div>
-            <button type="submit" class="flex ml-94 bg-red-950 text-white py-2 px-20 outline-2 outline-red-950 rounded-sm hover:bg-red-900 hover:outline-2 outline-red-900 transition duration-300 mt-5">Register</button>
+            <button type="submit" class="flex ml-94 bg-red-950 text-white py-2 px-20 outline-2 outline-red-950 rounded-sm hover:bg-red-900 hover:outline-2 outline-red-900 transition duration-300 mt-7">Register</button>
 
-            <div class="text-center mt-1">
+            <div class="text-center mt-2">
                 <p class="text-xs">
                     Already have an account?
-                    <a href="../php/login.php" class="text-red-950 hover:text-red-900">Sign In</a>
+                    <a href="../php/login.php" class="text-red-950 hover:text-red-900 hover:font-bold">Sign In</a>
                 </p>
                 <!-- <div class="footer fixed bottom-9 left-0 w-full flex justify-center p-4 text-sm">
                     <div class="condition flex sm:flex-row flex-col gap-1">

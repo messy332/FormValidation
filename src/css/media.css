@@ -1,0 +1,82 @@
+/* For Phone Devices */
+@media (max-width: 600px) {
+  nav.name {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  nav.name img {
+    width: 4rem; /* 64px */
+  }
+
+  nav.name h2 {
+    font-size: 1.25rem; /* text-xl */
+    margin-top: 0.5rem;
+  }
+
+  nav.name div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* Form - 1 column default (mobile) */
+  form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  /* Footer - stack by default */
+  footer .footer:first-child {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.25rem;
+  }
+}
+
+/* ---------- Tablet (≥640px) ---------- */
+@media (min-width: 640px) {
+  nav.name {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+  }
+
+  nav.name h2 {
+    font-size: 1.5rem; /* text-2xl */
+    margin-left: 1rem;
+    margin-top: 0;
+  }
+
+  nav.name div {
+    flex-direction: row;
+    gap: 1.5rem;
+    margin-left: auto;
+  }
+
+  form {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  footer .footer:first-child {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+}
+
+/* ---------- Medium devices (≥768px) ---------- */
+@media (min-width: 768px) {
+  form {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Large devices (≥1024px) ---------- */
+@media (min-width: 1024px) {
+  form {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

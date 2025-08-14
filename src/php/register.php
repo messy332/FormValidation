@@ -25,9 +25,9 @@ ob_start(function ($buffer) {
     <div class="absolute inset-0 bg-black/50 -z-10"></div>
 
     <!-- Navbar -->
-    <div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-gray-100 z-10 p-4 sm:p-1">
+    <div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-gray-100 z-10 p-4 sm:p-3">
         <nav class="name flex flex-col sm:flex-row sm:items-center ml-4 sm:ml-6 md:ml-4 w-full">
-            <img src="../images/logo.png" class="w-16 h-auto mb-2 sm:mb-0" alt="logo.png">
+            <!-- <img src="../images/logo.png" class="w-16 h-auto mb-2 sm:mb-0" alt="logo.png"> -->
             <h2 class="logo-name ml-0 sm:ml-4 font-extrabold text-xl sm:text-2xl text-red-950">Prem Fitness Gym</h2>
             <div class="mt-2 sm:mt-0 flex flex-col sm:flex-row gap-4 sm:gap-6 md:mr-6 sm:mr-7 sm:ml-auto">
                 <a href="#"

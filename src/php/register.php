@@ -1,23 +1,26 @@
 <?php
 ob_start(function ($buffer) {
-    // Remove tabs, newlines, multiple spaces
-    $buffer = preg_replace('/\s+/', ' ', $buffer);
+    // Only collapse whitespace between HTML tags, not inside attributes
+    $buffer = preg_replace('/>\s+</', '><', $buffer);
     return $buffer;
 });
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script> -->
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <link rel="icon" href="../images/logo.png">
-    <link rel="stylesheet" href="../css/index.css">
-    <link rel="stylesheet" href="../css/media.css">
+
+    <!-- Load Tailwind first -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Then your custom CSS -->
+    <link rel="stylesheet" href="../css/index.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../css/media.css?v=<?php echo time(); ?>">
+
     <title>Registration Form</title>
 </head>
 

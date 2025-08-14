@@ -1,8 +1,11 @@
 <?php
 ob_start(function ($buffer) {
-    // Only collapse whitespace between HTML tags, not inside attributes
-    $buffer = preg_replace('/>\s+</', '><', $buffer);
-    return $buffer;
+    // Only collapse multiple spaces outside attributes
+    return preg_replace_callback(
+        '/class="[^"]*"(*SKIP)(*F)|\s{2,}/',
+        function ($m) { return ' '; },
+        $buffer
+    );
 });
 ?>
 <!DOCTYPE html>

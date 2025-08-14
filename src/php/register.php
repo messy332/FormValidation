@@ -16,8 +16,8 @@ ob_start(function ($buffer) {
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="../js/tailwind.config.js"></script>
     <link rel="icon" href="../images/logo.png">
-    <link rel="stylesheet" href="../css/index.css?v=<?php echo time(); ?>">
-    <link rel="stylesheet" href="../css/media.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="../css/media.css">
     <title>Registration Form</title>
 </head>
 
@@ -29,7 +29,7 @@ ob_start(function ($buffer) {
         <nav class="name flex flex-col sm:flex-row sm:items-center ml-4 sm:ml-6 md:ml-4 w-full">
             <!-- <img src="../images/logo.png" class="w-16 h-auto mb-2 sm:mb-0" alt="logo.png"> -->
             <h2 class="logo-name ml-0 sm:ml-4 font-extrabold text-xl sm:text-2xl text-red-950">Prem Fitness Gym</h2>
-            <div class="mt-2 sm:mt-0 flex flex-col sm:flex-row gap-4 sm:gap-6 md:mr-6 sm:mr-7 sm:ml-auto">
+            <div class="mt-2 sm:mt-0 flex flex-col sm:flex-row gap-5 sm:gap-6 md:mr-7 sm:mr-7 sm:ml-auto">
                 <a href="#"
                     class="flex bg-red-950 px-6 py-2 rounded-sm text-center outline outline-red-950 hover:bg-red-900 hover:outline-2 outline-red-200 transition duration-300">
                     HOME

@@ -75,8 +75,8 @@ ob_start(function ($buffer) {
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-3">
                 <div>
-                    <label for="extension_name" class="block mb-1 text-xs font-medium text-red-950">Extension Name</label>
-                    <select id="extension_name" name="extension_name" class="border-2 border-red-950 p-1 rounded-sm focus:outline-none focus:shadow-sm shadow-black/70 w-full">
+                    <label for="extension_name" class="block mb-1 text-sm font-medium text-red-950">Extension Name</label>
+                    <select id="extension_name" name="extension_name" class="label border-2 border-red-950 p-1 rounded-sm focus:outline-none focus:shadow-sm shadow-black/70 w-full">
                         <option value="">Ext. Name</option>
                         <option value="Jr.">Jr.</option>
                         <option value="I">I</option>
@@ -89,8 +89,8 @@ ob_start(function ($buffer) {
                     </select>
                 </div>
                 <div>
-                    <label for="sex" class="block mb-1 text-xs font-medium text-red-950">Sex</label>
-                    <select id="sex" name="sex" class="border-2 border-red-950 p-1 rounded-sm focus:outline-none focus:shadow-sm shadow-black/70 w-full">
+                    <label for="sex" class="block mb-1 text-sm font-medium text-red-950">Sex</label>
+                    <select id="sex" name="sex" class="label border-2 border-red-950 p-1 rounded-sm focus:outline-none focus:shadow-sm shadow-black/70 w-full">
                         <!-- <select class="border-none bg-red-950 text-white p-2 rounded"> -->
                         <option value="">Select Sex</option>
                         <option value="male">Male</option>
@@ -100,7 +100,7 @@ ob_start(function ($buffer) {
                 </div>
                 <div>
                     <label for="birthdate" class="block mb-1 text-sm font-medium text-red-950">Birthdate</label>
-                    <input id="birthdate" name="birthdate" type="date" required class="border-2 border-red-950 p-1 rounded-sm focus:outline-none focus:shadow-sm shadow-black/70 w-full" onchange="calculateAge()">
+                    <input id="birthdate" name="birthdate" type="date" required class="label border-2 border-red-950 p-1 rounded-sm focus:outline-none focus:shadow-sm shadow-black/70 w-full" onchange="calculateAge()">
                 </div>
                 <div>
                     <label for="age" class="block mb-1 text-sm font-medium text-red-950">Age</label>

@@ -3,7 +3,7 @@
 
 :root {
   --poppins-font: "Poppins", sans-serif;
-  --text-shadow: rgb(0, 0, 0) 0px 0px 1px;
+  --text-shadow: rgb(0, 0, 0) 0px 0px 0.5px;
   --def_color: #ffff;
 }
 * {
@@ -16,7 +16,7 @@ body {
   padding: 0;
 }
 .name h2,
-.footer p{
+.footer p {
   text-shadow: var(--text-shadow);
 }
 .name a,
@@ -29,20 +29,24 @@ footer a {
   font-weight: 400;
   transition: all 0.3s ease-in-out;
 }
-footer a:hover{
+footer a:hover {
   text-shadow: red 1px 0px 1px;
   text-shadow: red 0px 1px 1px;
   text-shadow: red -1px 0px 1px;
   text-shadow: red 0px -1px 1px;
 }
-.reg-text-shadow, nav .logo-name{
+.reg-text-shadow,
+nav .logo-name {
   text-shadow: white 2px 0px 1px;
-  text-shadow:white 0px 2px 1px;
+  text-shadow: white 0px 2px 1px;
   text-shadow: white -2px 0px 1px;
   text-shadow: white 0px -2px 1px;
 }
-.reg-text-shadow-tag{
+.reg-text-shadow-tag {
   text-shadow: var(--text-shadow);
+}
+.box-shadow{
+  box-shadow: black 0px 0px 10px;
 }
 
 /* For Phone Devices */

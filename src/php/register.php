@@ -89,7 +89,7 @@ ob_start(function ($buffer) {
                     </select>
                 </div>
                 <div>
-                    <label for="sex" class="block mb-1 text-sm font-medium text-red-950">Sex</label>
+                    <label for="sex" class="block mb-1 text-xs font-medium text-red-950">Sex</label>
                     <select id="sex" name="sex" class="border-2 border-red-950 p-1 rounded-sm focus:outline-none focus:shadow-sm shadow-black/70 w-full">
                         <!-- <select class="border-none bg-red-950 text-white p-2 rounded"> -->
                         <option value="">Select Sex</option>

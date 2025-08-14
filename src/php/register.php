@@ -164,11 +164,11 @@ ob_start(function ($buffer) {
                 </div>
             </div>
             <div class="flex justify-center">
-  <button type="submit" class="bg-red-950 text-white py-2 px-20 border-2 border-red-950 rounded-lg hover:bg-red-900 hover:border-2 border-red-900 transition duration-300 mt-7">
+  <button type="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg hover:bg-red-950 hover:border-2 border-red-950 transition duration-300 mt-6 mb-1">
     Register
   </button>
 </div>
-            <div class="text-center -mt-2">
+            <div class="text-center -mb-2">
                 <p class="text-xs">
                     Already have an account?
                     <a href="../php/login.php" class="text-red-950 font-bold hover:text-red-900 hover:font-bold">Sign In</a>
@@ -187,7 +187,7 @@ ob_start(function ($buffer) {
     <footer>
 
 
-        <div class="footer fixed bottom-0 left-0 w-full flex flex-col sm:flex-row justify-center sm:justify-between items-center bg-red-900 z-10 p-2">
+        <div class="footer fixed bottom-0 left-0 w-full flex flex-col sm:flex-row justify-center sm:justify-between items-center bg-red-950 z-10 p-2">
             <p class="text-sm text-center text-white w-full">&copy; 2025 Prem Fitness Gym. All Right Reserved.</p>
         </div>
     </footer>

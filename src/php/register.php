@@ -3,11 +3,14 @@ ob_start(function ($buffer) {
     // Only collapse multiple spaces outside attributes
     return preg_replace_callback(
         '/class="[^"]*"(*SKIP)(*F)|\s{2,}/',
-        function ($m) { return ' '; },
+        function ($m) {
+            return ' ';
+        },
         $buffer
     );
 });
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -48,7 +51,7 @@ ob_start(function ($buffer) {
         </nav>
     </div>
 
-<!-- form -->
+    <!-- form -->
     <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-6 w-full max-w-5xl max-h-15 mt-4 mx-auto">
         <form action="" class="w-full">
             <div class="condition flex flex-col items-center text-red-950 z-10">
@@ -169,10 +172,10 @@ ob_start(function ($buffer) {
                 </div>
             </div>
             <div class="flex justify-center">
-  <button type="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-6 mb-1">
-    Register
-  </button>
-</div>
+                <button type="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-6 mb-1">
+                    Register
+                </button>
+            </div>
             <div class="text-center -mb-2">
                 <p class="text-xs">
                     Already have an account?

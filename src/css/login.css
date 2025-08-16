@@ -1,0 +1,15 @@
+@import "tailwind";
+.policy {
+  color: black;
+  text-shadow: black 0px 0px 5px;
+  /* left */
+  text-shadow: rgb(255, 255, 255) 1px 0px 0px;
+  /* right */
+  text-shadow: rgb(255, 255, 255) -1px 0px 0px;
+}
+.tagline {
+  /* left */
+  text-shadow: rgb(65, 4, 4) 10px 0px 0px;
+  /* right */
+  text-shadow: rgb(65, 4, 4) -10px 0px 0px;
+}

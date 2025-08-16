@@ -23,7 +23,7 @@ ob_start(function ($buffer) {
     <!-- Tailwindcss -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Then your custom CSS -->
+    <!-- CSS -->
     <link rel="stylesheet" href="../css/register.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../css/media.css?v=<?php echo time(); ?>">
 
@@ -52,7 +52,7 @@ ob_start(function ($buffer) {
     </div>
 
     <!-- form -->
-    <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-6 w-full max-w-5xl max-h-15 mt-4 mx-auto">
+    <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-6 w-full max-w-5xl max-h-15 mt-3 mx-auto">
         <form action="" class="w-full">
             <div class="condition flex flex-col items-center text-red-950 z-10">
                 <h2 class="reg-text-shadow text-xl sm:text-2xl font-bold border-2 border-red-950 w-full py-2 shadow-2xl rounded-lg  text-center">
@@ -177,7 +177,7 @@ ob_start(function ($buffer) {
                 </button>
             </div>
             <div class="text-center -mb-2">
-                <p class="text-xs">
+                <p class="text-xs font-medium">
                     Already have an account?
                     <a href="../php/login.php" class="text-red-950 font-bold hover:text-red-900 hover:font-bold">Sign In</a>
                 </p>
@@ -195,7 +195,7 @@ ob_start(function ($buffer) {
     <footer>
 
 
-        <div class="footer fixed bottom-0 left-0 w-full flex flex-col sm:flex-row justify-center sm:justify-between items-center bg-red-950 z-10 p-2">
+        <div class="footer fixed bottom-0 left-0 w-full flex flex-col sm:flex-row justify-center sm:justify-between items-center bg-red-950 z-10 p-4">
             <p class="text-sm text-center text-white w-full">&copy; 2025 Prem Fitness Gym. All Right Reserved.</p>
         </div>
     </footer>

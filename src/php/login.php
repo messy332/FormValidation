@@ -1,3 +1,16 @@
+<?php
+ob_start(function ($buffer) {
+    // Only collapse multiple spaces outside attributes
+    return preg_replace_callback(
+        '/class="[^"]*"(*SKIP)(*F)|\s{2,}/',
+        function ($m) {
+            return ' ';
+        },
+        $buffer
+    );
+});
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -5,77 +18,101 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="icon" href="../images/logo.png">
-    <link rel="stylesheet" href="../css/index.css?v=<?php echo time(); ?>">
+
+    <!-- Tailwindcss -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../css/register.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../css/media.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../css/login.css?v=<?php echo time(); ?>">
+
     <title>Login Form</title>
 </head>
 
 <body class="insert-0 bg-[url(../images/bcg.png)] bg-no-repeat bg-top bg-cover -z-10">
-    <div class="absolute inset-0 bg-black/50 -z-10"></div>
+    <div class="absolute inset-0 bg-white/20 -z-10"></div>
 
     <!-- Navbar -->
-    <div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-neutral-100 z-10 p-4 sm:p-1">
+    <div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-gray-300 z-10 p-4 sm:p-3 gap:10">
         <nav class="name flex flex-col sm:flex-row sm:items-center ml-4 sm:ml-6 md:ml-4 w-full">
-            <img src="../images/logo.png" class="w-16 h-auto mb-2 sm:mb-0" alt="logo.png">
-            <h2 class="ml-0 sm:ml-4 font-extrabold text-xl sm:text-2xl">ReeParmness</h2>
-            <div class="mt-2 sm:mt-0 flex flex-col sm:flex-row gap-4 sm:gap-6 md:mr-6 sm:mr-7 sm:ml-auto">
-                <a href="../php/login.php"
-                    class="bg-red-900 px-6 py-2 rounded-sm hover:bg-red-950 text-center outline outline-red-950">
+            <!-- <img src="../images/logo.png" class="w-16 h-auto mb-2 sm:mb-0" alt="logo.png"> -->
+            <h2 class="logo-name ml-0 sm:ml-4 font-extrabold text-xl sm:text-2xl text-red-950">Prem Fitness Gym</h2>
+            <div class="flex mt-2 sm:mt-0 flex flex-col sm:flex-row gap-5 sm:gap-6 md:mr-7 sm:mr-7 sm:ml-auto">
+                <a href="#"
+                    class="flex bg-red-950 px-8 py-2 rounded-lg text-center border border-red-950 hover:bg-red-900 hover:border border-red-200 focus:ring-2 focus: ring-red-950 transition duration-300">
                     HOME
                 </a>
                 <a href="../php/register.php"
-                    class="bg-red-900 px-4 py-2 rounded-sm hover:bg-red-950 text-center outline outline-red-950">
+                    class="flex bg-red-950 px-6 py-2 rounded-lg text-center border border-red-950 hover:bg-red-900 hover:border border-red-200 transition focus:ring-2 focus: ring-red-950 duration-300">
                     REGISTER
                 </a>
             </div>
         </nav>
+
     </div>
 
-    <!-- Form -->
-    <form action="" class="p-4 sm:p-6 md:p-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        <div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
+    <div class="tagline-text grid grid-cols-1 sm:grid-cols-2 gap-5 p-6">
+        <!-- Left Side: Tagline -->
+        <div class="px-6 sm:px-10 ml-[50px] mt-5 sm:mt-10 py-10 sm:py-20 tagline text-4xl sm:text-6xl lg:text-7xl font-bold">
+            <p class="text-gray-200 leading-[90px]">
+                Track Your <br>
+                Progress <br>
+                Transform Your <br>
+                Fitness
+            </p>
         </div>
-        <div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
+
+        <!-- Right Side: Form -->
+        <div class="form-padding mx-auto mt-[100px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:p-10 rounded-lg shadow-md sm:w-[300px] lg:w-[320px] sm:h-[400px] lg:h-[400px] h-auto">
+            <form action="" class="flex flex-col gap-4 items-center px-1 py-1">
+                <div class="">
+                    <p class="lg:text-2xl sm:text-xl mb-1 font-bold text-red-950 ">Login <span class="text-red-900">Form</span></p>
+                </div>
+
+                <div>
+                    <label for="username" class="text-sm block text-red-950 mb-1">Username*</label>
+                    <input type="text" id="username"
+                        class="w-full px-3 py-1 border-2 shadow-xl -mt-1 border-red-950 rounded-lg focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
+                </div>
+
+                <div>
+                    <label for="password" class="text-sm  block text-red-950  mb-1">Password*</label>
+                    <input type="password" id="password"
+                        class="px-3 py-1 border shadow-xl rounded-lg -mt-1 border-2 border-red-950 focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
+                </div>
+
+                <button type="submit"
+                    class="w-1/2 sm:w-full bg-red-900 text-white mt-3 py-2 rounded-lg hover:bg-red-950 focus:ring-2 focus:ring-red-900 transition">
+                    Login
+                </button>
+
+
+                <div class="">
+                    <div class="text-xs font-medium">
+                        <p>New to Prem Fitness Gym? <span class="text-red-950 font-bold hover:text-red-900">Sign Up</span></p>
+                        <div class="ml-12">
+                            <p class="items-center">Forget Password ?</p>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
         </div>
-        <div>
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
-        <div>
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
-        <div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
-    </form>
+    </div>
 
     <!-- Footer -->
-    <footer>
-        <div class="footer fixed bottom-9 left-0 w-full flex justify-center p-4 text-sm">
-            <div class="flex sm:flex-row flex-col gap-1">
-                <a href="#" class="">Policy |</a>
-                <a href="#" class="">Terms and Conditions |</a>
-                <a href="#" class="">Contact Us</a>
-            </div>
+    <!-- <div class="policy fixed bottom-9 left-0 w-full flex justify-center p-4 text-sm">
+        <div class="condition flex sm:flex-row flex-col gap-1">
+            <span><a href="#" class="">Policy</a> |</span>
+            <span><a href="#" class="">Terms and Conditions</a> |</span>
+            <span><a href="#" class="">Contact Us</a></span>
         </div>
-
-        <div class="footer fixed bottom-0 left-0 w-full flex flex-col sm:flex-row justify-center sm:justify-between items-center bg-neutral-100 z-10 p-3">
-            <p class="text-sm text-center w-full">&copy; 2025 ReeParmness. All Right Reserved.</p>
+    </div> -->
+    <footer>
+        <div class="footer fixed bottom-0 left-0 w-full flex flex-col sm:flex-row justify-center sm:justify-between items-center bg-red-950 z-10 p-4">
+            <p class="text-sm text-center text-white w-full">&copy; 2025 Prem Fitness Gym. All Right Reserved.</p>
         </div>
     </footer>
 </body>

@@ -30,7 +30,7 @@ ob_start(function ($buffer) {
     <title>Registration Form</title>
 </head>
 
-<body class="insert-0 bg-[url(../images/bcg.png)] bg-no-repeat bg-top bg-cover -z-10">
+<body class="insert-0 bg-[url(../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10">
     <div class="absolute inset-0 bg-white/20 -z-10"></div>
 
     <!-- Navbar -->

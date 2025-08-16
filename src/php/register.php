@@ -18,7 +18,7 @@ ob_start(function ($buffer) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <link rel="icon" href="../images/logo.png">
+    <link rel="icon" href="../images/logo/logo.png">
 
     <!-- Tailwindcss -->
     <script src="https://cdn.tailwindcss.com"></script>

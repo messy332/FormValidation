@@ -60,7 +60,7 @@ ob_start(function ($buffer) {
 
     <!-- form -->
     <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-6 w-full max-w-5xl max-h-15 mt-3 mx-auto">
-        <form action="" class="w-full">
+        <form action="con_reg.php" class="w-full">
             <div class="condition flex flex-col items-center text-red-950 z-10">
                 <h2 class="reg-text-shadow text-xl sm:text-2xl font-bold border-2 border-red-950 w-full py-2 shadow-2xl rounded-lg  text-center">
                     Registration Form

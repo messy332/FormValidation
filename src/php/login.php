@@ -129,6 +129,6 @@ ob_start(function ($buffer) {
     </footer>
 </body>
 <!-- Java Script Path -->
-<script src="../js/showpass.js"></script>
+<script src="../js/login.js"></script>
 
 </html>

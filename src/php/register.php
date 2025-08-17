@@ -115,7 +115,7 @@ ob_start(function ($buffer) {
                 </div>
                 <div>
                     <label for="birthdate" class="block -mt-1 text-sm font-medium text-red-950">Birthdate*</label>
-                    <input id="birthdate" name="birthdate" type="date" required class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full" onchange="calculateAge()">
+                    <input id="birthdate" name="birthdate" type="date" required class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
                 </div>
                 <div>
                     <label for="age" class="block -mt-1 text-sm font-medium text-red-950">Age*</label>

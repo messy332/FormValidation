@@ -179,7 +179,7 @@ ob_start(function ($buffer) {
                 </div>
             </div>
             <div class="flex justify-center">
-                <button type="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-6 mb-1">
+                <button type="submit" id="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-6 mb-1">
                     Register
                 </button>
             </div>

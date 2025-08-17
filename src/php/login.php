@@ -1,9 +1,9 @@
 <?php
 // 'required con_reg.php';
-try{
+try {
     require_once('con_log.php');
-}catch(Exception $e){
-    die('Connection Failed!' .$e->getMessage());
+} catch (Exception $e) {
+    die('Connection Failed!' . $e->getMessage());
     exit();
 }
 
@@ -87,8 +87,11 @@ ob_start(function ($buffer) {
 
                 <div>
                     <label for="password" class="text-sm  block text-red-950  mb-1">Password*</label>
+
+                    <button type="button" id="togglePassword" class="toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">Show</button>
+
                     <input type="password" id="password"
-                        class="px-3 py-1 border shadow-xl rounded-lg -mt-1 border-2 border-red-950 focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
+                        class="w-full px-3 py-1 border shadow-xl rounded-lg -mt-1 border-2 border-red-950 focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
                 </div>
 
                 <button type="submit"
@@ -125,3 +128,6 @@ ob_start(function ($buffer) {
         </div>
     </footer>
 </body>
+<script src="../js/showpass.js"></script>
+
+</html>

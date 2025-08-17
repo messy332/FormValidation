@@ -1,4 +1,4 @@
- /* For Phone Devices */
+/* For Phone Devices */
 @media (max-width: 600px) {
   nav.name {
     flex-direction: column;

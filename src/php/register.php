@@ -174,8 +174,8 @@ ob_start(function ($buffer) {
                     <input id="password" name="password" type="text" required class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
                 </div>
                 <div>
-                    <label for="re-password" class="block -mt-1 text-sm font-medium text-red-950">Re-enter Password*</label>
-                    <input id="re-password" name="re-password" type="text" required class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                    <label for="re_password" class="block -mt-1 text-sm font-medium text-red-950">Re-enter Password*</label>
+                    <input id="re_password" name="re-password" type="text" required class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
                 </div>
             </div>
             <div class="flex justify-center">

@@ -1,4 +1,11 @@
 <?php
+try{
+    require_once('con_reg.php');
+}catch(PDOException $e){
+    die('Connection Failed!' .$e->getMessage());
+    exit();
+}
+
 ob_start(function ($buffer) {
     // Only collapse multiple spaces outside attributes
     return preg_replace_callback(

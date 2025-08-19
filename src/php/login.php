@@ -1,12 +1,4 @@
 <?php
-// 'required con_reg.php';
-try {
-    require_once('con_log.php');
-} catch (Exception $e) {
-    die('Connection Failed!' . $e->getMessage());
-    exit();
-}
-
 // Capture the output remove spaces, tabs, line breaks before displaying on the browser
 ob_start(function ($buffer) {
     // Only collapse multiple spaces outside attributes

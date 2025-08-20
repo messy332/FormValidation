@@ -1,12 +1,13 @@
-const passwordField = document.getElementById("password");
-const togglePassword = document.getElementById("togglePassword");
+const password_field = document.getElementById("password");
+const toggle_password = document.getElementById("togglePassword");
 
-togglePassword.addEventListener("click", () => {
-    if (passwordField.type === "password") {
-        passwordField.type = "text";
-        togglePassword.textContent = "Hide";
+// TogglePassword visibility when button is clicked
+toggle_password.addEventListener("click", () => {
+    if (password_field.type === "password") {
+        password_field.type = "text"; // Show password
+        toggle_password.textContent = "Hide"; // Change the button
     } else {
-        passwordField.type = "password";
-        togglePassword.textContent = "Show";
+        password_field.type = "password"; // Hide password
+        toggle_password.textContent = "Show"; // Change the button
     }
 });

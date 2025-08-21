@@ -24,7 +24,7 @@
     <div class="absolute inset-0 bg-white/20 -z-10"></div>
 
     <!-- Navbar -->
-        <?php require_once '../components/navbar/nav_login.php'?>
+    <?php require_once '../components/navbar/nav_login.php' ?>
 
     <div class="tagline-text grid grid-cols-1 sm:grid-cols-2 gap-5 p-6">
         <!-- Left Side: Tagline -->
@@ -39,7 +39,7 @@
 
         <!-- Right Side: Form -->
         <div class="form-padding mx-auto mt-[100px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:p-10 rounded-lg shadow-md sm:w-[300px] lg:w-[320px] sm:h-[400px] lg:h-[400px] h-auto">
-           <?php require_once '../components/form/form_login.php' ?>
+            <?php require_once '../components/form/form_login.php' ?>
         </div>
     </div>
 

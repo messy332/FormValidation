@@ -29,7 +29,7 @@
     <div class="tagline-text grid grid-cols-1 sm:grid-cols-2 gap-5 p-6">
         <!-- Left Side: Tagline -->
         <div class="px-6 sm:px-10 ml-[50px] mt-5 sm:mt-10 py-10 sm:py-20 tagline text-4xl sm:text-6xl lg:text-7xl font-bold">
-            <p class="text-gray-200 leading-[90px]">
+            <p class="text-font text-gray-200 leading-[90px]">
                 Track Your <br>
                 Progress <br>
                 Transform Your <br>

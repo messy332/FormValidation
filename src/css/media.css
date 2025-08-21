@@ -35,11 +35,14 @@
     gap: 0.25rem;
   }
   .tagline-text {
-    margin: -50px 0px 0px 0px;
+    margin: -200px 0px 0px 0px;
   }
   .form-padding {
     padding: 40px 40px;
-    margin: -30px 0px 40px 0px;
+    margin: 0px 0px 40px 0px;
+  }
+  .text-font{
+    display:none;
   }
 }
 

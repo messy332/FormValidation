@@ -1,16 +1,4 @@
-<?php
-// Capture the output remove spaces, tabs, line breaks before displaying on the browser
-ob_start(function ($buffer) {
-    // Only collapse multiple spaces outside attributes
-    return preg_replace_callback(
-        '/class="[^"]*"(*SKIP)(*F)|\s{2,}/',
-        function ($m) {
-            return ' ';
-        },
-        $buffer
-    );
-});
-?>
+<?php require_once '../php/utils/compress_output.php' ?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -106,20 +94,9 @@ ob_start(function ($buffer) {
     </div>
 
     <!-- Footer -->
-    <!-- <div class="policy fixed bottom-11 left-0 w-full flex justify-center p-4 text-sm">
-        <div class="condition flex sm:flex-row flex-col gap-1">
-            <span><a href="#" class="">Policy</a> |</span>
-            <span><a href="#" class="">Terms and Conditions</a> |</span>
-            <span><a href="#" class="">Contact Us</a></span>
-        </div>
-    </div> -->
-
-    <footer>
-        <div class="footer fixed bottom-0 left-0 w-full flex flex-col sm:flex-row justify-center sm:justify-between items-center bg-red-950 z-10 p-4">
-            <p class="text-sm text-center text-white w-full">&copy; 2025 Prem Fitness Gym. All Right Reserved.</p>
-        </div>
-    </footer>
+    <?php require_once '../php/footer/footer.php' ?>
 </body>
+
 <!-- Java Script Path -->
 <script src="../js/login.js"></script>
 

@@ -122,6 +122,6 @@
         <div class="text-center -mb-2">
             <p class="text-xs font-medium">
                 Already have an account?
-                <a href="../php/login.php" class="text-red-950 font-bold hover:text-red-900 hover:font-bold">Sign In</a>
+                <a href="../pages/login.php" class="text-red-950 font-bold hover:text-red-900 hover:font-bold">Sign In</a>
             </p>
     </form>

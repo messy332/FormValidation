@@ -26,7 +26,7 @@
 
     <div class="">
         <div class="text-xs font-medium">
-            <p>New to Prem Fitness Gym? <span class="text-red-950 font-bold hover:text-red-900"><a href="register.php">Sign Up</a></span></p>
+            <p>New to Prem Fitness Gym? <span class="text-red-950 font-bold hover:text-red-900"><a href="../pages/register.php">Sign Up</a></span></p>
             <div class="ml-12">
                 <p class="items-center">Forget Password ?</p>
             </div>

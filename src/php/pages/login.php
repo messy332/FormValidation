@@ -24,9 +24,7 @@
     <div class="absolute inset-0 bg-white/20 -z-10"></div>
 
     <!-- Navbar -->
-    <div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-gray-300 z-10 p-4 sm:p-3 gap:10">
         <?php require_once '../components/navbar/nav_login.php'?>
-    </div>
 
     <div class="tagline-text grid grid-cols-1 sm:grid-cols-2 gap-5 p-6">
         <!-- Left Side: Tagline -->
@@ -50,6 +48,6 @@
 </body>
 
 <!-- Java Script Path -->
-<script src="../js/login.js"></script>
+<script src="../../js/login.js"></script>
 
 </html>

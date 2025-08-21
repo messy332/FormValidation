@@ -6,7 +6,7 @@
                 class="flex bg-red-950 px-6 py-2 rounded-lg text-center border border-red-950 hover:bg-red-900 hover:border border-red-200 focus:ring-2 focus: ring-red-950 transition duration-300">
                 HOME
             </a>
-            <a href="../php/login.php"
+            <a href="../pages/login.php"
                 class="flex bg-red-950 px-6 py-2 rounded-lg text-center border border-red-950 hover:bg-red-900 hover:border border-red-200 transition focus:ring-2 focus: ring-red-950 duration-300">
                 LOGIN
             </a>

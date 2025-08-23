@@ -37,17 +37,17 @@
 
 <!-- POPUP -->
 <div class="popup" id="popup-1">
-  <div class="overlay" onclick="togglePopup()"></div>
-  <div class="content">
-      <div class="close-btn cursor-pointer absolute right-5 top-5" onclick="togglePopup()">&times;</div>
-      <div>
-          <?php require_once '../components/policy/policy.php'; ?>
-      </div>
-  </div>
+    <div class="overlay" onclick="togglePopup()"></div>
+    <div class="content">
+        <div class="close-btn cursor-pointer absolute right-5 top-5" onclick="togglePopup()">&times;</div>
+        <div>
+            <?php require_once '../components/policy/policy.php'; ?>
+        </div>
+    </div>
 </div>
 
 <!-- Trigger -->
-<p onclick="togglePopup()" 
-   class="text-xs grid justify-items-center font-medium cursor-pointer text-red-900 hover:text-red-500">
-   Privacy Notice
+<p onclick="togglePopup()"
+    class="text-xs grid justify-items-center font-medium cursor-pointer text-red-900 hover:text-red-500">
+    Privacy Notice
 </p>

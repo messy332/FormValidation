@@ -44,17 +44,18 @@ input[type="password"]::-webkit-password-toggle-button {
   display: block;
 }
 
-/* White overlay background */
+/* images overlay background */
 .popup .overlay {
   position: absolute;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-image: url("../images/bg/bcg.png");
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
+  background: linear-gradient(
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0.2)
+    ),
+    /* white overlay */ url("../images/bg/bcg.png") center/cover no-repeat;
   z-index: 1;
 }
 

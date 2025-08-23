@@ -41,13 +41,13 @@
     padding: 40px 40px;
     margin: 0px 0px 40px 0px;
   }
-  .text-font{
-    display:none;
+  .text-font {
+    display: none;
   }
-  .icon-login{
+  .icon-login {
     margin: 0px 0px 0px 20px;
   }
-  .login{
+  .login {
     margin: 0px 0px 0px 20px;
   }
 }

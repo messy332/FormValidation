@@ -16,19 +16,26 @@
 
         <input type="password" id="password"
             class="w-full px-3 py-1 border shadow-xl rounded-lg -mt-1 border-2 border-red-950 focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
+
+        <div class="w-full flex flex-row-reverse mt-1 text-xs">
+            <p class="items-center"><a href="#"><i class='bx  bx-lock font-bolder'></i>Forget Pwd?</a></p>
+        </div>
     </div>
 
     <button type="submit"
-        class="w-1/2 sm:w-full bg-red-900 text-white mt-3 py-2 rounded-lg hover:bg-red-950 focus:ring-2 focus:ring-red-900 transition">
-        Login
+        class="w-1/2 sm:w-full bg-red-900 text-white py-2 rounded-lg hover:bg-red-950 focus:ring-2 focus:ring-red-900 transition">
+        <img src="../../images/icons/arrow-right.png" class="icon-login w-6 h-6 md:ml-[70px] absolute flex invert" alt="arrow icon">
+        <div class="login md:ml-[20px]">Login</div>
     </button>
 
 
     <div class="">
         <div class="text-xs font-medium">
             <p>New to Prem Fitness Gym? <span class="text-red-950 font-bold hover:text-red-900"><a href="../pages/register.php">Sign Up</a></span></p>
-            <div class="ml-12">
-                <p class="items-center">Forget Password ?</p>
+        </div>
+        <div>
+            <div>
+                <!-- Privacy Notice &times; -->
             </div>
         </div>
     </div>

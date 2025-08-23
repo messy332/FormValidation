@@ -44,6 +44,12 @@
   .text-font{
     display:none;
   }
+  .icon-login{
+    margin: 0px 0px 0px 20px;
+  }
+  .login{
+    margin: 0px 0px 0px 20px;
+  }
 }
 
 /* ---------- Tablet (≥640px) ---------- */

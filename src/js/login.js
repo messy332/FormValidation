@@ -11,3 +11,13 @@ toggle_password.addEventListener("click", () => {
         toggle_password.textContent = "Show"; // Change the button
     }
 });
+// function togglePopup(){
+//     document.getElementById("popup-1").classList.toggle("active");
+// }
+function togglePopup() {
+    const popup = document.getElementById("popup-1");
+    const login = document.getElementById("login-wrapper");
+
+    popup.classList.toggle("active");
+    login.classList.toggle("hidden"); // Tailwind’s hidden class
+}

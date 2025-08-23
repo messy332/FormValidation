@@ -31,12 +31,19 @@
 
     <div class="">
         <div class="text-xs font-medium">
-            <p>New to Prem Fitness Gym? <span class="text-red-950 font-bold hover:text-red-900"><a href="../pages/register.php">Sign Up</a></span></p>
+            <p>New to Prem Fitness Gym? <span class="text-red-950 font-bold hover:text-red-500"><a href="../pages/register.php">Sign Up</a></span></p>
+        </div>
+</form>
+
+<div class="popup" id="popup-1">
+    <div class="overlay"></div>
+    <div class="content w-[700px] h-[550px] content-align-justify fixed">
+        <div class="close-btn cursor-pointer absolute flex right-10" onclick="togglePopup()">&times;
         </div>
         <div>
-            <div>
-                <!-- Privacy Notice &times; -->
-            </div>
+            <?php require_once '../components/policy/policy.php' ?>
         </div>
     </div>
-</form>
+</div>
+<p onclick="togglePopup()" class="text-xs grid grid-col-1 justify-items-center font-medium cursor-pointer text-red-900 hover:text-red-500">Privacy Notice</p>
+</div>

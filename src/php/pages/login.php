@@ -25,8 +25,8 @@
 <body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10">
     <div class="absolute inset-0 bg-white/20 -z-10"></div>
     <div id="login-wrapper">
-    <!-- Navbar -->
-    <?php require_once '../components/navbar/nav_login.php' ?>
+        <!-- Navbar -->
+        <?php require_once '../components/navbar/nav_login.php' ?>
 
         <div class="tagline-text grid grid-cols-1 sm:grid-cols-2 gap-5 p-6">
             <!-- Left Side: Tagline -->
@@ -45,8 +45,8 @@
             </div>
         </div>
 
-    <!-- Footer -->
-    <?php require_once '../components/footer/footer.php' ?>
+        <!-- Footer -->
+        <?php require_once '../components/footer/footer.php' ?>
 </body>
 </div>
 

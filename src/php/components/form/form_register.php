@@ -114,14 +114,27 @@
                 <input id="re_password" name="re-password" type="text" required class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
         </div>
-        <div class="flex justify-center">
-            <button type="submit" id="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-6 mb-1">
-                Register
-            </button>
-        </div>
-        <div class="text-center -mb-2">
+        <div class="text-center -mb-6">
+            <div class="text-xs mt-3">
+
+                <input type="checkbox" id="agree" name="agree">
+                <label for="agree">I agree and acccept the <span onclick="togglePopup()"
+                        class="text-xs grid justify-items-center font-medium cursor-pointer text-red-900 hover:text-red-500">Privacy Notice</span></label>
+            </div>
+
             <p class="text-xs font-medium">
                 Already have an account?
                 <a href="../pages/login.php" class="text-red-950 font-bold hover:text-red-900 hover:font-bold">Sign In</a>
             </p>
+        </div>
+
+        <div>
+            <?php require_once '../components/policy/policy.php'; ?>
+        </div>
+
+        <div class="flex justify-center">
+            <button type="submit" id="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-7 mb-1">
+                Register
+            </button>
+        </div>
     </form>

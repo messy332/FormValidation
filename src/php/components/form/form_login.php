@@ -35,18 +35,9 @@
         </div>
 </form>
 
-<!-- Popup -->
-<div class="popup w-full h-full fixed" id="popup-1">
-    <div class="overlay" onclick="togglePopup()"></div>
-    <div class="content w-height relative">
-        <div class="close-btn cursor-pointer absolute right-5 top-5" onclick="togglePopup()">&times;</div>
-        
-        <div>
-            <?php require_once '../components/policy/policy.php'; ?>
-        </div>
-    </div>
+<div>
+    <?php require_once '../components/policy/policy.php'; ?>
 </div>
-
 <!-- Trigger -->
 <p onclick="togglePopup()"
     class="text-xs grid justify-items-center font-medium cursor-pointer text-red-900 hover:text-red-500">

@@ -42,7 +42,7 @@ input[type="password"]::-webkit-password-toggle-button {
 .popup.active {
   display: block;
 }
-.close-btn{
+.close-btn {
   font-size: 24px;
 }
 /* images overlay background */

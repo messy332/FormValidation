@@ -24,7 +24,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-3">
             <div>
                 <label for="extension_name" class="block -mt-1 text-sm font-medium text-red-950">Extension Name</label>
                 <select id="extension_name" name="extension_name" class="label border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
@@ -59,7 +59,7 @@
             </div>
         </div>
         <div>
-            <p class="w-full font-bold mt-4 mb-1 text-base sm:text-lg text-left text-red-950">Address</p>
+            <p class="w-full font-bold mt-2 mb-1 text-base sm:text-lg text-left text-red-950">Address</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -77,7 +77,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-3">
             <div>
                 <label for="province" class="block -mt-1 text-sm font-medium text-red-950">Province*</label>
                 <input id="province" name="province" type="text" required class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
@@ -93,7 +93,7 @@
         </div>
 
         <div>
-            <p class="w-full font-bold mt-4 text-base sm:text-lg text-left text-red-950 ">Credentials</p>
+            <p class="w-full font-bold mt-2 text-base sm:text-lg text-left text-red-950 ">Credentials</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-1">
@@ -115,16 +115,17 @@
             </div>
         </div>
         <div class="text-center -mb-6">
-            <div class="text-xs mt-3">
-
-                <input type="checkbox" id="agree" name="agree">
-                <label for="agree">I agree and acccept the <span onclick="togglePopup()"
-                        class="text-xs grid justify-items-center font-medium cursor-pointer text-red-900 hover:text-red-500">Privacy Notice</span></label>
+            <div class="text-xs mt-7">
+                <div>
+                    <input type="checkbox" required id="agree" name="agree">
+                    <label for="agree">I agree and acccept the <span onclick="togglePopup()"
+                            class="text-xs font-medium cursor-pointer text-red-900 hover:text-red-500">Privacy Notice</span></label>
+                </div>
             </div>
 
             <p class="text-xs font-medium">
                 Already have an account?
-                <a href="../pages/login.php" class="text-red-950 font-bold hover:text-red-900 hover:font-bold">Sign In</a>
+                <a href="../pages/login.php" class="text-red-950 font-bold hover:font-bold hover:text-red-500">Sign In</a>
             </p>
         </div>
 

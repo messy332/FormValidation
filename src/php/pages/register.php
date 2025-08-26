@@ -15,7 +15,7 @@
     <!-- CSS -->
     <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
-    <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">
 
     <title>Registration Form</title>
 </head>
@@ -37,6 +37,6 @@
     </footer>
 </body>
 <!-- Java Script Path -->
-<script src="../../js/login.js"></script>
+<script src="../../js/index.js"></script>
 
 </html>

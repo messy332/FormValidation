@@ -13,7 +13,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- CSS -->
-    <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">

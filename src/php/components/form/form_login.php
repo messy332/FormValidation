@@ -18,7 +18,7 @@
             class="w-full px-3 py-1 border shadow-xl rounded-lg -mt-1 border-2 border-red-950 focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
 
         <div class="w-full flex flex-row-reverse mt-1 text-xs">
-            <p class="items-center"><a href="#"><i class='bx  bx-lock font-bolder'></i>Forget Pwd?</a></p>
+            <p class="items-center"><a href="#"><i class='bx  bx-lock font-bolder'></i>Forget Password?</a></p>
         </div>
     </div>
 
@@ -35,11 +35,12 @@
         </div>
 </form>
 
-<!-- POPUP -->
+<!-- Popup -->
 <div class="popup w-full h-full fixed" id="popup-1">
     <div class="overlay" onclick="togglePopup()"></div>
     <div class="content w-height relative">
         <div class="close-btn cursor-pointer absolute right-5 top-5" onclick="togglePopup()">&times;</div>
+        
         <div>
             <?php require_once '../components/policy/policy.php'; ?>
         </div>

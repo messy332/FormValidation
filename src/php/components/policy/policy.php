@@ -1,40 +1,42 @@
-<h1><strong>OneStep Privacy Policy</strong></h1>
-        <p>At OneStep, your privacy matters to us. Our platform is built to help you stay on track with your fitness goals while making sure your personal information is safe and handled responsibly.
-        </p>
+<!-- Tailwindcss -->
+<script src="https://cdn.tailwindcss.com"></script>
 
-        <h2><strong>Our Commitment</strong></h2>
-        <p>We follow the Data Privacy Act of 2012 and other applicable laws. This means we only collect the information we truly need and use it in ways that are transparent and respectful.
-        </p>
+<h1 class="text-xl font-medium mb-5 border-b-2 border-gray-200 mt-2">OneStep Privacy Policy</h1>
+<p class="text-sm">At OneStep, your privacy matters to us. Our platform is built to help you stay on track with your fitness goals while making sure your personal information is safe and handled responsibly.
+</p>
 
-        <h2><strong>What We Collect and Why</strong></h2>
-        <h3><strong>When you use OneStep, we may ask for information such as your:</strong></h3>
-        <ul>
-            <li>Name and contact details (like email or phone number)</li>
-            <li>Fitness goals and workout progress</li>
-            <li>Attendance and activity records</li>
-            <li>Payment details for subscriptions</li>
-        </ul>
-        <h3><strong>We use this information to:</strong></h3>
-        <ul>
-            <li>Help you manage your membership and subscriptions</li>
-            <li>Track your progress and personalize your fitness plans</li>
-            <li>Support trainer–member coaching and communication</li>
-            <li>Process your payments securely</li>
-            <li>Improve our services and keep the platform running smoothly</li>
-        </ul>
+<h2 class="text-xl font-medium mb-3 mt-3">Our Commitment</h2>
+<p class="text-sm">We follow the Data Privacy Act of 2012 and other applicable laws. This means we only collect the information we truly need and use it in ways that are transparent and respectful.
+</p>
 
-        <h2><strong>How We Protect Your Data</strong></h2>
-        Your data is kept secure and can only be accessed by authorized personnel or your trainer (if you’re working with one). We use encryption, secure servers, and strict access controls to protect your information. Data is only kept for as long as necessary, and once it’s no longer needed, it’s anonymized or permanently deleted.
+<h2 class="text-xl font-medium mt-3">What We Collect and Why</h2>
+<h3 class="text-sm font-medium mb-3">When you use OneStep, we may ask for information such as your:</h3>
+<ul class="text-sm">
+    <li>Name and contact details (like email or phone number)</li>
+    <li>Fitness goals and workout progress</li>
+    <li>Attendance and activity records</li>
+    <li>Payment details for subscriptions</li>
+</ul>
+<h3 class="text-xl font-medium mb-3 mt-3">We use this information to:</h3>
+<ul class="text-sm">
+    <li>Help you manage your membership and subscriptions</li>
+    <li>Track your progress and personalize your fitness plans</li>
+    <li>Support trainer–member coaching and communication</li>
+    <li>Process your payments securely</li>
+    <li>Improve our services and keep the platform running smoothly</li>
+</ul>
 
-        <h2><strong>Your Rights</strong></h2>
-        <h3><strong>You always have the right to:</strong></h3>
-        <ul>
-            <li>Request a copy of the personal information we hold about you</li>
-            <li>Ask us to correct anything that’s inaccurate or incomplete</li>
-        </ul>
+<h2 class="text-xl font-medium mb-3 mt-3">How We Protect Your Data</h2>
+<p class="text-sm">Your data is kept secure and can only be accessed by authorized personnel or your trainer (if you’re working with one). We use encryption, secure servers, and strict access controls to protect your information. Data is only kept for as long as necessary, and once it’s no longer needed, it’s anonymized or permanently deleted.</p>
 
-        <h2><strong>Questions or Concerns?</strong></h2>
-        <p>If you ever have concerns, suggestions, or requests about your data privacy, you can reach out to our Data Protection Officer at:
-        </p>
-        <a href="email:prem fitness gym@gmail.com"></a>
-        <h4>Last updated: 23 August 2025</h4>
+<h2 class="text-xl font-medium mt-3">Your Rights</h2>
+<h3 class="text-sm font-medium mb-3">You always have the right to:</h3>
+<ul class="text-sm">
+    <li>Request a copy of the personal information we hold about you</li>
+    <li>Ask us to correct anything that’s inaccurate or incomplete</li>
+</ul>
+
+<h2 class="text-xl font-medium mb-3 mt-3">Questions or Concerns?</h2>
+<p class="text-sm">If you ever have concerns, suggestions, or requests about your data privacy, you can reach out to our Data Protection Officer at: <a href="email:premgym@gmail.com" class="text-sm text-blue-500">premgym@gmail.com</a>
+</p>
+<h4 class="text-red-500 text-sm mb-3 mt-2"><i>Modified: 23 August 2025</i></h4>

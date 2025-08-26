@@ -16,6 +16,11 @@
     <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">
+    
+    <!-- Box Icon -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@latest/css/boxicons.min.css">
+
 
     <title>Registration Form</title>
 </head>

@@ -135,6 +135,7 @@
 
         <div class="flex justify-center">
             <button type="submit" id="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-7 mb-1">
+            <img src="../../images/icons/arrow-right.png" class="icon-login w-6 h-6 md:ml-[-25px] absolute flex invert" alt="arrow icon">
                 Register
             </button>
         </div>

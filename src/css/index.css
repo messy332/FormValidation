@@ -1,0 +1,105 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caprasimo&family=Chonburi&family=Michroma&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Noto+Sans+JP:wght@100..900&family=Noto+Sans+Modi&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Noto+Serif+JP:wght@200..900&family=Parastoo:wght@400..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+
+:root {
+  --poppins-font: "Poppins", sans-serif;
+  --text-shadow: rgb(0, 0, 0) 0px 0px 0.5px;
+  --def_color: #ffff;
+}
+* {
+  font-family: var(--poppins-font);
+}
+body {
+  height: 100vh;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.name h2,
+.footer p {
+  text-shadow: var(--text-shadow);
+}
+.name a,
+footer span {
+  color: var(--def_color);
+}
+footer a {
+  color: white;
+  text-shadow: black 1px -1px 5px;
+  font-weight: 400;
+  transition: all 0.3s ease-in-out;
+}
+footer a:hover {
+  text-shadow: red 1px 0px 1px;
+  text-shadow: red 0px 1px 1px;
+  text-shadow: red -1px 0px 1px;
+  text-shadow: red 0px -1px 1px;
+}
+.reg-text-shadow,
+nav .logo-name {
+  text-shadow: gray 2px 0px 0px;
+  text-shadow: gray 0px 2px 0px;
+  text-shadow: gray -2px 0px 0px;
+  text-shadow: gray 0px -2px 0px;
+}
+.reg-text-shadow-tag {
+  text-shadow: var(--text-shadow);
+}
+.box-shadow {
+  box-shadow: black 0px 0px 10px;
+}
+div form input::placeholder,
+.label {
+  color: rgb(60, 59, 59);
+  font-weight: 500;
+  font-size: 1rem;
+}
+input,
+div form select {
+  background-color: rgba(255, 255, 255, 0);
+}
+div form label {
+  font-weight: 500;
+  text-shadow: var(--text-shadow);
+}
+
+.popup {
+  display: none;
+  top: 0;
+  left: 0;
+  z-index: 999; /* on top */
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Show popup when active */
+.popup.active {
+  display: block;
+}
+.close-btn {
+  font-size: 24px;
+}
+/* images overlay background */
+.popup .overlay {
+  position: fixed; /* fixed so it always covers screen */
+  top: 0;
+  left: 0;
+  width: 100vw; /* full width */
+  height: 100vh; /* full height */
+  background: linear-gradient(
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0.2)
+    ),
+    url("../images/bg/bcg.png") center/cover no-repeat;
+  z-index: 1;
+}
+
+/* Popup content centered */
+.popup .content {
+  z-index: 2;
+  max-width: 700px;
+  margin: 100px auto; /* centers horizontally */
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+}

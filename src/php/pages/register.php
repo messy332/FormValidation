@@ -43,5 +43,4 @@
 </body>
 <!-- Java Script Path -->
 <script src="../../js/index.js"></script>
-
 </html>

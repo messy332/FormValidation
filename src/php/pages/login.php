@@ -54,6 +54,5 @@
 
 <!-- Java Script Path -->
 <script src="../../js/login.js"></script>
-<script src="../../js/index.js"></script>
 
 </html>

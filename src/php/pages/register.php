@@ -31,13 +31,12 @@
     <!-- Navbar -->
     <?php require_once '../components/navbar/nav_register.php' ?>
 
-    <!-- form -->
+    <!-- Form Path -->
     <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-6 w-full max-w-5xl max-h-15 mt-3 mx-auto">
         <?php require_once '../components/form/form_register.php' ?>
     </div>
 
-    <!-- Footer -->
-    <footer>
+b    <footer>
         <?php require_once '../components/footer/footer.php' ?>
     </footer>
 </body>

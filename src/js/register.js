@@ -21,7 +21,10 @@ function FormValidation() {
     const agree = form["agree"];
 
     var error = [];
+// Declaring and Iniziating RegularExpression
+    var CapitalLetters= /^[A-Z]+$/
 
+// Empty Input Field
     if (id.value.trim() == null || id.value.trim() == "") {
         error.push("ID Number is Required");
     }
@@ -39,12 +42,6 @@ function FormValidation() {
     }
     if (sex.value.trim() == null || sex.value.trim() == "") {
         error.push("Sex is Required");
-    }
-    if (birthdate.value.trim() == null || birthdate.value.trim() == "") {
-        error.push("BirthDate is Required");
-    }
-    if (age.value.trim() == null || age.value.trim() == "") {
-        error.push("Age is Required");
     }
     if (purok.value.trim() == null || purok.value.trim() == "") {
         error.push("Purok is Required");
@@ -81,6 +78,54 @@ function FormValidation() {
         error.push("You must agree to the Privacy Notice");
     }
 
+// Capital Letters
+    if (CapitalLetters.test(id.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(first_name.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(middle_initial)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(last_initial)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(extension_name.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(purok.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(barangay.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(city.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(province.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(country.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(zipcode.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(email.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(username.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(password.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+    if (CapitalLetters.test(re_password.value)){
+        error.push("ID No. field must not contain Letters.")
+    }
+
+// Condition and Decision
     if (error.length > 0) {
         for (var i = 0; i < error.length; i++) {
             alert(error[i]);

@@ -43,7 +43,7 @@
             </ul>
 
             <h2 class="text-xl font-medium mb-3 mt-3">Questions or Concerns?</h2>
-            <p class="text-sm">If you ever have concerns, suggestions, or requests about your data privacy, you can reach out to our Data Protection Officer at: <a href="email:premgym@gmail.com" class="text-sm text-blue-500">premgym@gmail.com</a>
+            <p class="text-sm">If you ever have concerns, suggestions, or requests about your data privacy, you can reach out to our Data Protection Officer at: <a href="emailto:premfitnessgym@gmail.com" class="text-sm text-blue-500">premfitnessgym@gmail.com</a>
             </p>
             <h4 class="text-red-500 text-sm mb-3 mt-2"><i>Modified: 23 August 2025</i></h4>
         </div>

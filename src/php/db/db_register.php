@@ -60,10 +60,9 @@ try {
             $stm->bindParam($k, $v); // connect them so SQL knows which value belongs in which placeholder.
         }
         if ($stm->execute()) {
-            echo json_encode( 'User registered successfully.');
-            exit;
+            echo json_encode(['status' => 'success', 'message' => 'User registered successfully.']);
         } else {
-            echo json_encode($stm->errorInfo());
+            echo json_encode(['status' => 'error', 'message' => 'Query execution failed.']);
         }
     }
 } catch (PDOException $e) {

@@ -26,7 +26,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-3">
             <div>
-                <label for="extension_name" class="block -mt-1 text-sm font-medium text-red-950">Extension Name</label>
+                <label for="extension_name" class="block -mt-1 text-sm font-medium text-red-950">Extension Name (Optional)</label>
                 <select id="extension_name" name="extension_name" class="label border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
                     <option value="">Ext. Name</option>
                     <option value="Jr.">Jr.</option>

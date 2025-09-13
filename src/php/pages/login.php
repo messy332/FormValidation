@@ -1,4 +1,4 @@
-<?php require_once '../utils/compress_output.php' ?>
+<?php require_once __DIR__ . '/../utils/compress_output.php' ?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -37,15 +37,16 @@
             </div>
             <!-- Right Side: Form -->
             <div class="form-padding mx-auto mt-[100px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:p-10 rounded-lg shadow-md sm:w-[300px] lg:w-[320px] sm:h-[400px] lg:h-[400px] h-auto">
-                <?php require_once '../components/form/form_login.php' ?>
+                <?php require_once __DIR__ . '/../components/form/form_login.php' ?>
             </div>
         </div>
         <!-- Footer -->
-        <?php require_once '../components/footer/footer.php' ?>
-<!-- Java Script Path -->
-<script src="../../js/login.js"></script>
-<script src="../../js/index.js"></script>
+        <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
+        <!-- Java Script Path -->
+        <script src="../../js/login.js"></script>
+        <script src="../../js/index.js"></script>
 </body>
 
 </div>
+
 </html>

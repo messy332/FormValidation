@@ -32,15 +32,15 @@ function FormValidation() {
     if (first_name.value.trim() == null || first_name.value.trim() == "") {
         error.push("First Name is Required");
     }
-    if (middle_initial.value.trim() == null || middle_initial.value.trim() == "") {
-        error.push("Middle Initial is Required");
-    }
+    // if (middle_initial.value.trim() == null || middle_initial.value.trim() == "") {
+    //     error.push("Middle Initial is Required");
+    // }
     if (last_name.value.trim() == null || last_name.value.trim() == "") {
         error.push("Last Name is Required");
     }
-    if (extension_name.value.trim() == null || extension_name.value.trim() == "") {
-        error.push("Extension Name is Required");
-    }
+    // if (extension_name.value.trim() == null || extension_name.value.trim() == "") {
+    //     error.push("Extension Name is Required");
+    // }
     if (sex.value.trim() == null || sex.value.trim() == "") {
         error.push("Sex is Required");
     }
@@ -92,9 +92,9 @@ function FormValidation() {
     if (CapitalLetters.test(last_name)) {
         error.push("Last Name field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(extension_name.value)) {
-        error.push("Extension Name field must not contain all CapitalLetters.")
-    }
+    // if (CapitalLetters.test(extension_name.value)) {
+    //     error.push("Extension Name field must not contain all CapitalLetters.")
+    // }
     if (CapitalLetters.test(sex.value)) {
         error.push("Sex field must not contain all CapitalLetters.")
     }

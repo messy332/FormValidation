@@ -12,6 +12,5 @@ try {
     $pdo_conn->setAttribute(PDO::ATTR_EMULATE_PREPARES,false); // Use the real prepared statement secure
 } catch (PDOException $e) {
     die("connection failed!" . $e->getMessage());
-    exit();
-}
+  }
 ?>

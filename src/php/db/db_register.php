@@ -1,16 +1,35 @@
 <?php
+// Enable error reporting for debugging (remove in production)
+error_reporting(E_ALL);
+ini_set('display_errors', 0); // Don't display errors to avoid breaking JSON
+
 header('Content-Type: application/json'); // JSON API connection
 try {
     // Check first if use the post before display on the browser
-    if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['submit'])) {
+    if ($_SERVER["REQUEST_METHOD"] == "POST") {
         // To have a connection in the database
         require_once __DIR__ . '/../db/db_connection.php';
 
+        // Validate required fields
+        $required_fields = ['id', 'first_name', 'last_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'email', 'username', 'password'];
+        $missing_fields = [];
+        
+        foreach ($required_fields as $field) {
+            if (!isset($_POST[$field]) || trim($_POST[$field]) === '') {
+                $missing_fields[] = $field;
+            }
+        }
+        
+        if (!empty($missing_fields)) {
+            echo json_encode(['status' => 'error', 'message' => 'Missing required fields: ' . implode(', ', $missing_fields)]);
+            exit;
+        }
+
         $id = trim($_POST['id']);
         $fname = trim($_POST['first_name']);
-        $mname = trim($_POST['middle_initial']);
+        $mname = isset($_POST['middle_initial']) ? trim($_POST['middle_initial']) : '';
         $lname = trim($_POST['last_name']);
-        $ename = trim($_POST['extension_name']);
+        $ename = isset($_POST['extension_name']) ? trim($_POST['extension_name']) : '';
         $sex = trim($_POST['sex']);
         $birthdate = trim($_POST['birthdate']); // Birthdate is calculated
         $age = trim($_POST['age']); // This is calculated from the birthdate
@@ -65,6 +84,8 @@ try {
         } else {
             echo json_encode(['status' => 'error', 'message' => 'Query execution failed.']);
         }
+    } else {
+        echo json_encode(['status' => 'error', 'message' => 'Invalid request method or missing data.']);
     }
 } catch (PDOException $e) {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);

@@ -36,10 +36,11 @@
         <?php require_once '../components/form/form_register.php' ?>
     </div>
 
-b    <footer>
+    <footer>
         <?php require_once '../components/footer/footer.php' ?>
     </footer>
 </body>
 <!-- Java Script Path -->
 <script src="../../js/index.js"></script>
+
 </html>

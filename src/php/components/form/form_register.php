@@ -139,5 +139,5 @@
             </button>
         </div>
     </form>
-<!-- Java Script Path -->
-<script src="../../js/register.js"></script>
+    <!-- Java Script Path -->
+    <script src="../../js/register.js"></script>

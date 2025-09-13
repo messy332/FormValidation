@@ -1,5 +1,6 @@
 function FormValidation() {
     const form = document.forms["form-reg"];
+
     const id = form["id"];
     const first_name = form["first_name"];
     const middle_initial = form["middle_initial"];
@@ -21,10 +22,10 @@ function FormValidation() {
     const agree = form["agree"];
 
     var error = [];
-// Declaring and Iniziating RegularExpression
-    var CapitalLetters= /^[A-Z]+$/
+    // Declaring and Iniziating RegularExpression
+    var CapitalLetters = /^[A-Z]+$/
 
-// Empty Input Field
+    // Empty Input Field
     if (id.value.trim() == null || id.value.trim() == "") {
         error.push("ID Number is Required");
     }
@@ -78,54 +79,57 @@ function FormValidation() {
         error.push("You must agree to the Privacy Notice");
     }
 
-// Capital Letters
-    if (CapitalLetters.test(id.value)){
+    // Capital Letters
+    if (CapitalLetters.test(id.value)) {
         error.push("ID No. field must not contain Letters.")
     }
-    if (CapitalLetters.test(first_name.value)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(first_name.value)) {
+        error.push("FirstName field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(middle_initial)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(middle_initial)) {
+        error.push("Middle Initial field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(last_initial)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(last_name)) {
+        error.push("Last Name field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(extension_name.value)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(extension_name.value)) {
+        error.push("Extension Name field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(purok.value)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(sex.value)) {
+        error.push("Sex field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(barangay.value)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(purok.value)) {
+        error.push("Purok field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(city.value)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(barangay.value)) {
+        error.push("Barangay field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(province.value)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(city.value)) {
+        error.push("City field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(country.value)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(province.value)) {
+        error.push("Province field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(zipcode.value)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(country.value)) {
+        error.push("Country field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(email.value)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(zipcode.value)) {
+        error.push("Zipcode field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(username.value)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(email.value)) {
+        error.push("Email field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(password.value)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(username.value)) {
+        error.push("Username field must not contain all CapitalLetters.")
     }
-    if (CapitalLetters.test(re_password.value)){
-        error.push("ID No. field must not contain Letters.")
+    if (CapitalLetters.test(password.value)) {
+        error.push("Password field must not contain all CapitalLetters.")
+    }
+    if (CapitalLetters.test(re_password.value)) {
+        error.push("Re-Password field must not contain all CapitalLetters.")
     }
 
-// Condition and Decision
+    // Condition and Decision
     if (error.length > 0) {
         for (var i = 0; i < error.length; i++) {
             alert(error[i]);

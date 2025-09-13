@@ -1,4 +1,5 @@
 <?php
+header('Content-Type: application/json'); // JSON API connection
 try {
     // Check first if use the post before display on the browser
     if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['submit'])) {
@@ -66,7 +67,6 @@ try {
         }
     }
 } catch (PDOException $e) {
-    die("Connection Failed!" . $e->getMessage());
+    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 }
 $pdo_conn = null;
-?>

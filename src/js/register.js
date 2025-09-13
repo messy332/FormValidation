@@ -140,7 +140,7 @@ function FormValidation() {
 }
 
 // Get the registration form 
-const form = document.getElementById("reg-form");
+const form = document.getElementById("form-reg");
 form.addEventListener("submit", async function (event) {
     event.preventDefault(); // Prevent the form from refreshing the page
     const formData = new FormData(form); // Read all the data from the form

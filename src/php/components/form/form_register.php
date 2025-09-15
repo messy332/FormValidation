@@ -141,3 +141,4 @@
     </form>
     <!-- Java Script Path -->
     <script src="../../js/register.js"></script>
+    <script src="../../js/checker.js"></script>

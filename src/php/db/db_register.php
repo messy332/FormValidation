@@ -49,6 +49,40 @@ try {
         // Hashed Password
         $hpass = password_hash($password, PASSWORD_DEFAULT);
 
+        // Check ID
+        $check_id = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE id = :id");
+        $check_id->execute([':id' => $id]);
+        if ($check_id->fetchColumn() > 0) {
+            echo json_encode(['status' => 'error', 'message' => 'ID already exists.']);
+            exit;
+        }
+
+        // Check Email
+        $check_email = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email");
+        $check_email->execute([':email' => $email]);
+        if ($check_email->fetchColumn() > 0) {
+            echo json_encode(['status' => 'error', 'message' => 'Email already exists.']);
+            exit;
+        }
+
+        // Check Username
+        $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username");
+        $check_username->execute([':username' => $uname]);
+        if ($check_username->fetchColumn() > 0) {
+            echo json_encode(['status' => 'error', 'message' => 'Username already exists.']);
+            exit;
+        }
+
+        // Check Password 
+        $check_password = $pdo_conn->prepare("SELECT password FROM signup");
+        $check_password->execute();
+        while ($hashed_pass = $check_password->fetchColumn()) {
+            if (password_verify($password, $hashed_pass)) {
+                echo json_encode(['status' => 'error', 'message' => 'Password already exists.']);
+                exit;
+            }
+        }
+
         // Insert the data into database
         $sql = "INSERT INTO `signup`(`id`, `first_name`, `middle_initial`, `last_name`, `ex_name`, `sex`, 
         `birthdate`, `age`, `purok`, `barangay`, `city`, `province`, `country`, `zip_code`, `email_address`,

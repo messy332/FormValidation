@@ -137,22 +137,11 @@ try {
     $driverCode = isset($e->errorInfo[1]) ? (int)$e->errorInfo[1] : 0; // 1062 for duplicate entry
 
     if ($sqlState === '23000' && $driverCode === 1062) {
-        $message = strtolower($e->getMessage());
+        $message = ($e->getMessage());
         if (strpos($message, 'email_address') !== false) {
             echo json_encode(['status' => 'error', 'field' => 'email', 'message' => 'Email already exists.']);
             exit;
         }
-        if (strpos($message, "for key 'username'") !== false || strpos($message, 'username') !== false) {
-            echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username already exists.']);
-            exit;
-        }
-        if (strpos($message, "for key 'id'") !== false || strpos($message, 'id') !== false) {
-            echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'ID already exists.']);
-            exit;
-        }
-        // Fallback duplicate message
-        echo json_encode(['status' => 'error', 'message' => 'Duplicate entry.']);
-        exit;
     }
 
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);

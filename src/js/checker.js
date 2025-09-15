@@ -1,34 +1,47 @@
-form.addEventListener("submit", async function (event) {
-    event.preventDefault();
-
+document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("form-reg");
-    const formData = new FormData(form);
+    if (!form) return;
 
-    try {
-        const response = await fetch("../db/db_register.php", {
-            method: "POST",
-            body: formData
-        });
+    const idInput = document.getElementById("id");
+    const emailInput = document.getElementById("email");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
 
-        const result = await response.json();
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
 
-        if (result.status === "error") {
-            alert(result.message);
+        const formData = new FormData(form);
 
-            // Check Duplicate id, email, username and password
-            if (result.field === "id") id.focus();
-            if (result.field === "email") email.focus();
-            if (result.field === "username") username.focus();
-            if (result.field === "password") password.focus();
+        try {
+            const response = await fetch("../db/db_register.php", {
+                method: "POST",
+                body: formData
+            });
 
-            return;
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error("HTTP " + response.status + " " + response.statusText + " - " + text.slice(0, 120));
+            }
+
+            const result = await response.json();
+
+            if (result.status === "error") {
+                alert(result.message);
+
+                if (result.message === "id" && idInput) idInput.focus();
+                if (result.message === "email" && emailInput) emailInput.focus();
+                if (result.message === "username" && usernameInput) usernameInput.focus();
+                if (result.message === "password" && passwordInput) passwordInput.focus();
+
+                return;
+            }
+
+            if (result.status === "success") {
+                alert(result.message);
+                window.location.href = "../pages/login.php";
+            }
+        } catch (error) {
+            alert("Error: " + error.message);
         }
-
-        if (result.status === "success") {
-            alert(result.message);
-            window.location.href = "../pages/login.php";
-        }
-    } catch (error) {
-        alert("Error: " + error.message);
-    }
+    });
 });

@@ -1,4 +1,4 @@
-    <form action="../../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg" onsubmit="return FormValidation()">
+    <form action="../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg" onsubmit="return FormValidation()">
         <div class="condition flex flex-col items-center text-red-950 z-10">
             <h2 class="reg-text-shadow text-xl sm:text-2xl font-bold border-2 border-red-950 w-full py-2 shadow-2xl rounded-lg  text-center">
                 Registration Form
@@ -54,7 +54,7 @@
             </div>
             <div>
                 <label for="age" class="block -mt-1 text-sm font-medium text-red-950">Age*</label>
-                <input id="age" name="age" type="text"  class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="age" name="age" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
         </div>
         <div>

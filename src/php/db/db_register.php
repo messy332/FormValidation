@@ -53,7 +53,7 @@ try {
         $check_id = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE id = :id");
         $check_id->execute([':id' => $id]);
         if ($check_id->fetchColumn() > 0) {
-            echo json_encode(['status' => 'error', 'message' => 'ID already exists.']);
+            echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'ID already exists.']);
             exit;
         }
 
@@ -61,7 +61,7 @@ try {
         $check_email = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email");
         $check_email->execute([':email' => $email]);
         if ($check_email->fetchColumn() > 0) {
-            echo json_encode(['status' => 'error', 'message' => 'Email already exists.']);
+            echo json_encode(['status' => 'error', 'field' => 'email', 'message' => 'Email already exists.']);
             exit;
         }
 
@@ -69,7 +69,7 @@ try {
         $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username");
         $check_username->execute([':username' => $uname]);
         if ($check_username->fetchColumn() > 0) {
-            echo json_encode(['status' => 'error', 'message' => 'Username already exists.']);
+            echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username already exists.']);
             exit;
         }
 
@@ -78,7 +78,7 @@ try {
         $check_password->execute();
         while ($hashed_pass = $check_password->fetchColumn()) {
             if (password_verify($password, $hashed_pass)) {
-                echo json_encode(['status' => 'error', 'message' => 'Password already exists.']);
+                echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Password already exists.']);
                 exit;
             }
         }
@@ -125,6 +125,29 @@ try {
         echo json_encode(['status' => 'error', 'message' => 'Invalid request method or missing data.' . implode(',', $stmt->errorInfo())]);
     }
 } catch (PDOException $e) {
+    // Handle duplicate key errors gracefully (e.g., due to DB unique constraints)
+    $sqlState = $e->getCode(); // '23000' for integrity constraint violation
+    $driverCode = isset($e->errorInfo[1]) ? (int)$e->errorInfo[1] : 0; // 1062 for duplicate entry
+
+    if ($sqlState === '23000' && $driverCode === 1062) {
+        $message = strtolower($e->getMessage());
+        if (strpos($message, 'email_address') !== false) {
+            echo json_encode(['status' => 'error', 'field' => 'email', 'message' => 'Email already exists.']);
+            exit;
+        }
+        if (strpos($message, "for key 'username'") !== false || strpos($message, 'username') !== false) {
+            echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username already exists.']);
+            exit;
+        }
+        if (strpos($message, "for key 'id'") !== false || strpos($message, 'id') !== false) {
+            echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'ID already exists.']);
+            exit;
+        }
+        // Fallback duplicate message
+        echo json_encode(['status' => 'error', 'message' => 'Duplicate entry.']);
+        exit;
+    }
+
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 }
 $pdo_conn = null;

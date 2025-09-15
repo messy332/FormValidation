@@ -81,7 +81,7 @@ try {
         }
 
         // Check Password (prevent duplicate plaintext passwords across users)
-        $check_password = $pdo_conn->prepare("SELECT `password` FROM signup");
+        $check_password = $pdo_conn->prepare("SELECT `password` FROM signup WHERE password = :password");
         $check_password->execute();
         $existingPasswordHashes = $check_password->fetchAll(PDO::FETCH_COLUMN, 0);
         foreach ($existingPasswordHashes as $existingHash) {

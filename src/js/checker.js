@@ -26,18 +26,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const result = await response.json();
 
             if (result.status === "error") {
+                if (result.field === "id" && idInput) idInput.focus();
+                if (result.field === "email" && emailInput) emailInput.focus();
+                if (result.field === "username" && usernameInput) usernameInput.focus();
+                if (result.field === "password" && passwordInput) passwordInput.focus();
 
-                if (result.message === "id" && idInput) idInput.focus();
-                if (result.message === "email" && emailInput) emailInput.focus();
-                if (result.message === "username" && usernameInput) usernameInput.focus();
-                if (result.message === "password" && passwordInput) passwordInput.focus();
-
-                if(result.status.length()>0){
-                    for(var i = 0; i <result.status.length();i+=1 ){
-                        alert(result.message[i]);
-                    }
-                    return;
-                }
+                alert(result.message);
+                return;
             }
 
             if (result.status === "success") {

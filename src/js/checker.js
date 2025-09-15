@@ -2,10 +2,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("form-reg");
     if (!form) return;
 
-    const idInput = document.getElementById("id");
-    const emailInput = document.getElementById("email");
-    const usernameInput = document.getElementById("username");
-    const passwordInput = document.getElementById("password");
+    const id = document.getElementById("id");
+    const email = document.getElementById("email");
+    const username = document.getElementById("username");
+    const password= document.getElementById("password");
 
     form.addEventListener("submit", async function (event) {
         event.preventDefault();

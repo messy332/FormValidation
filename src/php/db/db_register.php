@@ -47,18 +47,15 @@ try {
 
         // Confirm password match
         if ($password !== $re_password) {
-            echo json_encode(['status' => 'error', 'field' => 're_password', 'message' => 'Passwords do not match.']);
+            echo json_encode(['status' => 'error', 'message' => 'Passwords do not match.']);
             exit;
         }
-
-        // Hashed Password
-        $hpass = password_hash($password, PASSWORD_DEFAULT);
 
         // Check ID
         $check_id = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE id = :id");
         $check_id->execute([':id' => $id]);
         if ($check_id->fetchColumn() > 0) {
-            echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'ID already exists.']);
+            echo json_encode(['status' => 'error', 'message' => 'ID already exists.']);
             exit;
         }
 
@@ -74,7 +71,7 @@ try {
         $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username LIMIT 1");
         $check_username->execute([':username' => $uname]);
         if ($check_username->fetchColumn() > 0) {
-            echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username already exists.']);
+            echo json_encode(['status' => 'error', 'message' => 'Username already exists.']);
             exit;
         }
 
@@ -85,10 +82,13 @@ try {
         $existingPasswordHashes = $check_password->fetchAll(PDO::FETCH_COLUMN, 0);
         foreach ($existingPasswordHashes as $existingHash) {
             if (is_string($existingHash) && $existingHash !== '' && password_verify($password, $existingHash)) {
-                echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Password already exists.']);
+                echo json_encode(['status' => 'error',  'message' => 'Password already exists.']);
                 exit;
             }
         }
+
+        // Hashed Password
+        $hpass = password_hash($password, PASSWORD_DEFAULT);
 
         // Insert the data into database
         $sql = "INSERT INTO `signup`(`id`, `first_name`, `middle_initial`, `last_name`, `ex_name`, `sex`, 
@@ -135,4 +135,3 @@ try {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 }
 $pdo_conn = null;
-?>

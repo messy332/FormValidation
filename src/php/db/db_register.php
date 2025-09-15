@@ -86,7 +86,7 @@ try {
         }
     } else {
         echo json_encode(['status' => 'error', 'message' => 'Invalid request method or missing data.']);
-    }
+    } 
 } catch (PDOException $e) {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 }

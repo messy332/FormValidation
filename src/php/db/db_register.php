@@ -66,12 +66,12 @@ try {
         $check_email = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email");
         $check_email->execute([':email' => $email]);
         if ($check_email->fetchColumn() > 0) {
-            echo json_encode(['status' => 'error', 'field' => 'email', 'message' => 'Email already exists.']);
+            echo json_encode(['status' => 'error', 'message' => 'Email already exists.']);
             exit;
         }
 
         // Check Username
-        $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username");
+        $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username LIMIT 1");
         $check_username->execute([':username' => $uname]);
         if ($check_username->fetchColumn() > 0) {
             echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username already exists.']);
@@ -132,18 +132,7 @@ try {
         echo json_encode(['status' => 'error', 'message' => 'Invalid request method or missing data.' . implode(',', $stmt->errorInfo())]);
     }
 } catch (PDOException $e) {
-    // Handle duplicate key errors gracefully (e.g., due to DB unique constraints)
-    $sqlState = $e->getCode(); // '23000' for integrity constraint violation
-    $driverCode = isset($e->errorInfo[1]) ? (int)$e->errorInfo[1] : 0; // 1062 for duplicate entry
-
-    if ($sqlState === '23000' && $driverCode === 1062) {
-        $message = ($e->getMessage());
-        if (strpos($message, 'email_address') !== false) {
-            echo json_encode(['status' => 'error', 'field' => 'email', 'message' => 'Email already exists.']);
-            exit;
-        }
-    }
-
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 }
 $pdo_conn = null;
+?>

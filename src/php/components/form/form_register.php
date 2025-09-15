@@ -1,4 +1,4 @@
-    <form action="con_reg.php" class="w-full">
+    <form action="../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg" onsubmit="return FormValidation()">
         <div class="condition flex flex-col items-center text-red-950 z-10">
             <h2 class="reg-text-shadow text-xl sm:text-2xl font-bold border-2 border-red-950 w-full py-2 shadow-2xl rounded-lg  text-center">
                 Registration Form
@@ -8,25 +8,25 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
             <div>
                 <label for="id" class="block -mt-1 text-sm font-medium text-red-950">ID No.*</label>
-                <input id="id" name="id" type="text" required class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full" placeholder="xxxx-xxxx">
+                <input id="id" name="id" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full" placeholder="xxxx-xxxx">
             </div>
             <div>
                 <label for="first_name" class="block -mt-1 text-sm font-medium text-red-950">First Name*</label>
-                <input id="first_name" name="first_name" type="text" required class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="first_name" name="first_name" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
             <div>
-                <label for="middle_initial" class="block -mt-1 text-sm font-medium text-red-950">Middle Initial</label>
-                <input id="middle_initial" name="middle_initial" type="text" required class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <label for="middle_initial" class="block -mt-1 text-sm font-medium text-red-950">Middle Initial (Optional)</label>
+                <input id="middle_initial" name="middle_initial" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
             <div>
                 <label for="last_name" class="block -mt-1 text-sm font-medium text-red-950">Last Name*</label>
-                <input id="last_name" name="id" type="text" required class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="last_name" name="last_name" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-3">
             <div>
-                <label for="extension_name" class="block -mt-1 text-sm font-medium text-red-950">Extension Name</label>
+                <label for="extension_name" class="block -mt-1 text-sm font-medium text-red-950">Extension Name (Optional)</label>
                 <select id="extension_name" name="extension_name" class="label border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
                     <option value="">Ext. Name</option>
                     <option value="Jr.">Jr.</option>
@@ -46,16 +46,15 @@
                     <option value="">Select Sex</option>
                     <option value="male">Male</option>
                     <option value="female">Female</option>
-
                 </select>
             </div>
             <div>
                 <label for="birthdate" class="block -mt-1 text-sm font-medium text-red-950">Birthdate*</label>
-                <input id="birthdate" name="birthdate" type="date" required class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="birthdate" name="birthdate" type="date" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
             <div>
                 <label for="age" class="block -mt-1 text-sm font-medium text-red-950">Age*</label>
-                <input id="age" name="age" type="text" readonly class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="age" name="age" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
         </div>
         <div>
@@ -65,30 +64,30 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
                 <label for="purok" class="block -mt-1 text-sm font-medium text-red-950">Purok*</label>
-                <input id="purok" name="purok" type="text" required class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="purok" name="purok" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
             <div>
                 <label for="barangay" class="block -mt-1 text-sm font-medium text-red-950">Barangay*</label>
-                <input id="barangay" name="barangay" type="text" required class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="barangay" name="barangay" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
             <div>
                 <label for="city" class="block -mt-1 text-sm font-medium text-red-950">City*</label>
-                <input id="city" name="city" type="text" required class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="city" name="city" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-3">
             <div>
                 <label for="province" class="block -mt-1 text-sm font-medium text-red-950">Province*</label>
-                <input id="province" name="province" type="text" required class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="province" name="province" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
             <div>
                 <label for="country" class="block -mt-1 text-sm font-medium text-red-950">Country*</label>
-                <input id="country" name="country" type="text" required class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="country" name="country" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
             <div>
                 <label for="zipcode" class="block -mt-1 text-sm font-medium text-red-950">Zip Code*</label>
-                <input id="zipcode" name="zipcode" type="text" required class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="zipcode" name="zipcode" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
         </div>
 
@@ -99,25 +98,25 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-1">
             <div>
                 <label for="email" class="block -mt-1 text-sm font-medium text-red-950">Email Address*</label>
-                <input id="email" name="email" type="text" required class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="email" name="email" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
             <div>
                 <label for="username" class="block -mt-1 text-sm font-medium text-red-950">Username*</label>
-                <input id="username" name="username" type="text" required class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="username" name="username" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
             <div>
                 <label for="password" class="block -mt-1 text-sm font-medium text-red-950">Password*</label>
-                <input id="password" name="password" type="text" required class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="password" name="password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
             <div>
                 <label for="re_password" class="block -mt-1 text-sm font-medium text-red-950">Re-enter Password*</label>
-                <input id="re_password" name="re-password" type="text" required class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="re_password" name="re_password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
         </div>
         <div class="text-center -mb-6">
             <div class="text-xs mt-7">
                 <div>
-                    <input type="checkbox" required id="agree" name="agree">
+                    <input type="checkbox" id="agree" name="agree">
                     <label for="agree">I agree and acccept the <span onclick="togglePopup()"
                             class="text-xs font-medium cursor-pointer text-red-900 hover:text-red-500">Privacy Notice</span></label>
                 </div>
@@ -134,9 +133,12 @@
         </div>
 
         <div class="flex justify-center">
-            <button type="submit" id="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-7 mb-1">
-            <img src="../../images/icons/arrow-right.png" class="icon-login w-6 h-6 md:ml-[-13px] absolute flex invert" alt="arrow icon">
-            <div class="md:ml-[13px]">Register</div>
+            <button type="submit" id="submit" name="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-7 mb-1">
+                <img src="../../images/icons/arrow-right.png" class="icon-login w-6 h-6 md:ml-[-13px] absolute flex invert" alt="arrow icon">
+                <div class="md:ml-[13px]">Register</div>
             </button>
         </div>
     </form>
+    <!-- Java Script Path -->
+    <script src="../../js/register.js"></script>
+    <script src="../../js/checker.js"></script>

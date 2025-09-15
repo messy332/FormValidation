@@ -4,6 +4,6 @@ session_start();
 session_unset();
 session_destroy();
 // Redirecting the page after logout
-header('location: Register.php');
+header('Location: ../pages/register.php');
 exit();
 ?>

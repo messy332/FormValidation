@@ -7,7 +7,7 @@ try {
         require_once __DIR__ . '/../db/db_connection.php';
 
         // Define the list of fields that must be provided by the user
-        $required_fields = ['id', 'first_name', 'last_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'email', 'username', 'password'];
+        $required_fields = ['id', 'first_name', 'last_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'email', 'username', 'password', 're_password'];
 
         // Create an empty array to collect fields that are missing or empty
         $missing_fields = [];
@@ -45,6 +45,13 @@ try {
         $email = trim($_POST['email']);
         $uname = trim($_POST['username']);
         $password = trim($_POST['password']);
+        $re_password = trim($_POST['re_password']);
+
+        // Confirm password match
+        if ($password !== $re_password) {
+            echo json_encode(['status' => 'error', 'field' => 're_password', 'message' => 'Passwords do not match.']);
+            exit;
+        }
 
         // Hashed Password
         $hpass = password_hash($password, PASSWORD_DEFAULT);
@@ -73,11 +80,12 @@ try {
             exit;
         }
 
-        // Check Password 
-        $check_password = $pdo_conn->prepare("SELECT password FROM signup");
+        // Check Password (prevent duplicate plaintext passwords across users)
+        $check_password = $pdo_conn->prepare("SELECT `password` FROM signup");
         $check_password->execute();
-        while ($hashed_pass = $check_password->fetchColumn()) {
-            if (password_verify($password, $hashed_pass)) {
+        $existingPasswordHashes = $check_password->fetchAll(PDO::FETCH_COLUMN, 0);
+        foreach ($existingPasswordHashes as $existingHash) {
+            if (is_string($existingHash) && $existingHash !== '' && password_verify($password, $existingHash)) {
                 echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Password already exists.']);
                 exit;
             }

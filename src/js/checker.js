@@ -28,10 +28,12 @@ document.addEventListener("DOMContentLoaded", () => {
             if (result.status === "error") {
                 alert(result.message);
 
-                if (result.message === "id" && idInput) idInput.focus();
-                if (result.message === "email" && emailInput) emailInput.focus();
-                if (result.message === "username" && usernameInput) usernameInput.focus();
-                if (result.message === "password" && passwordInput) passwordInput.focus();
+                const rePasswordInput = document.getElementById("re_password");
+                if (result.field === "id" && idInput) idInput.focus();
+                if (result.field === "email" && emailInput) emailInput.focus();
+                if (result.field === "username" && usernameInput) usernameInput.focus();
+                if (result.field === "password" && passwordInput) passwordInput.focus();
+                if (result.field === "re_password" && rePasswordInput) rePasswordInput.focus();
 
                 return;
             }

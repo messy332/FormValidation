@@ -6,10 +6,8 @@ try {
         // To have a connection in the database
         require_once __DIR__ . '/../db/db_connection.php';
 
-        // Define the list of fields that must be provided by the user
+        // Validate required fields
         $required_fields = ['id', 'first_name', 'last_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'email', 'username', 'password'];
-
-        // Create an empty array to collect fields that are missing or empty
         $missing_fields = [];
 
         // Loop through each required field
@@ -45,9 +43,52 @@ try {
         $email = trim($_POST['email']);
         $uname = trim($_POST['username']);
         $password = trim($_POST['password']);
+        $re_password = trim($_POST['re_password']);
+
+        // Confirm password match
+        if ($password !== $re_password) {
+            echo json_encode(['status' => 'error', 'field' => 're_password', 'message' => 'Passwords do not match.']);
+            exit;
+        }
 
         // Hashed Password
         $hpass = password_hash($password, PASSWORD_DEFAULT);
+
+        // Check ID
+        $check_id = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE id = :id");
+        $check_id->execute([':id' => $id]);
+        if ($check_id->fetchColumn() > 0) {
+            echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'ID already exists.']);
+            exit;
+        }
+
+        // Check Email
+        $check_email = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email");
+        $check_email->execute([':email' => $email]);
+        if ($check_email->fetchColumn() > 0) {
+            echo json_encode(['status' => 'error', 'field' => 'email', 'message' => 'Email already exists.']);
+            exit;
+        }
+
+        // Check Username
+        $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username");
+        $check_username->execute([':username' => $uname]);
+        if ($check_username->fetchColumn() > 0) {
+            echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username already exists.']);
+            exit;
+        }
+
+        // Check Password (prevent duplicate plaintext passwords across users)
+        // Note: we must fetch all hashes and use password_verify because hashes are salted
+        $check_password = $pdo_conn->prepare("SELECT `password` FROM signup");
+        $check_password->execute();
+        $existingPasswordHashes = $check_password->fetchAll(PDO::FETCH_COLUMN, 0);
+        foreach ($existingPasswordHashes as $existingHash) {
+            if (is_string($existingHash) && $existingHash !== '' && password_verify($password, $existingHash)) {
+                echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Password already exists.']);
+                exit;
+            }
+        }
 
         // Insert the data into database
         $sql = "INSERT INTO `signup`(`id`, `first_name`, `middle_initial`, `last_name`, `ex_name`, `sex`, 
@@ -91,7 +132,29 @@ try {
         echo json_encode(['status' => 'error', 'message' => 'Invalid request method or missing data.' . implode(',', $stmt->errorInfo())]);
     }
 } catch (PDOException $e) {
+    // Handle duplicate key errors gracefully (e.g., due to DB unique constraints)
+    $sqlState = $e->getCode(); // '23000' for integrity constraint violation
+    $driverCode = isset($e->errorInfo[1]) ? (int)$e->errorInfo[1] : 0; // 1062 for duplicate entry
+
+    if ($sqlState === '23000' && $driverCode === 1062) {
+        $message = strtolower($e->getMessage());
+        if (strpos($message, 'email_address') !== false) {
+            echo json_encode(['status' => 'error', 'field' => 'email', 'message' => 'Email already exists.']);
+            exit;
+        }
+        if (strpos($message, "for key 'username'") !== false || strpos($message, 'username') !== false) {
+            echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username already exists.']);
+            exit;
+        }
+        if (strpos($message, "for key 'id'") !== false || strpos($message, 'id') !== false) {
+            echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'ID already exists.']);
+            exit;
+        }
+        // Fallback duplicate message
+        echo json_encode(['status' => 'error', 'message' => 'Duplicate entry.']);
+        exit;
+    }
+
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 }
 $pdo_conn = null;
-?>

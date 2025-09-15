@@ -139,25 +139,3 @@ function FormValidation() {
     return true;
 }
 
-// Get the registration form 
-const form = document.getElementById("form-reg");
-form.addEventListener("submit", async function (event) {
-    event.preventDefault(); // Prevent the form from refreshing the page
-    const formData = new FormData(form); // Read all the data from the form
-    try {
-        const url = "../db/db_register.php";
-        const response = await fetch(url, {
-            method: "POST",
-            body: formData
-        });
-        const result = await response.json();
-        if (response.ok && result.status === "success") {
-            alert(result.message);
-            window.location.href = "../pages/login.php"; //Redirect to the login page
-        } else {
-            alert("Registration failed: " + (result.message || "Unknown error"));
-        }
-    } catch (error) {
-        alert("Error: " + error.message);
-    }
-});

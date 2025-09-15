@@ -7,7 +7,7 @@ try {
         require_once __DIR__ . '/../db/db_connection.php';
 
         // Validate required fields
-        $required_fields = ['id', 'first_name', 'last_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'email', 'username', 'password'];
+        $required_fields = ['id', 'first_name', 'last_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'email', 'username', 'password', 're_password'];
         $missing_fields = [];
 
         // Loop through each required field
@@ -74,16 +74,45 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Username already exists.']);
             exit;
         }
-
-        // Check Password (prevent duplicate plaintext passwords across users)
-        // Note: we must fetch all hashes and use password_verify because hashes are salted
-        $check_password = $pdo_conn->prepare("SELECT `password` FROM signup");
-        $check_password->execute();
-        $existingPasswordHashes = $check_password->fetchAll(PDO::FETCH_COLUMN, 0);
-        foreach ($existingPasswordHashes as $existingHash) {
-            if (is_string($existingHash) && $existingHash !== '' && password_verify($password, $existingHash)) {
-                echo json_encode(['status' => 'error',  'message' => 'Password already exists.']);
-                exit;
+        // Check Password
+        //Get all stored passwords from the database
+        $hashes = $pdo_conn->query("SELECT `password` FROM signup")->fetchAll(PDO::FETCH_COLUMN);
+        //Loop through each password hash to check if the new password already exists
+        foreach ($hashes as $hash) {
+            // Skip if the database value is not a string or empty
+            if (!is_string($hash) || trim($hash) === '') {
+                continue;
+            }
+            $hash = trim($hash); // remove extra spaces
+            // Check if the password in the database looks like a hashed password
+            // Hashed passwords usually start with $2y$, $argon2i$, or $argon2id$
+            if (preg_match('/^\$(2y|argon2i|argon2id)\$/', $hash)) {
+                // Extra check: if the hash is too short, it might be broken
+                if (strlen($hash) < 40) {
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'Password already exists.'
+                    ]);
+                    exit;
+                }
+                // Compare the user's new password with the hashed password
+                if (password_verify($password, $hash)) {
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'Password already exists.'
+                    ]);
+                    exit;
+                }
+            } else {
+                // If the password in the database is stored in plain text (legacy)
+                if ($hash === $password) {
+                    echo json_encode([
+                        'status' => 'error',
+                        'field' => 'password',
+                        'message' => 'Password already exists.'
+                    ]);
+                    exit;
+                }
             }
         }
 

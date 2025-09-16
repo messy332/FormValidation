@@ -32,7 +32,7 @@
     <?php require_once __DIR__ . '/../components/navbar/nav_register.php' ?>
 
     <!-- Form Path -->
-    <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-6 w-full max-w-5xl max-h-15 mt-3 mx-auto">
+    <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-4 w-full max-w-5xl max-h-15 mt-1 mx-auto">
         <?php require_once __DIR__ . '/../components/form/form_register.php' ?>
     </div>
 

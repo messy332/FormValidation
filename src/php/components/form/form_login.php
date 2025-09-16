@@ -34,12 +34,3 @@
             <p>New to Prem Fitness Gym? <span class="text-red-950 font-bold hover:text-red-500"><a href="../pages/register.php">Sign Up</a></span></p>
         </div>
 </form>
-
-<div>
-    <?php require_once '../components/policy/policy.php'; ?>
-</div>
-<!-- Trigger -->
-<p onclick="togglePopup()"
-    class="text-xs grid justify-items-center font-medium cursor-pointer text-red-900 hover:text-red-500">
-    Privacy Notice
-</p>

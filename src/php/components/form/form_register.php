@@ -1,4 +1,4 @@
-    <form action="../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg" onsubmit="return FormValidation()">
+<form action="../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg" onsubmit="return FormValidation()">
         <div class="condition flex flex-col items-center text-red-950 z-10">
             <h2 class="reg-text-shadow text-xl sm:text-2xl font-bold border-2 border-red-950 w-full py-2 shadow-2xl rounded-lg  text-center">
                 Registration Form
@@ -58,6 +58,44 @@
             </div>
         </div>
         <div>
+            <p class="w-full font-bold mt-2 text-base sm:text-lg text-left text-red-950 ">Credentials</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-1">
+            <div>
+                <label for="email" class="block -mt-1 text-sm font-medium text-red-950">Email Address<span class="text-red-700 font-2xl">*</span></label>
+                <input id="email" name="email" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            </div>
+            <div>
+                <label for="username" class="block -mt-1 text-sm font-medium text-red-950">Username<span class="text-red-700 font-2xl">*</span></label>
+                <input id="username" name="username" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            </div>
+            <div>
+                <label for="password" class="block -mt-1 text-sm font-medium text-red-950">Password<span class="text-red-700 font-2xl">*</span></label>
+                <input id="password" name="password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            </div>
+            <div>
+                <label for="re_password" class="block -mt-1 text-sm font-medium text-red-950">Re-enter Password<span class="text-red-700 font-2xl">*</span></label>
+                <input id="re_password" name="re_password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-3">
+            <div>
+                <label for="auth1" class="block -mt-1 text-sm font-medium text-red-950">Street you grew up on?<span class="text-red-700 font-2xl">*</span></label>
+                <input id="auth1" name="auth1" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            </div>
+            <div>
+                <label for="auth2" class="block -mt-1 text-sm font-medium text-red-950">First school’s name?<span class="text-red-700 font-2xl">*</span></label>
+                <input id="auth2" name="auth2" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            </div>
+            <div>
+                <label for="auth3" class="block -mt-1 text-sm font-medium text-red-950">Favorite childhood book?<span class="text-red-700 font-2xl">*</span></label>
+                <input id="auth3" name="auth3" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            </div>
+        </div>
+
+        <div>
             <p class="w-full font-bold mt-2 mb-1 text-base sm:text-lg text-left text-red-950">Address</p>
         </div>
 
@@ -91,45 +129,11 @@
             </div>
         </div>
 
-        <div>
-            <p class="w-full font-bold mt-2 text-base sm:text-lg text-left text-red-950 ">Credentials</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-1">
-            <div>
-                <label for="email" class="block -mt-1 text-sm font-medium text-red-950">Email Address<span class="text-red-700 font-2xl">*</span></label>
-                <input id="email" name="email" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
-            </div>
-            <div>
-                <label for="username" class="block -mt-1 text-sm font-medium text-red-950">Username<span class="text-red-700 font-2xl">*</span></label>
-                <input id="username" name="username" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
-            </div>
-            <div>
-                <label for="password" class="block -mt-1 text-sm font-medium text-red-950">Password<span class="text-red-700 font-2xl">*</span></label>
-                <input id="password" name="password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
-            </div>
-            <div>
-                <label for="re_password" class="block -mt-1 text-sm font-medium text-red-950">Re-enter Password<span class="text-red-700 font-2xl">*</span></label>
-                <input id="re_password" name="re_password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
-            </div>
-        </div>
         <div class="text-center -mb-6">
-            <div class="text-xs mt-7">
-                <div>
-                    <input type="checkbox" id="agree" name="agree">
-                    <label for="agree">I agree and acccept the <span onclick="togglePopup()"
-                            class="text-xs font-medium cursor-pointer text-red-900 hover:text-red-500">Privacy Notice</span></label>
-                </div>
-            </div>
-
-            <p class="text-xs font-medium">
+            <p class="text-xs font-medium mt-2">
                 Already have an account?
                 <a href="../pages/login.php" class="text-red-950 font-bold hover:font-bold hover:text-red-500">Sign In</a>
             </p>
-        </div>
-
-        <div>
-            <?php require_once '../components/policy/policy.php'; ?>
         </div>
 
         <div class="flex justify-center">

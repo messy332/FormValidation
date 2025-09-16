@@ -88,13 +88,13 @@ try {
             // Hashed passwords usually start with $2y$, $argon2i$, or $argon2id$
             if (preg_match('/^\$(2y|argon2i|argon2id)\$/', $hash)) {
                 // Extra check: if the hash is too short, it might be broken
-                if (strlen($hash) < 40) {
-                    echo json_encode([
-                        'status' => 'error',
-                        'message' => 'Password already exists.'
-                    ]);
-                    exit;
-                }
+                // if (strlen($hash) < 40) {
+                //     echo json_encode([
+                //         'status' => 'error',
+                //         'message' => 'Password already exists.'
+                //     ]);
+                //     exit;
+                // }
                 // Compare the user's new password with the hashed password
                 if (password_verify($password, $hash)) {
                     echo json_encode([

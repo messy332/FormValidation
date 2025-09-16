@@ -49,15 +49,18 @@ try {
         $NameFormat = '/^[A-Z][a-z]*$/'; // Starts with capital, followed by lowercase letters
         $IdFormat = '/^\d{4}-\d{4}$/';
         if (!preg_match($IdFormat, $id)) {
-            echo json_encode(['status' => 'error', 'message' => 'ID "' . $id. '" must be in format XXXX-XXXX.']);
+            echo json_encode(['status' => 'error', 'message' => 'ID "' . $id . '" must be in format XXXX-XXXX.']);
             exit;
-        }else if (!preg_match($NameFormat, $fname)) {
-            echo json_encode(['status' => 'error', 'message' => 'Name "' . $fname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
+        } else if (!preg_match($NameFormat, $fname)) {
+            echo json_encode(['status' => 'error', 'message' => 'FirstName "' . $fname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
             exit;
-        }else if (!preg_match($NameFormat , $mname)) {
-            echo json_encode(['status' => 'error', 'message' => 'Name "' . $mname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);            
+        } else if (!preg_match($NameFormat, $mname)) {
+            echo json_encode(['status' => 'error', 'message' => 'MiddleName "' . $mname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
             exit;
-        }else{
+        } else if (!preg_match($NameFormat, $lname)) {
+            echo json_encode(['status' => 'error', 'message' => 'LastName "' . $lname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
+            exit;
+        } else {
         }
 
         // Confirm password match

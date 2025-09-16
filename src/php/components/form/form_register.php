@@ -143,4 +143,3 @@
             </button>
         </div>
     </form>
-    <!-- Java Script Path -->

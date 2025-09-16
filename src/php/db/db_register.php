@@ -45,6 +45,21 @@ try {
         $password = trim($_POST['password']);
         $re_password = trim($_POST['re_password']);
 
+        // Checker
+        $NameFormat = '/^[A-Z][a-z]*$/'; // Starts with capital, followed by lowercase letters
+        $IdFormat = '/^\d{4}-\d{4}$/';
+        if (!preg_match($IdFormat, $id)) {
+            echo json_encode(['status' => 'error', 'message' => 'ID "' . $id. '" must be in format XXXX-XXXX.']);
+            exit;
+        }else if (!preg_match($NameFormat, $fname)) {
+            echo json_encode(['status' => 'error', 'message' => 'Name "' . $fname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
+            exit;
+        }else if (!preg_match($NameFormat , $mname)) {
+            echo json_encode(['status' => 'error', 'message' => 'Name "' . $mname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);            
+            exit;
+        }else{
+        }
+
         // Confirm password match
         if ($password !== $re_password) {
             echo json_encode(['status' => 'error', 'message' => 'Passwords do not match.']);
@@ -74,6 +89,7 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Username already exists.']);
             exit;
         }
+
         // Check Password
         //Get all stored passwords from the database
         $hashes = $pdo_conn->query("SELECT `password` FROM signup")->fetchAll(PDO::FETCH_COLUMN);
@@ -99,16 +115,6 @@ try {
                 if (password_verify($password, $hash)) {
                     echo json_encode([
                         'status' => 'error',
-                        'message' => 'Password already exists.'
-                    ]);
-                    exit;
-                }
-            } else {
-                // If the password in the database is stored in plain text (legacy)
-                if ($hash === $password) {
-                    echo json_encode([
-                        'status' => 'error',
-                        'field' => 'password',
                         'message' => 'Password already exists.'
                     ]);
                     exit;

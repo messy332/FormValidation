@@ -81,7 +81,7 @@ function FormValidation() {
 
     // Capital Letters
     if (CapitalLetters.test(id.value)) {
-        error.push("Input ID No."+id.value+"Error: field must not contain Letters.")
+        error.push("Input ID No."+id.value+"Error: field must not contain all CapitalLetters.")
     }
     if (CapitalLetters.test(first_name.value)) {
         error.push("FirstName field must not contain all CapitalLetters.")

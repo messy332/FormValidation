@@ -1,4 +1,4 @@
-<form action="../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg" onsubmit="return FormValidation()">
+<form action="../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg">
         <div class="condition flex flex-col items-center text-red-950 z-10">
             <h2 class="reg-text-shadow text-xl sm:text-2xl font-bold border-2 border-red-950 w-full py-2 shadow-2xl rounded-lg  text-center">
                 Registration Form
@@ -144,5 +144,3 @@
         </div>
     </form>
     <!-- Java Script Path -->
-    <script src="../../js/register.js"></script>
-    <script src="../../js/checker.js"></script>

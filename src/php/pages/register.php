@@ -41,7 +41,7 @@
         <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
     </footer>
     <!-- Java Script Path -->
-    <script src='../../js/register.js'></script>
+    <script src='../../js/checker.js'></script>
 </body>
 
 </html>

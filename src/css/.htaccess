@@ -1,0 +1,6 @@
+<FilesMatch "\.css$">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/Prem( |%20)Fitness( |%20)Gym/.*#">
+        Require all granted
+    </If>
+    Require all denied
+</FilesMatch>

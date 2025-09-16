@@ -7,3 +7,5 @@ cause it is where the browser only understand.
 in the __DIR__./components/db/db_connection.php -> It handle the error
 the setAttributes but if you notice those in the try(){catch it will get
 only the message but not the error}
+
+%20 is the URL-encoded version of a space character.

@@ -81,6 +81,41 @@
     </div>
 
     <div>
+        <p class="w-full font-bold mt-2 mb-1 text-base sm:text-lg text-left text-slate-900">Address</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+            <label for="purok" class="block -mt-1 text-sm font-medium text-slate-700">Purok<span class="text-red-700 font-2xl">*</span></label>
+            <input id="purok" name="purok" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+        </div>
+        <div>
+            <label for="barangay" class="block -mt-1 text-sm font-medium text-slate-700">Barangay<span class="text-red-700 font-2xl">*</span></label>
+            <input id="barangay" name="barangay" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+        </div>
+        <div>
+            <label for="city" class="block -mt-1 text-sm font-medium text-slate-700">City<span class="text-red-700 font-2xl">*</span></label>
+            <input id="city" name="city" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+        </div>
+        <div>
+            <label for="province" class="block -mt-1 text-sm font-medium text-slate-700">Province<span class="text-red-700 font-2xl">*</span></label>
+            <input id="province" name="province" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 mt-3">
+        
+        <div>
+            <label for="country" class="block -mt-1 text-sm font-medium text-slate-700">Country<span class="text-red-700 font-2xl">*</span></label>
+            <input id="country" name="country" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+        </div>
+        <div>
+            <label for="zipcode" class="block -mt-1 text-sm font-medium text-slate-700">Zip Code<span class="text-red-700 font-2xl">*</span></label>
+            <input id="zipcode" name="zipcode" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+        </div>
+    </div>
+
+    <div>
         <p class="w-full font-bold mt-2 text-base sm:text-lg text-left text-slate-900">Security Questions</p>
     </div>
 
@@ -94,49 +129,15 @@
             <input id="auth2" name="auth2" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
         </div>
         <div>
-            <label for="auth3" class="block -mt-1 text-sm font-medium text-slate-700">Q3.Favorite childhood book?<span class="text-red-700 font-2xl">*</span></label>
+            <label for="auth3" class="block -mt-1 text-sm font-medium text-slate-700">Q3. Favorite childhood book?<span class="text-red-700 font-2xl">*</span></label>
             <input id="auth3" name="auth3" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
-        </div>
-    </div>
-
-    <div>
-        <p class="w-full font-bold mt-2 mb-1 text-base sm:text-lg text-left text-slate-900">Address</p>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div>
-            <label for="purok" class="block -mt-1 text-sm font-medium text-slate-700">Purok<span class="text-red-700 font-2xl">*</span></label>
-            <input id="purok" name="purok" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
-        </div>
-        <div>
-            <label for="barangay" class="block -mt-1 text-sm font-medium text-slate-700">Barangay<span class="text-red-700 font-2xl">*</span></label>
-            <input id="barangay" name="barangay" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
-        </div>
-        <div>
-            <label for="city" class="block -mt-1 text-sm font-medium text-slate-700">City<span class="text-red-700 font-2xl">*</span></label>
-            <input id="city" name="city" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-3">
-        <div>
-            <label for="province" class="block -mt-1 text-sm font-medium text-slate-700">Province<span class="text-red-700 font-2xl">*</span></label>
-            <input id="province" name="province" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
-        </div>
-        <div>
-            <label for="country" class="block -mt-1 text-sm font-medium text-slate-700">Country<span class="text-red-700 font-2xl">*</span></label>
-            <input id="country" name="country" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
-        </div>
-        <div>
-            <label for="zipcode" class="block -mt-1 text-sm font-medium text-slate-700">Zip Code<span class="text-red-700 font-2xl">*</span></label>
-            <input id="zipcode" name="zipcode" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
         </div>
     </div>
 
     <div class="text-center -mb-6">
         <p class="text-xs font-medium mt-2">
             Already have an account?
-            <a href="../pages/login.php" class="text-slate-700 font-bold hover:font-bold hover:text-red-500">Sign In</a>
+            <a href="../pages/login.php" class="text-slate-900 font-bold hover:font-bold hover:text-red-500">Sign In</a>
         </p>
     </div>
 

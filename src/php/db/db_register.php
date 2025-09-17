@@ -50,22 +50,42 @@ try {
         $IdFormat = '/^\d{4}-\d{4}$/';
         $emailFormat = '/^(?!.*(.)\1{2})[a-zA-Z0-9._%+\-]+@gmail\.com$/';
 
-        if (!preg_match($IdFormat, $id)) {
+        if (!preg_match($IdFormat, $id) && strlen($id) !== 9) {
             echo json_encode(['status' => 'error', 'message' => 'ID "' . $id . '" must be in format XXXX-XXXX.']);
             exit;
         } else if (!preg_match($NameFormat, $fname)) {
             echo json_encode(['status' => 'error', 'message' => 'FirstName "' . $fname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
             exit;
-        } else if (!preg_match($NameFormat, $mname)) {
+        }else if (strlen($fname) < 3 || strlen($fname) > 12) {
+            echo json_encode(['status' => 'error', 'message' => 'FirstName "' . $fname . '" must be between 3 and 12 characters.']);
+            exit;
+        }  else if (!preg_match($NameFormat, $mname)) {
             echo json_encode(['status' => 'error', 'message' => 'MiddleName "' . $mname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
             exit;
-        } else if (!preg_match($NameFormat, $lname)) {
+        } else if (strlen($mname) < 3 || strlen($mname) > 12) {
+            echo json_encode(['status' => 'error', 'message' => 'MiddleName "' . $fname . '" must be between 3 and 12 characters.']);
+            exit;
+        }  else if (!preg_match($NameFormat, $lname)) {
             echo json_encode(['status' => 'error', 'message' => 'LastName "' . $lname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
             exit;
-        } elseif (!preg_match($emailFormat, $email)) {
+        } else if (strlen($lname) < 3 || strlen($lname) > 12) {
+            echo json_encode(['status' => 'error', 'message' => 'LastName"' . $fname . '" must be between 3 and 12 characters.']);
+            exit;
+        }  elseif (!preg_match($emailFormat, $email)) {
             echo json_encode(['status' => 'error', 'message' => 'Email "' . $email . '" must be a valid Gmail address.']);
             exit;
         } else {
+        }
+
+        // Calculate age from Birthday
+        $bdate = new DateTime($birthdate);
+        $today = new DateTime();
+        $age1 = $today->diff($bdate)->y;
+
+        // ADD THIS to prevent storing under 18
+        if ($age1 < 18) {
+            echo json_encode(['status' => 'error', 'message' => 'Age "' . $age . '" must be 18 or older.']);
+            exit; // This stops the database insertion
         }
 
         // Confirm password match

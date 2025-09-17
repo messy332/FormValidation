@@ -24,13 +24,13 @@
 </head>
 
 <body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10">
-    <div class="absolute inset-0 bg-white/20 -z-10"></div>
+    <div class="absolute inset-0 bg-white/30 -z-10"></div>
 
     <!-- Navbar -->
     <?php require_once __DIR__ . '/../components/navbar/nav_register.php' ?>
 
     <!-- Form Path -->
-    <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-2 w-full max-w-5xl max-h-15 -mt-1 mx-auto">
+    <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-2 w-full max-w-5xl max-h-15 mt-2 mx-auto">
         <?php require_once __DIR__ . '/../components/form/form_register.php' ?>
     </div>
 

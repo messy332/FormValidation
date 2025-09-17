@@ -1,16 +1,14 @@
 <?php
 header('Content-Type: application/json'); // JSON API connection
 try {
-    // Check first if use the post before display on the browser
-    if ($_SERVER["REQUEST_METHOD"] == "POST") {
-        // To have a connection in the database
-        require_once __DIR__ . '/../db/db_connection.php';
+    if ($_SERVER["REQUEST_METHOD"] == "POST") { // Check POST
+        require_once __DIR__ . '/../db/db_connection.php'; // Connection
 
-        // Validate required fields
+        // Required Fields
         $required_fields = ['id', 'first_name', 'last_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'email', 'username', 'password', 're_password'];
         $missing_fields = [];
 
-        // Loop through each required field
+        // Loop each required field
         foreach ($required_fields as $field) {
             // Check if the field is not set in the POST data OR the field value is empty after trimming spaces
             if (!isset($_POST[$field]) || trim($_POST[$field]) == '') {
@@ -19,11 +17,11 @@ try {
             }
         }
 
-        // If there are any missing fields
+        // Missing fields
         if (!empty($missing_fields)) {
             // Return a JSON response with an error status and list of missing fields
             echo json_encode(['status' => 'error', 'message' => 'Missing required fields: ' . implode(', ', $missing_fields)]);
-            exit; // Stop script execution
+            exit;
         }
 
         $id = trim($_POST['id']);
@@ -80,7 +78,7 @@ try {
         } else {
             // All validations passed - add your success code here
         }
-        
+
         // Calculate age from Birthday
         $bdate = new DateTime($birthdate);
         $today = new DateTime();
@@ -157,7 +155,7 @@ try {
         // Hashed Password
         $hpass = password_hash($password, PASSWORD_DEFAULT);
 
-        // Insert the data into database
+        // Insert db
         $sql = "INSERT INTO `signup`(`id`, `first_name`, `middle_initial`, `last_name`, `ex_name`, `sex`, 
         `birthdate`, `age`, `purok`, `barangay`, `city`, `province`, `country`, `zip_code`, `email_address`,
         `username`, `password`) VALUES (:id,:first_name,:middle_initial,:last_name,:ex_name,:sex,
@@ -166,7 +164,7 @@ try {
         $stmt = $pdo_conn->prepare($sql);
 
         $values = [
-            // placeholder and the variable
+            // placeholder, variable
             ':id' => $id,
             ':first_name' => $fname,
             ':middle_initial' => $mname,

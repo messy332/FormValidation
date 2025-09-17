@@ -50,66 +50,37 @@ try {
         $IdFormat = '/^\d{4}-\d{4}$/';
         $emailFormat = '/^(?!.*(.)\1{2})[a-zA-Z0-9._%+\-]+@gmail\.com$/';
 
-        $validations = [
-            [
-                'condition' => !preg_match($IdFormat, $id) && strlen($id) !== 9,
-                'message' => "ID \"$id\" must be in format XXXX-XXXX."
-            ],
-
-            [
-                'condition' => !preg_match($NameFormat, $fname),
-                'message' => "FirstName \"$fname\" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space."
-            ],
-
-            [
-                'condition' => strlen($fname) < 3 || strlen($fname) > 12,
-                'message' => "FirstName \"$fname\" must be between 3 and 12 characters."
-            ],
-
-            [
-                'condition' => !preg_match($NameFormat, $mname),
-                'message' => "MiddleName \"$mname\" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space."
-            ],
-
-            [
-                'condition' => strlen($mname) < 3 || strlen($mname) > 12,
-                'message' => "MiddleName \"$mname\" must be between 3 and 12 characters."
-            ], 
-
-            [
-                'condition' => !preg_match($NameFormat, $lname),
-                'message' => "LastName \"$lname\" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space."
-            ],
-
-            [
-                'condition' => strlen($lname) < 3 || strlen($lname) > 12,
-                'message' => "LastName \"$lname\" must be between 3 and 12 characters."
-            ],
-
-            [
-                'condition' => !preg_match($emailFormat, $email),
-                'message' => "Email \"$email\" must be a valid Gmail address."
-            ],
-
-            [
-                'condition' => !preg_match($NameFormat, $username),
-                'message' => "FirstName \"$username\" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space."
-            ],
-
-            [
-                'condition' => strlen($username) < 3 || strlen($username) > 12,
-                'message' => "Username \"$username\" must be between 3 and 12 characters."
-            ]
-        ];
-
-        // Check validations
-        foreach ($validations as $validation) {
-            if ($validation['condition']) {
-                echo json_encode(['status' => 'error', 'message' => $validation['message']]);
-                exit;
-            }
+        if (!preg_match($IdFormat, $id) && strlen($id) !== 9) {
+            echo json_encode(['status' => 'error', 'message' => 'ID "' . $id . '" must be in format XXXX-XXXX.']);
+            exit;
+        } elseif (!preg_match($NameFormat, $fname)) {
+            echo json_encode(['status' => 'error', 'message' => 'FirstName "' . $fname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
+            exit;
+        } elseif (strlen($fname) < 3 || strlen($fname) > 12) {
+            echo json_encode(['status' => 'error', 'message' => 'FirstName "' . $fname . '" must be between 3 and 12 characters.']);
+            exit;
+        } elseif (!preg_match($NameFormat, $mname)) {
+            echo json_encode(['status' => 'error', 'message' => 'MiddleName "' . $mname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
+            exit;
+        } elseif (strlen($mname) < 3 || strlen($mname) > 12) {
+            echo json_encode(['status' => 'error', 'message' => 'MiddleName "' . $mname . '" must be between 3 and 12 characters.']);
+            exit;
+        } elseif (!preg_match($NameFormat, $lname)) {
+            echo json_encode(['status' => 'error', 'message' => 'LastName "' . $lname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
+            exit;
+        } elseif (strlen($lname) < 3 || strlen($lname) > 12) {
+            echo json_encode(['status' => 'error', 'message' => 'LastName "' . $lname . '" must be between 3 and 12 characters.']);
+            exit;
+        } elseif (!preg_match($emailFormat, $email)) {
+            echo json_encode(['status' => 'error', 'message' => 'Email "' . $email . '" must be a valid Gmail address.']);
+            exit;
+        } elseif (strlen($username) < 3 || strlen($username) > 12) {
+            echo json_encode(['status' => 'error', 'message' => 'Username "' . $username . '" must be between 3 and 12 characters.']);
+            exit;
+        } else {
+            // All validations passed - add your success code here
         }
-
+        
         // Calculate age from Birthday
         $bdate = new DateTime($birthdate);
         $today = new DateTime();

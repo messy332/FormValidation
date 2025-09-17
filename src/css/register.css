@@ -34,15 +34,8 @@ footer a:hover {
   text-shadow: red -1px 0px 1px;
   text-shadow: red 0px -1px 1px;
 }
-.reg-text-shadow,
-nav .logo-name {
-  text-shadow: gray 2px 0px 0px;
-  text-shadow: gray 0px 2px 0px;
-  text-shadow: gray -2px 0px 0px;
-  text-shadow: gray 0px -2px 0px;
-}
-.reg-text-shadow-tag {
-  text-shadow: var(--text-shadow);
+.text-font, .logo-name{
+  font-family: "Caprasimo", serif;
 }
 .box-shadow {
   box-shadow: black 0px 0px 10px;

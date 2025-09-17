@@ -46,8 +46,10 @@ try {
         $re_password = trim($_POST['re_password']);
 
         // Checker
-        $NameFormat = '/^[A-Z][a-z]*$/'; // Starts with capital, followed by lowercase letters
+        $NameFormat = '/^(?!.*([a-zA-Z])\1{2})[A-Z][a-z]*$/'; // Starts with capital, followed by lowercase letters
         $IdFormat = '/^\d{4}-\d{4}$/';
+        $emailFormat ='/^(?!.*(.)\1{2})[a-zA-Z0-9._%+\-]+@gmail\.com$/';;
+
         if (!preg_match($IdFormat, $id)) {
             echo json_encode(['status' => 'error', 'message' => 'ID "' . $id . '" must be in format XXXX-XXXX.']);
             exit;
@@ -60,7 +62,10 @@ try {
         } else if (!preg_match($NameFormat, $lname)) {
             echo json_encode(['status' => 'error', 'message' => 'LastName "' . $lname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
             exit;
-        } else {
+        }elseif (!preg_match($emailFormat, $email)) {
+            echo json_encode(['status' => 'error', 'message' => 'Email "' . $email . '" must be a valid Gmail address.']);
+            exit;
+        }else {
         }
 
         // Confirm password match

@@ -50,11 +50,11 @@
             </div>
             <div>
                 <label for="birthdate" class="block -mt-1 text-sm font-medium text-red-950">Birthdate<span class="text-red-700 font-2xl">*</span></label>
-                <input id="birthdate" name="birthdate" type="date" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="birthdate" name="birthdate" type="date" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full" onchange="calculateAge()">
             </div>
             <div>
                 <label for="age" class="block -mt-1 text-sm font-medium text-red-950">Age<span class="text-red-700 font-2xl">*</span></label>
-                <input id="age" name="age" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+                <input id="age" name="age" type="text" readonly class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
             </div>
         </div>
         <div>
@@ -143,3 +143,5 @@
             </button>
         </div>
     </form>
+    <script src='../../js/register.js'></script>
+

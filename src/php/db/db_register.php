@@ -5,7 +5,7 @@ try {
         require_once __DIR__ . '/../db/db_connection.php'; // Connection
 
         // Required Fields
-        $required_fields = ['id', 'first_name', 'last_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'email', 'username', 'password', 're_password'];
+        $required_fields = ['id', 'first_name', 'last_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'email', 'username', 'password', 're_password','auth1','auth2','auth3'];
         $missing_fields = [];
 
         // Loop each required field
@@ -42,13 +42,20 @@ try {
         $uname = trim($_POST['username']);
         $password = trim($_POST['password']);
         $re_password = trim($_POST['re_password']);
+        $auth1 = trim($_POST['auth1']);
+        $auth2 = trim($_POST['auth2']);
+        $auth3 = trim($_POST['auth3']);
 
         // Checker 
         $IdFormat = '/^(?!.*\s{2})(?!.*[^\d-])(?!.*(.)\1{2})\d{4}-\d{4}$/'; // Only Accept XXXX-XXXX
         $NameFormat = '/^(?!.*\s{2})(?!.*([A-Za-z])\1{2})[A-Z][a-z]*$/'; // Starts with capital, followed by lowercase letters
-        $EmailFormat = '/^(?!.*(.)\1{2})(?!.*\s{2})[a-zA-Z0-9._%+\-]+@(gmail\.com|csucc\.edu\.ph)$/';//only with @gmail and @csucc
-        $AddressFormat = '/^(?!.*\s{2})(?!.*[^A-Za-z\s])(?!.*([A-Za-z])\1{2})[A-Z][a-z]*(\s[A-Z][a-z]*)*$/';// Ex; Cabadbaran City
-        $NumberFormat = '/^(?!.*\s{2})(?!.*[A-Za-z])[0-9]+$/';//Only Accept Numbers
+        $EmailFormat = '/^(?!.*(.)\1{2})(?!.*\s{2})[a-zA-Z0-9._%+\-]+@(gmail\.com|csucc\.edu\.ph)$/'; //only with @gmail and @csucc
+        $AddressFormat = '/^(?!.*\s{2})(?!.*[^A-Za-z\s])(?!.*([A-Za-z])\1{2})[A-Z][a-z]*(\s[A-Z][a-z]*)*$/'; // Ex; Cabadbaran City
+        $NumberFormat = '/^(?!.*\s{2})(?!.*[A-Za-z])[0-9]+$/'; //Only Accept Numbers
+        // Calculate age from Birthday
+        $bdate = new DateTime($birthdate);
+        $today = new DateTime();
+        $age1 = $today->diff($bdate)->y;
 
         if (!preg_match($IdFormat, $id) && strlen($id) !== 9) {
             echo json_encode(['status' => 'error', 'message' => 'ID "' . $id . '" must be in format XXXX-XXXX.']);
@@ -73,57 +80,65 @@ try {
         } elseif (strlen($lname) < 2 || strlen($lname) > 12) {
             echo json_encode(['status' => 'error', 'message' => 'LastName "' . $lname . '" must be between 2 and 12 characters.']);
             exit;
+        } elseif ($age1 < 18) {
+            echo json_encode(['status' => 'error', 'message' => 'Age "' . $age . '" must be 18 or older.']);
+            exit; // This stops the database insertion
         } elseif (!preg_match($EmailFormat, $email)) {
             echo json_encode(['status' => 'error', 'message' => 'Email "' . $email . '" must be a valid Gmail address.']);
             exit;
-        } elseif (strlen($username) < 2 || strlen($username) > 12) {
+        } elseif (!preg_match($NameFormat, $uname)) {
+            echo json_encode(['status' => 'error', 'message' => 'Username "' . $uname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
+            exit;
+        } elseif (strlen($uname) < 2 || strlen($uname) > 12) {
             echo json_encode(['status' => 'error', 'message' => 'Username "' . $username . '" must be between 2 and 12 characters.']);
             exit;
-        } 
-        elseif (!preg_match($PurokFormat, $purok)) {
-            echo json_encode(['status' => 'error', 'message' => 'Purok "' . $purok . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
+        } elseif (!preg_match($NumberFormat, $purok)) {
+            echo json_encode(['status' => 'error', 'message' => 'Purok "' . $purok . '" must contain only number. Does Not Contain Numbers, Special Character and double space.']);
             exit;
-        }elseif (strlen($purok) < 2 || strlen($purok) > 20) {
+        } elseif (strlen($purok) < 1 || strlen($purok) > 10) {
             echo json_encode(['status' => 'error', 'message' => 'Purok "' . $purok . '" must be between 2 and 20 characters.']);
+            exit;
+        } elseif (!preg_match($AddressFormat, $barangay)) {
+            echo json_encode(['status' => 'error', 'message' => 'Barangay "' . $barangay . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
             exit;
         } elseif (strlen($barangay) < 2 || strlen($barangay) > 20) {
             echo json_encode(['status' => 'error', 'message' => 'Barangay "' . $barangay . '" must be between 2 and 20 characters.']);
             exit;
+        } elseif (!preg_match($AddressFormat, $city)) {
+            echo json_encode(['status' => 'error', 'message' => 'City "' . $city . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
+            exit;
         } elseif (strlen($city) < 2 || strlen($city) > 20) {
             echo json_encode(['status' => 'error', 'message' => 'City "' . $city . '" must be between 2 and 20 characters.']);
             exit;
-        } elseif (strlen( $province) < 2 || strlen($province) > 20) {
+        } elseif (!preg_match($AddressFormat, $province)) {
+            echo json_encode(['status' => 'error', 'message' => 'Province "' . $province . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
+            exit;
+        } elseif (strlen($province) < 2 || strlen($province) > 20) {
             echo json_encode(['status' => 'error', 'message' => 'Province "' . $province . '" must be between 2 and 20 characters.']);
+            exit;
+        } elseif (!preg_match($AddressFormat, $country)) {
+            echo json_encode(['status' => 'error', 'message' => 'Country "' . $country . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
             exit;
         } elseif (strlen($country) < 2 || strlen($country) > 20) {
             echo json_encode(['status' => 'error', 'message' => 'Country "' . $country . '" must be between 2 and 20 characters.']);
             exit;
+        } elseif (!preg_match($NumberFormat, $zipcode)) {
+            echo json_encode(['status' => 'error', 'message' => 'Zipcode "' . $zipcode . '" must contain only number. Does Not Contain Numbers, Special Character and double space.']);
+            exit;
         } elseif (strlen($zipcode) < 2 || strlen($zipcode) > 10) {
             echo json_encode(['status' => 'error', 'message' => 'Zipcode "' . $zipcode . '" must be between 2 and 10 characters.']);
             exit;
-        // } elseif (strlen($auth1) < 2 || strlen($auth1) > 20) {
-        //     echo json_encode(['status' => 'error', 'message' => 'Answer1 "' . $auth1 . '" must be between 2 and 20 characters.']);
-        //     exit;
-        // } elseif (strlen($auth2) < 2 || strlen($auth2) > 20) {
-        //     echo json_encode(['status' => 'error', 'message' => 'Answer2 "' . $auth2 . '" must be between 2 and 20 characters.']);
-        //     exit;
-        // } elseif (strlen($auth3) < 2 || strlen($auth3) > 20) {
-        //     echo json_encode(['status' => 'error', 'message' => 'Answer3 "' . $auth3 . '" must be between 2 and 20 characters.']);
-        //     exit;
-        // }
-        }else {
+        } elseif (strlen($auth1) < 2 || strlen($auth1) > 20) {
+            echo json_encode(['status' => 'error', 'message' => 'Answer1 "' . $auth1 . '" must be between 2 and 20 characters.']);
+            exit;
+        } elseif (strlen($auth2) < 2 || strlen($auth2) > 20) {
+            echo json_encode(['status' => 'error', 'message' => 'Answer2 "' . $auth2 . '" must be between 2 and 20 characters.']);
+            exit;
+        } elseif (strlen($auth3) < 2 || strlen($auth3) > 20) {
+            echo json_encode(['status' => 'error', 'message' => 'Answer3 "' . $auth3 . '" must be between 2 and 20 characters.']);
+            exit;
+        } else {
             // All validations passed - add your success code here
-        }
-
-        // Calculate age from Birthday
-        $bdate = new DateTime($birthdate);
-        $today = new DateTime();
-        $age1 = $today->diff($bdate)->y;
-
-        // ADD THIS to prevent storing under 18
-        if ($age1 < 18) {
-            echo json_encode(['status' => 'error', 'message' => 'Age "' . $age . '" must be 18 or older.']);
-            exit; // This stops the database insertion
         }
 
         // Confirm password match
@@ -156,47 +171,32 @@ try {
             exit;
         }
 
-        // Check Password
-        //Get all stored passwords from the database
-        $hashes = $pdo_conn->query("SELECT `password` FROM signup")->fetchAll(PDO::FETCH_COLUMN);
-        //Loop through each password hash to check if the new password already exists
-        foreach ($hashes as $hash) {
-            // Skip if the database value is not a string or empty
-            if (!is_string($hash) || trim($hash) === '') {
-                continue;
-            }
-            $hash = trim($hash); // remove extra spaces
-            // Check if the password in the database looks like a hashed password
-            // Hashed passwords usually start with $2y$, $argon2i$, or $argon2id$
-            if (preg_match('/^\$(2y|argon2i|argon2id)\$/', $hash)) {
-                // Extra check: if the hash is too short, it might be broken
-                // if (strlen($hash) < 40) {
-                //     echo json_encode([
-                //         'status' => 'error',
-                //         'message' => 'Password already exists.'
-                //     ]);
-                //     exit;
-                // }
-                // Compare the user's new password with the hashed password
-                if (password_verify($password, $hash)) {
-                    echo json_encode([
-                        'status' => 'error',
-                        'message' => 'Password already exists.'
-                    ]);
-                    exit;
-                }
+        // Check password
+        $stmt = $pdo_conn->prepare("SELECT password FROM signup WHERE id = ?");
+        $stmt->execute([$user_id]);
+        $userHashes = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        foreach ($userHashes as $hash) {
+            if (password_verify($password, $hash)) {
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'You have used this password before. Please choose a new one.'
+                ]);
+                exit;
             }
         }
 
         // Hashed Password
         $hpass = password_hash($password, PASSWORD_DEFAULT);
+        $hauth1 = password_hash($auth1, PASSWORD_DEFAULT);
+        $hauth2 = password_hash($auth2, PASSWORD_DEFAULT);
+        $hauth3 = password_hash($auth3, PASSWORD_DEFAULT);
 
         // Insert db
         $sql = "INSERT INTO `signup`(`id`, `first_name`, `middle_initial`, `last_name`, `ex_name`, `sex`, 
         `birthdate`, `age`, `purok`, `barangay`, `city`, `province`, `country`, `zip_code`, `email_address`,
-        `username`, `password`) VALUES (:id,:first_name,:middle_initial,:last_name,:ex_name,:sex,
-        :birthdate,:age,:purok,:barangay,:city,:province,:country,:zip_code,:email_address,
-        :username,:password)";
+        `username`, `password`, `auth1`,`auth2`,`auth3`) VALUES (:id,:first_name,:middle_initial,:last_name,:ex_name,:sex,
+        :birthdate,:age,:purok,:barangay,:city,:province,:country,:zip_code,:email_address,:username,:password,:auth1,:auth2,:auth3)";
         $stmt = $pdo_conn->prepare($sql);
 
         $values = [
@@ -217,7 +217,10 @@ try {
             ':zip_code' => $zipcode,
             ':email_address' => $email,
             ':username' => $uname,
-            ':password' => $hpass
+            ':password' => $hpass,
+            ':auth1' => $hauth1,
+            ':auth2' => $hauth2,
+            ':auth3' => $hauth3
         ];
 
         // Indexing for iteration looping

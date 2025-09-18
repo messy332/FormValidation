@@ -7,27 +7,27 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
         <div>
-            <label for="id" class="block -mt-1 text-sm font-medium text-slate-700">ID No.<span class="text-red-700 font-2xl">*</span></label>
-            <input id="id" name="id" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full" placeholder="xxxx-xxxx">
+            <label for="id" class="block -mt-1 text-sm font-semibold text-slate-700">ID No.<span class="text-red-700 font-2xl">*</span></label>
+            <input id="id" name="id" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="xxxx-xxxx">
         </div>
         <div>
-            <label for="first_name" class="block -mt-1 text-sm font-medium text-slate-700">First Name<span class="text-red-700 font-2xl">*</span></label>
-            <input id="first_name" name="first_name" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="first_name" class="block -mt-1 text-sm font-semibold text-slate-700">First Name<span class="text-red-700 font-2xl">*</span></label>
+            <input id="first_name" name="first_name" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
         <div>
-            <label for="middle_initial" class="block -mt-1 text-sm font-medium text-slate-700">Middle Initial<span class="text-red-700">(Optional)</span></label>
-            <input id="middle_initial" name="middle_initial" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="middle_initial" class="block -mt-1 text-sm font-semibold text-slate-700">Middle Initial<span class="text-red-700">(Optional)</span></label>
+            <input id="middle_initial" name="middle_initial" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
         <div>
-            <label for="last_name" class="block -mt-1 text-sm font-medium text-slate-700">Last Name<span class="text-red-700 font-2xl">*</span></label>
-            <input id="last_name" name="last_name" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="last_name" class="block -mt-1 text-sm font-semibold text-slate-700">Last Name<span class="text-red-700 font-2xl">*</span></label>
+            <input id="last_name" name="last_name" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-3">
         <div>
-            <label for="extension_name" class="block -mt-1 text-sm font-medium text-slate-700">Extension Name<span class="text-red-700">(Optional)</span></label>
-            <select id="extension_name" name="extension_name" class="label border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="extension_name" class="block -mt-1 text-sm font-semibold text-slate-700">Extension Name<span class="text-red-700">(Optional)</span></label>
+            <select id="extension_name" name="extension_name" class="label border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
                 <option value="">Ext. Name</option>
                 <option value="Jr.">Jr.</option>
                 <option value="I">I</option>
@@ -40,8 +40,8 @@
             </select>
         </div>
         <div>
-            <label for="sex" class="block -mt-1 text-sm font-medium text-slate-700">Sex<span class="text-red-700 font-2xl">*</span></label>
-            <select id="sex" name="sex" class="label border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="sex" class="block -mt-1 text-sm font-semibold text-slate-700">Sex<span class="text-red-700 font-2xl">*</span></label>
+            <select id="sex" name="sex" class="label border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
                 <!-- <select class="border-none bg-red-950 text-white p-2 rounded"> -->
                 <option value="">Select Sex</option>
                 <option value="male">Male</option>
@@ -49,12 +49,12 @@
             </select>
         </div>
         <div>
-            <label for="birthdate" class="block -mt-1 text-sm font-medium text-slate-700">Birthdate<span class="text-red-700 font-2xl">*</span></label>
-            <input id="birthdate" name="birthdate" type="date" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full" onchange="calculateAge()">
+            <label for="birthdate" class="block -mt-1 text-sm font-semibold text-slate-700">Birthdate<span class="text-red-700 font-2xl">*</span></label>
+            <input id="birthdate" name="birthdate" type="date" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" onchange="calculateAge()">
         </div>
         <div>
-            <label for="age" class="block -mt-1 text-sm font-medium text-slate-700">Age<span class="text-red-700 font-2xl">*</span></label>
-            <input id="age" name="age" type="text" readonly class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="age" class="block -mt-1 text-sm font-semibold text-slate-700">Age<span class="text-red-700 font-2xl">*</span></label>
+            <input id="age" name="age" type="text" readonly class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
     </div>
     <div>
@@ -63,20 +63,20 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-1">
         <div>
-            <label for="email" class="block -mt-1 text-sm font-medium text-slate-700">Email Address<span class="text-red-700 font-2xl">*</span></label>
-            <input id="email" name="email" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="email" class="block -mt-1 text-sm font-semibold text-slate-700">Email Address<span class="text-red-700 font-2xl">*</span></label>
+            <input id="email" name="email" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
         <div>
-            <label for="username" class="block -mt-1 text-sm font-medium text-slate-700">Username<span class="text-red-700 font-2xl">*</span></label>
-            <input id="username" name="username" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="username" class="block -mt-1 text-sm font-semibold text-slate-700">Username<span class="text-red-700 font-2xl">*</span></label>
+            <input id="username" name="username" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
         <div>
-            <label for="password" class="block -mt-1 text-sm font-medium text-slate-700">Password<span class="text-red-700 font-2xl">*</span></label>
-            <input id="password" name="password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="password" class="block -mt-1 text-sm font-semibold text-slate-700">Password<span class="text-red-700 font-2xl">*</span></label>
+            <input id="password" name="password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
         <div>
-            <label for="re_password" class="block -mt-1 text-sm font-medium text-slate-700">Re-enter Password<span class="text-red-700 font-2xl">*</span></label>
-            <input id="re_password" name="re_password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="re_password" class="block -mt-1 text-sm font-semibold text-slate-700">Re-enter Password<span class="text-red-700 font-2xl">*</span></label>
+            <input id="re_password" name="re_password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
     </div>
 
@@ -86,32 +86,32 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
-            <label for="purok" class="block -mt-1 text-sm font-medium text-slate-700">Purok<span class="text-red-700 font-2xl">*</span></label>
-            <input id="purok" name="purok" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="purok" class="block -mt-1 text-sm font-semibold text-slate-700">Purok<span class="text-red-700 font-2xl">*</span></label>
+            <input id="purok" name="purok" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
         <div>
-            <label for="barangay" class="block -mt-1 text-sm font-medium text-slate-700">Barangay<span class="text-red-700 font-2xl">*</span></label>
-            <input id="barangay" name="barangay" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="barangay" class="block -mt-1 text-sm font-semibold text-slate-700">Barangay<span class="text-red-700 font-2xl">*</span></label>
+            <input id="barangay" name="barangay" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
         <div>
-            <label for="city" class="block -mt-1 text-sm font-medium text-slate-700">City<span class="text-red-700 font-2xl">*</span></label>
-            <input id="city" name="city" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="city" class="block -mt-1 text-sm font-semibold text-slate-700">City<span class="text-red-700 font-2xl">*</span></label>
+            <input id="city" name="city" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
         <div>
-            <label for="province" class="block -mt-1 text-sm font-medium text-slate-700">Province<span class="text-red-700 font-2xl">*</span></label>
-            <input id="province" name="province" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="province" class="block -mt-1 text-sm font-semibold text-slate-700">Province<span class="text-red-700 font-2xl">*</span></label>
+            <input id="province" name="province" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 mt-3">
         
         <div>
-            <label for="country" class="block -mt-1 text-sm font-medium text-slate-700">Country<span class="text-red-700 font-2xl">*</span></label>
-            <input id="country" name="country" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="country" class="block -mt-1 text-sm font-semibold text-slate-700">Country<span class="text-red-700 font-2xl">*</span></label>
+            <input id="country" name="country" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
         <div>
-            <label for="zipcode" class="block -mt-1 text-sm font-medium text-slate-700">Zip Code<span class="text-red-700 font-2xl">*</span></label>
-            <input id="zipcode" name="zipcode" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="zipcode" class="block -mt-1 text-sm font-semibold text-slate-700">Zip Code<span class="text-red-700 font-2xl">*</span></label>
+            <input id="zipcode" name="zipcode" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
     </div>
 
@@ -121,16 +121,16 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-1">
         <div>
-            <label for="auth1" class="block -mt-1 text-sm font-medium text-slate-700">Q1. Street you grew up on?<span class="text-red-700 font-2xl">*</span></label>
-            <input id="auth1" name="auth1" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="auth1" class="block -mt-1 text-sm font-semibold text-slate-700">Q1. Street you grew up on?<span class="text-red-700 font-2xl">*</span></label>
+            <input id="auth1" name="auth1" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-blue-800 w-full">
         </div>
         <div>
-            <label for="auth2" class="block -mt-1 text-sm font-medium text-slate-700">Q2. First school’s name?<span class="text-red-700 font-2xl">*</span></label>
-            <input id="auth2" name="auth2" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="auth2" class="block -mt-1 text-sm font-semibold text-slate-700">Q2. First school’s name?<span class="text-red-700 font-2xl">*</span></label>
+            <input id="auth2" name="auth2" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-blue-800 w-full">
         </div>
         <div>
-            <label for="auth3" class="block -mt-1 text-sm font-medium text-slate-700">Q3. Favorite childhood book?<span class="text-red-700 font-2xl">*</span></label>
-            <input id="auth3" name="auth3" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-1 ring-red-950 w-full">
+            <label for="auth3" class="block -mt-1 text-sm font-semibold text-slate-700">Q3. Favorite childhood book?<span class="text-red-700 font-2xl">*</span></label>
+            <input id="auth3" name="auth3" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-blue-800 w-full">
         </div>
     </div>
 

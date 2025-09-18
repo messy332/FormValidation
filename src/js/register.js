@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", () => {
     function calculateAge() {
         const birthdateInput = document.getElementById('birthdate');
         const ageInput = document.getElementById('age');
@@ -22,9 +22,6 @@ document.addEventListener("DOMContentLoaded", function () {
         // }
     }
     window.calculateAge = calculateAge;
-});
-
-document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("form-reg");
     if (!form) return;
     form.addEventListener("submit", async function (event) {
@@ -42,13 +39,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             
             const result = await response.json();
-            if(result.status === "error".length()>0){
-                for(const i=0; i<result.status === "error".length(); i+=1){
-                    alert(result.message[i]);
-                    return;
-                }
+            if (result.status === "error") {
+                alert(result.message);
+                return;
             }
-           
+            
             if (result.status === "success") {
                 alert(result.message);
                 window.location.href = "../pages/login.php";

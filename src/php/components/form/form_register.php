@@ -148,4 +148,3 @@
         </button>
     </div>
 </form>
-<script src='../../js/register.js'></script>

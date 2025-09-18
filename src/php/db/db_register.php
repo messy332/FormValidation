@@ -43,10 +43,12 @@ try {
         $password = trim($_POST['password']);
         $re_password = trim($_POST['re_password']);
 
-        // Checker Conditions
-        $NameFormat = '/^(?!.*([a-zA-Z])\1{2})[A-Z][a-z]*$/'; // Starts with capital, followed by lowercase letters
-        $IdFormat = '/^\d{4}-\d{4}$/';
-        $emailFormat = '/^(?!.*(.)\1{2})[a-zA-Z0-9._%+\-]+@gmail\.com$/';
+        // Checker 
+        $IdFormat = '/^(?!.*\s{2})(?!.*[^\d-])(?!.*(.)\1{2})\d{4}-\d{4}$/'; // Only Accept XXXX-XXXX
+        $NameFormat = '/^(?!.*\s{2})(?!.*([A-Za-z])\1{2})[A-Z][a-z]*$/'; // Starts with capital, followed by lowercase letters
+        $EmailFormat = '/^(?!.*(.)\1{2})(?!.*\s{2})[a-zA-Z0-9._%+\-]+@(gmail\.com|csucc\.edu\.ph)$/';//only with @gmail and @csucc
+        $AddressFormat = '/^(?!.*\s{2})(?!.*[^A-Za-z\s])(?!.*([A-Za-z])\1{2})[A-Z][a-z]*(\s[A-Z][a-z]*)*$/';// Ex; Cabadbaran City
+        $NumberFormat = '/^(?!.*\s{2})(?!.*[A-Za-z])[0-9]+$/';//Only Accept Numbers
 
         if (!preg_match($IdFormat, $id) && strlen($id) !== 9) {
             echo json_encode(['status' => 'error', 'message' => 'ID "' . $id . '" must be in format XXXX-XXXX.']);
@@ -54,28 +56,62 @@ try {
         } elseif (!preg_match($NameFormat, $fname)) {
             echo json_encode(['status' => 'error', 'message' => 'FirstName "' . $fname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
             exit;
-        } elseif (strlen($fname) < 3 || strlen($fname) > 12) {
-            echo json_encode(['status' => 'error', 'message' => 'FirstName "' . $fname . '" must be between 3 and 12 characters.']);
+        } elseif (strlen($fname) < 2 || strlen($fname) > 12) {
+            echo json_encode(['status' => 'error', 'message' => 'FirstName "' . $fname . '" must be between 2 and 12 characters.']);
             exit;
-        } elseif (!preg_match($NameFormat, $mname)) {
-            echo json_encode(['status' => 'error', 'message' => 'MiddleName "' . $mname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
-            exit;
-        } elseif (strlen($mname) < 3 || strlen($mname) > 12) {
-            echo json_encode(['status' => 'error', 'message' => 'MiddleName "' . $mname . '" must be between 3 and 12 characters.']);
-            exit;
+        } elseif (!empty($mname)) { //validate middlename if not empty
+            if (!preg_match($NameFormat, $mname)) {
+                echo json_encode(['status' => 'error', 'message' => 'MiddleName "' . $mname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
+                exit;
+            } elseif (strlen($mname) < 2 || strlen($mname) > 12) {
+                echo json_encode(['status' => 'error', 'message' => 'MiddleName "' . $mname . '" must be between 2 and 12 characters.']);
+                exit;
+            }
         } elseif (!preg_match($NameFormat, $lname)) {
             echo json_encode(['status' => 'error', 'message' => 'LastName "' . $lname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
             exit;
-        } elseif (strlen($lname) < 3 || strlen($lname) > 12) {
-            echo json_encode(['status' => 'error', 'message' => 'LastName "' . $lname . '" must be between 3 and 12 characters.']);
+        } elseif (strlen($lname) < 2 || strlen($lname) > 12) {
+            echo json_encode(['status' => 'error', 'message' => 'LastName "' . $lname . '" must be between 2 and 12 characters.']);
             exit;
-        } elseif (!preg_match($emailFormat, $email)) {
+        } elseif (!preg_match($EmailFormat, $email)) {
             echo json_encode(['status' => 'error', 'message' => 'Email "' . $email . '" must be a valid Gmail address.']);
             exit;
-        } elseif (strlen($username) < 3 || strlen($username) > 12) {
-            echo json_encode(['status' => 'error', 'message' => 'Username "' . $username . '" must be between 3 and 12 characters.']);
+        } elseif (strlen($username) < 2 || strlen($username) > 12) {
+            echo json_encode(['status' => 'error', 'message' => 'Username "' . $username . '" must be between 2 and 12 characters.']);
             exit;
-        } else {
+        } 
+        elseif (!preg_match($PurokFormat, $purok)) {
+            echo json_encode(['status' => 'error', 'message' => 'Purok "' . $purok . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.']);
+            exit;
+        }elseif (strlen($purok) < 2 || strlen($purok) > 20) {
+            echo json_encode(['status' => 'error', 'message' => 'Purok "' . $purok . '" must be between 2 and 20 characters.']);
+            exit;
+        } elseif (strlen($barangay) < 2 || strlen($barangay) > 20) {
+            echo json_encode(['status' => 'error', 'message' => 'Barangay "' . $barangay . '" must be between 2 and 20 characters.']);
+            exit;
+        } elseif (strlen($city) < 2 || strlen($city) > 20) {
+            echo json_encode(['status' => 'error', 'message' => 'City "' . $city . '" must be between 2 and 20 characters.']);
+            exit;
+        } elseif (strlen( $province) < 2 || strlen($province) > 20) {
+            echo json_encode(['status' => 'error', 'message' => 'Province "' . $province . '" must be between 2 and 20 characters.']);
+            exit;
+        } elseif (strlen($country) < 2 || strlen($country) > 20) {
+            echo json_encode(['status' => 'error', 'message' => 'Country "' . $country . '" must be between 2 and 20 characters.']);
+            exit;
+        } elseif (strlen($zipcode) < 2 || strlen($zipcode) > 10) {
+            echo json_encode(['status' => 'error', 'message' => 'Zipcode "' . $zipcode . '" must be between 2 and 10 characters.']);
+            exit;
+        // } elseif (strlen($auth1) < 2 || strlen($auth1) > 20) {
+        //     echo json_encode(['status' => 'error', 'message' => 'Answer1 "' . $auth1 . '" must be between 2 and 20 characters.']);
+        //     exit;
+        // } elseif (strlen($auth2) < 2 || strlen($auth2) > 20) {
+        //     echo json_encode(['status' => 'error', 'message' => 'Answer2 "' . $auth2 . '" must be between 2 and 20 characters.']);
+        //     exit;
+        // } elseif (strlen($auth3) < 2 || strlen($auth3) > 20) {
+        //     echo json_encode(['status' => 'error', 'message' => 'Answer3 "' . $auth3 . '" must be between 2 and 20 characters.']);
+        //     exit;
+        // }
+        }else {
             // All validations passed - add your success code here
         }
 

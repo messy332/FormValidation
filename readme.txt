@@ -68,3 +68,14 @@ com - Literal "com"
 6. $/ - End anchor and pattern delimiter
 $ - Anchors to the end of the string
 / - Regex delimiter (ends the pattern)
+
+^ … $ → match the whole string.
+(?!.*\s{2}) → no double spaces.
+(?!.*([A-Za-z])\1{2}) → no same letter repeated 3 times in a row (works for aaa, BBB, etc.).
+[A-Za-z0-9\- ]+ → only letters, numbers, dash, and space are allowed.
+
+^ - Start of string
+(?!.*\s{2}) - Negative lookahead: no double spaces anywhere
+(?!.*[A-Za-z]) - Negative lookahead: no letters anywhere
+[0-9]+ - One or more digits only
+$ - End of string

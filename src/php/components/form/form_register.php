@@ -72,7 +72,7 @@
         </div>
         <div>
             <label for="password" class="block -mt-1 text-sm font-semibold text-slate-700">Password<span class="text-red-700 font-2xl">*</span></label>
-            <input id="password" name="password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
+            <input id="password" name="password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" onchange="passWord()">
         </div>
         <div>
             <label for="re_password" class="block -mt-1 text-sm font-semibold text-slate-700">Re-enter Password<span class="text-red-700 font-2xl">*</span></label>

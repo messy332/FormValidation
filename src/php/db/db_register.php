@@ -5,7 +5,7 @@ try {
         require_once __DIR__ . '/../db/db_connection.php'; // Connection
 
         // Required Fields
-        $required_fields = ['id', 'first_name', 'last_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'email', 'username', 'password', 're_password','auth1','auth2','auth3'];
+        $required_fields = ['id', 'first_name', 'last_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'email', 'username', 'password', 're_password', 'auth1', 'auth2', 'auth3'];
         $missing_fields = [];
 
         // Loop each required field
@@ -52,6 +52,7 @@ try {
         $EmailFormat = '/^(?!.*(.)\1{2})(?!.*\s{2})[a-zA-Z0-9._%+\-]+@(gmail\.com|csucc\.edu\.ph)$/'; //only with @gmail and @csucc
         $AddressFormat = '/^(?!.*\s{2})(?!.*[^A-Za-z\s])(?!.*([A-Za-z])\1{2})[A-Z][a-z]*(\s[A-Z][a-z]*)*$/'; // Ex; Cabadbaran City
         $NumberFormat = '/^(?!.*\s{2})(?!.*[A-Za-z])[0-9]+$/'; //Only Accept Numbers
+        $PassWord = '/^(?!.*\s)(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/';
         // Calculate age from Birthday
         $bdate = new DateTime($birthdate);
         $today = new DateTime();
@@ -59,19 +60,16 @@ try {
 
         // Initialize errors array
         $errors = [];
-        
         // ID validation
         if (!preg_match($IdFormat, $id) || strlen($id) !== 9) {
             $errors[] = 'ID "' . $id . '" must be in format XXXX-XXXX.';
         }
-        
         // First Name
         if (!preg_match($NameFormat, $fname)) {
             $errors[] = 'FirstName "' . $fname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.';
         } elseif (strlen($fname) < 2 || strlen($fname) > 12) {
             $errors[] = 'FirstName "' . $fname . '" must be between 2 and 12 characters.';
         }
-        
         // Middle Name (optional - validate only if not empty)
         if (!empty($mname)) {
             if (!preg_match($NameFormat, $mname)) {
@@ -80,73 +78,70 @@ try {
                 $errors[] = 'MiddleName "' . $mname . '" must be between 2 and 12 characters.';
             }
         }
-        
         // Last Name
         if (!preg_match($NameFormat, $lname)) {
             $errors[] = 'LastName "' . $lname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.';
         } elseif (strlen($lname) < 2 || strlen($lname) > 12) {
             $errors[] = 'LastName "' . $lname . '" must be between 2 and 12 characters.';
         }
-        
         // Age
         if ($age1 < 18) {
             $errors[] = 'Age "' . $age . '" must be 18 or older.';
         }
-        
         // Email
         if (!preg_match($EmailFormat, $email)) {
             $errors[] = 'Email "' . $email . '" must be a valid Gmail address.';
         }
-        
         // Username
         if (!preg_match($NameFormat, $uname)) {
             $errors[] = 'Username "' . $uname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.';
         } elseif (strlen($uname) < 2 || strlen($uname) > 12) {
             $errors[] = 'Username "' . $uname . '" must be between 2 and 12 characters.';
         }
-        
+        // Valid Password
+        if (!preg_match($PassWord, $password)) {
+            $errors[] = 'Password "must contain letters, number and special character."';
+        }
+        // Confirm password match
+        if ($password !== $re_password) {
+            $errors[] = 're-password "' . $re_password . '" Passwords do not match.';
+        }
         // Purok
         if (!preg_match($NumberFormat, $purok)) {
             $errors[] = 'Purok "' . $purok . '" must contain only number. Does Not Contain Numbers, Special Character and double space.';
         } elseif (strlen($purok) < 1 || strlen($purok) > 10) {
             $errors[] = 'Purok "' . $purok . '" must be between 1 and 10 characters.'; // Fixed: was showing 2-20, should be 1-10
         }
-        
         // Barangay
         if (!preg_match($AddressFormat, $barangay)) {
             $errors[] = 'Barangay "' . $barangay . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.';
         } elseif (strlen($barangay) < 2 || strlen($barangay) > 20) {
             $errors[] = 'Barangay "' . $barangay . '" must be between 2 and 20 characters.';
         }
-        
         // City
         if (!preg_match($AddressFormat, $city)) {
             $errors[] = 'City "' . $city . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.';
         } elseif (strlen($city) < 2 || strlen($city) > 20) {
             $errors[] = 'City "' . $city . '" must be between 2 and 20 characters.';
         }
-        
         // Province
         if (!preg_match($AddressFormat, $province)) {
             $errors[] = 'Province "' . $province . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.';
         } elseif (strlen($province) < 2 || strlen($province) > 20) {
             $errors[] = 'Province "' . $province . '" must be between 2 and 20 characters.';
         }
-        
         // Country
         if (!preg_match($AddressFormat, $country)) {
             $errors[] = 'Country "' . $country . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.';
         } elseif (strlen($country) < 2 || strlen($country) > 20) {
             $errors[] = 'Country "' . $country . '" must be between 2 and 20 characters.';
         }
-        
         // Zipcode
         if (!preg_match($NumberFormat, $zipcode)) {
             $errors[] = 'Zipcode "' . $zipcode . '" must contain only number. Does Not Contain Numbers, Special Character and double space.';
         } elseif (strlen($zipcode) < 2 || strlen($zipcode) > 10) {
             $errors[] = 'Zipcode "' . $zipcode . '" must be between 2 and 10 characters.';
         }
-        
         // Security answers
         if (strlen($auth1) < 2 || strlen($auth1) > 20) {
             $errors[] = 'Answer1 "' . $auth1 . '" must be between 2 and 20 characters.';
@@ -157,20 +152,13 @@ try {
         if (strlen($auth3) < 2 || strlen($auth3) > 20) {
             $errors[] = 'Answer3 "' . $auth3 . '" must be between 2 and 20 characters.';
         }
-        
         // Check if there are any errors
         if (!empty($errors)) {
             echo json_encode(['status' => 'error', 'messages' => $errors]);
             exit;
         }
-        
-        // Confirm password match
-        if ($password !== $re_password) {
-            echo json_encode(['status' => 'error', 'message' => 'Passwords do not match.']);
-            exit;
-        }
 
-        // Check ID
+        // Check exist ID
         $check_id = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE id = :id");
         $check_id->execute([':id' => $id]);
         if ($check_id->fetchColumn() > 0) {
@@ -178,7 +166,7 @@ try {
             exit;
         }
 
-        // Check Email
+        // Check exist Email
         $check_email = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email");
         $check_email->execute([':email' => $email]);
         if ($check_email->fetchColumn() > 0) {
@@ -186,7 +174,7 @@ try {
             exit;
         }
 
-        // Check Username
+        // Check exist Username
         $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username LIMIT 1");
         $check_username->execute([':username' => $uname]);
         if ($check_username->fetchColumn() > 0) {
@@ -194,11 +182,10 @@ try {
             exit;
         }
 
-        // Check password
+        // Check exist password
         $stmt = $pdo_conn->prepare("SELECT password FROM signup WHERE id = ?");
         $stmt->execute([$user_id]);
         $userHashes = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
         foreach ($userHashes as $hash) {
             if (password_verify($password, $hash)) {
                 echo json_encode([

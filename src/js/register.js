@@ -12,6 +12,36 @@ document.addEventListener("DOMContentLoaded", () => {
         ageInput.value = age;
     }
     window.calculateAge = calculateAge;
+
+    function passWord() {
+        const password = document.getElementById("password").value.trim();
+        if (!password) {
+            alert('Please enter a password.');
+            return;
+        }
+        // Weak: only letters (any length >= 2)
+        const weak = /^(?!.*\s)[A-Za-z]+$/;
+        // Medium: letters + numbers
+        const medium = /^(?!.*\s)(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]+$/;
+        // Strong: 8+ chars, must have upper, lower, digit, special char
+        const strong = /^(?!.*\s)(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/;
+
+        if (weak.test(password) || (password.length >= 1 && password.length <= 3)) {
+            alert("Password is WEAK.");
+            return false;
+        } else if (medium.test(password) || (password.length >= 4 && password.length <= 7)) {
+            alert("Password is MEDIUM.");
+            return false;
+        } else if(!strong.test(password)) {
+            alert("Password is WEAK.");
+        }else if(strong.test(password)) {
+            alert("Password is STRONG.");
+        }else{
+            alert("Password is WEAK.");
+        }
+    }
+    window.passWord = passWord;
+
     const form = document.getElementById("form-reg");
     if (!form) return;
     form.addEventListener("submit", async function (event) {

@@ -182,18 +182,25 @@ try {
             exit;
         }
 
-        // Check exist password
-        $stmt = $pdo_conn->prepare("SELECT password FROM signup WHERE id = ?");
-        $stmt->execute([$id]);
-        $userHashes = $stmt->fetchAll(PDO::FETCH_COLUMN);
-        foreach ($userHashes as $hash) {
-            if (password_verify($password, $hash)) {
-                echo json_encode([
-                    'status' => 'error',
-                    'message' => 'You have used this password before. Please choose a new one.'
-                ]);
-                exit;
+        // Check if password is already used by any existing user
+        $stmt = $pdo_conn->prepare("SELECT password FROM signup");
+        $stmt->execute();
+        $allPasswords = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        $passwordExists = false;
+        foreach ($allPasswords as $existingHash) {
+            if (password_verify($password, $existingHash)) {
+                $passwordExists = true;
+                break;
             }
+        }
+
+        if ($passwordExists) {
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'This password is already in use. Please choose a different password.'
+            ]);
+            exit;
         }
 
         // Hashed Password

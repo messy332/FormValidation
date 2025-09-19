@@ -2,10 +2,6 @@ document.addEventListener("DOMContentLoaded", () => {
     function calculateAge() {
         const birthdateInput = document.getElementById('birthdate');
         const ageInput = document.getElementById('age');
-        // if (!birthdateInput.value) {
-        //     console.log('No birthdate selected');
-        //     return false;
-        // }
         const birthdate = new Date(birthdateInput.value);
         const today = new Date();
         let age = today.getFullYear() - birthdate.getFullYear();
@@ -14,12 +10,6 @@ document.addEventListener("DOMContentLoaded", () => {
             age -= 1;
         }
         ageInput.value = age;
-        // if (age < 18) {
-        //     alert('You are underage and cannot proceed with the registration.');
-        //     return false;
-        // } else {
-        //     return true;
-        // }
     }
     window.calculateAge = calculateAge;
     const form = document.getElementById("form-reg");
@@ -39,10 +29,15 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const result = await response.json();
-            if (result.status === "error" && Array.isArray(result.messages)) { 
+
+            if (result.status === "error" && Array.isArray(result.messages)) {
                 for (let i = 0; i < result.messages.length; i++) {
                     alert(result.messages[i]);
                 }
+                return; // Stop here for multiple errors
+            } else if (result.status === "error") {
+                alert(result.message);
+                return; // Stop here for single error
             }
 
             if (result.status === "success") {

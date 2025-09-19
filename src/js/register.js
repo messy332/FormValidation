@@ -32,18 +32,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 method: "POST",
                 body: formData
             });
-            
+
             if (!response.ok) {
                 const text = await response.text();
                 throw new Error("HTTP " + response.status + " " + response.statusText + " - " + text.slice(0, 120));
             }
-            
+
             const result = await response.json();
-            if (result.status === "error") {
-                alert(result.message);
-                return;
+            if (result.status === "error" && Array.isArray(result.messages)) { 
+                for (let i = 0; i < result.messages.length; i++) {
+                    alert(result.messages[i]);
+                }
             }
-            
+
             if (result.status === "success") {
                 alert(result.message);
                 window.location.href = "../pages/login.php";

@@ -100,7 +100,7 @@ try {
         }
         // Valid Password
         if (!preg_match($PassWord, $password)) {
-            $errors[] = 'Password "must contain letters, number and special character."';
+            $errors[] = 'Password "must contain letters, number and special character and greater than 8 character."';
         }
         // Confirm password match
         if ($password !== $re_password) {
@@ -184,7 +184,7 @@ try {
 
         // Check exist password
         $stmt = $pdo_conn->prepare("SELECT password FROM signup WHERE id = ?");
-        $stmt->execute([$user_id]);
+        $stmt->execute([$id]);
         $userHashes = $stmt->fetchAll(PDO::FETCH_COLUMN);
         foreach ($userHashes as $hash) {
             if (password_verify($password, $hash)) {

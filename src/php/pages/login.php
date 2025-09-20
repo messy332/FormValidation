@@ -1,5 +1,3 @@
-<?php require_once __DIR__ . '/../utils/compress_output.php' ?>
-
 <!DOCTYPE html>
 <html lang="en">
 

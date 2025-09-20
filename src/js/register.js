@@ -57,7 +57,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 const text = await response.text();
                 throw new Error("HTTP " + response.status + " " + response.statusText + " - " + text.slice(0, 120));
             }
-
             const result = await response.json();
 
             if (result.status === "error" && Array.isArray(result.messages)) {
@@ -69,11 +68,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 alert(result.message);
                 return; // Stop here for single error
             }
-
             if (result.status === "success") {
                 alert(result.message);
                 window.location.href = "../pages/login.php";
             }
+            
         } catch (error) {
             alert("Error: " + error.message);
         }

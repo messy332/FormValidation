@@ -24,27 +24,28 @@ try {
             exit;
         }
 
-        $id = trim($_POST['id']);
-        $fname = trim($_POST['first_name']);
-        $mname = isset($_POST['middle_initial']) ? trim($_POST['middle_initial']) : '';
-        $lname = trim($_POST['last_name']);
-        $ename = isset($_POST['extension_name']) ? trim($_POST['extension_name']) : '';
-        $sex = trim($_POST['sex']);
-        $birthdate = trim($_POST['birthdate']); // Birthdate is calculated
-        $age = trim($_POST['age']); // This is calculated from the birthdate
-        $purok = trim($_POST['purok']);
-        $barangay = trim($_POST['barangay']);
-        $city = trim($_POST['city']);
-        $province = trim($_POST['province']);
-        $country = trim($_POST['country']);
-        $zipcode = trim($_POST['zipcode']);
-        $email = trim($_POST['email']);
-        $uname = trim($_POST['username']);
+        // Sanitize Input
+        $id = htmlspecialchars(trim($_POST['id']));
+        $fname = htmlspecialchars(trim($_POST['first_name']));
+        $mname = isset($_POST['middle_initial']) ? htmlspecialchars(trim($_POST['middle_initial'])) : '';
+        $lname = htmlspecialchars(trim($_POST['last_name']));
+        $ename = isset($_POST['extension_name']) ? htmlspecialchars(trim($_POST['extension_name'])) : '';
+        $sex = htmlspecialchars(trim($_POST['sex']));
+        $birthdate = htmlspecialchars(trim($_POST['birthdate'])); // Birthdate is calculated
+        $age = htmlspecialchars(trim($_POST['age'])); // This is calculated from the birthdate
+        $purok = htmlspecialchars(trim($_POST['purok']));
+        $barangay = htmlspecialchars(trim($_POST['barangay']));
+        $city = htmlspecialchars(trim($_POST['city']));
+        $province = htmlspecialchars(trim($_POST['province']));
+        $country = htmlspecialchars(trim($_POST['country']));
+        $zipcode = htmlspecialchars(trim($_POST['zipcode']));
+        $email = htmlspecialchars(trim($_POST['email']));
+        $uname = htmlspecialchars(trim($_POST['username']));
         $password = trim($_POST['password']);
         $re_password = trim($_POST['re_password']);
-        $auth1 = trim($_POST['auth1']);
-        $auth2 = trim($_POST['auth2']);
-        $auth3 = trim($_POST['auth3']);
+        $auth1 = htmlspecialchars(trim($_POST['auth1']));
+        $auth2 = htmlspecialchars(trim($_POST['auth2']));
+        $auth3 = htmlspecialchars(trim($_POST['auth3']));
 
         // Checker 
         $IdFormat = '/^(?!.*\s{2})(?!.*[^\d-])(?!.*(.)\1{2})\d{4}-\d{4}$/'; // Only Accept XXXX-XXXX
@@ -63,6 +64,12 @@ try {
         // ID validation
         if (!preg_match($IdFormat, $id) || strlen($id) !== 9) {
             $errors[] = 'ID "' . $id . '" must be in format XXXX-XXXX.';
+        }
+        // Check exist ID
+        $check_id = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE id = :id");
+        $check_id->execute([':id' => $id]);
+        if ($check_id->fetchColumn() > 0) {
+            $errors[] = 'ID already exists.';
         }
         // First Name
         if (!preg_match($NameFormat, $fname)) {
@@ -92,11 +99,23 @@ try {
         if (!preg_match($EmailFormat, $email)) {
             $errors[] = 'Email "' . $email . '" must be a valid Gmail address.';
         }
+        // Check exist Email
+        $check_email = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email");
+        $check_email->execute([':email' => $email]);
+        if ($check_email->fetchColumn() > 0) {
+            $errors[] = 'Email already taken.';
+        }
         // Username
         if (!preg_match($NameFormat, $uname)) {
             $errors[] = 'Username "' . $uname . '" must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.';
         } elseif (strlen($uname) < 2 || strlen($uname) > 12) {
             $errors[] = 'Username "' . $uname . '" must be between 2 and 12 characters.';
+        }
+        // Check exist Username
+        $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username");
+        $check_username->execute([':username' => $uname]);
+        if ($check_username->fetchColumn() > 0) {
+            $errors[] = 'Username already taken.';
         }
         // Valid Password
         if (!preg_match($PassWord, $password)) {
@@ -105,6 +124,14 @@ try {
         // Confirm password match
         if ($password !== $re_password) {
             $errors[] = 're-password "' . $re_password . '" Passwords do not match.';
+        }
+        // Check existing passwords
+        $check_password = $pdo_conn->prepare("SELECT password FROM signup");
+        $check_password->execute();
+        foreach ($check_password->fetchAll(PDO::FETCH_COLUMN) as $existingHash) {
+            if (password_verify($password, $existingHash)) {
+                $errors[] = 'Password already taken.';
+            }
         }
         // Purok
         if (!preg_match($NumberFormat, $purok)) {
@@ -158,44 +185,6 @@ try {
             exit;
         }
 
-        // Check exist ID
-        $check_id = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE id = :id");
-        $check_id->execute([':id' => $id]);
-        if ($check_id->fetchColumn() > 0) {
-            echo json_encode(['status' => 'error', 'message' => 'ID already exists.']);
-            exit;
-        }
-
-        // Check exist Email
-        $check_email = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email");
-        $check_email->execute([':email' => $email]);
-        if ($check_email->fetchColumn() > 0) {
-            echo json_encode(['status' => 'error', 'message' => 'Email Already Exists.']);
-            exit;
-        }
-
-        // Check exist Username
-        $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username");
-        $check_username->execute([':username' => $uname]);
-        if ($check_username->fetchColumn() > 0) {
-            echo json_encode(['status' => 'error', 'message' => 'Username Already Exists.']);
-            exit;
-        }
-
-        // Check existing passwords
-        $check_password = $pdo_conn->prepare("SELECT password FROM signup");
-        $check_password->execute();
-        $all_passwords = $check_password->fetchAll(PDO::FETCH_COLUMN); 
-        foreach ($all_passwords as $existingHash) {
-            if (password_verify($password, $existingHash)) {
-                echo json_encode([
-                    'status' => 'error',
-                    'message' => 'Password Already Exists.'
-                ]);
-                exit;
-            }
-        }
-
         // Hashed Password
         $hpass = password_hash($password, PASSWORD_DEFAULT);
         $hauth1 = password_hash($auth1, PASSWORD_DEFAULT);
@@ -204,48 +193,46 @@ try {
 
         // Insert db
         $sql = "INSERT INTO `signup`(`id`, `first_name`, `middle_initial`, `last_name`, `ex_name`, `sex`, 
-        `birthdate`, `age`, `purok`, `barangay`, `city`, `province`, `country`, `zip_code`, `email_address`,
-        `username`, `password`, `auth1`,`auth2`,`auth3`) VALUES (:id,:first_name,:middle_initial,:last_name,:ex_name,:sex,
-        :birthdate,:age,:purok,:barangay,:city,:province,:country,:zip_code,:email_address,:username,:password,:auth1,:auth2,:auth3)";
+                `birthdate`, `age`, `purok`, `barangay`, `city`, `province`, `country`, `zip_code`, `email_address`,
+                `username`, `password`, `auth1`,`auth2`,`auth3`) VALUES (:id,:first_name,:middle_initial,:last_name,:ex_name,:sex,
+                :birthdate,:age,:purok,:barangay,:city,:province,:country,:zip_code,:email_address,:username,:password,:auth1,:auth2,:auth3)";
         $stmt = $pdo_conn->prepare($sql);
 
-        $values = [
-            // placeholder, variable
-            ':id' => $id,
-            ':first_name' => $fname,
-            ':middle_initial' => $mname,
-            ':last_name' => $lname,
-            ':ex_name' => $ename,
-            ':sex' => $sex,
-            ':birthdate' => $birthdate,
-            ':age' => $age,
-            ':purok' => $purok,
-            ':barangay' => $barangay,
-            ':city' => $city,
-            ':province' => $province,
-            ':country' => $country,
-            ':zip_code' => $zipcode,
-            ':email_address' => $email,
-            ':username' => $uname,
-            ':password' => $hpass,
-            ':auth1' => $hauth1,
-            ':auth2' => $hauth2,
-            ':auth3' => $hauth3
-        ];
 
-        // Indexing for iteration looping
-        foreach ($values as $k => &$v) {
-            $stmt->bindParam($k, $v); // connect them so SQL knows which value belongs in which placeholder.
-        }
+        // placeholder, variable
+        $stmt->bindValue(':id', $id);
+        $stmt->bindValue(':first_name', $fname);
+        $stmt->bindValue(':middle_initial', $mname);
+        $stmt->bindValue(':last_name', $lname);
+        $stmt->bindValue(':ex_name', $ename);
+        $stmt->bindValue(':sex', $sex);
+        $stmt->bindValue(':birthdate', $birthdate);
+        $stmt->bindValue(':age', $age);
+        $stmt->bindValue(':purok', $purok);
+        $stmt->bindValue(':barangay', $barangay);
+        $stmt->bindValue(':city', $city);
+        $stmt->bindValue(':province', $province);
+        $stmt->bindValue(':country', $country);
+        $stmt->bindValue(':zip_code', $zipcode);
+        $stmt->bindValue(':email_address', $email);
+        $stmt->bindValue(':username', $uname);
+        $stmt->bindValue(':password', $hpass);
+        $stmt->bindValue(':auth1', $hauth1);
+        $stmt->bindValue(':auth2', $hauth2);
+        $stmt->bindValue(':auth3', $hauth3);
+
+
         if ($stmt->execute()) {
             echo json_encode(['status' => 'success', 'message' => 'User registered successfully.']);
         } else {
-            echo json_encode(['status' => 'error', 'message' => 'Query execution failed.']);
+            echo json_encode(['status' => 'error', 'message' => 'Database insert failed.']);
         }
     } else {
-        echo json_encode(['status' => 'error', 'message' => 'Invalid request method or missing data.' . implode(',', $stmt->errorInfo())]);
+        echo json_encode(['status' => 'error', 'message' => 'Invalid request method or missing data.']);
     }
 } catch (PDOException $e) {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+} finally {
+    $pdo_conn = null;
 }
-$pdo_conn = null;
+?>

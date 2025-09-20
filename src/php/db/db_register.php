@@ -170,37 +170,30 @@ try {
         $check_email = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email");
         $check_email->execute([':email' => $email]);
         if ($check_email->fetchColumn() > 0) {
-            echo json_encode(['status' => 'error', 'message' => 'Email already exists.']);
+            echo json_encode(['status' => 'error', 'message' => 'Email Already Exists.']);
             exit;
         }
 
         // Check exist Username
-        $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username LIMIT 1");
+        $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username");
         $check_username->execute([':username' => $uname]);
         if ($check_username->fetchColumn() > 0) {
-            echo json_encode(['status' => 'error', 'message' => 'Username already exists.']);
+            echo json_encode(['status' => 'error', 'message' => 'Username Already Exists.']);
             exit;
         }
 
-        // Check if password is already used by any existing user
-        $stmt = $pdo_conn->prepare("SELECT password FROM signup");
-        $stmt->execute();
-        $allPasswords = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-        $passwordExists = false;
-        foreach ($allPasswords as $existingHash) {
+        // Check existing passwords
+        $check_password = $pdo_conn->prepare("SELECT password FROM signup");
+        $check_password->execute();
+        $all_passwords = $check_password->fetchAll(PDO::FETCH_COLUMN); 
+        foreach ($all_passwords as $existingHash) {
             if (password_verify($password, $existingHash)) {
-                $passwordExists = true;
-                break;
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'Password Already Exists.'
+                ]);
+                exit;
             }
-        }
-
-        if ($passwordExists) {
-            echo json_encode([
-                'status' => 'error',
-                'message' => 'This password is already in use. Please choose a different password.'
-            ]);
-            exit;
         }
 
         // Hashed Password

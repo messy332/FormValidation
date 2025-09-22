@@ -1,4 +1,4 @@
-<form action="" class="flex flex-col gap-4 items-center px-1 py-1">
+<form action="db_login.php" method="POST" class="flex flex-col gap-4 items-center px-1 py-1">
     <div class="">
         <p class="lg:text-2xl sm:text-xl mb-1 font-bold text-red-950 ">Login <span class="text-red-900">Form</span></p>
     </div>

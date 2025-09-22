@@ -23,7 +23,7 @@
     <title>Registration Form</title>
 </head>
 
-<body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10">
+<body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10 overflow-hidden">
     <div class="absolute inset-0 bg-white/30 -z-10"></div>
 
     <!-- Navbar -->

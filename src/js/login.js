@@ -13,13 +13,15 @@ toggle_password.addEventListener("click", () => {
 });
 let images = [
     '../../images/bg/image_next_right.jpg',
+    '../../images/bg/gym_girl.png',
     '../../images/bg/image_next_left.jpg',
-    '../../images/bg/image_right.jpg'
+    '../../images/bg/image_girl.jpg'
 ];
 let messages = [
     "Boosts energy and stamina",
     "Improves overall health and immunity",
-    "Strengthens mind and body"
+    "Strengthens mind and body",
+    "Helps achieve your fitness goals"
 ];
 let i = 0;
 const img_id = document.getElementById("imgs-border");

@@ -9,6 +9,19 @@ try {
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
         require_once __DIR__ . '/../db/db_connection.php';
 
+        // --- Initialize counters if not set ---
+        if (!isset($_SESSION['login_attempts'])) $_SESSION['login_attempts'] = 0;
+        if (!isset($_SESSION['lock_until'])) $_SESSION['lock_until'] = 0;
+
+        // --- Check if locked ---
+        if (time() < $_SESSION['lock_until']) {
+            $remaining = $_SESSION['lock_until'] - time();
+            echo json_encode([
+                'status' => 'locked','message' => "Too many attempts. Try again in {$remaining} seconds.",'remaining' => $remaining ]);
+            exit;
+        }
+
+        // --- Validate input ---
         $required_fields = ['username', 'password'];
         foreach ($required_fields as $field) {
             if (!isset($_POST[$field]) || trim($_POST[$field]) === '') {
@@ -29,19 +42,23 @@ try {
         if ($stmt->rowCount() > 0) {
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             if (password_verify($password, $row['password'])) {
+                // Login success
                 session_regenerate_id(true);
                 $_SESSION['user_id'] = $row['id'];
                 $_SESSION['username'] = $row['username'];
-                $_SESSION['login_attempts'] = 0; // reset attempts on success
+                $_SESSION['login_attempts'] = 0;
+                $_SESSION['lock_until'] = 0;
 
                 $response = ['status' => 'success','message' => 'Login successful','user_id' => $row['id']];
             } else {
-                $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
-                $response = ['status' => 'error','message' => 'Invalid Password.','show_reset' => $_SESSION['login_attempts'] >= 2];
+                // Wrong password
+                $_SESSION['login_attempts']++;
+                $response = failedLoginResponse();
             }
         } else {
-            $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
-            $response = ['status' => 'error','message' => 'Invalid Username.','show_reset' => $_SESSION['login_attempts'] >= 2];
+            // Wrong username
+            $_SESSION['login_attempts']++;
+            $response = failedLoginResponse();
         }
         echo json_encode($response);
     }
@@ -50,4 +67,45 @@ try {
 } finally {
     $pdo_conn = null;
 }
+
+function failedLoginResponse() {
+    $attempts = $_SESSION['login_attempts'];
+
+    // Show "Forgot Password" after 2 wrong attempts
+    $show_reset = ($attempts >= 2);
+
+    // Progressive lockouts
+    if ($attempts >= 9) {
+        $_SESSION['lock_until'] = time() + 60;
+        return [
+            'status' => 'locked',
+            'message' => 'Locked for 60 seconds',
+            'remaining' => 60,
+            'show_reset' => $show_reset
+        ];
+    } elseif ($attempts >= 6) {
+        $_SESSION['lock_until'] = time() + 30;
+        return [
+            'status' => 'locked',
+            'message' => 'Locked for 30 seconds',
+            'remaining' => 30,
+            'show_reset' => $show_reset
+        ];
+    } elseif ($attempts >= 3) {
+        $_SESSION['lock_until'] = time() + 15;
+        return [
+            'status' => 'locked',
+            'message' => 'Locked for 15 seconds',
+            'remaining' => 15,
+            'show_reset' => $show_reset
+        ];
+    }
+
+    return [
+        'status' => 'error',
+        'message' => 'Invalid username or password',
+        'show_reset' => $show_reset
+    ];
+}
+
 ?>

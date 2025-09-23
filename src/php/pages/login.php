@@ -65,7 +65,6 @@
         <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
         <!-- Java Script Path -->
         <script src="../../js/login.js"></script>
-        <script src="../../js/index.js"></script>
 </body>
 
 </div>

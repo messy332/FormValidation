@@ -1,24 +1,26 @@
-<form action="db_login.php" method="POST" class="flex flex-col gap-4 items-center px-1 py-1">
+<form action="../db/db_login.php" method="POST" name="form-log" id="form-log" class="flex flex-col gap-4 items-center px-1 py-1">
     <div class="">
         <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950 ">LOGIN <span class="text-font text-red-900">FORM</span></p>
     </div>
 
     <div>
-        <label for="username" class="text-sm block text-red-950 mb-1">Username<span class="text-red-700 font-2xl">*</span></label>
-        <input type="text" id="username"
+        <label for="username" class="text-sm block text-slate-700 mb-1 font-semibold">Username<span class="text-red-700 font-2xl">*</span></label>
+        <input type="text" id="username" name="username"
             class="w-full px-3 py-1 border-2 shadow-xl -mt-1 border-red-950 rounded-lg focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
     </div>
 
     <div>
-        <label for="password" class="text-sm  block text-red-950  mb-1">Password<span class="text-red-700 font-2xl">*</span></label>
+        <label for="password" class="text-sm  block text-slate-700 mb-1 font-semibold">Password<span class="text-red-700 font-2xl">*</span></label>
 
         <button type="button" id="togglePassword" class="toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">Show</button>
 
-        <input type="password" id="password"
+        <input type="password" id="password" name="password"
             class="w-full px-3 py-1 border shadow-xl rounded-lg -mt-1 border-2 border-red-950 focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
 
-        <div class="w-full flex flex-row-reverse mt-1 text-xs">
-            <p class="items-center"><a href="#"><i class='bx  bx-lock font-bolder'></i>Forget Password?</a></p>
+        <div id="forgot-container" class="w-full flex flex-row-reverse mt-1 text-xs" style="display:none;">
+            <p class="items-center text-slate-700 font-semibold">
+                <a href="../pages/forgot.php"><i class='bx bx-lock font-bolder'></i> Forget Password?</a>
+            </p>
         </div>
     </div>
 
@@ -31,6 +33,6 @@
 
     <div class="">
         <div class="text-xs font-medium">
-            <p>New to Prem Fitness Gym? <span class="text-red-950 font-bold hover:text-red-500"><a href="../pages/register.php">Sign Up</a></span></p>
+            <p>New to Prem Fitness Gym? <span class="text-slate-700 font-semibold font-bold hover:text-red-500"><a href="../pages/register.php">Sign Up</a></span></p>
         </div>
 </form>

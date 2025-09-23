@@ -52,4 +52,40 @@ document.getElementById("imgs-left").addEventListener("click", function (event) 
 document.getElementById("imgs-right").addEventListener("click", function (event) {
     nextImage();
 });
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("form-log");
+    if (!form) return;
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const formData = new FormData(form);
+        try {
+            const response = await fetch("../db/db_login.php", {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error("HTTP " + response.status + " " + response.statusText + " - " + text.slice(0, 120));
+            }
+            const result = await response.json();
+
+
+            if (result.status === "error") {
+                alert(result.message);
+
+                if (result.show_reset) {
+                    document.getElementById("forgot-container").style.display = "flex";
+                }
+            }
+            if (result.status === "success") {
+                alert(result.message);
+                window.location.href = "../pages/home.php";
+            }
+
+        } catch (error) {
+            alert("Error: " + error.message);
+        }
+    });
+});
 

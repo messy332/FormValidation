@@ -1,4 +1,63 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // Enhanced Browser History Management - Prevent Back Navigation
+    function preventBackNavigation() {
+        // Clear any existing history state
+        history.replaceState(null, '', window.location.href);
+        
+        // Push multiple dummy states to prevent back navigation
+        for (let i = 0; i < 10; i++) {
+            history.pushState(null, '', window.location.href);
+        }
+
+        // Listen for popstate events (back/forward button clicks)
+        window.addEventListener('popstate', function(event) {
+            // Prevent going back by pushing the current state again
+            history.pushState(null, '', window.location.href);
+            
+            // Optional: Show a message to the user
+            // alert('Navigation back is not allowed from this page.');
+        });
+
+        // Prevent page navigation using keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            // Prevent Alt+Left Arrow (back)
+            if (event.altKey && event.keyCode === 37) {
+                event.preventDefault();
+                event.stopPropagation();
+                return false;
+            }
+            // Prevent Alt+Right Arrow (forward)
+            if (event.altKey && event.keyCode === 39) {
+                event.preventDefault();
+                event.stopPropagation();
+                return false;
+            }
+            // Prevent Backspace key navigation (when not in input fields)
+            if (event.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(event.target.tagName)) {
+                event.preventDefault();
+                event.stopPropagation();
+                return false;
+            }
+        });
+    }
+
+    // Detect page show events (back/forward navigation or page cache restore)
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+            // Page was loaded from cache or via back/forward button
+            window.location.reload(true); // Force reload
+        }
+    });
+
+    // Detect beforeunload to handle browser refresh/close
+    window.addEventListener('beforeunload', function(event) {
+        // Clear any session storage that might interfere
+        sessionStorage.removeItem('cameFromLink');
+    });
+
+    // Initialize back navigation prevention
+    preventBackNavigation();
+
     function calculateAge() {
         const birthdateInput = document.getElementById('birthdate');
         const ageInput = document.getElementById('age');
@@ -70,7 +129,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             if (result.status === "success") {
                 alert(result.message);
-                window.location.href = "../pages/login.php";
+                // Use replace to avoid keeping register in history
+                window.location.replace("../pages/login.php");
             }
             
         } catch (error) {

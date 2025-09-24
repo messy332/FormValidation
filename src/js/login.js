@@ -109,7 +109,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     // Clear saved form inputs on successful login
                     clearFormInputs();
                     alert(result.message);
-                    window.location.href = "../pages/home.php";
+                    // Use replace so Login isn't kept in history
+                    window.location.replace("../pages/home.php");
                 }
             } catch (error) {
                 alert("Error: " + error.message);
@@ -117,32 +118,64 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Mark that user came from a link
-    sessionStorage.setItem('cameFromLink', 'true');
-
-    // Detect page show (e.g. browser back/forward or bfcache restore)
-    window.addEventListener('pageshow', function (event) {
-        if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
-            window.location.reload();
-        }
-    });
-
-    // Prevent going back if not from a link
-    const cameFromLink = sessionStorage.getItem('cameFromLink');
-    if (!cameFromLink) {
-        // Push dummy states
+    // Enhanced Browser History Management - Prevent Back Navigation
+    function preventBackNavigation() {
+        // Clear any existing history state
+        history.replaceState(null, '', window.location.href);
+        
+        // Push multiple dummy states to prevent back navigation
         for (let i = 0; i < 10; i++) {
             history.pushState(null, '', window.location.href);
         }
 
-        // Trap back button
-        window.addEventListener('popstate', function () {
+        // Listen for popstate events (back/forward button clicks)
+        window.addEventListener('popstate', function(event) {
+            // Prevent going back by pushing the current state again
             history.pushState(null, '', window.location.href);
+            
+            // Optional: Show a message to the user
+            // alert('Navigation back is not allowed from this page.');
+        });
+
+        // Prevent page navigation using keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            // Prevent Alt+Left Arrow (back)
+            if (event.altKey && event.keyCode === 37) {
+                event.preventDefault();
+                event.stopPropagation();
+                return false;
+            }
+            // Prevent Alt+Right Arrow (forward)
+            if (event.altKey && event.keyCode === 39) {
+                event.preventDefault();
+                event.stopPropagation();
+                return false;
+            }
+            // Prevent Backspace key navigation (when not in input fields)
+            if (event.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(event.target.tagName)) {
+                event.preventDefault();
+                event.stopPropagation();
+                return false;
+            }
         });
     }
 
-    // Optional: clear after landing
-    sessionStorage.removeItem('cameFromLink');
+    // Detect page show events (back/forward navigation or page cache restore)
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+            // Page was loaded from cache or via back/forward button
+            window.location.reload(true); // Force reload
+        }
+    });
+
+    // Detect beforeunload to handle browser refresh/close
+    window.addEventListener('beforeunload', function(event) {
+        // Clear any session storage that might interfere
+        sessionStorage.removeItem('cameFromLink');
+    });
+
+    // Initialize back navigation prevention
+    preventBackNavigation();
 
     // Check lockout status on page load
     checkLockoutStatus();
@@ -159,6 +192,25 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (passwordInput) {
         passwordInput.addEventListener('input', saveFormInputs);
+    }
+
+    // Utility: Strong back-button trap used during lockout
+    function activateStrongBackTrap() {
+        try {
+            history.replaceState(null, '', window.location.href);
+            history.pushState(null, '', window.location.href);
+        } catch (e) {}
+
+        function lockPopHandler() {
+            try {
+                history.pushState(null, '', window.location.href);
+                // Forcefully stay on login page without adding to history
+                window.location.replace('../pages/login.php');
+            } catch (e) {}
+        }
+        // Assign and also listen to ensure widest coverage
+        window.onpopstate = lockPopHandler;
+        window.addEventListener('popstate', lockPopHandler);
     }
 
     // Check lockout status on page load
@@ -199,6 +251,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 }
                 
+                // Activate strong back trap during lockout window
+                activateStrongBackTrap();
+
                 // Start countdown timer
                 startCountdown(result.remaining);
             } else if (result.show_reset) {
@@ -311,6 +366,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (loginBtn) loginBtn.disabled = true;
         if (UsernameInput) UsernameInput.disabled = true;
         if (PasswordInput) PasswordInput.disabled = true;
+
+        // Extra strong back trap during countdown
+        activateStrongBackTrap();
 
         if (lockMsg) {
             lockMsg.style.display = "block";

@@ -1,3 +1,18 @@
+<?php
+// Start session and enforce lockout redirection
+session_start();
+
+// If a lockout is active, force redirect to login
+if (isset($_SESSION['lock_until']) && time() < (int)$_SESSION['lock_until']) {
+    header('Location: ../pages/login.php');
+    exit;
+}
+
+// Prevent caching so users can't navigate back to this page via browser cache
+header('Cache-Control: no-cache, no-store, must-revalidate'); // HTTP 1.1
+header('Pragma: no-cache'); // HTTP 1.0
+header('Expires: 0'); // Proxies
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -5,6 +20,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- Prevent caching and back navigation -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <!-- Early back button trap: run ASAP to avoid navigating back -->
+    <script>
+        (function() {
+            try {
+                history.replaceState(null, '', window.location.href);
+                history.pushState(null, '', window.location.href);
+                window.addEventListener('popstate', function () {
+                    history.pushState(null, '', window.location.href);
+                });
+            } catch (e) { /* ignore */ }
+        })();
+    </script>
     <link rel="icon" href="../../images/logo/logo.png">
 
     <!-- Tailwindcss -->
@@ -39,7 +70,7 @@
         <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
     </footer>
     <!-- Java Script Path -->
-    <script src='../../js/register.js'></script>
+    <script src='../../js/register.js?v=<?php echo time(); ?>'></script>
 </body>
 
 </html>

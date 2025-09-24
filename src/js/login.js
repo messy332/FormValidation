@@ -99,56 +99,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 }
 
-                // ]Locked response
+                // Locked response
                 if (result.status === "locked") {
-                    const RegisterLink = document.getElementById("register_link");
-                    const HomeLink = document.getElementById("home_link");
-                    const LogoutLink = document.getElementById("logout_link");
-                    const lockMsg = document.getElementById("lock-message");
-                    const loginBtn = document.getElementById("submit");
-                    const UsernameInput = document.getElementById("username");
-                    const PasswordInput = document.getElementById("password");
-
-
-                    // Disable fields + buttons
-                    if (RegisterLink) RegisterLink.style.pointerEvents = "none";
-                    if (HomeLink) HomeLink.style.pointerEvents = "none";
-                    if (LogoutLink) LogoutLink.style.pointerEvents = "none";
-                    if (loginBtn) loginBtn.disabled = true;
-                    if (UsernameInput) UsernameInput.disabled = true;
-                    if (PasswordInput) PasswordInput.disabled = true;
-
-                    let remaining = result.remaining;
-                    if (lockMsg) {
-                        lockMsg.style.display = "block";
-                        lockMsg.textContent = `Access denied for ${remaining} seconds.`;
-                    }
-
-                    let interval = setInterval(() => {
-                        remaining--;
-                        if (remaining <= 0) {
-                            clearInterval(interval);
-
-                            if (loginBtn) loginBtn.disabled = false;
-                            if (UsernameInput) UsernameInput.disabled = false;
-                            if (PasswordInput) PasswordInput.disabled = false;
-                            if (HomeLink) HomeLink.style.pointerEvents = "auto";
-                            if (LogoutLink) LogoutLink.style.pointerEvents = "auto";
-                            if (RegisterLink) RegisterLink.style.pointerEvents = "auto";
-                            if (lockMsg) {
-                                lockMsg.style.display = "none";
-                                lockMsg.textContent = "";
-                            }
-                        } else {
-                            if (lockMsg) {
-                                lockMsg.textContent = `Access denied for ${remaining} seconds.`;
-                            }
-                        }
-                    }, 1000);
+                    handleLockout(result.remaining);
                 }
 
                 // Success response
                 if (result.status === "success") {
+                    // Clear saved form inputs on successful login
+                    clearFormInputs();
                     alert(result.message);
                     window.location.href = "../pages/home.php";
                 }
@@ -184,5 +143,201 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Optional: clear after landing
     sessionStorage.removeItem('cameFromLink');
+
+    // Check lockout status on page load
+    checkLockoutStatus();
+    
+    // Restore form inputs from sessionStorage
+    restoreFormInputs();
+    
+    // Add event listeners to save form inputs as user types
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    
+    if (usernameInput) {
+        usernameInput.addEventListener('input', saveFormInputs);
+    }
+    if (passwordInput) {
+        passwordInput.addEventListener('input', saveFormInputs);
+    }
+
+    // Check lockout status on page load
+    async function checkLockoutStatus() {
+        try {
+            const response = await fetch('../db/check_lockout.php');
+            const result = await response.json();
+            
+            if (result.status === 'locked') {
+                // Show lockout UI
+                const lockMsg = document.getElementById('lock-message');
+                const loginBtn = document.getElementById('submit');
+                const usernameInput = document.getElementById('username');
+                const passwordInput = document.getElementById('password');
+                const registerLink = document.getElementById('register_link');
+                const homeLink = document.getElementById('home_link');
+                const logoutLink = document.getElementById('logout_link');
+                
+                // Disable form elements
+                if (loginBtn) loginBtn.disabled = true;
+                if (usernameInput) usernameInput.disabled = true;
+                if (passwordInput) passwordInput.disabled = true;
+                if (registerLink) registerLink.style.pointerEvents = 'none';
+                if (homeLink) homeLink.style.pointerEvents = 'none';
+                if (logoutLink) logoutLink.style.pointerEvents = 'none';
+                
+                // Show lockout message and start countdown
+                if (lockMsg) {
+                    lockMsg.style.display = 'block';
+                    lockMsg.textContent = `Access denied for ${result.remaining} seconds.`;
+                }
+                
+                // Show forgot password link if attempts >= 2 (even when locked)
+                if (result.show_reset) {
+                    const forgotContainer = document.getElementById('forgot-container');
+                    if (forgotContainer) {
+                        forgotContainer.style.display = 'flex';
+                    }
+                }
+                
+                // Start countdown timer
+                startCountdown(result.remaining);
+            } else if (result.show_reset) {
+                // Show forgot password link if attempts >= 2
+                const forgotContainer = document.getElementById('forgot-container');
+                if (forgotContainer) {
+                    forgotContainer.style.display = 'flex';
+                }
+            }
+        } catch (error) {
+            console.error('Error checking lockout status:', error);
+        }
+    }
+
+    // Function to start countdown timer
+    function startCountdown(remaining) {
+        const lockMsg = document.getElementById('lock-message');
+        const loginBtn = document.getElementById('submit');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const registerLink = document.getElementById('register_link');
+        const homeLink = document.getElementById('home_link');
+        const logoutLink = document.getElementById('logout_link');
+        
+        const interval = setInterval(() => {
+            remaining--;
+            if (remaining <= 0) {
+                clearInterval(interval);
+                
+                // Re-enable form elements
+                if (loginBtn) loginBtn.disabled = false;
+                if (usernameInput) usernameInput.disabled = false;
+                if (passwordInput) passwordInput.disabled = false;
+                if (registerLink) registerLink.style.pointerEvents = 'auto';
+                if (homeLink) homeLink.style.pointerEvents = 'auto';
+                if (logoutLink) logoutLink.style.pointerEvents = 'auto';
+                if (lockMsg) {
+                    lockMsg.style.display = 'none';
+                    lockMsg.textContent = '';
+                }
+            } else {
+                if (lockMsg) {
+                    lockMsg.textContent = `Access denied for ${remaining} seconds.`;
+                }
+            }
+        }, 1000);
+    }
+
+    // Function to save form inputs to sessionStorage
+    function saveFormInputs() {
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        
+        if (usernameInput) {
+            if (usernameInput.value.trim() !== '') {
+                sessionStorage.setItem('login_username', usernameInput.value);
+            } else {
+                sessionStorage.removeItem('login_username');
+            }
+        }
+        if (passwordInput) {
+            if (passwordInput.value.trim() !== '') {
+                sessionStorage.setItem('login_password', passwordInput.value);
+            } else {
+                sessionStorage.removeItem('login_password');
+            }
+        }
+    }
+
+    // Function to restore form inputs from sessionStorage
+    function restoreFormInputs() {
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        
+        if (usernameInput) {
+            const savedUsername = sessionStorage.getItem('login_username');
+            if (savedUsername) {
+                usernameInput.value = savedUsername;
+            }
+        }
+        
+        if (passwordInput) {
+            const savedPassword = sessionStorage.getItem('login_password');
+            if (savedPassword) {
+                passwordInput.value = savedPassword;
+            }
+        }
+    }
+
+    // Function to clear saved form inputs
+    function clearFormInputs() {
+        sessionStorage.removeItem('login_username');
+        sessionStorage.removeItem('login_password');
+    }
+
+    // Function to handle lockout state
+    function handleLockout(remaining) {
+        const RegisterLink = document.getElementById("register_link");
+        const HomeLink = document.getElementById("home_link");
+        const LogoutLink = document.getElementById("logout_link");
+        const lockMsg = document.getElementById("lock-message");
+        const loginBtn = document.getElementById("submit");
+        const UsernameInput = document.getElementById("username");
+        const PasswordInput = document.getElementById("password");
+
+        // Disable fields + buttons
+        if (RegisterLink) RegisterLink.style.pointerEvents = "none";
+        if (HomeLink) HomeLink.style.pointerEvents = "none";
+        if (LogoutLink) LogoutLink.style.pointerEvents = "none";
+        if (loginBtn) loginBtn.disabled = true;
+        if (UsernameInput) UsernameInput.disabled = true;
+        if (PasswordInput) PasswordInput.disabled = true;
+
+        if (lockMsg) {
+            lockMsg.style.display = "block";
+            lockMsg.textContent = `Access denied for ${remaining} seconds.`;
+        }
+
+        const interval = setInterval(() => {
+            remaining--;
+            if (remaining <= 0) {
+                clearInterval(interval);
+
+                if (loginBtn) loginBtn.disabled = false;
+                if (UsernameInput) UsernameInput.disabled = false;
+                if (PasswordInput) PasswordInput.disabled = false;
+                if (HomeLink) HomeLink.style.pointerEvents = "auto";
+                if (LogoutLink) LogoutLink.style.pointerEvents = "auto";
+                if (RegisterLink) RegisterLink.style.pointerEvents = "auto";
+                if (lockMsg) {
+                    lockMsg.style.display = "none";
+                    lockMsg.textContent = "";
+                }
+            } else {
+                if (lockMsg) {
+                    lockMsg.textContent = `Access denied for ${remaining} seconds.`;
+                }
+            }
+        }, 1000);
+    }
 
 });

@@ -16,8 +16,14 @@ try {
         // --- Check if locked ---
         if (time() < $_SESSION['lock_until']) {
             $remaining = $_SESSION['lock_until'] - time();
+            $attempts = $_SESSION['login_attempts'];
+            $show_reset = ($attempts >= 2);
             echo json_encode([
-                'status' => 'locked','message' => "Too many attempts. Try again in {$remaining} seconds.",'remaining' => $remaining ]);
+                'status' => 'locked',
+                'message' => "Too many attempts. Try again in {$remaining} seconds.",
+                'remaining' => $remaining,
+                'show_reset' => $show_reset
+            ]);
             exit;
         }
 

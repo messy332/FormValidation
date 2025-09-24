@@ -20,14 +20,12 @@ document.addEventListener("DOMContentLoaded", () => {
         "../../images/bg/image_next_left.jpg",
         "../../images/bg/image_girl.jpg"
     ];
-
     let messages = [
         "Boosts energy and stamina",
         "Improves overall health and immunity",
         "Strengthens mind and body",
         "Helps achieve your fitness goals"
     ];
-
     let i = 0;
     const img_id = document.getElementById("imgs-border");
     const msg_id = document.getElementById("image-message");
@@ -36,7 +34,6 @@ document.addEventListener("DOMContentLoaded", () => {
         msg_id.innerHTML = `<img class="invert absolute w-6 h-6 animate-bounce shadow-lg" 
             src="../../images/icons/arrow-right-stroke.png" alt=""> ${messages[index]}`;
     }
-
     function nextImage() {
         i++;
         if (i >= images.length) {
@@ -44,11 +41,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         showSlide(i);
     }
-
     if (img_id && msg_id) {
         setInterval(nextImage, 3000); // auto slide
     }
-
     // Left arrow
     const leftArrow = document.getElementById("imgs-left");
     if (leftArrow) {
@@ -60,34 +55,28 @@ document.addEventListener("DOMContentLoaded", () => {
             showSlide(i);
         });
     }
-
     // Right arrow
     const rightArrow = document.getElementById("imgs-right");
     if (rightArrow) {
         rightArrow.addEventListener("click", nextImage);
     }
-
+    
     // Login Form Handling
     const form = document.getElementById("form-log");
-
     if (form) {
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
             const formData = new FormData(form);
-
             try {
                 const response = await fetch("../db/db_login.php", {
                     method: "POST",
                     body: formData
                 });
-
                 if (!response.ok) {
                     const text = await response.text();
                     throw new Error("HTTP " + response.status + " " + response.statusText + " - " + text.slice(0, 120));
                 }
-
                 const result = await response.json();
-
                 // Error response
                 if (result.status === "error") {
                     alert(result.message);
@@ -96,12 +85,10 @@ document.addEventListener("DOMContentLoaded", () => {
                         document.getElementById("forgot-container").style.display = "flex";
                     }
                 }
-
                 // Locked response
                 if (result.status === "locked") {
                     handleLockout(result.remaining);
                 }
-
                 // Success response
                 if (result.status === "success") {
                     // Clear saved form inputs on successful login
@@ -238,6 +225,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (registerLink) registerLink.style.pointerEvents = 'none';
                 if (homeLink) homeLink.style.pointerEvents = 'none';
                 if (logoutLink) logoutLink.style.pointerEvents = 'none';
+                // Hide caret and show not-allowed cursor during lockout
+                if (usernameInput) {
+                    try { usernameInput.blur(); } catch (e) {}
+                    usernameInput.style.caretColor = 'transparent';
+                    usernameInput.style.cursor = 'not-allowed';
+                }
+                if (passwordInput) {
+                    try { passwordInput.blur(); } catch (e) {}
+                    passwordInput.style.caretColor = 'transparent';
+                    passwordInput.style.cursor = 'not-allowed';
+                }
                 
                 // Show lockout message and start countdown
                 if (lockMsg) {
@@ -288,26 +286,25 @@ document.addEventListener("DOMContentLoaded", () => {
                 clearInterval(interval);
                 
                 // Re-enable form elements
-                if (loginBtn){
-                    loginBtn.disabled = false;
-                }
-                if (eye_Icon){
-                    eye_Icon.disabled = false;
-                }
                 if (usernameInput){
                     usernameInput.disabled = false;
-                    usernameInput.cursor='none';
+                    // restore caret and cursor after lockout
+                    usernameInput.style.caretColor = '';
+                    usernameInput.style.cursor = 'text';
                 }
                 if (passwordInput){
                     passwordInput.disabled = false;
+                    // restore caret and cursor after lockout
+                    passwordInput.style.caretColor = '';
+                    passwordInput.style.cursor = 'text';
                 }
                 if (forgotLink) forgotLink.style.pointerEvents = 'auto';
                 if (registerLink) registerLink.style.pointerEvents = 'auto';
                 if (homeLink) homeLink.style.pointerEvents = 'auto';
                 if (logoutLink) logoutLink.style.pointerEvents = 'auto';
                 if (lockMsg) {
-                    lockMsg.style.display = 'none';
-                    lockMsg.textContent = '';
+                    lockMsg.style.display = "none";
+                    lockMsg.textContent = "";
                 }
             } else {
                 if (lockMsg) {
@@ -364,33 +361,45 @@ document.addEventListener("DOMContentLoaded", () => {
         sessionStorage.removeItem('login_password');
     }
 
-    // Function to handle lockout state
+    // Function to handle lockout state (explicit trigger path)
     function handleLockout(remaining) {
-        const RegisterLink = document.getElementById("register_link");
+        const RegisterLink = document.getElementById('register_link');
         const eye_Icon = document.getElementById('togglePassword');
         const forgotLink = document.getElementById('forgot_link');
-        const HomeLink = document.getElementById("home_link");
-        const LogoutLink = document.getElementById("logout_link");
-        const lockMsg = document.getElementById("lock-message");
-        const loginBtn = document.getElementById("submit");
-        const UsernameInput = document.getElementById("username");
-        const PasswordInput = document.getElementById("password");
+        const HomeLink = document.getElementById('home_link');
+        const LogoutLink = document.getElementById('logout_link');
+        const lockMsg = document.getElementById('lock-message');
+        const loginBtn = document.getElementById('submit');
+        const UsernameInput = document.getElementById('username');
+        const PasswordInput = document.getElementById('password');
 
         // Disable fields + buttons
-        if (RegisterLink) RegisterLink.style.pointerEvents = "none";
+        if (RegisterLink) RegisterLink.style.pointerEvents = 'none';
         if (forgotLink) forgotLink.style.pointerEvents = 'none';
-        if (HomeLink) HomeLink.style.pointerEvents = "none";
-        if (LogoutLink) LogoutLink.style.pointerEvents = "none";
+        if (HomeLink) HomeLink.style.pointerEvents = 'none';
+        if (LogoutLink) LogoutLink.style.pointerEvents = 'none';
         if (eye_Icon) eye_Icon.disabled = true;
         if (loginBtn) loginBtn.disabled = true;
         if (UsernameInput) UsernameInput.disabled = true;
         if (PasswordInput) PasswordInput.disabled = true;
 
+        // Hide caret, remove focus, and set not-allowed cursor while locked
+        if (UsernameInput) {
+            try { UsernameInput.blur(); } catch (e) {}
+            UsernameInput.style.caretColor = 'transparent';
+            UsernameInput.style.cursor = 'not-allowed';
+        }
+        if (PasswordInput) {
+            try { PasswordInput.blur(); } catch (e) {}
+            PasswordInput.style.caretColor = 'transparent';
+            PasswordInput.style.cursor = 'not-allowed';
+        }
+
         // Extra strong back trap during countdown
         activateStrongBackTrap();
 
         if (lockMsg) {
-            lockMsg.style.display = "block";
+            lockMsg.style.display = 'block';
             lockMsg.textContent = `Access denied for ${remaining} seconds.`;
         }
 
@@ -401,15 +410,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (loginBtn) loginBtn.disabled = false;
                 if (eye_Icon) eye_Icon.disabled = false;
-                if (UsernameInput) UsernameInput.disabled = false;
-                if (PasswordInput) PasswordInput.disabled = false;
-                if (HomeLink) HomeLink.style.pointerEvents = "auto";
-                if (LogoutLink) LogoutLink.style.pointerEvents = "auto";
-                if (forgotLink) forgotLink.style.pointerEvents = "auto";
-                if (RegisterLink) RegisterLink.style.pointerEvents = "auto";
+                if (UsernameInput) {
+                    UsernameInput.disabled = false;
+                    UsernameInput.style.caretColor = '';
+                    UsernameInput.style.cursor = 'text';
+                }
+                if (PasswordInput) {
+                    PasswordInput.disabled = false;
+                    PasswordInput.style.caretColor = '';
+                    PasswordInput.style.cursor = 'text';
+                }
+                if (HomeLink) HomeLink.style.pointerEvents = 'auto';
+                if (LogoutLink) LogoutLink.style.pointerEvents = 'auto';
+                if (forgotLink) forgotLink.style.pointerEvents = 'auto';
+                if (RegisterLink) RegisterLink.style.pointerEvents = 'auto';
                 if (lockMsg) {
-                    lockMsg.style.display = "none";
-                    lockMsg.textContent = "";
+                    lockMsg.style.display = 'none'; 
+                    lockMsg.textContent = '';
                 }
             } else {
                 if (lockMsg) {

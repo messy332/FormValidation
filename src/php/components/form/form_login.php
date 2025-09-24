@@ -12,14 +12,18 @@
     <div>
         <label for="password" class="text-sm  block text-slate-700 mb-1 font-semibold">Password<span class="text-red-700 font-2xl">*</span></label>
 
-        <button type="button" id="togglePassword" class="toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">Show</button>
+        <!-- Eye Toggle Button -->
+        <button type="button" id="togglePassword" name="togglePassword"
+            class="toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
+            <span><img class="h-[25px] w-[25px] ml-[20px]" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
+        </button>
 
         <input type="password" id="password" name="password"
             class="w-full px-3 py-1 border shadow-xl rounded-lg -mt-1 border-2 border-red-950 focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
 
         <div id="forgot-container" class="w-full flex flex-row-reverse mt-1 text-xs" style="display:none;">
             <p class="items-center text-slate-700 font-semibold">
-                <a href="../pages/forgot.php"><i class='bx bx-lock font-bolder'></i> Forget Password?</a>
+                <a id="forgot_link" name="forgot_link" href="../pages/forgot.php"><i class='bx bx-lock font-bolder'></i> Forget Password?</a>
             </p>
         </div>
     </div>

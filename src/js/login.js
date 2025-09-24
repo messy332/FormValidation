@@ -7,10 +7,10 @@ document.addEventListener("DOMContentLoaded", () => {
         toggle_password.addEventListener("click", () => {
             if (password_field.type === "password") {
                 password_field.type = "text"; // Show password
-                toggle_password.textContent = "Hide";
+                eyeIcon.src = "../../images/icons/eye.png";  
             } else {
                 password_field.type = "password"; // Hide password
-                toggle_password.textContent = "Show";
+                eyeIcon.src = "../../images/icons/eye-slash.png"; 
             }
         });
     }
@@ -226,13 +226,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 const usernameInput = document.getElementById('username');
                 const passwordInput = document.getElementById('password');
                 const registerLink = document.getElementById('register_link');
+                const forgotLink = document.getElementById('forgot_link');
+                const eye_Icon = document.getElementById('togglePassword');
                 const homeLink = document.getElementById('home_link');
                 const logoutLink = document.getElementById('logout_link');
                 
                 // Disable form elements
                 if (loginBtn) loginBtn.disabled = true;
                 if (usernameInput) usernameInput.disabled = true;
+                if (eye_Icon) eye_Icon.disabled = true;
                 if (passwordInput) passwordInput.disabled = true;
+                if (forgotLink) forgotLink.style.pointerEvents = 'none';
                 if (registerLink) registerLink.style.pointerEvents = 'none';
                 if (homeLink) homeLink.style.pointerEvents = 'none';
                 if (logoutLink) logoutLink.style.pointerEvents = 'none';
@@ -274,6 +278,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const loginBtn = document.getElementById('submit');
         const usernameInput = document.getElementById('username');
         const passwordInput = document.getElementById('password');
+        const forgotLink = document.getElementById('forgot_link');
+        const eye_Icon = document.getElementById('togglePassword');
         const registerLink = document.getElementById('register_link');
         const homeLink = document.getElementById('home_link');
         const logoutLink = document.getElementById('logout_link');
@@ -285,8 +291,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 
                 // Re-enable form elements
                 if (loginBtn) loginBtn.disabled = false;
+                if (eye_Icon) eye_Icon.disabled = false;
                 if (usernameInput) usernameInput.disabled = false;
                 if (passwordInput) passwordInput.disabled = false;
+                if (forgotLink) forgotLink.style.pointerEvents = 'auto';
                 if (registerLink) registerLink.style.pointerEvents = 'auto';
                 if (homeLink) homeLink.style.pointerEvents = 'auto';
                 if (logoutLink) logoutLink.style.pointerEvents = 'auto';
@@ -352,6 +360,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // Function to handle lockout state
     function handleLockout(remaining) {
         const RegisterLink = document.getElementById("register_link");
+        const eye_Icon = document.getElementById('togglePassword');
+        const forgotLink = document.getElementById('forgot_link');
         const HomeLink = document.getElementById("home_link");
         const LogoutLink = document.getElementById("logout_link");
         const lockMsg = document.getElementById("lock-message");
@@ -361,8 +371,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Disable fields + buttons
         if (RegisterLink) RegisterLink.style.pointerEvents = "none";
+        if (forgotLink) forgotLink.style.pointerEvents = 'none';
         if (HomeLink) HomeLink.style.pointerEvents = "none";
         if (LogoutLink) LogoutLink.style.pointerEvents = "none";
+        if (eye_Icon) eye_Icon.disabled = true;
         if (loginBtn) loginBtn.disabled = true;
         if (UsernameInput) UsernameInput.disabled = true;
         if (PasswordInput) PasswordInput.disabled = true;
@@ -381,10 +393,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 clearInterval(interval);
 
                 if (loginBtn) loginBtn.disabled = false;
+                if (eye_Icon) eye_Icon.disabled = false;
                 if (UsernameInput) UsernameInput.disabled = false;
                 if (PasswordInput) PasswordInput.disabled = false;
                 if (HomeLink) HomeLink.style.pointerEvents = "auto";
                 if (LogoutLink) LogoutLink.style.pointerEvents = "auto";
+                if (forgotLink) forgotLink.style.pointerEvents = "auto";
                 if (RegisterLink) RegisterLink.style.pointerEvents = "auto";
                 if (lockMsg) {
                     lockMsg.style.display = "none";

@@ -1,24 +1,22 @@
 document.addEventListener("DOMContentLoaded", () => {
-    // Toggle Password Visibility
-    const password_field = document.getElementById("password");
-    const toggle_password = document.getElementById("togglePassword");
+        // Toggle Password Visibility
+        const password_field = document.getElementById("password");
+        const toggle_password = document.getElementById("togglePassword");
+        const eyeIcon = document.querySelector('#togglePassword img');
 
-    if (password_field && toggle_password) {
-        toggle_password.addEventListener("click", () => {
-            if (password_field.type === "password") {
-                password_field.type = "text"; // Show password
-                eyeIcon.src = "../../images/icons/eye.png";  
-            } else {
-                password_field.type = "password"; // Hide password
-                eyeIcon.src = "../../images/icons/eye-slash.png"; 
-            }
-        });
-    }
+        if (password_field && toggle_password && eyeIcon) {
+            toggle_password.addEventListener("click", () => {
+                if (password_field.type === "password") {
+                    password_field.type = "text"; // Show password
+                    eyeIcon.src = "../../images/icons/eye.png";  
+                } else {
+                    password_field.type = "password"; // Hide password
+                    eyeIcon.src = "../../images/icons/eye-slash.png"; 
+                }
+            });
+        }
 
-    // Slideshow with Messages
-    let images = [
-        "../../images/bg/image_next_right.jpg",
-        "../../images/bg/gym_girl.png",
+    const images = [
         "../../images/bg/image_next_left.jpg",
         "../../images/bg/image_girl.jpg"
     ];

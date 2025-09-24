@@ -20,23 +20,22 @@
 
         <input type="password" id="password" name="password"
             class="w-full px-3 py-1 border shadow-xl rounded-lg -mt-1 border-2 border-red-950 focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
-
-        <div id="forgot-container" class="w-full flex flex-row-reverse mt-1 text-xs" style="display:none;">
-            <p class="items-center text-slate-700 font-semibold">
-                <a id="forgot_link" name="forgot_link" href="../pages/forgot.php"><i class='bx bx-lock font-bolder'></i> Forget Password?</a>
-            </p>
-        </div>
     </div>
 
     <button type="submit"
-        class="w-1/2 sm:w-full bg-red-900 text-white py-2 rounded-lg hover:bg-red-950 focus:ring-2 focus:ring-red-900 transition">
+        class="w-1/2 sm:w-full bg-red-900 text-white py-2 rounded-lg hover:bg-red-950 focus:ring-2 focus:ring-red-900 transition mt-[5px]">
         <img src="../../images/icons/arrow-right.png" class="icon-login w-6 h-6 md:ml-[70px] absolute flex invert" alt="arrow icon">
         <div class="login md:ml-[20px]">Login</div>
     </button>
 
+    <div id="forgot-container" class="w-full flex justify-center mt-[-5px] text-xs" style="display:none;">
+            <p class="items-center text-red-600 font-semibold"><i class='bx bx-lock font-bolder'></i>Forget Password?
+                <a id="forgot_link" name="forgot_link" href="../pages/forgot.php" class="text-blue-600 hover:text-blue-800">Click Here</a>
+            </p>
+        </div>
 
-    <div class="">
-        <div class="text-xs font-medium">
+    <div >
+        <div class="text-xs font-medium mt-[-12px]">
             <p>New to Prem Fitness Gym? <span class="text-slate-700 font-semibold font-bold hover:text-red-500"><a href="../pages/register.php" id="register_link" name="register_link">Sign Up</a></span></p>
         </div>
         <div id="lock-message" class="ml-[15px] mt-[10px] text-normal text-xs text-red-500"></div>

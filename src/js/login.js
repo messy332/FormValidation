@@ -288,10 +288,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 clearInterval(interval);
                 
                 // Re-enable form elements
-                if (loginBtn) loginBtn.disabled = false;
-                if (eye_Icon) eye_Icon.disabled = false;
-                if (usernameInput) usernameInput.disabled = false;
-                if (passwordInput) passwordInput.disabled = false;
+                if (loginBtn){
+                    loginBtn.disabled = false;
+                }
+                if (eye_Icon){
+                    eye_Icon.disabled = false;
+                }
+                if (usernameInput){
+                    usernameInput.disabled = false;
+                    usernameInput.cursor='none';
+                }
+                if (passwordInput){
+                    passwordInput.disabled = false;
+                }
                 if (forgotLink) forgotLink.style.pointerEvents = 'auto';
                 if (registerLink) registerLink.style.pointerEvents = 'auto';
                 if (homeLink) homeLink.style.pointerEvents = 'auto';

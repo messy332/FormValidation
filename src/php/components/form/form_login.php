@@ -34,7 +34,7 @@
     </button>
 
     <div >
-        <div class="text-xs font-medium mt-[-12px]">
+        <div class="text-xs font-medium mt-[-8px]">
             <p>New to Prem Fitness Gym? <span class="text-slate-700 font-semibold font-bold hover:text-red-500"><a href="../pages/register.php" id="register_link" name="register_link">Sign Up</a></span></p>
         </div>
         <div id="lock-message" class="ml-[15px] mt-[5px] text-normal text-xs text-red-500"></div>

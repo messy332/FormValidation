@@ -73,9 +73,9 @@
         <div>
             <!-- Eye Toggle Button -->
             <button type="button" id="togglePassword"
-        class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
-    <span><img class="h-[25px] w-[25px] ml-[30px] mt-[22px]" id="eyeIcon" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
-</button>
+                class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
+                <span><img class="h-[25px] w-[25px] ml-[30px] mt-[22px]" id="eyeIcon" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
+            </button>
 
             <label for="password" class="block -mt-1 text-sm font-semibold text-slate-700">Password<span class="text-red-700 font-2xl">*</span></label>
             <input id="password" name="password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" onchange="passWord()">
@@ -83,10 +83,10 @@
 
         <div>
             <!-- Eye Toggle Button -->
-<button type="button" id="togglePassword"
-        class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
-    <span><img class="h-[25px] w-[25px] ml-[30px] mt-[22px]" id="eyeIcon" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
-</button>
+            <button type="button" id="togglePassword"
+                class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
+                <span><img class="h-[25px] w-[25px] ml-[30px] mt-[22px]" id="eyeIcon" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
+            </button>
 
             <label for="re_password" class="block -mt-1 text-sm font-semibold text-slate-700">Re-enter Password<span class="text-red-700 font-2xl">*</span></label>
             <input id="re_password" name="re_password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
@@ -117,7 +117,7 @@
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 mt-3">
-        
+
         <div>
             <label for="country" class="block -mt-1 text-sm font-semibold text-slate-700">Country<span class="text-red-700 font-2xl">*</span></label>
             <input id="country" name="country" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">

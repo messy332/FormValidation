@@ -1,4 +1,28 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // Toggle Password Visibility
+    const password_field = document.getElementById("password");
+    const re_password_field = document.getElementById("re_password");
+
+    // Note: The form has two toggle buttons with the same id="togglePassword".
+    // Make them independent: first eye toggles #password, second eye toggles #re_password.
+    const toggleButtons = document.querySelectorAll('#togglePassword');
+
+    const bindToggle = (btn, input) => {
+        if (!btn || !input) return;
+        const icon = btn.querySelector('img');
+        btn.addEventListener('click', () => {
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            if (icon) icon.src = show ? "../../images/icons/eye.png" : "../../images/icons/eye-slash.png";
+        });
+    };
+
+    if (toggleButtons.length > 0) {
+        bindToggle(toggleButtons[0], password_field);
+        if (toggleButtons.length > 1) {
+            bindToggle(toggleButtons[1], re_password_field);
+        }
+    }
     // Enhanced Browser History Management - Prevent Back Navigation
     function preventBackNavigation() {
         // Clear any existing history state

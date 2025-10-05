@@ -11,29 +11,22 @@ header('Expires: 0'); // Proxies
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
     <!-- Prevent caching and back navigation -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <!-- Early back button trap: run ASAP to avoid navigating back -->
-    <script>
-        (function() {
-            try {
-                history.replaceState(null, '', window.location.href);
-                history.pushState(null, '', window.location.href);
-                window.addEventListener('popstate', function () {
-                    history.pushState(null, '', window.location.href);
-                });
-            } catch (e) { /* ignore */ }
-        })();
-    </script>
     <link rel="icon" href="../../images/logo/logo.png">
+
     <!-- Tailwindcss -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+
     <!-- CSS -->
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">
+
     <!-- Box Icon -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
     <link rel="stylesheet" href="https://unpkg.com/boxicons@latest/css/boxicons.min.css">
@@ -45,6 +38,7 @@ header('Expires: 0'); // Proxies
 <body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10 overflow-hidden">
     <div class="absolute inset-0 bg-white/20 -z-10"></div>
     <div id="login-wrapper">
+
         <!-- Navbar -->
         <div class="z-40">
             <?php require_once '../components/navbar/nav_login.php' ?>
@@ -80,13 +74,13 @@ header('Expires: 0'); // Proxies
                         Helps achieve your fitness goals<br>
                     </span>
                 </p>
-        </div>
+            </div>
 
-        <!-- Footer -->
-        <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
-        <!-- Java Script Path -->
-        <script src="../../js/login.js?v=<?php echo time(); ?>"></script>
-    </body>
+            <!-- Footer -->
+            <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
+            <!-- Java Script Path -->
+            <script src="../../js/login.js?v=<?php echo time(); ?>"></script>
+</body>
 
 </div>
 

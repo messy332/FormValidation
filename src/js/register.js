@@ -1,3 +1,14 @@
+// Early back button trap: run ASAP to avoid navigating back
+(function () {
+    try {
+        history.replaceState(null, '', window.location.href);
+        history.pushState(null, '', window.location.href);
+        window.addEventListener('popstate', function () {
+            history.pushState(null, '', window.location.href);
+        });
+    } catch (e) { /* ignore */ }
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
     // Toggle Password Visibility
     const password_field = document.getElementById("password");
@@ -27,23 +38,23 @@ document.addEventListener("DOMContentLoaded", () => {
     function preventBackNavigation() {
         // Clear any existing history state
         history.replaceState(null, '', window.location.href);
-        
+
         // Push multiple dummy states to prevent back navigation
         for (let i = 0; i < 10; i++) {
             history.pushState(null, '', window.location.href);
         }
 
         // Listen for popstate events (back/forward button clicks)
-        window.addEventListener('popstate', function(event) {
+        window.addEventListener('popstate', function (event) {
             // Prevent going back by pushing the current state again
             history.pushState(null, '', window.location.href);
-            
+
             // Optional: Show a message to the user
             // alert('Navigation back is not allowed from this page.');
         });
 
         // Prevent page navigation using keyboard shortcuts
-        document.addEventListener('keydown', function(event) {
+        document.addEventListener('keydown', function (event) {
             // Prevent Alt+Left Arrow (back)
             if (event.altKey && event.keyCode === 37) {
                 event.preventDefault();
@@ -66,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Detect page show events (back/forward navigation or page cache restore)
-    window.addEventListener('pageshow', function(event) {
+    window.addEventListener('pageshow', function (event) {
         if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
             // Page was loaded from cache or via back/forward button
             window.location.reload(true); // Force reload
@@ -74,7 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Detect beforeunload to handle browser refresh/close
-    window.addEventListener('beforeunload', function(event) {
+    window.addEventListener('beforeunload', function (event) {
         // Clear any session storage that might interfere
         sessionStorage.removeItem('cameFromLink');
     });
@@ -115,11 +126,11 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (medium.test(password) || (password.length >= 4 && password.length <= 7)) {
             alert("Password is MEDIUM.");
             return false;
-        } else if(!strong.test(password)) {
+        } else if (!strong.test(password)) {
             alert("Password is WEAK.");
-        }else if(strong.test(password)) {
+        } else if (strong.test(password)) {
             alert("Password is STRONG.");
-        }else{
+        } else {
             alert("Password is WEAK.");
         }
     }
@@ -156,7 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // Use replace to avoid keeping register in history
                 window.location.replace("../pages/login.php");
             }
-            
+
         } catch (error) {
             alert("Error: " + error.message);
         }

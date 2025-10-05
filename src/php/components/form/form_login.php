@@ -22,10 +22,10 @@
             class="w-full px-3 py-1 border shadow-xl rounded-lg -mt-1 border-2 border-red-950 focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
     </div>
     <div id="forgot-container" class="w-full flex flex-row-reverse mt-[-12px] text-xs" style="display:none;">
-            <p class="text-red-600 font-normal"><i class='bx bx-lock font-bolder'></i>Forget Password?
-                <a id="forgot_link" name="forgot_link" href="../pages/forgot.php" class="text-blue-600 hover:text-blue-800 font-semibold">Click Here</a>
-            </p>
-        </div>
+        <p class="text-red-600 font-normal"><i class='bx bx-lock font-bolder'></i>Forget Password?
+            <a id="forgot_link" name="forgot_link" href="../pages/forgot_pass.php" class="text-blue-600 hover:text-blue-800 font-semibold">Click Here</a>
+        </p>
+    </div>
 
     <button type="submit"
         class="w-1/2 sm:w-full bg-red-900 text-white py-2 rounded-lg hover:bg-red-950 focus:ring-2 focus:ring-red-900 transition">
@@ -33,7 +33,7 @@
         <div class="login md:ml-[20px]">Login</div>
     </button>
 
-    <div >
+    <div>
         <div class="text-xs font-medium mt-[-8px]">
             <p>New to Prem Fitness Gym? <span class="text-slate-700 font-semibold font-bold hover:text-red-500"><a href="../pages/register.php" id="register_link" name="register_link">Sign Up</a></span></p>
         </div>

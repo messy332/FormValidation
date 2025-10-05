@@ -1,20 +1,31 @@
-document.addEventListener("DOMContentLoaded", () => {
-        // Toggle Password Visibility
-        const password_field = document.getElementById("password");
-        const toggle_password = document.getElementById("togglePassword");
-        const eyeIcon = document.querySelector('#togglePassword img');
+// Early back button trap: run ASAP to avoid navigating back
+(function () {
+    try {
+        history.replaceState(null, '', window.location.href);
+        history.pushState(null, '', window.location.href);
+        window.addEventListener('popstate', function () {
+            history.pushState(null, '', window.location.href);
+        });
+    } catch (e) { /* ignore */ }
+})();
 
-        if (password_field && toggle_password && eyeIcon) {
-            toggle_password.addEventListener("click", () => {
-                if (password_field.type === "password") {
-                    password_field.type = "text"; // Show password
-                    eyeIcon.src = "../../images/icons/eye.png";  
-                } else {
-                    password_field.type = "password"; // Hide password
-                    eyeIcon.src = "../../images/icons/eye-slash.png"; 
-                }
-            });
-        }
+document.addEventListener("DOMContentLoaded", () => {
+    // Toggle Password Visibility
+    const password_field = document.getElementById("password");
+    const toggle_password = document.getElementById("togglePassword");
+    const eyeIcon = document.querySelector('#togglePassword img');
+
+    if (password_field && toggle_password && eyeIcon) {
+        toggle_password.addEventListener("click", () => {
+            if (password_field.type === "password") {
+                password_field.type = "text"; // Show password
+                eyeIcon.src = "../../images/icons/eye.png";
+            } else {
+                password_field.type = "password"; // Hide password
+                eyeIcon.src = "../../images/icons/eye-slash.png";
+            }
+        });
+    }
 
     const images = [
         "../../images/bg/image_next_left.jpg",
@@ -60,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (rightArrow) {
         rightArrow.addEventListener("click", nextImage);
     }
-    
+
     // Login Form Handling
     const form = document.getElementById("form-log");
     if (form) {
@@ -107,23 +118,23 @@ document.addEventListener("DOMContentLoaded", () => {
     function preventBackNavigation() {
         // Clear any existing history state
         history.replaceState(null, '', window.location.href);
-        
+
         // Push multiple dummy states to prevent back navigation
         for (let i = 0; i < 10; i++) {
             history.pushState(null, '', window.location.href);
         }
 
         // Listen for popstate events (back/forward button clicks)
-        window.addEventListener('popstate', function(event) {
+        window.addEventListener('popstate', function (event) {
             // Prevent going back by pushing the current state again
             history.pushState(null, '', window.location.href);
-            
+
             // Optional: Show a message to the user
             // alert('Navigation back is not allowed from this page.');
         });
 
         // Prevent page navigation using keyboard shortcuts
-        document.addEventListener('keydown', function(event) {
+        document.addEventListener('keydown', function (event) {
             // Prevent Alt+Left Arrow (back)
             if (event.altKey && event.keyCode === 37) {
                 event.preventDefault();
@@ -146,7 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Detect page show events (back/forward navigation or page cache restore)
-    window.addEventListener('pageshow', function(event) {
+    window.addEventListener('pageshow', function (event) {
         if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
             // Page was loaded from cache or via back/forward button
             window.location.reload(true); // Force reload
@@ -154,7 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Detect beforeunload to handle browser refresh/close
-    window.addEventListener('beforeunload', function(event) {
+    window.addEventListener('beforeunload', function (event) {
         // Clear any session storage that might interfere
         sessionStorage.removeItem('cameFromLink');
     });
@@ -164,14 +175,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Check lockout status on page load
     checkLockoutStatus();
-    
+
     // Restore form inputs from sessionStorage
     restoreFormInputs();
-    
+
     // Add event listeners to save form inputs as user types
     const usernameInput = document.getElementById('username');
     const passwordInput = document.getElementById('password');
-    
+
     if (usernameInput) {
         usernameInput.addEventListener('input', saveFormInputs);
     }
@@ -184,14 +195,14 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             history.replaceState(null, '', window.location.href);
             history.pushState(null, '', window.location.href);
-        } catch (e) {}
+        } catch (e) { }
 
         function lockPopHandler() {
             try {
                 history.pushState(null, '', window.location.href);
                 // Forcefully stay on login page without adding to history
                 window.location.replace('../pages/login.php');
-            } catch (e) {}
+            } catch (e) { }
         }
         // Assign and also listen to ensure widest coverage
         window.onpopstate = lockPopHandler;
@@ -203,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const response = await fetch('../db/check_lockout.php');
             const result = await response.json();
-            
+
             if (result.status === 'locked') {
                 // Show lockout UI
                 const lockMsg = document.getElementById('lock-message');
@@ -215,7 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const eye_Icon = document.getElementById('togglePassword');
                 const homeLink = document.getElementById('home_link');
                 const logoutLink = document.getElementById('logout_link');
-                
+
                 // Disable form elements
                 if (loginBtn) loginBtn.disabled = true;
                 if (usernameInput) usernameInput.disabled = true;
@@ -227,22 +238,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (logoutLink) logoutLink.style.pointerEvents = 'none';
                 // Hide caret and show not-allowed cursor during lockout
                 if (usernameInput) {
-                    try { usernameInput.blur(); } catch (e) {}
+                    try { usernameInput.blur(); } catch (e) { }
                     usernameInput.style.caretColor = 'transparent';
                     usernameInput.style.cursor = 'not-allowed';
                 }
                 if (passwordInput) {
-                    try { passwordInput.blur(); } catch (e) {}
+                    try { passwordInput.blur(); } catch (e) { }
                     passwordInput.style.caretColor = 'transparent';
                     passwordInput.style.cursor = 'not-allowed';
                 }
-                
+
                 // Show lockout message and start countdown
                 if (lockMsg) {
                     lockMsg.style.display = 'block';
                     lockMsg.textContent = `Access denied for ${result.remaining} seconds.`;
                 }
-                
+
                 // Show forgot password link if attempts >= 2 (even when locked)
                 if (result.show_reset) {
                     const forgotContainer = document.getElementById('forgot-container');
@@ -250,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         forgotContainer.style.display = 'flex';
                     }
                 }
-                
+
                 // Activate strong back trap during lockout window
                 activateStrongBackTrap();
 
@@ -279,20 +290,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const registerLink = document.getElementById('register_link');
         const homeLink = document.getElementById('home_link');
         const logoutLink = document.getElementById('logout_link');
-        
+
         const interval = setInterval(() => {
             remaining--;
             if (remaining <= 0) {
                 clearInterval(interval);
-                
+
                 // Re-enable form elements
-                if (usernameInput){
+                if (usernameInput) {
                     usernameInput.disabled = false;
                     // restore caret and cursor after lockout
                     usernameInput.style.caretColor = '';
                     usernameInput.style.cursor = 'text';
                 }
-                if (passwordInput){
+                if (passwordInput) {
                     passwordInput.disabled = false;
                     // restore caret and cursor after lockout
                     passwordInput.style.caretColor = '';
@@ -318,7 +329,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function saveFormInputs() {
         const usernameInput = document.getElementById('username');
         const passwordInput = document.getElementById('password');
-        
+
         if (usernameInput) {
             if (usernameInput.value.trim() !== '') {
                 sessionStorage.setItem('login_username', usernameInput.value);
@@ -339,14 +350,14 @@ document.addEventListener("DOMContentLoaded", () => {
     function restoreFormInputs() {
         const usernameInput = document.getElementById('username');
         const passwordInput = document.getElementById('password');
-        
+
         if (usernameInput) {
             const savedUsername = sessionStorage.getItem('login_username');
             if (savedUsername) {
                 usernameInput.value = savedUsername;
             }
         }
-        
+
         if (passwordInput) {
             const savedPassword = sessionStorage.getItem('login_password');
             if (savedPassword) {
@@ -385,12 +396,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Hide caret, remove focus, and set not-allowed cursor while locked
         if (UsernameInput) {
-            try { UsernameInput.blur(); } catch (e) {}
+            try { UsernameInput.blur(); } catch (e) { }
             UsernameInput.style.caretColor = 'transparent';
             UsernameInput.style.cursor = 'not-allowed';
         }
         if (PasswordInput) {
-            try { PasswordInput.blur(); } catch (e) {}
+            try { PasswordInput.blur(); } catch (e) { }
             PasswordInput.style.caretColor = 'transparent';
             PasswordInput.style.cursor = 'not-allowed';
         }
@@ -425,7 +436,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (forgotLink) forgotLink.style.pointerEvents = 'auto';
                 if (RegisterLink) RegisterLink.style.pointerEvents = 'auto';
                 if (lockMsg) {
-                    lockMsg.style.display = 'none'; 
+                    lockMsg.style.display = 'none';
                     lockMsg.textContent = '';
                 }
             } else {

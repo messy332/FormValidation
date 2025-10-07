@@ -28,7 +28,6 @@ header('Expires: 0'); // Proxies
 
     <!-- Tailwindcss -->
     <script src="https://cdn.tailwindcss.com"></script>
-
     <!-- CSS -->
     <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
@@ -36,7 +35,6 @@ header('Expires: 0'); // Proxies
 
     <!-- Box Icon -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/boxicons@latest/css/boxicons.min.css">
 
 
     <title>Registration Form</title>
@@ -48,15 +46,16 @@ header('Expires: 0'); // Proxies
     <!-- Navbar -->
     <?php require_once __DIR__ . '/../components/navbar/nav_register.php' ?>
 
-    <!-- Form Path -->
+    <!-- Registration Form -->
     <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-2 w-full max-w-5xl max-h-15 mt-2 mx-auto">
         <?php require_once __DIR__ . '/../components/form/form_register.php' ?>
     </div>
 
     <footer>
-        <!-- Direct actual file path-->
+        <!-- Footer -->
         <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
     </footer>
+
     <!-- Java Script Path -->
     <script src='../../js/register.js?v=<?php echo time(); ?>'></script>
 </body>

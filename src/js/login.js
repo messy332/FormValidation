@@ -89,13 +89,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 const result = await response.json();
                 // Error response
-                if (result.status === "error") {
-                    alert(result.message);
-
-                    if (result.show_reset) {
-                        document.getElementById("forgot-container").style.display = "flex";
+                if (result.status === "error" && Array.isArray(result.messages)) {
+                    for (let i = 0; i < result.messages.length; i++) {
+                        alert(result.messages[i]);
                     }
+                    if (result.show_reset) {
+                        const forgotContainer = document.getElementById("forgot-container");
+                        if (forgotContainer) forgotContainer.style.display = "flex";
+                    }
+                    return; // Stop here for multiple errors
+                } else if (result.status === "error") {
+                    alert(result.message);
+                    if (result.show_reset) {
+                        const forgotContainer = document.getElementById("forgot-container");
+                        if (forgotContainer) forgotContainer.style.display = "flex";
+                    }
+                    return; // Stop here for single error
                 }
+              
                 // Locked response
                 if (result.status === "locked") {
                     handleLockout(result.remaining);

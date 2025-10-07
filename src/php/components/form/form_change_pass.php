@@ -1,4 +1,4 @@
-<form action="#" method="POST" name="form-log" id="form-log" class="flex flex-col gap-4 items-center px-1 py-1">
+<form action="../db/db_change_pass.php" method="POST" name="form-log" id="form-log" class="flex flex-col gap-4 items-center px-1 py-1">
     <div class="">
         <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950 ">Reset<span class="text-font text-red-900">Password</span></p>
     </div>
@@ -14,7 +14,7 @@
             </button>
 
             <label for="auth1" class="block -mt-1 text-sm font-semibold text-slate-700">New Password<span class="text-red-700 font-2xl">*</span></label>
-            <input id="auth1" name="auth1" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-[350px]" placeholder="Enter New Password">
+            <input id="password" name="password" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-[350px]" placeholder="Enter New Password">
         </div>
         <div>
             <button type="button" id="togglePassword1"
@@ -23,7 +23,7 @@
             </button>
 
             <label for="auth2" class="block -mt-1 text-sm font-semibold text-slate-700">Confirm Password<span class="text-red-700 font-2xl">*</span></label>
-            <input id="auth2" name="auth2" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-[350px]" placeholder="Re-enter Password">
+            <input id="re-password" name="re-password" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-[350px]" placeholder="Re-enter Password">
         </div>
     </div>
 

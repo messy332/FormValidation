@@ -25,12 +25,12 @@
 
         <!-- Navbar -->
         <div class="z-40">
-            <?php require_once __DIR__ . '../../components/navbar/nav_register.php' ?>
+            <?php require_once __DIR__ . '/../components/navbar/nav_register.php' ?>
         </div>
 
         <div class="left-text grid grid-cols-2 sm:grid-cols-2 gap-5 p-6">
             <!-- Left Side: Form -->
-            <div class="form-padding mx-auto mt-[100px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:py-10 sm:px-5 rounded-lg shadow-md sm:w-[380px] lg:w-[450px] sm:h-[400px] lg:h-[400px] h-auto">
+            <div class="form-padding mx-auto mt-[100px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:py-10 sm:px-5 rounded-lg shadow-md sm:w-[380px] lg:w-[450px] sm:h-[400px] lg:h-[360px] h-auto">
                 <?php require_once __DIR__ . '/../components/form/form_change_pass.php' ?>
             </div>
         </div>
@@ -63,12 +63,8 @@
         </div>
     </div>
 
-
     <!-- footer -->
-    <?php require_once __DIR__ . '../../components/footer/footer.php' ?>
-    <!-- Java Script Path -->
-    <script src="../../js/login.js?v=<?php echo time(); ?>"></script>
-
+    <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
 </body>
 
 </html>

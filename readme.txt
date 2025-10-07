@@ -1,6 +1,6 @@
 # Prem Fitness Gym - Developer README
 #
-# Last updated: 2025-09-25 03:35 (+08:00)
+# Last updated: 2025-10-07 13:09 (+08:00)
 
 Table of Contents
 - 1) Pathing in PHP and Assets
@@ -8,6 +8,7 @@ Table of Contents
 - 3) Regex Validation Notes
 - 4) System Behavior and Navigation Controls (Auth, Lockout, Back Button)
 - 5) Recent Changes (2025-09-25)
+- 6) Recent Changes (2025-10-07)
 
 ## 1) Pathing in PHP and Assets
 In Writing a path location of the file in the PHP it is necessary
@@ -55,3 +56,21 @@ Testing Checklist
   2) On Login, enter wrong credentials until lockout: verify inputs are disabled, caret is hidden, and cursor shows not-allowed; countdown updates; Back does not leave the page.
   3) After countdown completes, verify inputs are re-enabled, caret is visible on focus, and cursor is `text` again.
   4) Successful login redirects to Home without keeping Login in history; Back should not return to Login.
+
+## 6) Recent Changes (2025-10-07)
+
+- **Password Reset: session-based flow wiring**
+  - `src/php/db/db_forgot_pass.php` authenticates any of three security answers and sets `$_SESSION['user_id']` on success.
+  - `src/php/db/db_change_pass.php` now requires that session `user_id`, validates inputs, and updates the existing user’s password instead of inserting a new row.
+  - Prevents reuse of the current password for that user; removed cross-user duplicate password scan.
+  - Returns structured JSON; on success the front-end redirects to Login using `window.location.replace()`.
+
+- **Change Password page fixes**
+  - `src/js/change_pass.js`: fixed eye-toggle targets to match form IDs `#password` and `#re-password`.
+  - `src/php/pages/change_pass.php`: corrected include paths for navbar/footer and removed duplicate script include (now loaded once via `defer`).
+
+- **Testing checklist (reset flow)**
+  1) From `forgot_pass.php`, submit valid answers to set session `user_id`.
+  2) Navigate to `change_pass.php`, enter a strong password (>=8, upper/lower/number/special) and confirmation.
+  3) Submitting should return success and redirect to `login.php` via `window.location.replace()`.
+  4) Attempting to access `change_pass.php` without a valid session should return an error: "Unauthorized or session expired. Please re-verify via Forgot Password."

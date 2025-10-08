@@ -222,7 +222,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (result.status === 'locked') {
                 // Show lockout UI
                 const lockMsg = document.getElementById('lock-message');
-                const loginBtn = document.getElementById('submit');
+                const loginBtn = document.querySelector('#form-log button[type="submit"]');
                 const usernameInput = document.getElementById('username');
                 const passwordInput = document.getElementById('password');
                 const registerLink = document.getElementById('register_link');
@@ -230,26 +230,33 @@ document.addEventListener("DOMContentLoaded", () => {
                 const eye_Icon = document.getElementById('togglePassword');
                 const homeLink = document.getElementById('home_link');
                 const logoutLink = document.getElementById('logout_link');
+                const overlay = document.getElementById('lock-overlay');
+                // Persist current values so they survive reload during lockout
+                try { saveFormInputs(); } catch (e) { }
 
                 // Disable form elements
                 if (loginBtn) loginBtn.disabled = true;
                 if (usernameInput) usernameInput.disabled = true;
                 if (eye_Icon) eye_Icon.disabled = true;
                 if (passwordInput) passwordInput.disabled = true;
-                if (forgotLink) forgotLink.style.pointerEvents = 'none';
-                if (registerLink) registerLink.style.pointerEvents = 'none';
-                if (homeLink) homeLink.style.pointerEvents = 'none';
-                if (logoutLink) logoutLink.style.pointerEvents = 'none';
+                // Rely on overlay to block clicks site-wide
+                if (overlay) {
+                    overlay.style.display = 'block';
+                    overlay.style.background = 'rgba(255,255,255,0.5)';
+                    overlay.style.pointerEvents = 'auto';
+                }
                 // Hide caret and show not-allowed cursor during lockout
                 if (usernameInput) {
                     try { usernameInput.blur(); } catch (e) { }
                     usernameInput.style.caretColor = 'transparent';
                     usernameInput.style.cursor = 'not-allowed';
+                    usernameInput.setAttribute('tabindex', '-1');
                 }
                 if (passwordInput) {
                     try { passwordInput.blur(); } catch (e) { }
                     passwordInput.style.caretColor = 'transparent';
                     passwordInput.style.cursor = 'not-allowed';
+                    passwordInput.setAttribute('tabindex', '-1');
                 }
 
                 // Show lockout message and start countdown
@@ -286,7 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Function to start countdown timer
     function startCountdown(remaining) {
         const lockMsg = document.getElementById('lock-message');
-        const loginBtn = document.getElementById('submit');
+        const loginBtn = document.querySelector('#form-log button[type="submit"]');
         const usernameInput = document.getElementById('username');
         const passwordInput = document.getElementById('password');
         const forgotLink = document.getElementById('forgot_link');
@@ -294,6 +301,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const registerLink = document.getElementById('register_link');
         const homeLink = document.getElementById('home_link');
         const logoutLink = document.getElementById('logout_link');
+        const overlay = document.getElementById('lock-overlay');
 
         const interval = setInterval(() => {
             remaining--;
@@ -306,20 +314,32 @@ document.addEventListener("DOMContentLoaded", () => {
                     // restore caret and cursor after lockout
                     usernameInput.style.caretColor = '';
                     usernameInput.style.cursor = 'text';
+                    usernameInput.removeAttribute('tabindex');
                 }
                 if (passwordInput) {
                     passwordInput.disabled = false;
                     // restore caret and cursor after lockout
                     passwordInput.style.caretColor = '';
                     passwordInput.style.cursor = 'text';
+                    passwordInput.removeAttribute('tabindex');
                 }
-                if (forgotLink) forgotLink.style.pointerEvents = 'auto';
-                if (registerLink) registerLink.style.pointerEvents = 'auto';
-                if (homeLink) homeLink.style.pointerEvents = 'auto';
-                if (logoutLink) logoutLink.style.pointerEvents = 'auto';
+                if (eye_Icon) {
+                    eye_Icon.disabled = false;
+                    try { eye_Icon.removeAttribute('disabled'); } catch (e) { }
+                }
+                if (loginBtn) {
+                    loginBtn.disabled = false;
+                    try { loginBtn.removeAttribute('disabled'); } catch (e) { }
+                    try { loginBtn.style.pointerEvents = 'auto'; } catch (e) { }
+                }
+                // Overlay is removed; interaction restored globally
                 if (lockMsg) {
                     lockMsg.style.display = "none";
                     lockMsg.textContent = "";
+                }
+                if (overlay) {
+                    overlay.style.display = 'none';
+                    overlay.style.pointerEvents = 'none';
                 }
             } else {
                 if (lockMsg) {
@@ -384,30 +404,38 @@ document.addEventListener("DOMContentLoaded", () => {
         const HomeLink = document.getElementById('home_link');
         const LogoutLink = document.getElementById('logout_link');
         const lockMsg = document.getElementById('lock-message');
-        const loginBtn = document.getElementById('submit');
+        const loginBtn = document.querySelector('#form-log button[type="submit"]');
         const UsernameInput = document.getElementById('username');
         const PasswordInput = document.getElementById('password');
+        const overlay = document.getElementById('lock-overlay');
+
+        // Persist current values so they survive reload during lockout
+        try { saveFormInputs(); } catch (e) { }
 
         // Disable fields + buttons
-        if (RegisterLink) RegisterLink.style.pointerEvents = 'none';
-        if (forgotLink) forgotLink.style.pointerEvents = 'none';
-        if (HomeLink) HomeLink.style.pointerEvents = 'none';
-        if (LogoutLink) LogoutLink.style.pointerEvents = 'none';
+        // Rely on overlay to block clicks site-wide
         if (eye_Icon) eye_Icon.disabled = true;
         if (loginBtn) loginBtn.disabled = true;
         if (UsernameInput) UsernameInput.disabled = true;
         if (PasswordInput) PasswordInput.disabled = true;
+        if (overlay) {
+            overlay.style.display = 'block';
+            overlay.style.background = 'rgba(255,255,255,0.5)';
+            overlay.style.pointerEvents = 'auto';
+        }
 
         // Hide caret, remove focus, and set not-allowed cursor while locked
         if (UsernameInput) {
             try { UsernameInput.blur(); } catch (e) { }
             UsernameInput.style.caretColor = 'transparent';
             UsernameInput.style.cursor = 'not-allowed';
+            UsernameInput.setAttribute('tabindex', '-1');
         }
         if (PasswordInput) {
             try { PasswordInput.blur(); } catch (e) { }
             PasswordInput.style.caretColor = 'transparent';
             PasswordInput.style.cursor = 'not-allowed';
+            PasswordInput.setAttribute('tabindex', '-1');
         }
 
         // Extra strong back trap during countdown
@@ -429,19 +457,22 @@ document.addEventListener("DOMContentLoaded", () => {
                     UsernameInput.disabled = false;
                     UsernameInput.style.caretColor = '';
                     UsernameInput.style.cursor = 'text';
+                    UsernameInput.removeAttribute('tabindex');
                 }
                 if (PasswordInput) {
                     PasswordInput.disabled = false;
                     PasswordInput.style.caretColor = '';
                     PasswordInput.style.cursor = 'text';
+                    PasswordInput.removeAttribute('tabindex');
                 }
-                if (HomeLink) HomeLink.style.pointerEvents = 'auto';
-                if (LogoutLink) LogoutLink.style.pointerEvents = 'auto';
-                if (forgotLink) forgotLink.style.pointerEvents = 'auto';
-                if (RegisterLink) RegisterLink.style.pointerEvents = 'auto';
+                // Overlay is removed; interaction restored globally
                 if (lockMsg) {
                     lockMsg.style.display = 'none';
                     lockMsg.textContent = '';
+                }
+                if (overlay) {
+                    overlay.style.display = 'none';
+                    overlay.style.pointerEvents = 'none';
                 }
             } else {
                 if (lockMsg) {

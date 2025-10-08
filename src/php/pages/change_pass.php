@@ -65,6 +65,6 @@
 
     <!-- footer -->
     <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
-</body>
+  </body>
 
 </html>

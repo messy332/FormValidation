@@ -31,13 +31,12 @@ header('Expires: 0'); // proxies
     <!-- box icon -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
     <link rel="stylesheet" href="https://unpkg.com/boxicons@latest/css/boxicons.min.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-
     <!-- page title -->
     <title>Login Form</title>
 </head>
 
 <body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10 overflow-hidden">
+    <div id="lock-overlay" class="fixed inset-0 z-50 cursor-not-allowed" style="display:none;" aria-hidden="true"></div>
     <div class="absolute inset-0 bg-white/20 -z-10"></div>
     <div id="login-wrapper">
 
@@ -45,7 +44,6 @@ header('Expires: 0'); // proxies
         <div class="z-40">
             <?php require_once '../components/navbar/nav_login.php' ?>
         </div>
-
         <!-- Left Side: Form -->
         <div class="left-text grid grid-cols-2 sm:grid-cols-2 gap-5 p-6">
             <div class="form-padding mx-auto mt-[100px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:p-10 rounded-lg shadow-md sm:w-[300px] lg:w-[320px] sm:h-[400px] lg:h-[400px] h-auto">

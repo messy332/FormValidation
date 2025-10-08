@@ -25,45 +25,17 @@
             <?php require_once __DIR__ . '../../components/navbar/nav_register.php' ?>
         </div>
 
-        <div class="left-text grid grid-cols-2 sm:grid-cols-2 gap-5 p-6">
+        <div class="left-text flex align-content-center mt-[-40px] p-6">
             <!-- Left Side: Form -->
-            <div class="form-padding mx-auto mt-[100px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:py-10 sm:px-5 rounded-lg shadow-md sm:w-[380px] lg:w-[450px] sm:h-[400px] lg:h-[400px] h-auto">
+            <div class="form-padding mx-auto mt-[100px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:py-10 sm:px-5 rounded-lg shadow-md sm:w-[380px] lg:w-[450px] sm:h-[400px] lg:h-[480px] h-auto">
                 <?php require_once __DIR__ . '/../components/form/form_forgot_pass.php' ?>
             </div>
         </div>
 
-        <div class="flex h-screen object-left-top mt-[-125px] mr-[-25px] relative items-start">
-            <img class="w-full h-full object-cover bg-white/20 -z-10"
-                id="imgs-border"
-                src="../../images/bg/image_right.jpg"
-                alt="Background image">
-            <div class="absolute inset-6 flex justify-end gap-10 items-end px-4 invert">
-                <span>
-                    <img class="bg-black/20 rounded-full border-2 border-white-900" id="imgs-left" name="imgs-left" src="../../images/icons/arrow-left-stroke.png" alt="">
-                </span>
-                <span>
-                    <img class="bg-black/20 rounded-full border-2 border-white-900" id="imgs-right" name="imgs-right" src="../../images/icons/arrow-right-stroke.png" alt="">
-                </span>
-            </div>
-
-            <div class="tagline ml-[190px] py-10 sm:py-20 font-semibold sm:text-6xl lg:text-sm absolute">
-                <p class="text-font text-gray-200 mt-[300px] text-lg">
-                    <span id="tagline" name="tagline" class="flex text-justify text-4xl mb-[10px]">
-                        Track Your Progress!
-                    </span>
-                    <span id="benefits">Benefits of Working Out:<br> </span>
-                    <span class="px-7" id="image-message"><img class="invert absolute w-6 h-6 animate-bounce shadow-lg" src="../../images/icons/arrow-right-stroke.png" alt="">
-                        Helps achieve your fitness goals<br>
-                    </span>
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <!-- footer -->
-    <?php require_once __DIR__ . '../../components/footer/footer.php' ?>
-    <!-- Java Script Path -->
-    <script src="../../js/forgot_pass.js?v=<?php echo time(); ?>"></script>
+        <!-- footer -->
+        <?php require_once __DIR__ . '../../components/footer/footer.php' ?>
+        <!-- Java Script Path -->
+        <script src="../../js/forgot_pass.js?v=<?php echo time(); ?>"></script>
 </body>
 
 </html>

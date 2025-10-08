@@ -7,6 +7,11 @@
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 gap-4 mt-1 ">
+    <div>
+            <label for="id" class="block -mt-1 text-sm font-semibold text-slate-700">ID No.<span class="text-red-700 font-2xl">*</span></label>
+            <input id="id" name="id" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="xxxx-xxxx">
+        </div>
+        
         <div>
             <button type="button" id="togglePassword"
                 class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">

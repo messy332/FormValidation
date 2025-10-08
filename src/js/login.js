@@ -9,10 +9,10 @@
     } catch (e) { /* ignore */ }
 })();
 
+// Eye Password Visibility
 document.addEventListener("DOMContentLoaded", () => {
-    // Toggle Password Visibility
-    const password_field = document.getElementById("password");
-    const toggle_password = document.getElementById("togglePassword");
+    const password_field = document.getElementById("password"); // input id
+    const toggle_password = document.getElementById("togglePassword"); // button id
     const eyeIcon = document.querySelector('#togglePassword img');
 
     if (password_field && toggle_password && eyeIcon) {
@@ -27,9 +27,13 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Slide show image right side
     const images = [
         "../../images/bg/image_next_left.jpg",
-        "../../images/bg/image_girl.jpg"
+        "../../images/bg/image_girl.jpg",
+        "../../images/bg/gym_girl.png",
+        "../../images/bg/image_next_right.jpg",
+        "../../images/bg/image_right.jpg",
     ];
     let messages = [
         "Boosts energy and stamina",
@@ -46,20 +50,20 @@ document.addEventListener("DOMContentLoaded", () => {
             src="../../images/icons/arrow-right-stroke.png" alt=""> ${messages[index]}`;
     }
     function nextImage() {
-        i++;
+        i+=1;
         if (i >= images.length) {
             i = 0; // reset to first image
         }
         showSlide(i);
     }
-    if (img_id && msg_id) {
+    if (img_id) {
         setInterval(nextImage, 3000); // auto slide
     }
     // Left arrow
     const leftArrow = document.getElementById("imgs-left");
     if (leftArrow) {
         leftArrow.addEventListener("click", () => {
-            i--;
+            i-=1;
             if (i < 0) {
                 i = images.length - 1; // go to last image
             }
@@ -76,8 +80,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("form-log");
     if (form) {
         form.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            const formData = new FormData(form);
+            event.preventDefault(); // Prevent to submit the form without the js validation
+            const formData = new FormData(form); // get form data
             try {
                 const response = await fetch("../db/db_login.php", {
                     method: "POST",
@@ -100,6 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     return; // Stop here for multiple errors
                 } else if (result.status === "error") {
                     alert(result.message);
+                    // Display here when 2 consecutive error
                     if (result.show_reset) {
                         const forgotContainer = document.getElementById("forgot-container");
                         if (forgotContainer) forgotContainer.style.display = "flex";
@@ -124,26 +129,21 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
-
     // Enhanced Browser History Management - Prevent Back Navigation
     function preventBackNavigation() {
         // Clear any existing history state
         history.replaceState(null, '', window.location.href);
-
         // Push multiple dummy states to prevent back navigation
         for (let i = 0; i < 10; i++) {
             history.pushState(null, '', window.location.href);
         }
-
         // Listen for popstate events (back/forward button clicks)
         window.addEventListener('popstate', function (event) {
             // Prevent going back by pushing the current state again
             history.pushState(null, '', window.location.href);
-
             // Optional: Show a message to the user
             // alert('Navigation back is not allowed from this page.');
         });
-
         // Prevent page navigation using keyboard shortcuts
         document.addEventListener('keydown', function (event) {
             // Prevent Alt+Left Arrow (back)
@@ -166,7 +166,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
-
     // Detect page show events (back/forward navigation or page cache restore)
     window.addEventListener('pageshow', function (event) {
         if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
@@ -174,26 +173,20 @@ document.addEventListener("DOMContentLoaded", () => {
             window.location.reload(true); // Force reload
         }
     });
-
     // Detect beforeunload to handle browser refresh/close
     window.addEventListener('beforeunload', function (event) {
         // Clear any session storage that might interfere
         sessionStorage.removeItem('cameFromLink');
     });
-
     // Initialize back navigation prevention
     preventBackNavigation();
-
     // Check lockout status on page load
     checkLockoutStatus();
-
     // Restore form inputs from sessionStorage
     restoreFormInputs();
-
     // Add event listeners to save form inputs as user types
     const usernameInput = document.getElementById('username');
     const passwordInput = document.getElementById('password');
-
     if (usernameInput) {
         usernameInput.addEventListener('input', saveFormInputs);
     }

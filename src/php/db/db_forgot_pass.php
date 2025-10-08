@@ -25,27 +25,34 @@ try {
         $sql = "SELECT `id`, `auth1`, `auth2`, `auth3` FROM `signup`";
         $stmt = $pdo_conn->prepare($sql);
         $stmt->execute();
-
         $response = ['status' => 'error', 'message' => 'Invalid authentication credentials.'];
-
+  
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             if (
-                password_verify($auth1, $row['auth1']) ||
-                password_verify($auth2, $row['auth2']) ||
+                password_verify($auth1, $row['auth1']) &&
+                password_verify($auth2, $row['auth2']) &&
                 password_verify($auth3, $row['auth3'])
             ) {
                 session_regenerate_id(true);
                 $_SESSION['user_id'] = $row['id'];
-                $response = [
+               echo json_encode([
                     'status' => 'success',
                     'message' => 'Authentication Match',
                     'user_id' => $row['id']
-                ];
-                break;
+                ]);
+                exit;
+                if(!password_verify($auth1, $row['auth1'])){
+                    session_regenerate_id(false);
+                    $_SESSION['user_id'] = $row['id'];
+                   echo json_encode([
+                        'status' => 'error',
+                        'message' => 'Authentication Question1 did not match.',
+                        'user_id' => $row['id']
+                    ]);
+                    exit;
+                }
             }
         }
-
-        echo json_encode($response);
     }
 } catch (Exception $e) {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);

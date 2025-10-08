@@ -72,7 +72,6 @@ try {
                 $_SESSION['username'] = $row['username'];
                 $_SESSION['login_attempts'] = 0;
                 $_SESSION['lock_until'] = 0;
-
                 $response = ['status' => 'success', 'message' => 'Login successful', 'user_id' => $row['id']];
             } else {
                 // Wrong password

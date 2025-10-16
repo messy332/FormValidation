@@ -105,9 +105,9 @@ try {
 
         // Continue accumulating validation errors
         // ID validation
-        // if (!preg_match($IdFormat, $id) || strlen($id) !== 9) {
-        //     $errors[] = 'ID "' . $id . '" must be in format XXXX-XXXX.';
-        // }
+        if (!preg_match($IdFormat, $id) || strlen($id) !== 9) {
+            $errors[] = 'ID "' . $id . '" must be in format XXXX-XXXX.';
+        }
         // Check exist ID
         $check_id = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE id = :id");
         $check_id->execute([':id' => $id]);

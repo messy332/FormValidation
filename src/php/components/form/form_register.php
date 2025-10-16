@@ -1,3 +1,15 @@
+<?php
+require_once __DIR__ . '/../../db/db_connection.php';
+// Compute the next ID in the format YYYY-#### from existing records in `signup.id` for the current year
+$stmt = $pdo_conn->query("
+  SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) + 1, 4, '0')) AS next_id
+  FROM signup
+  WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+");
+$row = $stmt->fetch();
+$next_id = $row['next_id'] ?? '';
+?>
+
 <form action="../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg">
     <div class="condition flex flex-col items-center text-red-900 z-10">
         <h2 class="text-font shadow-2xl text-xl sm:text-2xl border-2 border-red-950 w-full py-2 shadow-2xl rounded-lg  text-center">
@@ -8,7 +20,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
         <div>
             <label for="id" class="block -mt-1 text-sm font-semibold text-slate-700">ID No.<span class="text-red-700 font-2xl">*</span></label>
-            <input id="id" name="id" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="xxxx-xxxx">
+            <input id="id" name="id" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" value="<?php echo htmlspecialchars($next_id); ?>" placeholder="xxxx-xxxx" readonly required>
         </div>
         <div>
             <label for="first_name" class="block -mt-1 text-sm font-semibold text-slate-700">First Name<span class="text-red-700 font-2xl">*</span></label>

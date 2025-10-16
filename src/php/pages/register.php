@@ -46,15 +46,13 @@ header('Expires: 0'); // Proxies
     <div class="relative z-10 md:pb-10">
         <!-- Navbar -->
         <?php require_once __DIR__ . '/../components/navbar/nav_register.php' ?>
-
         <!-- Registration Form -->
         <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-2 w-full max-w-5xl max-h-15 mt-2 mx-auto">
             <?php require_once __DIR__ . '/../components/form/form_register.php' ?>
         </div>
-
         <footer>
             <!-- Footer -->
-            <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
+            <?php $disableAntiInspect = true; require_once __DIR__ . '/../components/footer/footer.php' ?>
         </footer>
     </div>
 </div>

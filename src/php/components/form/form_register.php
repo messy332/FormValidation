@@ -10,7 +10,7 @@ $row = $stmt->fetch();
 $next_id = $row['next_id'] ?? '';
 ?>
 
-<form action="../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg">
+<form action="../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg" >
     <div class="condition flex flex-col items-center text-red-900 z-10">
         <h2 class="text-font shadow-2xl text-xl sm:text-2xl border-2 border-red-950 w-full py-2 shadow-2xl rounded-lg  text-center">
             REGISTRATION FORM

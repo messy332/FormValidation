@@ -17,7 +17,8 @@ $next_id = $row['next_id'] ?? '';
         </h2>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+    <p class="w-full font-bold mt-2 text-base sm:text-lg text-left text-slate-900">Personal Details</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-[2px]">
         <div>
             <label for="id" class="block -mt-1 text-sm font-semibold text-slate-700">ID No.<span class="text-red-700 font-2xl">*</span></label>
             <input id="id" name="id" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" value="<?php echo htmlspecialchars($next_id); ?>" placeholder="xxxx-xxxx" readonly required>

@@ -4,23 +4,67 @@ try {
     if ($_SERVER["REQUEST_METHOD"] == "POST") { // Check POST
         require_once __DIR__ . '/../db/db_connection.php'; // Connection
 
-        // Required Fields
-        $required_fields = ['id', 'first_name', 'last_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'email', 'username', 'password', 're_password', 'auth1', 'auth2', 'auth3'];
-        $missing_fields = [];
-
-        // Loop each required field
-        foreach ($required_fields as $field) {
-            // Check if the field is not set in the POST data OR the field value is empty after trimming spaces
-            if (!isset($_POST[$field]) || trim($_POST[$field]) == '') {
-                // If the field is missing or empty, add it to the $missing_fields array
-                $missing_fields[] = $field;
-            }
+        // Initialize errors array and explicitly validate required fields (no loop)
+        $errors = [];
+        if (!isset($_POST['id']) || trim($_POST['id']) === '') {
+            $errors[] = 'ID is required.';
         }
-
-        // Missing fields
-        if (!empty($missing_fields)) {
-            // Return a JSON response with an error status and list of missing fields
-            echo json_encode(['status' => 'error', 'message' => 'Missing required fields: ' . implode(', ', $missing_fields)]);
+        if (!isset($_POST['first_name']) || trim($_POST['first_name']) === '') {
+            $errors[] = 'FirstName is required.';
+        }
+        if (!isset($_POST['last_name']) || trim($_POST['last_name']) === '') {
+            $errors[] = 'LastName is required.';
+        }
+        if (!isset($_POST['sex']) || trim($_POST['sex']) === '') {
+            $errors[] = 'Sex is required.';
+        }
+        if (!isset($_POST['birthdate']) || trim($_POST['birthdate']) === '') {
+            $errors[] = 'Birthdate is required.';
+        }
+        if (!isset($_POST['age']) || trim($_POST['age']) === '') {
+            $errors[] = 'Age is required.';
+        }
+        if (!isset($_POST['purok']) || trim($_POST['purok']) === '') {
+            $errors[] = 'Purok is required.';
+        }
+        if (!isset($_POST['barangay']) || trim($_POST['barangay']) === '') {
+            $errors[] = 'Barangay is required.';
+        }
+        if (!isset($_POST['city']) || trim($_POST['city']) === '') {
+            $errors[] = 'City is required.';
+        }
+        if (!isset($_POST['province']) || trim($_POST['province']) === '') {
+            $errors[] = 'Province is required.';
+        }
+        if (!isset($_POST['country']) || trim($_POST['country']) === '') {
+            $errors[] = 'Country is required.';
+        }
+        if (!isset($_POST['zipcode']) || trim($_POST['zipcode']) === '') {
+            $errors[] = 'Zipcode is required.';
+        }
+        if (!isset($_POST['email']) || trim($_POST['email']) === '') {
+            $errors[] = 'Email is required.';
+        }
+        if (!isset($_POST['username']) || trim($_POST['username']) === '') {
+            $errors[] = 'Username is required.';
+        }
+        if (!isset($_POST['password']) || trim($_POST['password']) === '') {
+            $errors[] = 'Password is required.';
+        }
+        if (!isset($_POST['re_password']) || trim($_POST['re_password']) === '') {
+            $errors[] = 're-password is required.';
+        }
+        if (!isset($_POST['auth1']) || trim($_POST['auth1']) === '') {
+            $errors[] = 'Answer1 is required.';
+        }
+        if (!isset($_POST['auth2']) || trim($_POST['auth2']) === '') {
+            $errors[] = 'Answer2 is required.';
+        }
+        if (!isset($_POST['auth3']) || trim($_POST['auth3']) === '') {
+            $errors[] = 'Answer3 is required.';
+        }
+        if (!empty($errors)) {
+            echo json_encode(['status' => 'error', 'messages' => $errors]);
             exit;
         }
 
@@ -59,12 +103,11 @@ try {
         $today = new DateTime();
         $age1 = $today->diff($bdate)->y;
 
-        // Initialize errors array
-        $errors = [];
+        // Continue accumulating validation errors
         // ID validation
-        if (!preg_match($IdFormat, $id) || strlen($id) !== 9) {
-            $errors[] = 'ID "' . $id . '" must be in format XXXX-XXXX.';
-        }
+        // if (!preg_match($IdFormat, $id) || strlen($id) !== 9) {
+        //     $errors[] = 'ID "' . $id . '" must be in format XXXX-XXXX.';
+        // }
         // Check exist ID
         $check_id = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE id = :id");
         $check_id->execute([':id' => $id]);
@@ -235,4 +278,3 @@ try {
 } finally {
     $pdo_conn = null;
 }
-?>

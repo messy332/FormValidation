@@ -1,3 +1,5 @@
+const username = document.getElementById('username');
+
 // Weak: only letters (any length >= 2)
 const weak = /^(?!.*\s)[A-Za-z]+$/;
 // Medium: letters + numbers
@@ -110,35 +112,69 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     window.calculateAge = calculateAge;
 
+    const username_field = document.getElementById('username');
+    if (username_field) {
+        username_field.addEventListener('input', () => {
+            username_field.setCustomValidity('');
+        });
+    }
+    window.calculateAge = calculateAge;
 
     // Password Strength
     function passWord() {
-        const password = document.getElementById("password").value.trim();
-        if (!password) {
-            alert('Please enter a password.');
-            return;
-        }
-        if (weak.test(password) || (password.length >= 1 && password.length <= 3)) {
-            alert("Password is WEAK.");
-            return false;
-        } else if (medium.test(password) || (password.length >= 4 && password.length <= 7)) {
-            alert("Password is MEDIUM.");
-            return false;
-        } else if (!strong.test(password)) {
-            alert("Password is WEAK.");
-        } else if (strong.test(password)) {
-            alert("Password is STRONG.");
-        } else {
-            alert("Password is WEAK.");
-        }
+        const pwd = document.getElementById('password');
+        const password = pwd.value.trim();
+     // Empty password
+    if (!password) {
+        pwd.setCustomValidity('Password is required.');
+        pwd.reportValidity();
+        const clear = () => {
+            pwd.setCustomValidity('');
+            pwd.removeEventListener('input', clear);
+        };
+        pwd.addEventListener('input', clear);
+        return;
     }
-    window.passWord = passWord;
+    // Weak password
+    if (weak.test(password) || (password.length >= 1 && password.length <= 3)) {
+        pwd.setCustomValidity('Password is weak.');
+        pwd.reportValidity();
+        pwd.style.backgroundColor = '#ffe6e6';
+    } 
+    // Medium password
+    else if (medium.test(password)) {
+        pwd.setCustomValidity('Password is medium.');
+        pwd.reportValidity();
+        pwd.style.backgroundColor = '#fff3cd';
+    } 
+    // Strong password
+    else if (strong.test(password)) {
+        pwd.setCustomValidity('Password is strong');
+        pwd.style.backgroundColor = '#e6ffe6';
+    }
+}
+window.passWord = passWord;
+
 
     // Using the API for the formRegistration
     const form = document.getElementById("form-reg");
     if (!form) return;
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
+
+        if (username) {
+            const u = username.value.trim();
+            if (!u) {
+                username.setCustomValidity('Username is required.');
+                username.reportValidity();
+                return;
+            }
+            if (!/^[A-Z][a-z]*$/.test(u)) {
+                username.setCustomValidity('Username must start with a capital letter followed by lowercase letters.');
+                username.reportValidity();
+                return;
+            }
+        }
         const formData = new FormData(form);
         try {
             const response = await fetch("../db/db_register.php", {
@@ -152,21 +188,43 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             const result = await response.json();
 
-            if (result.status === "error" && Array.isArray(result.messages)) {
-                for (let i = 0; i < result.messages.length; i++) {
-                    alert(result.messages[i]);
-                }
-                return; // Stop here for multiple errors
-            } else if (result.status === "error") {
-                alert(result.message);
-                return; // Stop here for single error
-            }
+            // if (result && result.status === "error" && Array.isArray(result.messages) && result.messages.length > 0) {
+            //     // Loop through the PHP messages
+            //     for (let i = 0; i < result.messages.length; i+=1) {
+            //         alert(result.messages[i]);
+        
+                    // detect which field error belongs to
+                    // if (typeof message === 'string') {
+                    //     const lower = message.toLowerCase();
+                    //     // Username-related errors, including capitalization/lowercase rules
+                    //     if (lower.includes("username") || lower.includes("username capital") || lower.includes("lowercase")) {
+                    //         const username = document.getElementById('username');
+                    //         username.setCustomValidity(message);
+                    //         username.reportValidity();
+                    //         continue;
+                    //     }
+                    // }
+                    // if (typeof message === 'string' && message.includes("Password")) {
+                    //     const password = document.getElementById('password');
+                    //     password.setCustomValidity(message);
+                    //     password.reportValidity();
+                    // } 
+                    // else {
+                        // Fallback: show a general error (you can show it anywhere)
+                        // alert(String(message));
+            //         }
+            //     }
+        
+            //     return;
+            // }
+            // else if (result.status === "error") {
+            //     alert(result.message);
+            //     return; // Stop here for single error
+            // }
             if (result.status === "success") {
                 alert(result.message);
-                // Use replace to avoid keeping register in history
                 window.location.replace("../pages/login.php");
             }
-
         } catch (error) {
             alert("Error: " + error.message);
         }

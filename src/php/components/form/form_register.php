@@ -57,8 +57,8 @@ $next_id = $row['next_id'] ?? '';
             <select id="sex" name="sex" class="label border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
                 <!-- <select class="border-none bg-red-950 text-white p-2 rounded"> -->
                 <option value="">Select Sex</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
             </select>
         </div>
         <div>
@@ -78,6 +78,7 @@ $next_id = $row['next_id'] ?? '';
         <div>
             <label for="email" class="block -mt-1 text-sm font-semibold text-slate-700">Email Address<span class="text-red-700 font-2xl">*</span></label>
             <input id="email" name="email" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
+            <div id="email-feedback" class="text-sm mt-1 font-medium"></div>
         </div>
         <div>
             <label for="username" class="block -mt-1 text-sm font-semibold text-slate-700">Username<span class="text-red-700 font-2xl">*</span></label>

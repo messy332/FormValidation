@@ -1,15 +1,16 @@
-<div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-gray-300 z-10 p-4 sm:p-3 gap:10">
-    <nav class="name flex flex-col sm:flex-row sm:items-center ml-4 sm:ml-6 md:ml-4 w-full">
-        <h2 class="logo-name ml-0 sm:ml-4 font-normal text-xl sm:text-2xl text-red-900">Prem Fitness Gym</h2>
-        <div class="flex mt-2 sm:mt-0 flex flex-col sm:flex-row gap-5 sm:gap-6 md:mr-7 sm:mr-7 sm:ml-auto">
-            <a href="#"
-                class="flex bg-red-950 px-8 py-2 rounded-lg text-center border border-red-950 hover:bg-red-900 hover:border border-red-200 focus:ring-2 focus: ring-red-950 transition duration-300">
-                HOME
-            </a>
-            <a href="../db/db_logout.php"
-                class="flex bg-red-950 px-6 py-2 rounded-lg text-center border border-red-950 hover:bg-red-900 hover:border border-red-200 transition focus:ring-2 focus: ring-red-950 duration-300">
-                LOGOUT
-            </a>
-        </div>
-    </nav>
+<div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-red-900 z-10 p-4 sm:p-3">
+  <nav class="name flex flex-col sm:flex-row sm:items-center ml-4 sm:ml-6 md:ml-4 w-full">
+    <h2 class="logo-name ml-0 sm:ml-4 font-normal text-xl sm:text-2xl text-gray-200">Prem Fitness Gym</h2>
+    
+    <div class="flex mt-5 sm:mt-0 flex-col sm:flex-row sm:ml-auto sm:space-x-4">
+  <a href="#home" class="px-1 py-0 text-gray-100 hover:text-white hover:underline underline-offset-4 transition">HOME</a>
+  <a href="#aboutus" class="px-1 py-0 text-gray-100 hover:text-white hover:underline underline-offset-4 transition">ABOUT US</a>
+  <a href="#services" class="px-1 py-0 text-gray-100 hover:text-white hover:underline underline-offset-4 transition">OUR SERVICES</a>
+  <a href="#team" class="px-1 py-0 text-gray-100 hover:text-white hover:underline underline-offset-4 transition">OUR TEAM</a>
+  <a href="#contact" class="px-1 py-0 text-gray-100 hover:text-white hover:underline underline-offset-4 transition">CONTACT US</a>
+  <a href="../db/db_logout.php" class="px-1 py-0 text-gray-100 hover:text-white hover:underline underline-offset-4 transition">LOGOUT</a>
+</div>
+
+
+  </nav>
 </div>

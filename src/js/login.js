@@ -1,18 +1,7 @@
-// Early back button trap: run ASAP to avoid navigating back
-(function () {
-    try {
-        history.replaceState(null, '', window.location.href);
-        history.pushState(null, '', window.location.href);
-        window.addEventListener('popstate', function () {
-            history.pushState(null, '', window.location.href);
-        });
-    } catch (e) { /* ignore */ }
-})();
-
 // Eye Password Visibility
 document.addEventListener("DOMContentLoaded", () => {
-    const password_field = document.getElementById("password"); // input id
-    const toggle_password = document.getElementById("togglePassword"); // button id
+    const password_field = document.getElementById("password");
+    const toggle_password = document.getElementById("togglePassword");
     const eyeIcon = document.querySelector('#togglePassword img');
 
     if (password_field && toggle_password && eyeIcon) {
@@ -27,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Slide show image right side
+    // Slide show
     const images = [
         "../../images/bg/image_next_left.jpg",
         "../../images/bg/image_girl.jpg",
@@ -35,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "../../images/bg/image_next_right.jpg",
         "../../images/bg/image_right.jpg",
     ];
-    let messages = [
+    const messages = [
         "Boosts energy and stamina",
         "Improves overall health and immunity",
         "Strengthens mind and body",
@@ -50,22 +39,22 @@ document.addEventListener("DOMContentLoaded", () => {
             src="../../images/icons/arrow-right-stroke.png" alt=""> ${messages[index]}`;
     }
     function nextImage() {
-        i+=1;
+        i += 1;
         if (i >= images.length) {
-            i = 0; // reset to first image
+            i = 0;
         }
         showSlide(i);
     }
     if (img_id) {
-        setInterval(nextImage, 3000); // auto slide
+        setInterval(nextImage, 3000);
     }
     // Left arrow
     const leftArrow = document.getElementById("imgs-left");
     if (leftArrow) {
         leftArrow.addEventListener("click", () => {
-            i-=1;
+            i -= 1;
             if (i < 0) {
-                i = images.length - 1; // go to last image
+                i = images.length - 1;
             }
             showSlide(i);
         });
@@ -77,11 +66,51 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Login Form Handling
+    // Error counter (persists via sessionStorage)
+    function getErrCount() { return parseInt(sessionStorage.getItem('login_err_count') || '0', 10) || 0; }
+    function setErrCount(n) { sessionStorage.setItem('login_err_count', String(n)); }
+    function incErrCount() { setErrCount(getErrCount() + 1); }
+    function resetErrCount() { setErrCount(0); }
+    function ensureForgotVisible() {
+        const forgotContainer = document.getElementById('forgot-container');
+        if (forgotContainer) forgotContainer.style.display = 'flex';
+    }
+    function getOrCreateErrorEl(inputEl) {
+        const id = inputEl.id + '-feedback';
+        let el = document.getElementById(id);
+        if (!el) {
+            el = document.createElement('div');
+            el.id = id;
+            el.classList.add('field-error');
+            inputEl.insertAdjacentElement('afterend', el);
+        }
+        return el;
+    }
+    function setFieldError(inputId, message) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        const el = getOrCreateErrorEl(input);
+        el.textContent = message || '';
+    }
+    function clearFieldError(inputId) { setFieldError(inputId, ''); }
+    function clearAllFieldErrors() { clearFieldError('username'); clearFieldError('password'); }
+
     const form = document.getElementById("form-log");
     if (form) {
         form.addEventListener("submit", async (event) => {
-            event.preventDefault(); // Prevent to submit the form without the js validation
-            const formData = new FormData(form); // get form data
+            event.preventDefault();
+            clearAllFieldErrors();
+            const formData = new FormData(form);
+            const uname = (formData.get('username') || '').toString().trim();
+            const pword = (formData.get('password') || '').toString().trim();
+            let hasClientError = false;
+            if (!uname) { setFieldError('username', 'Username is empty.'); hasClientError = true; }
+            if (!pword) { setFieldError('password', 'Password is empty.'); hasClientError = true; }
+            if (hasClientError) {
+                incErrCount();
+                if (getErrCount() >= 2) ensureForgotVisible();
+                return;
+            }
             try {
                 const response = await fetch("../db/db_login.php", {
                     method: "POST",
@@ -92,26 +121,38 @@ document.addEventListener("DOMContentLoaded", () => {
                     throw new Error("HTTP " + response.status + " " + response.statusText + " - " + text.slice(0, 120));
                 }
                 const result = await response.json();
-                // Error response
+                // Error response -> inline beneath fields
                 if (result.status === "error" && Array.isArray(result.messages)) {
+                    let mapped = false;
                     for (let i = 0; i < result.messages.length; i++) {
-                        alert(result.messages[i]);
+                        const msg = String(result.messages[i] || '');
+                        if (/user\s*name|username/i.test(msg)) { setFieldError('username', msg); mapped = true; }
+                        if (/pass\s*word|password/i.test(msg)) { setFieldError('password', msg); mapped = true; }
                     }
-                    if (result.show_reset) {
-                        const forgotContainer = document.getElementById("forgot-container");
-                        if (forgotContainer) forgotContainer.style.display = "flex";
+                    if (!mapped) {
+                        // Generic case: show both
+                        setFieldError('username', 'Username is invalid.');
+                        setFieldError('password', 'Password is invalid.');
                     }
+                    incErrCount();
+                    if (result.show_reset || getErrCount() >= 2) ensureForgotVisible();
                     return; // Stop here for multiple errors
                 } else if (result.status === "error") {
-                    alert(result.message);
-                    // Display here when 2 consecutive error
-                    if (result.show_reset) {
-                        const forgotContainer = document.getElementById("forgot-container");
-                        if (forgotContainer) forgotContainer.style.display = "flex";
+                    const msg = String(result.message || 'Invalid username or password');
+                    const mentionsUser = /user\s*name|username/i.test(msg);
+                    const mentionsPass = /pass\s*word|password/i.test(msg);
+                    if (mentionsUser) setFieldError('username', msg);
+                    if (mentionsPass) setFieldError('password', msg);
+                    if (!mentionsUser && !mentionsPass) {
+                        // Generic: mark both
+                        setFieldError('username', 'Username is invalid.');
+                        setFieldError('password', 'Password is invalid.');
                     }
+                    incErrCount();
+                    if (result.show_reset || getErrCount() >= 2) ensureForgotVisible();
                     return; // Stop here for single error
                 }
-              
+
                 // Locked response
                 if (result.status === "locked") {
                     handleLockout(result.remaining);
@@ -120,8 +161,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (result.status === "success") {
                     // Clear saved form inputs on successful login
                     clearFormInputs();
+                    resetErrCount();
                     alert(result.message);
-                    // Use replace so Login isn't kept in history
                     window.location.replace("../pages/home.php");
                 }
             } catch (error) {
@@ -225,11 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const loginBtn = document.querySelector('#form-log button[type="submit"]');
                 const usernameInput = document.getElementById('username');
                 const passwordInput = document.getElementById('password');
-                const registerLink = document.getElementById('register_link');
-                const forgotLink = document.getElementById('forgot_link');
                 const eye_Icon = document.getElementById('togglePassword');
-                const homeLink = document.getElementById('home_link');
-                const logoutLink = document.getElementById('logout_link');
                 const overlay = document.getElementById('lock-overlay');
                 // Persist current values so they survive reload during lockout
                 try { saveFormInputs(); } catch (e) { }
@@ -296,11 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const loginBtn = document.querySelector('#form-log button[type="submit"]');
         const usernameInput = document.getElementById('username');
         const passwordInput = document.getElementById('password');
-        const forgotLink = document.getElementById('forgot_link');
         const eye_Icon = document.getElementById('togglePassword');
-        const registerLink = document.getElementById('register_link');
-        const homeLink = document.getElementById('home_link');
-        const logoutLink = document.getElementById('logout_link');
         const overlay = document.getElementById('lock-overlay');
 
         const interval = setInterval(() => {
@@ -398,11 +431,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Function to handle lockout state (explicit trigger path)
     function handleLockout(remaining) {
-        const RegisterLink = document.getElementById('register_link');
         const eye_Icon = document.getElementById('togglePassword');
-        const forgotLink = document.getElementById('forgot_link');
-        const HomeLink = document.getElementById('home_link');
-        const LogoutLink = document.getElementById('logout_link');
         const lockMsg = document.getElementById('lock-message');
         const loginBtn = document.querySelector('#form-log button[type="submit"]');
         const UsernameInput = document.getElementById('username');

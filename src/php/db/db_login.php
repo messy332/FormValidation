@@ -29,11 +29,26 @@ try {
 
         // --- Validate input ---
         $required_fields = ['username', 'password'];
+        $missing = [];
         foreach ($required_fields as $field) {
             if (!isset($_POST[$field]) || trim($_POST[$field]) === '') {
-                echo json_encode(['status' => 'error', 'message' => 'Missing required fields.']);
+                $missing[] = $field;
+            }
+        }
+        if (!empty($missing)) {
+            // Count as failed attempt even when fields are empty
+            $_SESSION['login_attempts']++;
+            $attempts = (int)$_SESSION['login_attempts'];
+            if ($attempts >= 3) {
+                echo json_encode(failedLoginResponse());
                 exit;
             }
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Please fill in both username and password.',
+                'show_reset' => ($attempts >= 2)
+            ]);
+            exit;
         }
 
         $username = trim($_POST['username']);
@@ -43,25 +58,7 @@ try {
         $stmt = $pdo_conn->prepare($sql);
         $stmt->bindValue(':username', $username, PDO::PARAM_STR);
         $stmt->execute();
-
-        // $PassWord = '/^(?!.*\s)(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,64}$/';
-        // $NameFormat = '/^(?!.*\s{2})(?!.*([A-Za-z])\1{2})[A-Z][a-z]*$/'; // Starts with capital, followed by lowercase letters
-        // $errors = [];
-        // if (!preg_match($NameFormat, $username)) {
-        //     $errors[] = 'Username "' . $username . '" Username must start with a capital letter followed by lowercase letters. Does Not Contain Numbers, Special Character and double space.';
-        // } elseif (strlen($username) < 2 || strlen($username) > 12) {
-        //     $errors[] = 'Username "' . $username . '" Username must be between 2 and 12 characters.';
-        // }
-        // if (strlen($password) < 8 || strlen($password) > 64) {
-        //     $errors[] = 'Password must be between 8 and 12 characters with no spaces.';
-        // } elseif (!preg_match($PassWord, $password)) {
-        //     $errors[] = 'Password "must contain letters, number and special character and between 8 and 12 character.';
-        // }
-        // if (!empty($errors)) {
-        //     echo json_encode(['status' => 'error', 'messages' => $errors]);
-        //     exit;
-        // }
-
+        
         $response = [];
         if ($stmt->rowCount() > 0) {
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -76,12 +73,30 @@ try {
             } else {
                 // Wrong password
                 $_SESSION['login_attempts']++;
-                $response = failedLoginResponse();
+                $attempts = (int)$_SESSION['login_attempts'];
+                if ($attempts < 3) {
+                    $response = [
+                        'status' => 'error',
+                        'message' => 'Invalid username or password',
+                        'show_reset' => ($attempts >= 2)
+                    ];
+                } else {
+                    $response = failedLoginResponse();
+                }
             }
         } else {
             // Wrong username
             $_SESSION['login_attempts']++;
-            $response = failedLoginResponse();
+            $attempts = (int)$_SESSION['login_attempts'];
+            if ($attempts < 3) {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Invalid username or password',
+                    'show_reset' => ($attempts >= 2)
+                ];
+            } else {
+                $response = failedLoginResponse();
+            }
         }
         echo json_encode($response);
     }
@@ -131,4 +146,3 @@ function failedLoginResponse()
         'show_reset' => $show_reset
     ];
 }
-?>

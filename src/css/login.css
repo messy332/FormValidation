@@ -32,3 +32,10 @@ input[type="password"]::-webkit-credentials-auto-fill-button,
 input[type="password"]::-webkit-password-toggle-button {
   display: none !important;
 }
+
+/* Inline field error text for login form */
+.field-error {
+  color: #dc2626; /* red-600 */
+  font-size: 0.875rem; /* text-sm */
+  margin-top: 0.25rem; /* mt-1 */
+}

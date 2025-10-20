@@ -38,16 +38,10 @@ try {
         if (!empty($missing)) {
             // Count as failed attempt even when fields are empty
             $_SESSION['login_attempts']++;
-            $attempts = (int)$_SESSION['login_attempts'];
-            if ($attempts >= 3) {
-                echo json_encode(failedLoginResponse());
-                exit;
-            }
-            echo json_encode([
-                'status' => 'error',
-                'message' => 'Please fill in both username and password.',
-                'show_reset' => ($attempts >= 2)
-            ]);
+            
+            // Use the same failedLoginResponse function to handle lockouts
+            $response = failedLoginResponse();
+            echo json_encode($response);
             exit;
         }
 
@@ -73,30 +67,12 @@ try {
             } else {
                 // Wrong password
                 $_SESSION['login_attempts']++;
-                $attempts = (int)$_SESSION['login_attempts'];
-                if ($attempts < 3) {
-                    $response = [
-                        'status' => 'error',
-                        'message' => 'Invalid username or password',
-                        'show_reset' => ($attempts >= 2)
-                    ];
-                } else {
-                    $response = failedLoginResponse();
-                }
+                $response = failedLoginResponse();
             }
         } else {
             // Wrong username
             $_SESSION['login_attempts']++;
-            $attempts = (int)$_SESSION['login_attempts'];
-            if ($attempts < 3) {
-                $response = [
-                    'status' => 'error',
-                    'message' => 'Invalid username or password',
-                    'show_reset' => ($attempts >= 2)
-                ];
-            } else {
-                $response = failedLoginResponse();
-            }
+            $response = failedLoginResponse();
         }
         echo json_encode($response);
     }
@@ -140,9 +116,11 @@ function failedLoginResponse()
         ];
     }
 
+    // Less than 3 attempts - just return error
     return [
         'status' => 'error',
         'message' => 'Invalid username or password',
         'show_reset' => $show_reset
     ];
 }
+?>

@@ -19,52 +19,25 @@
     <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">
 </head>
 
-<body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10 overflow-hidden">
+<body class="inset-0 bg-[url('../../images/bg/bcg.png')] bg-no-repeat bg-top bg-cover overflow-x-hidden">
     <div class="absolute inset-0 bg-white/30 -z-10"></div>
-    <div id="login-wrapper">
+    <div id="login-wrapper" class="min-h-screen flex flex-col">
 
         <!-- Navbar -->
         <div class="z-40">
             <?php require_once __DIR__ . '/../components/navbar/nav_register.php' ?>
         </div>
 
-        <div class="left-text grid grid-cols-2 sm:grid-cols-2 gap-5 p-6">
+        <div class="flex items-center justify-center flex-1 p-6">
             <!-- Left Side: Form -->
-            <div class="form-padding mx-auto mt-[100px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:py-10 sm:px-5 rounded-lg shadow-md sm:w-[380px] lg:w-[450px] sm:h-[400px] lg:h-[360px] h-auto">
+            <div class="mx-auto bg-gray-100 shadow-lg border-red-950 border-2 py-6 px-5 sm:py-10 sm:px-5 rounded-lg sm:w-[380px] lg:w-[450px] min-h-[360px] lg:min-h-[400px]">
                 <?php require_once __DIR__ . '/../components/form/form_change_pass.php' ?>
             </div>
         </div>
 
-        <div class="flex h-screen object-left-top mt-[-125px] mr-[-25px] relative items-start">
-            <img class="w-full h-full object-cover bg-white/20 -z-10"
-                id="imgs-border"
-                src="../../images/bg/image_right.jpg"
-                alt="Background image">
-            <div class="absolute inset-6 flex justify-end gap-10 items-end px-4 invert">
-                <span>
-                    <img class="bg-black/20 rounded-full border-2 border-white-900" id="imgs-left" name="imgs-left" src="../../images/icons/arrow-left-stroke.png" alt="">
-                </span>
-                <span>
-                    <img class="bg-black/20 rounded-full border-2 border-white-900" id="imgs-right" name="imgs-right" src="../../images/icons/arrow-right-stroke.png" alt="">
-                </span>
-            </div>
-
-            <div class="tagline ml-[190px] py-10 sm:py-20 font-semibold sm:text-6xl lg:text-sm absolute">
-                <p class="text-font text-gray-200 mt-[300px] text-lg">
-                    <span id="tagline" name="tagline" class="flex text-justify text-4xl mb-[10px]">
-                        Track Your Progress!
-                    </span>
-                    <span id="benefits">Benefits of Working Out:<br> </span>
-                    <span class="px-7" id="image-message"><img class="invert absolute w-6 h-6 animate-bounce shadow-lg" src="../../images/icons/arrow-right-stroke.png" alt="">
-                        Helps achieve your fitness goals<br>
-                    </span>
-                </p>
-            </div>
-        </div>
+        <!-- footer -->
+        <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
     </div>
-
-    <!-- footer -->
-    <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
-  </body>
+</body>
 
 </html>

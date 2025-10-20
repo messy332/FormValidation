@@ -192,12 +192,6 @@ document.addEventListener("DOMContentLoaded", () => {
             age -= 1;
         }
         ageInput.value = age;
-        // if (age < 18) {
-        //     errorMsg('You are underage and cannot proceed with the registration.');
-        //     errorMsg.age = true;
-        // } else {
-        //     resetError('age');
-        // }
     }
     window.calculateAge = calculateAge;
 
@@ -914,7 +908,9 @@ document.addEventListener("DOMContentLoaded", () => {
             alert("Error: " + error.message);
         }
     });
-    // Check email exist
+
+
+    // CHECK EXIST EMAIL
     document.getElementById('email').addEventListener('blur', function () {
         const email = this.value.trim();
         let emailFeedback = document.getElementById('email-feedback');
@@ -1017,6 +1013,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 console.error('Username check error:', error);
             });
     });
+
 
     // CHECK EXIST PASSWORD
     document.getElementById('password').addEventListener('blur', function () {

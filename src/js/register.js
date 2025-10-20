@@ -40,41 +40,44 @@ const passwordValidation = {
     hasLettersAndNumbers: (password) => passwordRegex.hasLettersAndNumbers.test(password) && passwordValidation.hasDigit(password) && passwordValidation.hasLetter(password),
     isValidLength: (password) => password.length >= 8 && password.length <= 20
 };
-const disable_spaces = /\s/;
-const digit = /\d/; // Prevent digits
-const consecutive_letters = /([A-Za-z])\1{2}/; // Avoid more than 2 identical consecutive letters
-const words_words = /^[A-Z][a-z'-]*(\s[A-Z][a-z'-]*)*$/; // Starts with capital letter, followed by lowercase
-const lead_space = /^\s/; // Prevent spaces at the start
-const trailing_space = / $/; // Prevent spaces at the end
-const double_space = /  /; // Prevent double spaces
-const repeat_seq = /^([A-Za-z]{2,})\1+$/; // Prevent repeated sequences like "aaaa" or "abab"
-const letter_number = /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9]+$/;
-const word_number = /\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/i; // Prevent numbers written as words
-const cons_spaces = /\s{2,}/; // Prevent multiple spaces between words
-const prev_char = /^[A-Za-z\s'-]+$/; // Prevent special characters other than hyphen or apostrophe
-const each_char = /\b[A-Za-z]{1}\b/; // Finds single-character words
-const bet_letter = /(^[-'])|([-']$)|([-']{2,})/;
-const consecutive_special = /[-']{2,}/; // Multiple consecutive hyphens/apostrophes
-const start_with_lowercase = /^[a-z]/; // Starts with lowercase
-const middle_lowercase = /\s[a-z]/; // Word starts with lowercase after space
-const spaces_only = /^\s+$/;
-const reserved_word = /^(test|admin|user|unknown|undefined|null)$/i;
-const caps = /[A-Z]{2,}/; // Multiple consecutive capital letters
-const valid_email = /^(?!.*(.)\1{2})(?!.*\s{2})[a-zA-Z0-9._%+\-]+@(gmail\.com|csucc\.edu\.ph)$/;
-
-const email_format = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Basic email format
-const email_double_at = /@.*@/; // No multiple @ symbols
-
-const username_format = /^[a-zA-Z0-9_]+$/; // Only letters, digits, and underscore
-const username_letter_digit = /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9_]+$/; // Must have both letters and digits
-// const username_consecutive_chars = /(.)\1{2,}/; // No more than 2 consecutive identical characters
-const username_consecutive_underscore = /_{2,}/; // No consecutive underscores
-const username_start_underscore = /^_/; // Cannot start with underscore
-const username_end_underscore = /_$/; // Cannot end with underscore
-const username_only_digits = /^\d+$/; // Cannot be only digits
-const username_start_digits = /^\d/; // Cannot be start digits
-const username_only_letters = /^[a-zA-Z]+$/; // Cannot be only letters
-const username_common_patterns = /^(user\d+|admin\d+|test\d+)$/i; // Prevent user1, admin123, test5, etc.
+if (!window.Validation) {
+    throw new Error('Validation library not loaded. Ensure validation/validation.js is included before register.js');
+}
+const disable_spaces = window.Validation.disable_spaces;
+const digit = window.Validation.digit; // Prevent digits
+const consecutive_letters = window.Validation.consecutive_letters; // Avoid more than 2 identical consecutive letters (case-insensitive)
+const words_words = window.Validation.words_words; // Starts with capital letter, followed by lowercase
+const lead_space = window.Validation.lead_space; // Prevent spaces at the start
+const trailing_space = window.Validation.trailing_space; // Prevent spaces at the end
+const double_space = window.Validation.double_space; // Prevent two or more consecutive spaces
+const repeat_seq = window.Validation.repeat_seq; // Prevent repeated sequences like "aaaa" or "abab"
+const letter_number = window.Validation.letter_number;
+const word_number = window.Validation.word_number; // Prevent numbers written as words
+const cons_spaces = window.Validation.cons_spaces; // Prevent multiple spaces between words
+const prev_char = window.Validation.prev_char; // Prevent special characters other than hyphen or apostrophe
+const each_char = window.Validation.each_char; // Finds single-character words
+const bet_letter = window.Validation.bet_letter;
+const consecutive_special = window.Validation.consecutive_special; // Multiple consecutive hyphens/apostrophes
+const start_with_lowercase = window.Validation.start_with_lowercase; // Starts with lowercase
+const middle_lowercase = window.Validation.middle_lowercase; // Word starts with lowercase after space
+const spaces_only = window.Validation.spaces_only;
+const reserved_word = window.Validation.reserved_word;
+const caps = window.Validation.caps; // Multiple consecutive capital letters
+const capital = window.Validation.capital;
+const valid_email = window.Validation.valid_email;
+const street_pattern = window.Validation.street_pattern;
+const email_format = window.Validation.email_format; // Basic email format
+const email_double_at = window.Validation.email_double_at; // No multiple @ symbols
+const username_format = window.Validation.username_format; // Only letters, digits, and underscore
+const username_letter_digit = window.Validation.username_letter_digit; // Must have both letters and digits
+const username_consecutive_chars = window.Validation.username_consecutive_chars; // No more than 2 consecutive identical characters
+const username_consecutive_underscore = window.Validation.username_consecutive_underscore; // No consecutive underscores
+const username_start_underscore = window.Validation.username_start_underscore; // Cannot start with underscore
+const username_end_underscore = window.Validation.username_end_underscore; // Cannot end with underscore
+const username_only_digits = window.Validation.username_only_digits; // Cannot be only digits
+const username_start_digits = window.Validation.username_start_digits; // Cannot be start digits
+const username_only_letters = window.Validation.username_only_letters; // Cannot be only letters
+const username_common_patterns = window.Validation.username_common_patterns; // Prevent user1, admin123, test5, etc.
 
 // Early back button trap: run ASAP to avoid navigating back
 (function () {
@@ -271,6 +274,16 @@ document.addEventListener("DOMContentLoaded", () => {
             matchDiv.className = 'password-match';
             confirmPasswordField.parentElement.appendChild(matchDiv);
             matchMessage = matchDiv;
+        }
+
+        // If server says password is taken, hide strength indicator
+        if (window.passwordTaken) {
+            if (strengthMessage) {
+                strengthMessage.textContent = '';
+                strengthMessage.className = 'password-help hidden';
+            }
+            // do not proceed showing strength details while taken
+            return false;
         }
 
         // Always show password strength and requirements
@@ -547,7 +560,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !username_start_underscore.test(val), msg: 'User Name cannot start with an underscore.' },
                     { test: (val) => !username_end_underscore.test(val), msg: 'User Name cannot end with an underscore.' },
                     { test: (val) => !username_consecutive_underscore.test(val), msg: 'User Name cannot contain consecutive underscores.' },
-                    { test: (val) => !repeat_seq.test(val), msg: 'User Name cannot contain more than 2 consecutive identical characters.' },
+                    { test: (val) => !username_consecutive_chars.test(val), msg: 'User Name cannot contain more than 2 consecutive identical characters.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'User Name cannot be a reserved word.' },
                     { test: (val) => !username_start_digits.test(val), msg: 'User Name cannot start with a digit.' },
                     { test: (val) => !username_common_patterns.test(val), msg: 'User Name is too common. Please choose a unique username.' },
@@ -709,15 +722,29 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: 'authentication1', required: false, el: auth1El,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Authentication 1 is required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'Authentication 1 must not contain spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Authentication 1 must not be a repeated sequence.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 1 must not contain three or more identical consecutive letters.' },
                     { test: (val) => !lead_space.test(val), msg: 'Authentication 1 must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Authentication 1 must not contain trailing spaces.' },
-                    { test: (val) => !disable_spaces.test(val), msg: 'Authentication 1 cannot contain spaces.' },
                     { test: (val) => val.trim().length >= 3 && val.trim().length <= 30, msg: 'Authentication 1 must be 3-30 characters long.' },
-                    { test: (val) => /^[A-Za-z0-9'-]+$/.test(val), msg: 'Authentication 1 must contain only letters, digits, hyphens, or apostrophes.' },
-                    { test: (val) => !/^(.)\1+$/.test(val), msg: 'Authentication 1 cannot be the same character repeated.' },
-                    { test: (val) => !/(.)\1{2,}/.test(val), msg: 'Authentication 1 must not contain more than 2 consecutive identical characters.' },
+                    { test: (val) => /^[A-Za-z0-9\- ]+$/.test(val), msg: 'Authentication 1 must contain only letters, digits, hyphens, and spaces.' },
+                    { test: (val) => !cons_spaces.test(val) && !double_space.test(val), msg: 'Authentication 1 must not contain multiple consecutive spaces.' },
+                    { test: (val) => !/-{2,}/.test(val), msg: 'Authentication 1 must not contain consecutive hyphens.' },
+                    { test: (val) => val.trim().split(/\s+/).every(w => !/^-|-$/.test(w)), msg: 'Authentication 1 must not start or end with a hyphen.' },
+                    {
+                        test: (val) => {
+                            const parts = val.trim().split(/\s+/);
+                            if (parts.length === 0) return false;
+
+                            // Each word can start with either a capital letter or a digit
+                            const wordOk = (w) => /^([A-Z][a-z-]*|\d+)$/.test(w);
+                            const firstOk = /^([A-Z][a-z-]*|\d+)$/.test(parts[0]);
+                            const restOk = parts.slice(1).every(wordOk);
+
+                            return firstOk && restOk;
+                        },
+                        msg: 'Each word must start with a capital letter or be a number, and contain only letters, digits, or hyphens.'
+                    },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 1 cannot be a reserved word.' },
                 ]
             },
@@ -725,15 +752,25 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: 'authentication2', required: false, el: auth2El,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Authentication 2 is required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'Authentication 2 must not contain spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Authentication 2 must not be a repeated sequence.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 2 must not contain three or more identical consecutive letters.' },
                     { test: (val) => !lead_space.test(val), msg: 'Authentication 2 must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Authentication 2 must not contain trailing spaces.' },
-                    { test: (val) => !disable_spaces.test(val), msg: 'Authentication 2 cannot contain spaces.' },
-                    { test: (val) => val.trim().length >= 3 && val.trim().length <= 30, msg: 'Authentication 2 must be 3-30 characters long.' },
-                    { test: (val) => /^[A-Za-z0-9'-]+$/.test(val), msg: 'Authentication 2 must contain only letters, digits, hyphens, or apostrophes.' },
-                    { test: (val) => !/^(.)\1+$/.test(val), msg: 'Authentication 2 cannot be the same character repeated.' },
-                    { test: (val) => !/(.)\1{2,}/.test(val), msg: 'Authentication 2 must not contain more than 2 consecutive identical characters.' },
+                    { test: (val) => val.trim().length >= 3 && val.trim().length <= 50, msg: 'Authentication 2 must be 3-50 characters long.' },
+                    { test: (val) => /^[A-Za-z\- ]+$/.test(val), msg: 'Authentication 2 must contain only letters, hyphens, and spaces.' },
+                    { test: (val) => !cons_spaces.test(val) && !double_space.test(val), msg: 'Authentication 2 must not contain multiple consecutive spaces.' },
+                    { test: (val) => !/-{2,}/.test(val), msg: 'Authentication 2 must not contain consecutive hyphens.' },
+                    { test: (val) => val.trim().split(/\s+/).every(w => !/^-|-$/.test(w)), msg: 'Authentication 2 must not start or end with a hyphen.' },
+                    {
+                        test: (val) => {
+                            const parts = val.trim().split(/\s+/);
+                            if (parts.length === 0) return false;
+                            const wordOk = (w) => /^[A-Z][a-z-]*$/.test(w); // only letters and hyphens, no numbers
+                            const firstOk = /^[A-Z][a-z-]*$/.test(parts[0]);
+                            const restOk = parts.slice(1).every(wordOk);
+                            return firstOk && restOk;
+                        }, msg: 'Each word must start with a capital letter and contain only letters or hyphens.'
+                    },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 2 cannot be a reserved word.' },
                 ]
             },
@@ -741,16 +778,30 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: 'authentication3', required: false, el: auth3El,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Authentication 3 is required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'Authentication 3 must not contain spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Authentication 3 must not be a repeated sequence.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 3 must not contain three or more identical consecutive letters.' },
                     { test: (val) => !lead_space.test(val), msg: 'Authentication 3 must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Authentication 3 must not contain trailing spaces.' },
-                    { test: (val) => !disable_spaces.test(val), msg: 'Authentication 3 cannot contain spaces.' },
                     { test: (val) => val.trim().length >= 3 && val.trim().length <= 30, msg: 'Authentication 3 must be 3-30 characters long.' },
-                    { test: (val) => /^[A-Za-z0-9'-]+$/.test(val), msg: 'Authentication 3 must contain only letters, digits, hyphens, or apostrophes.' },
-                    { test: (val) => !/^(.)\1+$/.test(val), msg: 'Authentication 3 cannot be the same character repeated.' },
-                    { test: (val) => !/(.)\1{2,}/.test(val), msg: 'Authentication 3 must not contain more than 2 consecutive identical characters.' },
-                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 3 cannot be a reserved word.' },
+                    { test: (val) => /^[A-Za-z0-9\- ]+$/.test(val), msg: 'Authentication 3 must contain only letters, digits, hyphens, and spaces.' },
+                    { test: (val) => !cons_spaces.test(val) && !double_space.test(val), msg: 'Authentication 3 must not contain multiple consecutive spaces.' },
+                    { test: (val) => !/-{2,}/.test(val), msg: 'Authentication 3 must not contain consecutive hyphens.' },
+                    { test: (val) => val.trim().split(/\s+/).every(w => !/^-|-$/.test(w)), msg: 'Authentication 3 must not start or end with a hyphen.' },
+                    {
+                        test: (val) => {
+                            const parts = val.trim().split(/\s+/);
+                            if (parts.length === 0) return false;
+
+                            // Each word can start with either a capital letter or a digit
+                            const wordOk = (w) => /^([A-Z][a-z-]*|\d+)$/.test(w);
+                            const firstOk = /^([A-Z][a-z-]*|\d+)$/.test(parts[0]);
+                            const restOk = parts.slice(1).every(wordOk);
+
+                            return firstOk && restOk;
+                        },
+                        msg: 'Each word must start with a capital letter or be a number, and contain only letters, digits, or hyphens.'
+                    },
+                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 1 cannot be a reserved word.' },
                 ]
             },
         ];
@@ -806,20 +857,58 @@ document.addEventListener("DOMContentLoaded", () => {
             setTimeout(() => errors[0].el.focus(), 300);
             return;
         }
+        // Block submit if duplicate flags were set by blur checks
+        if (window.emailTaken) {
+            const emailEl = document.getElementById('email');
+            if (emailEl) emailEl.focus();
+            alert('Email already exists. Please use a different email.');
+            return;
+        }
+        if (window.usernameTaken) {
+            const userEl = document.getElementById('username');
+            if (userEl) userEl.focus();
+            alert('Username already taken. Please choose another.');
+            return;
+        }
+        if (window.passwordTaken) {
+            const passEl = document.getElementById('password');
+            if (passEl) passEl.focus();
+            alert('Password already taken. Please choose another.');
+            return;
+        }
+        // Ensure age is populated even if user didn't blur/change birthdate
+        try {
+            const b = document.getElementById('birthdate')?.value;
+            const ageElLocal = document.getElementById('age');
+            if (b && ageElLocal && !ageElLocal.value) {
+                const bd = new Date(b);
+                const td = new Date();
+                let ageNum = td.getFullYear() - bd.getFullYear();
+                const md = td.getMonth() - bd.getMonth();
+                if (md < 0 || (md === 0 && td.getDate() < bd.getDate())) ageNum--;
+                ageElLocal.value = ageNum;
+            }
+        } catch (_) { /* ignore age fallback errors */ }
+
         const formData = new FormData(form);
         try {
             const response = await fetch("../db/db_register.php", {
                 method: "POST",
                 body: formData
             });
+            const raw = await response.text();
             if (!response.ok) {
-                const text = await response.text();
-                throw new Error("HTTP " + response.status + " " + response.statusText + " - " + text.slice(0, 120));
+                throw new Error("HTTP " + response.status + " " + response.statusText + " - " + raw.slice(0, 300));
             }
-            const result = await response.json();
+            let result;
+            try { result = JSON.parse(raw); } catch (e) {
+                throw new Error("Invalid JSON response: " + raw.slice(0, 300));
+            }
             if (result.status === "success") {
                 alert(result.message);
                 window.location.replace("../pages/login.php");
+            } else {
+                alert("Registration failed: " + (result.message || JSON.stringify(result)));
             }
         } catch (error) {
             alert("Error: " + error.message);
@@ -828,10 +917,19 @@ document.addEventListener("DOMContentLoaded", () => {
     // Check email exist
     document.getElementById('email').addEventListener('blur', function () {
         const email = this.value.trim();
-        const emailFeedback = document.getElementById('email-feedback');
+        let emailFeedback = document.getElementById('email-feedback');
+
+        if (!emailFeedback) {
+            emailFeedback = document.createElement('div');
+            emailFeedback.id = 'email-feedback';
+            emailFeedback.className = 'text-sm mt-1 font-medium';
+            this.parentElement.appendChild(emailFeedback);
+        }
 
         if (email === '') {
             emailFeedback.textContent = '';
+            emailFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
+            window.emailTaken = false;
             return;
         }
         // Create FormData and add the check_email flag
@@ -843,39 +941,50 @@ document.addEventListener("DOMContentLoaded", () => {
             method: 'POST',
             body: formData
         })
-            .then(response => response.json())
+            .then(async (response) => {
+                const raw = await response.text();
+                try { return JSON.parse(raw); } catch (_) { throw new Error(raw); }
+            })
             .then(data => {
-                // Clear previous classes
-                emailFeedback.className = '';
-
-                if (data.error) {
+                emailFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
+                if (data && data.error) {
                     emailFeedback.textContent = data.error;
-                    emailFeedback.classList.add('error');
-                    console.log('Added error class:', emailFeedback.className);
-                } else if (data.exists) {
-                    emailFeedback.textContent = 'Email already exists!';
-                    emailFeedback.classList.add('error');
-                    console.log('Added error class:', emailFeedback.className);
-                    // } else if (data.valid) {
-                    //     emailFeedback.textContent = '✓ Email available';
-                    //     emailFeedback.classList.add('success');
-                    //     console.log('Added success class:', emailFeedback.className);
-                    // }
+                    emailFeedback.classList.add('text-red-500');
+                    window.emailTaken = true; // treat invalid as blocked
+                } else if (data && data.exists) {
+                    emailFeedback.textContent = 'Email already exists.';
+                    emailFeedback.classList.add('text-red-500');
+                    window.emailTaken = true;
+                } else {
+                    emailFeedback.textContent = '';
+                    window.emailTaken = false;
                 }
             })
             .catch(error => {
-                console.error('Error:', error);
+                emailFeedback.textContent = '';
+                emailFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
+                console.error('Email check error:', error);
             });
     });
 
 
-    // Add this after the username validations in your DOMContentLoaded
+    // CHECK EXIST USER NAME
     document.getElementById('username').addEventListener('blur', function () {
         const username = this.value.trim();
-        const usernameFeedback = document.getElementById('username-feedback');
+        let usernameFeedback = document.getElementById('username-feedback');
+
+        // ensure feedback element exists
+        if (!usernameFeedback) {
+            usernameFeedback = document.createElement('div');
+            usernameFeedback.id = 'username-feedback';
+            usernameFeedback.className = 'text-sm mt-1 font-medium';
+            this.parentElement.appendChild(usernameFeedback);
+        }
 
         if (username === '') {
             usernameFeedback.textContent = '';
+            usernameFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
+            window.usernameTaken = false;
             return;
         }
 
@@ -887,17 +996,85 @@ document.addEventListener("DOMContentLoaded", () => {
             method: 'POST',
             body: formData
         })
-            .then(response => response.json())
+            .then(async (response) => {
+                const raw = await response.text();
+                try { return JSON.parse(raw); } catch (_) { throw new Error(raw); }
+            })
             .then(data => {
-                usernameFeedback.className = '';
-                if (data.exists) {
-                    usernameFeedback.textContent = 'Username already taken!';
-                    usernameFeedback.classList.add('error');
-                } else if (data.valid) {
-                    usernameFeedback.textContent = '✓ Username available';
-                    usernameFeedback.classList.add('success');
+                usernameFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
+                if (data && data.exists) {
+                    usernameFeedback.textContent = 'Username already taken.';
+                    usernameFeedback.classList.add('text-red-500');
+                    window.usernameTaken = true;
+                } else {
+                    usernameFeedback.textContent = '';
+                    window.usernameTaken = false;
                 }
             })
-            .catch(error => console.error('Error:', error));
+            .catch(error => {
+                usernameFeedback.textContent = '';
+                usernameFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
+                console.error('Username check error:', error);
+            });
+    });
+
+    // CHECK EXIST PASSWORD
+    document.getElementById('password').addEventListener('blur', function () {
+        const password = this.value.trim();
+        let passwordFeedback = document.getElementById('password-feedback');
+
+        // ensure feedback element exists
+        if (!passwordFeedback) {
+            passwordFeedback = document.createElement('div');
+            passwordFeedback.id = 'password-feedback';
+            passwordFeedback.className = 'text-sm mt-1 font-medium';
+            this.parentElement.appendChild(passwordFeedback);
+        }
+
+        if (password === '') {
+            passwordFeedback.textContent = '';
+            passwordFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
+            window.passwordTaken = false;
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('password', password);
+        formData.append('check_password', '1');
+
+        fetch('../db/db_register.php', {
+            method: 'POST',
+            body: formData
+        })
+            .then(async (response) => {
+                const raw = await response.text();
+                try { return JSON.parse(raw); } catch (_) { throw new Error(raw); }
+            })
+            .then(data => {
+                passwordFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
+                if (data && data.exists) {
+                    passwordFeedback.textContent = 'Password already taken.';
+                    passwordFeedback.classList.add('text-red-500');
+                    window.passwordTaken = true;
+                    const strengthEl = document.getElementById('password-strength-feedback');
+                    if (strengthEl) {
+                        strengthEl.textContent = '';
+                        strengthEl.classList.add('hidden');
+                    }
+                } else {
+                    passwordFeedback.textContent = '';
+                    window.passwordTaken = false;
+                    const strengthEl = document.getElementById('password-strength-feedback');
+                    if (strengthEl) {
+                        strengthEl.classList.remove('hidden');
+                        if (typeof passWord === 'function') passWord();
+                    }
+                }
+            })
+            .catch(error => {
+                passwordFeedback.textContent = '';
+                passwordFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
+                console.error('Password check error:', error);
+            });
     });
 });

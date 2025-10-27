@@ -13,7 +13,7 @@ const purokEl = document.getElementById('purok');
 const barangayEl = document.getElementById('barangay');
 const cityEl = document.getElementById('city');
 const provinceEl = document.getElementById('province');
-const counrtyEl = document.getElementById('counrty');
+const countryEl = document.getElementById('country');
 const zipcodeEl = document.getElementById('zipcode');
 const auth1El = document.getElementById('auth1');
 const auth2El = document.getElementById('auth2');
@@ -43,10 +43,14 @@ const passwordValidation = {
 if (!window.Validation) {
     throw new Error('Validation library not loaded. Ensure validation/validation.js is included before register.js');
 }
+const capital_number = window.Validation.capital_number;
 const disable_spaces = window.Validation.disable_spaces;
+const character_repeated = window.Validation.character_repeated;
+const consecutive_hyphens = window.Validation.consecutive_hyphens;
 const digit = window.Validation.digit; // Prevent digits
 const consecutive_letters = window.Validation.consecutive_letters; // Avoid more than 2 identical consecutive letters (case-insensitive)
-const words_words = window.Validation.words_words; // Starts with capital letter, followed by lowercase
+const words_words = window.Validation.words_words; // Starts with capital letter, followed by lowercase, has - & '
+const word_space = window.Validation.word_space; // Starts with capital letter, followed by lowercase
 const lead_space = window.Validation.lead_space; // Prevent spaces at the start
 const trailing_space = window.Validation.trailing_space; // Prevent spaces at the end
 const double_space = window.Validation.double_space; // Prevent two or more consecutive spaces
@@ -70,7 +74,7 @@ const email_format = window.Validation.email_format; // Basic email format
 const email_double_at = window.Validation.email_double_at; // No multiple @ symbols
 const username_format = window.Validation.username_format; // Only letters, digits, and underscore
 const username_letter_digit = window.Validation.username_letter_digit; // Must have both letters and digits
-const username_consecutive_chars = window.Validation.username_consecutive_chars; // No more than 2 consecutive identical characters
+const consecutive_chars = window.Validation.consecutive_chars; // No more than 2 consecutive identical characters
 const username_consecutive_underscore = window.Validation.username_consecutive_underscore; // No consecutive underscores
 const username_start_underscore = window.Validation.username_start_underscore; // Cannot start with underscore
 const username_end_underscore = window.Validation.username_end_underscore; // Cannot end with underscore
@@ -232,13 +236,13 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
         if (passwordField.value === confirmPasswordField.value) {
-            //     matchMessage.textContent = 'Passwords do not match!';
-            //     matchMessage.className = 'password-match error';
-            //     return false;
-            // } else {
             matchMessage.textContent = 'Passwords match.';
             matchMessage.className = 'password-match success';
             return true;
+        } else {
+            matchMessage.textContent = 'Passwords do not match!';
+            matchMessage.className = 'password-match error';
+            return false;
         }
     }
     // Password validation function
@@ -515,6 +519,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !spaces_only.test(val), msg: 'Email must not contain spaces.' },
                     { test: (val) => val.includes('@'), msg: 'Email must contain an @ symbol.' },
                     { test: (val) => !email_double_at.test(val), msg: 'Email must contain only one @ symbol.' },
+                    { test: (val) => !lead_space.test(val), msg: 'Email must not contain leading spaces.' },
                     {
                         test: (val) => {
                             const parts = val.split('@');
@@ -546,6 +551,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !spaces_only.test(val), msg: 'User Name cannot contain spaces.' },
                     { test: (val) => !lead_space.test(val), msg: 'User Name must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'User Name must not contain trailing spaces.' },
+                    { test: (val) => !repeat_seq.test(val), msg: 'User Name must not be a repeated sequence.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Username must be 2-15 characters long.' },
                     { test: (val) => username_format.test(val), msg: 'User Name can only contain letters, digits, and underscores.' },
                     { test: (val) => username_letter_digit.test(val), msg: 'User Name must contain both letters and digits.' },
@@ -554,7 +560,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !username_start_underscore.test(val), msg: 'User Name cannot start with an underscore.' },
                     { test: (val) => !username_end_underscore.test(val), msg: 'User Name cannot end with an underscore.' },
                     { test: (val) => !username_consecutive_underscore.test(val), msg: 'User Name cannot contain consecutive underscores.' },
-                    { test: (val) => !username_consecutive_chars.test(val), msg: 'User Name cannot contain more than 2 consecutive identical characters.' },
+                    { test: (val) => !consecutive_chars.test(val), msg: 'User Name cannot contain more than 2 consecutive identical characters.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'User Name cannot be a reserved word.' },
                     { test: (val) => !username_start_digits.test(val), msg: 'User Name cannot start with a digit.' },
                     { test: (val) => !username_common_patterns.test(val), msg: 'User Name is too common. Please choose a unique username.' },
@@ -571,7 +577,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !lead_space.test(val), msg: 'Password must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Password must not contain trailing spaces.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'Password cannot contain spaces.' },
-                    { test: (val) => passwordValidation.isValidLength(val), msg: 'Password must be 8-20 characters long.' },
+                    { test: (val) => !consecutive_chars.test(val), msg: 'Password cannot contain more than 2 consecutive identical characters.' },
+                    // { test: (val) => passwordValidation.isValidLength(val), msg: 'Password must be 8-20 characters long.' },
                     { test: (val) => passwordValidation.hasUpper(val), msg: 'Password must include at least one uppercase letter.' },
                     { test: (val) => passwordValidation.hasLower(val), msg: 'Password must include at least one lowercase letter.' },
                     { test: (val) => passwordValidation.hasDigit(val), msg: 'Password must include at least one digit.' },
@@ -591,6 +598,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !spaces_only.test(val), msg: 'Confirm Password must not contain spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Confirm Password must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Confirm Password must not contain leading spaces.' },
+                    { test: (val) => !consecutive_chars.test(val), msg: 'Confirm Password cannot contain more than 2 consecutive identical characters.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Confirm Password must not contain trailing spaces.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'Confirm Password cannot contain spaces.' },
                     { test: (val) => val.length >= 8 && val.length <= 20, msg: 'Confirm Password must be 8-20 characters long.' },
@@ -620,96 +628,127 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Purok must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Purok must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Purok must not contain trailing spaces.' },
-                    { test: (val) => !disable_spaces.test(val), msg: 'Purok cannot contain spaces.' },
-                    { test: (val) => val.trim().length >= 1 && val.trim().length <= 10, msg: 'Purok must be 1-10 characters long.' },
-                    { test: (val) => /^[A-Za-z0-9\s-]+$/.test(val), msg: 'Barangay must only contain letters, numbers, spaces, and hyphens.' },
-                    { test: (val) => !/(.)\1{2,}/.test(val), msg: 'Purok must not contain more than 2 consecutive identical characters.' },
-                    { test: (val) => !/^(.)\1+$/.test(val), msg: 'Purok cannot be the same character repeated.' },
+                    { test: (val) => !double_space.test(val), msg: 'Purok cannot contain double spaces.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Purok must not contain more than 2 consecutive duplicate letters.' },
+                    { test: (val) => val.trim().length >= 1 && val.trim().length <= 15, msg: 'Purok must be 1-15 characters long.' },
+                    { test: (val) => street_pattern.test(val), msg: 'Purok must only contain letters, numbers and hyphens.' },
+                    { test: (val) => !consecutive_chars.test(val), msg: 'Purok must not contain more than 2 consecutive identical characters.' },
+                    { test: (val) => !character_repeated.test(val), msg: 'Purok cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Purok cannot be a reserved word.' },
-                    { test: (val) => !/-{2,}/.test(val), msg: 'Purok cannot contain consecutive hyphens.' },
+                    { test: (val) => !consecutive_hyphens.test(val), msg: 'Purok cannot contain consecutive hyphens.' },
                     { test: (val) => /[A-Za-z0-9]/.test(val), msg: 'Purok must contain at least one letter or digit.' },
+                    { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Purok cannot start or end with a hyphen.' },
+                    { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
+                    { test: (val) => capital_number.test(val), msg: 'Start with capital letter or number follow by lower case.' },
+                    { test: (val) => word_space.test(val), msg: 'must contain capital letter at the start of the word.' },
                 ]
             },
             {
                 id: 'barangay', required: false, el: barangayEl, validations: [
                     { test: (val) => val && val.length > 0, msg: 'Barangay is required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'Barangay must not contain only spaces.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'Barangay must not contain spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Barangay must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Barangay must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Barangay must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Barangay cannot contain double spaces.' },
-                    { test: (val) => val.trim().length >= 2 && val.trim().length <= 30, msg: 'Barangay must be 2-30 characters long.' },
-                    { test: (val) => /^[A-Za-z\s-]+$/.test(val), msg: 'Barangay must only contain letters, spaces, and hyphens.' },
-                    { test: (val) => !/(.)\1{2,}/.test(val), msg: 'Barangay must not contain more than 2 consecutive identical characters.' },
-                    { test: (val) => !/^(.)\1+$/.test(val), msg: 'Barangay cannot be the same character repeated.' },
-                    { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Barangay cannot start or end with a hyphen.' },
-                    { test: (val) => !/-{2,}/.test(val), msg: 'Barangay cannot contain consecutive hyphens.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Barangay must not contain more than 2 consecutive duplicate letters.' },
+                    { test: (val) => val.trim().length >= 1 && val.trim().length <= 15, msg: 'Barangay must be 1-15 characters long.' },
+                    { test: (val) => street_pattern.test(val), msg: 'Barangay must only contain letters, numbers and hyphens.' },
+                    { test: (val) => !consecutive_chars.test(val), msg: 'Barangay must not contain more than 2 consecutive identical characters.' },
+                    { test: (val) => !character_repeated.test(val), msg: 'Barangay cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Barangay cannot be a reserved word.' },
-                    { test: (val) => /^[A-Z][a-z-]*(\s[A-Z][a-z-]*)*$/.test(val), msg: 'Each word must start with a capital letter followed by lowercase.' },
+                    { test: (val) => !consecutive_hyphens.test(val), msg: 'Barangay cannot contain consecutive hyphens.' },
+                    { test: (val) => /[A-Za-z0-9]/.test(val), msg: 'Barangay must contain at least one letter or digit.' },
+                    { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Barangay cannot start or end with a hyphen.' },
+                    { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
+                    { test: (val) => capital_number.test(val), msg: 'Start with capital letter or number follow by lower case.' },
+                    { test: (val) => word_space.test(val), msg: 'must contain capital letter at the start of the word.' },
                 ]
             },
             {
                 id: 'city', required: false, el: cityEl, validations: [
                     { test: (val) => val && val.length > 0, msg: 'City is required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'City must not contain spaces.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'City must not contain only spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'City must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'City must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'City must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'City cannot contain double spaces.' },
-                    { test: (val) => !disable_spaces.test(val), msg: 'City cannot contain spaces.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'City must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 30, msg: 'City must be 2-30 characters long.' },
                     { test: (val) => !digit.test(val), msg: 'City must not contain digits.' },
                     { test: (val) => /^[A-Za-z\s-]+$/.test(val), msg: 'City must only contain letters, spaces, hyphens.' },
-                    { test: (val) => !/(.)\1{2,}/.test(val), msg: 'City must not contain more than 2 consecutive identical characters.' },
-                    { test: (val) => !/^(.)\1+$/.test(val), msg: 'City cannot be the same character repeated.' },
+                    { test: (val) => !/^-|-$/.test(val.trim()), msg: 'City cannot start or end with a hyphen.' },
+                    { test: (val) => !consecutive_hyphens.test(val), msg: 'City cannot contain consecutive hyphens.' },
+                    { test: (val) => !consecutive_chars.test(val), msg: 'City must not contain more than 2 consecutive identical characters.' },
+                    { test: (val) => !character_repeated.test(val), msg: 'City cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'City cannot be a reserved word.' },
                     { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
+                    { test: (val) => word_space.test(val), msg: 'Each word must start with a capital letter followed by lowercase.' },
                 ]
             },
             {
                 id: 'province', required: false, el: provinceEl, validations: [
                     { test: (val) => val && val.length > 0, msg: 'Province is required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'Province must not contain spaces.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'Province must not contain only spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Province must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Province must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Province must not contain trailing spaces.' },
-                    { test: (val) => !disable_spaces.test(val), msg: 'Province cannot contain spaces.' },
+                    { test: (val) => !double_space.test(val), msg: 'Province cannot contain double spaces.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Province must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 30, msg: 'Province must be 2-30 characters long.' },
                     { test: (val) => !digit.test(val), msg: 'Province must not contain digits.' },
-                    { test: (val) => prev_char.test(val), msg: 'Province must only contain letters, hyphens, or apostrophes.' },
-                    { test: (val) => !/(.)\1{2,}/.test(val), msg: 'Province must not contain more than 2 consecutive identical characters.' },
-                    { test: (val) => !/^(.)\1+$/.test(val), msg: 'Province cannot be the same character repeated.' },
+                    { test: (val) => /^[A-Za-z\s-]+$/.test(val), msg: 'Province must only contain letters, spaces, hyphens.' },
+                    { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Province cannot start or end with a hyphen.' },
+                    { test: (val) => !consecutive_hyphens.test(val), msg: 'Province cannot contain consecutive hyphens.' },
+                    { test: (val) => !consecutive_chars.test(val), msg: 'Province must not contain more than 2 consecutive identical characters.' },
+                    { test: (val) => !character_repeated.test(val), msg: 'Province cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Province cannot be a reserved word.' },
                     { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
+                    { test: (val) => word_space.test(val), msg: 'Each word must start with a capital letter followed by lowercase.' },
                 ]
             },
             {
-                id: 'country', required: false, el: counrtyEl, validations: [
+                id: 'country', required: false, el: countryEl, validations: [
                     { test: (val) => val && val.length > 0, msg: 'Country is required.' },
                     { test: (val) => !spaces_only.test(val), msg: 'Country must not contain spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Country must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Country must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Country must not contain trailing spaces.' },
-                    { test: (val) => !disable_spaces.test(val), msg: 'Country cannot contain spaces.' },
+                    { test: (val) => !double_space.test(val), msg: 'Country cannot contain double spaces.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Country must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 30, msg: 'Country must be 2-30 characters long.' },
                     { test: (val) => !digit.test(val), msg: 'Country must not contain digits.' },
-                    { test: (val) => prev_char.test(val), msg: 'Country must only contain letters, hyphens, or apostrophes.' },
-                    { test: (val) => !/(.)\1{2,}/.test(val), msg: 'Country must not contain more than 2 consecutive identical characters.' },
-                    { test: (val) => !/^(.)\1+$/.test(val), msg: 'Country cannot be the same character repeated.' },
+                    { test: (val) => /^[A-Za-z\s-]+$/.test(val), msg: 'Country must only contain letters, spaces, hyphens.' },
+                    { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Country cannot start or end with a hyphen.' },
+                    { test: (val) => !consecutive_hyphens.test(val), msg: 'Country cannot contain consecutive hyphens.' },
+                    { test: (val) => !consecutive_chars.test(val), msg: 'Country must not contain more than 2 consecutive identical characters.' },
+                    { test: (val) => !character_repeated.test(val), msg: 'Country cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Country cannot be a reserved word.' },
                     { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
+                    { test: (val) => word_space.test(val), msg: 'Each word must start with a capital letter followed by lowercase.' },
                 ]
             },
             {
                 id: 'zipcode', required: false, el: zipcodeEl, validations: [
                     { test: (val) => val && val.length > 0, msg: 'Zipcode is required.' },
                     { test: (val) => !spaces_only.test(val), msg: 'Zipcode must not contain spaces.' },
+                    { test: (val) => !repeat_seq.test(val), msg: 'Zipcode must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Zipcode must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Zipcode must not contain trailing spaces.' },
-                    { test: (val) => !disable_spaces.test(val), msg: 'Zipcode cannot contain spaces.' },
-                    { test: (val) => /^\d+$/.test(val), msg: 'Zipcode must contain digits only.' },
-                    { test: (val) => /^\d{4}$/.test(val), msg: 'Zipcode must be exactly 4 digits.' },
-                    { test: (val) => !/^(.)\1+$/.test(val), msg: 'Zipcode cannot be the same digit repeated.' },
+                    { test: (val) => !double_space.test(val), msg: 'Zipcode cannot contain double spaces.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Zipcode must not contain more than 2 consecutive duplicate letters.' },
+                    { test: (val) => val.trim().length >= 1 && val.trim().length <= 15, msg: 'Zipcode must be 1-15 characters long.' },
+                    { test: (val) => street_pattern.test(val), msg: 'Zipcode must only contain letters, numbers and hyphens.' },
+                    { test: (val) => !consecutive_chars.test(val), msg: 'Zipcode must not contain more than 2 consecutive identical characters.' },
+                    { test: (val) => !character_repeated.test(val), msg: 'Zipcode cannot be the same character repeated.' },
+                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Zipcode cannot be a reserved word.' },
+                    { test: (val) => !consecutive_hyphens.test(val), msg: 'Zipcode cannot contain consecutive hyphens.' },
+                    { test: (val) => /[A-Za-z0-9]/.test(val), msg: 'Zipcode must contain at least one letter or digit.' },
+                    { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Zipcode cannot start or end with a hyphen.' },
+                    { test: (val) => !/-{2,}/.test(val), msg: 'Zipcode cannot contain consecutive hyphens.' },
+                    { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
+                    { test: (val) => capital_number.test(val), msg: 'Start with capital letter or number follow by lower case.' },
+                    { test: (val) => word_space.test(val), msg: 'must contain capital letter at the start of the word.' },
                 ]
             },
             {
@@ -717,7 +756,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Authentication 1 is required.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Authentication 1 must not be a repeated sequence.' },
-                    { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 1 must not contain three or more identical consecutive letters.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 1 must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !lead_space.test(val), msg: 'Authentication 1 must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Authentication 1 must not contain trailing spaces.' },
                     { test: (val) => val.trim().length >= 3 && val.trim().length <= 30, msg: 'Authentication 1 must be 3-30 characters long.' },
@@ -747,7 +786,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Authentication 2 is required.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Authentication 2 must not be a repeated sequence.' },
-                    { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 2 must not contain three or more identical consecutive letters.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 2 must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !lead_space.test(val), msg: 'Authentication 2 must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Authentication 2 must not contain trailing spaces.' },
                     { test: (val) => val.trim().length >= 3 && val.trim().length <= 50, msg: 'Authentication 2 must be 3-50 characters long.' },
@@ -773,7 +812,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Authentication 3 is required.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Authentication 3 must not be a repeated sequence.' },
-                    { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 3 must not contain three or more identical consecutive letters.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 3 must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !lead_space.test(val), msg: 'Authentication 3 must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Authentication 3 must not contain trailing spaces.' },
                     { test: (val) => val.trim().length >= 3 && val.trim().length <= 30, msg: 'Authentication 3 must be 3-30 characters long.' },
@@ -795,7 +834,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Each word must start with a capital letter or be a number, and contain only letters, digits, or hyphens.'
                     },
-                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 1 cannot be a reserved word.' },
+                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 3 cannot be a reserved word.' },
                 ]
             },
         ];

@@ -1,0 +1,86 @@
+Prem Fitness Gym - How The Code Works (Concise Doc)
+
+- [Project Layout]
+  - Pages: src/php/pages/*.php (login.php, register.php, home.php, forgot_pass.php, change_pass.php)
+  - DB APIs: src/php/db/*.php (db_connection.php, db_login.php, db_register.php, db_logout.php, db_forgot_pass.php, db_change_pass.php, check_lockout.php)
+  - Components: src/php/components/* (navbar, footer, forms)
+  - JS: src/js/* (login.js, register.js, validation/validation.js, anti_inspect_simple.js)
+  - CSS/Images: src/css, src/images
+
+- [Database Connection]
+  - File: src/php/db/db_connection.php
+  - Creates PDO `$pdo_conn` to MySQL `prem_fitness_gym` using DSN `mysql:host=localhost;dbname=...;charset=utf8mb4`
+  - Attributes: throws exceptions, associative fetch, native prepared statements
+  - Reused by all DB API scripts via `require_once`
+
+- [Data Model]
+  - Table used: `signup`
+  - Fields (as used): id, first_name, middle_initial, last_name, ex_name, sex, birthdate, age, purok, barangay, city, province, country, zip_code, email_address, username, password, auth1, auth2, auth3
+
+- [Sessions & Lockout]
+  - Session keys: `user_id`, `username` (auth) and `login_attempts`, `lock_until` (rate limiting)
+  - Progressive lockouts on login: 3→15s, 6→30s, 9→60s
+  - `check_lockout.php` returns JSON with lock status and `show_reset` hint for Forgot Password link
+
+- [Login Flow]
+  - UI: src/php/pages/login.php includes `components/form/form_login.php` and `src/js/login.js`
+  - No-cache headers to avoid returning via browser cache
+  - API: POST to src/php/db/db_login.php
+    - Validates inputs; queries `signup` by username; `password_verify` check
+    - On success: `session_regenerate_id`, set `user_id`, `username`, reset attempts; returns `{status: success}`
+    - On failure: increments attempts; may return `{status: locked, remaining}` or `{status: error}`
+  - Frontend JS: renders field errors, shows forgot link when `show_reset`, blocks UI during lockout, navigates to home on success
+
+- [Register Flow]
+  - UI: src/php/pages/register.php includes `components/form/form_register.php` and `src/js/register.js`
+  - If currently locked (session `lock_until` in future) page redirects to login
+  - API: POST to src/php/db/db_register.php
+    - AJAX mini-checks: `check_email`, `check_username`, `check_password` early-exit JSON responses
+    - Main submit: sanitizes, `password_hash` for password and `auth1..3`, inserts into `signup`
+    - Returns `{status: success}` or `{status: error}`
+  - Frontend JS: strong client-side validation via `validation/validation.js`, password strength/match, UX helpers
+
+- [Forgot Password Flow]
+  - UI: src/php/pages/forgot_pass.php (includes `components/form/form_forgot_pass.php` and JS)
+  - API: POST to src/php/db/db_forgot_pass.php
+    - Requires: `id`, `auth1`, `auth2`, `auth3`
+    - Verifies at least 2 of 3 security answers (via `password_verify` on stored hashes)
+    - On success: sets session `user_id` (for change step), returns `{status: success}`
+
+- [Change Password Flow]
+  - UI: src/php/pages/change_pass.php (includes `components/form/form_change_pass.php` and JS)
+  - API: POST to src/php/db/db_change_pass.php
+    - Requires session `user_id` from forgot step; validates new password and match
+    - Prevents reusing current password; updates with `password_hash`
+
+- [Logout Flow]
+  - Trigger: link/button points to src/php/db/db_logout.php
+  - Clears user session, preserves lockout counters, `session_regenerate_id`, sets no-cache headers, redirects to login page
+
+- [Navigation & Cache Control]
+  - Pages set HTTP headers + meta to prevent caching
+  - login.js and register.js add history traps to block back/forward and Alt+Arrow/backspace navigation; force reload on bfcache restore
+
+- [Security Measures]
+  - Sessions hardened (httponly/strict_mode on sensitive endpoints)
+  - Password hashing with `password_hash/password_verify`
+  - Prepared statements everywhere
+  - Anti-inspect script loaded globally by footer (opt-out with `$disableAntiInspect = true` before including footer)
+
+- [Components]
+  - Footers/Navbars are reusable PHP includes under `src/php/components` to keep pages DRY
+  - Footer conditionally includes `src/js/anti_inspect_simple.js`
+
+- [Frontend Validation]
+  - `src/js/validation/validation.js` exposes helpers used by `register.js` for names, username, email, address, and password rules
+
+- [Typical Request/Response]
+  - Login: POST form → JSON `{status: success|error|locked, message?, remaining?, show_reset?}`
+  - Register: POST form → JSON `{status: success|error}` (AJAX checks similarly)
+  - Forgot/Change: POST → JSON with `{status, message}`; on success proceed to next step
+
+- [Quick Path Reference]
+  - Pages: src/php/pages/*.php
+  - APIs: src/php/db/*.php
+  - JS: src/js/*.js
+  - Entry points for auth: db_login.php, db_register.php, db_forgot_pass.php, db_change_pass.php, db_logout.php, check_lockout.php

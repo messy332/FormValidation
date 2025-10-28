@@ -553,8 +553,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'User Name must not contain trailing spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'User Name must not be a repeated sequence.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Username must be 2-15 characters long.' },
+                    // { test: (val) => words_words.test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },
                     { test: (val) => username_format.test(val), msg: 'User Name can only contain letters, digits, and underscores.' },
-                    { test: (val) => username_letter_digit.test(val), msg: 'User Name must contain both letters and digits.' },
+                    // { test: (val) => username_letter_digit.test(val), msg: 'User Name must contain both letters and digits.' },
                     { test: (val) => !username_only_digits.test(val), msg: 'User Name cannot contain only digits.' },
                     { test: (val) => !username_only_letters.test(val), msg: 'User Name cannot contain only letters.' },
                     { test: (val) => !username_start_underscore.test(val), msg: 'User Name cannot start with an underscore.' },
@@ -640,7 +641,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Purok cannot start or end with a hyphen.' },
                     { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
                     { test: (val) => capital_number.test(val), msg: 'Start with capital letter or number follow by lower case.' },
-                    { test: (val) => word_space.test(val), msg: 'must contain capital letter at the start of the word.' },
+                    { test: (val) => /^[A-Z0-9][A-Za-z0-9\-']*(\s[A-Z0-9][A-Za-z0-9\-]*)*$/.test(val), msg: 'must contain capital letter at the start of the word.' },
                 ]
             },
             {

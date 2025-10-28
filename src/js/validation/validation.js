@@ -36,8 +36,8 @@
     email_double_at: /@.*@/,
 
     // username-specific rules (prefixed to avoid separate global)
-    username_format: /^[a-zA-Z0-9_]+$/, // Only letters, digits, underscore
-    username_letter_digit: /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9_]+$/, // Must have both letters and digits
+    username_format: /^[a-zA-Z0-9_][\sa-zA-Z0-9_]*$/, // Only letters, digits, underscore
+    // username_letter_digit: /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9_]+$/, // Must have both letters and digits
     username_consecutive_underscore: /_{2,}/, // No consecutive underscores
     username_start_underscore: /^_/, // Cannot start with underscore
     username_end_underscore: /_$/, // Cannot end with underscore

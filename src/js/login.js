@@ -173,13 +173,25 @@ document.addEventListener("DOMContentLoaded", () => {
                         }
                     } else {
                         const msg = String(result.message || 'Invalid username or password');
-                        const mentionsUser = /user\s*name|username/i.test(msg);
-                        const mentionsPass = /pass\s*word|password/i.test(msg);
-                        if (mentionsUser) setFieldError('username', msg);
-                        if (mentionsPass) setFieldError('password', msg);
-                        if (!mentionsUser && !mentionsPass) {
-                            setFieldError('username', 'Username is invalid.');
-                            setFieldError('password', 'Password is invalid.');
+
+                        // Handle specific error messages from server
+                        if (msg === 'Invalid username') {
+                            setFieldError('username', msg);
+                        } else if (msg === 'Invalid password') {
+                            setFieldError('password', msg);
+                        } else {
+                            // Fallback for other messages - check if they mention username or password
+                            const mentionsUser = /user\s*name|username/i.test(msg);
+                            const mentionsPass = /pass\s*word|password/i.test(msg);
+                            if (mentionsUser && !mentionsPass) {
+                                setFieldError('username', msg);
+                            } else if (mentionsPass && !mentionsUser) {
+                                setFieldError('password', msg);
+                            } else {
+                                // Generic message - show on both fields
+                                setFieldError('username', 'Username is invalid.');
+                                setFieldError('password', 'Password is invalid.');
+                            }
                         }
                     }
                     return;

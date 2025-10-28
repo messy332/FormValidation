@@ -67,12 +67,12 @@ try {
             } else {
                 // Wrong password
                 $_SESSION['login_attempts']++;
-                $response = failedLoginResponse();
+                $response = failedLoginResponse('password');
             }
         } else {
             // Wrong username
             $_SESSION['login_attempts']++;
-            $response = failedLoginResponse();
+            $response = failedLoginResponse('username');
         }
         echo json_encode($response);
     }
@@ -82,7 +82,7 @@ try {
     $pdo_conn = null;
 }
 
-function failedLoginResponse()
+function failedLoginResponse($invalid_field = null)
 {
     $attempts = $_SESSION['login_attempts'];
 
@@ -116,10 +116,17 @@ function failedLoginResponse()
         ];
     }
 
-    // Less than 3 attempts - just return error
+    // Less than 3 attempts - return specific error message
+    $message = 'Invalid username or password';
+    if ($invalid_field === 'username') {
+        $message = 'Invalid username';
+    } elseif ($invalid_field === 'password') {
+        $message = 'Invalid password';
+    }
+
     return [
         'status' => 'error',
-        'message' => 'Invalid username or password',
+        'message' => $message,
         'show_reset' => $show_reset
     ];
 }

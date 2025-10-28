@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (forgotContainer) forgotContainer.style.display = 'flex';
         try { sessionStorage.setItem('forgot_visible', '1'); } catch (e) { }
     }
-    
+
     function getOrCreateErrorEl(inputEl) {
         const id = inputEl.id + '-feedback';
         let el = document.getElementById(id);
@@ -83,7 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         return el;
     }
-    
+
     function setFieldError(inputId, message) {
         const input = document.getElementById(inputId);
         if (!input) return;
@@ -97,15 +97,15 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         } catch (e) { }
     }
-    
-    function clearFieldError(inputId) { 
-        setFieldError(inputId, ''); 
+
+    function clearFieldError(inputId) {
+        setFieldError(inputId, '');
         try { sessionStorage.removeItem('err_' + inputId); } catch (e) { }
     }
-    
-    function clearAllFieldErrors() { 
-        clearFieldError('username'); 
-        clearFieldError('password'); 
+
+    function clearAllFieldErrors() {
+        clearFieldError('username');
+        clearFieldError('password');
     }
 
     const form = document.getElementById("form-log");
@@ -113,58 +113,58 @@ document.addEventListener("DOMContentLoaded", () => {
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
             clearAllFieldErrors();
-            
+
             const formData = new FormData(form);
             const uname = (formData.get('username') || '').toString().trim();
             const pword = (formData.get('password') || '').toString().trim();
-            
+
             // Client-side validation for empty fields
             let hasClientError = false;
-            if (!uname) { 
-                setFieldError('username', 'Username is empty.'); 
-                hasClientError = true; 
+            if (!uname) {
+                setFieldError('username', 'Username is empty.');
+                hasClientError = true;
             }
-            if (!pword) { 
-                setFieldError('password', 'Password is empty.'); 
-                hasClientError = true; 
+            if (!pword) {
+                setFieldError('password', 'Password is empty.');
+                hasClientError = true;
             }
-            
+
             // IMPORTANT: Still send to server even if empty to count attempts
             if (hasClientError) {
                 // Don't return - let server handle the attempt counting
             }
-            
+
             try {
                 const response = await fetch("../db/db_login.php", {
                     method: "POST",
                     body: formData
                 });
-                
+
                 if (!response.ok) {
                     const text = await response.text();
                     throw new Error("HTTP " + response.status + " " + response.statusText + " - " + text.slice(0, 120));
                 }
-                
+
                 const result = await response.json();
-                
+
                 // Handle show_reset from server
                 if (result.show_reset) {
                     ensureForgotVisible();
                 }
-                
+
                 // Error response
                 if (result.status === "error") {
                     if (Array.isArray(result.messages)) {
                         let mapped = false;
                         for (let i = 0; i < result.messages.length; i++) {
                             const msg = String(result.messages[i] || '');
-                            if (/user\s*name|username/i.test(msg)) { 
-                                setFieldError('username', msg); 
-                                mapped = true; 
+                            if (/user\s*name|username/i.test(msg)) {
+                                setFieldError('username', msg);
+                                mapped = true;
                             }
-                            if (/pass\s*word|password/i.test(msg)) { 
-                                setFieldError('password', msg); 
-                                mapped = true; 
+                            if (/pass\s*word|password/i.test(msg)) {
+                                setFieldError('password', msg);
+                                mapped = true;
                             }
                         }
                         if (!mapped) {
@@ -189,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (result.status === "locked") {
                     handleLockout(result.remaining);
                 }
-                
+
                 // Success response
                 if (result.status === "success") {
                     clearFormInputs();
@@ -229,18 +229,18 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
-    
+
     window.addEventListener('pageshow', function (event) {
         if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
             window.location.reload(true);
         }
     });
-    
+
     window.addEventListener('beforeunload', function (event) {
         sessionStorage.removeItem('cameFromLink');
         // Keep inputs and error messages in sessionStorage so they persist across refresh
     });
-    
+
     preventBackNavigation();
     checkLockoutStatus();
     restoreFormInputs();
@@ -251,7 +251,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (eUser) setFieldError('username', eUser);
         if (ePass) setFieldError('password', ePass);
     } catch (e) { }
-    
+
     (function ensureForgotFromSession() {
         try {
             const shouldShow = sessionStorage.getItem('forgot_visible') === '1';
@@ -261,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         } catch (e) { }
     })();
-    
+
     const usernameInput = document.getElementById('username');
     const passwordInput = document.getElementById('password');
     if (usernameInput) {
@@ -299,21 +299,21 @@ document.addEventListener("DOMContentLoaded", () => {
                 const passwordInput = document.getElementById('password');
                 const eye_Icon = document.getElementById('togglePassword');
                 const overlay = document.getElementById('lock-overlay');
-                
+
                 try { saveFormInputs(); } catch (e) { }
 
                 if (loginBtn) loginBtn.disabled = true;
                 if (usernameInput) usernameInput.disabled = true;
                 if (eye_Icon) eye_Icon.disabled = true;
                 if (passwordInput) passwordInput.disabled = true;
-                
+
                 if (overlay) {
                     overlay.style.display = 'block';
                     overlay.style.background = 'rgba(255,255,255,0.5)';
                     overlay.style.pointerEvents = 'auto';
                 }
                 try { sessionStorage.setItem('login_locked', '1'); } catch (e) { }
-                
+
                 if (usernameInput) {
                     try { usernameInput.blur(); } catch (e) { }
                     usernameInput.style.caretColor = 'transparent';
@@ -507,124 +507,139 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
-    function saveFormInputs() {
-        const usernameInput = document.getElementById('username');
-        const passwordInput = document.getElementById('password');
+function saveFormInputs() {
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
 
-        if (usernameInput) {
-            if (usernameInput.value.trim() !== '') {
-                sessionStorage.setItem('login_username', usernameInput.value);
-            } else {
-                sessionStorage.removeItem('login_username');
-            }
+    if (usernameInput) {
+        if (usernameInput.value.trim() !== '') {
+            sessionStorage.setItem('login_username', usernameInput.value);
+        } else {
+            sessionStorage.removeItem('login_username');
         }
-        if (passwordInput) {
-            if (passwordInput.value.trim() !== '') {
-                sessionStorage.setItem('login_password', passwordInput.value);
-            } else {
-                sessionStorage.removeItem('login_password');
-            }
+    }
+    if (passwordInput) {
+        if (passwordInput.value.trim() !== '') {
+            sessionStorage.setItem('login_password', passwordInput.value);
+        } else {
+            sessionStorage.removeItem('login_password');
+        }
+    }
+}
+
+function restoreFormInputs() {
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+
+    if (usernameInput) {
+        const savedUsername = sessionStorage.getItem('login_username');
+        if (savedUsername) {
+            usernameInput.value = savedUsername;
         }
     }
 
-    function restoreFormInputs() {
-        const usernameInput = document.getElementById('username');
-        const passwordInput = document.getElementById('password');
-
-        if (usernameInput) {
-            const savedUsername = sessionStorage.getItem('login_username');
-            if (savedUsername) {
-                usernameInput.value = savedUsername;
-            }
-        }
-
-        if (passwordInput) {
-            const savedPassword = sessionStorage.getItem('login_password');
-            if (savedPassword) {
-                passwordInput.value = savedPassword;
-            }
+    if (passwordInput) {
+        const savedPassword = sessionStorage.getItem('login_password');
+        if (savedPassword) {
+            passwordInput.value = savedPassword;
         }
     }
+}
 
-    function handleLockout(remaining) {
-        const eye_Icon = document.getElementById('togglePassword');
-        const lockMsg = document.getElementById('lock-message');
-        const loginBtn = document.querySelector('#form-log button[type="submit"]');
-        const UsernameInput = document.getElementById('username');
-        const PasswordInput = document.getElementById('password');
-        const overlay = document.getElementById('lock-overlay');
+function clearFormInputs() {
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
 
-        try { saveFormInputs(); } catch (e) { }
+    if (usernameInput) {
+        usernameInput.value = '';
+        sessionStorage.removeItem('login_username');
+    }
 
-        if (eye_Icon) eye_Icon.disabled = true;
-        if (loginBtn) loginBtn.disabled = true;
-        if (UsernameInput) UsernameInput.disabled = true;
-        if (PasswordInput) PasswordInput.disabled = true;
-        if (overlay) {
-            overlay.style.display = 'block';
-            overlay.style.background = 'rgba(255,255,255,0.5)';
-            overlay.style.pointerEvents = 'auto';
-        }
+    if (passwordInput) {
+        passwordInput.value = '';
+        sessionStorage.removeItem('login_password');
+    }
+}
 
-        if (UsernameInput) {
-            try { UsernameInput.blur(); } catch (e) { }
-            UsernameInput.style.caretColor = 'transparent';
-            UsernameInput.style.cursor = 'not-allowed';
-            UsernameInput.setAttribute('tabindex', '-1');
-        }
-        if (PasswordInput) {
-            try { PasswordInput.blur(); } catch (e) { }
-            PasswordInput.style.caretColor = 'transparent';
-            PasswordInput.style.cursor = 'not-allowed';
-            PasswordInput.setAttribute('tabindex', '-1');
-        }
+function handleLockout(remaining) {
+    const eye_Icon = document.getElementById('togglePassword');
+    const lockMsg = document.getElementById('lock-message');
+    const loginBtn = document.querySelector('#form-log button[type="submit"]');
+    const UsernameInput = document.getElementById('username');
+    const PasswordInput = document.getElementById('password');
+    const overlay = document.getElementById('lock-overlay');
 
-        activateStrongBackTrap();
+    try { saveFormInputs(); } catch (e) { }
 
-        if (lockMsg) {
-            lockMsg.style.display = 'block';
+    if (eye_Icon) eye_Icon.disabled = true;
+    if (loginBtn) loginBtn.disabled = true;
+    if (UsernameInput) UsernameInput.disabled = true;
+    if (PasswordInput) PasswordInput.disabled = true;
+    if (overlay) {
+        overlay.style.display = 'block';
+        overlay.style.background = 'rgba(255,255,255,0.5)';
+        overlay.style.pointerEvents = 'auto';
+    }
+
+    if (UsernameInput) {
+        try { UsernameInput.blur(); } catch (e) { }
+        UsernameInput.style.caretColor = 'transparent';
+        UsernameInput.style.cursor = 'not-allowed';
+        UsernameInput.setAttribute('tabindex', '-1');
+    }
+    if (PasswordInput) {
+        try { PasswordInput.blur(); } catch (e) { }
+        PasswordInput.style.caretColor = 'transparent';
+        PasswordInput.style.cursor = 'not-allowed';
+        PasswordInput.setAttribute('tabindex', '-1');
+    }
+
+    activateStrongBackTrap();
+
+    if (lockMsg) {
+        lockMsg.style.display = 'block';
+        lockMsg.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
+    }
+
+    ensureForgotVisible();
+
+    const interval = setInterval(() => {
+        remaining--;
+        if (lockMsg && remaining > 0) {
             lockMsg.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
         }
+        if (remaining <= 0) {
+            clearInterval(interval);
 
-        ensureForgotVisible();
-
-        const interval = setInterval(() => {
-            remaining--;
-            if (lockMsg && remaining > 0) {
-                lockMsg.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
+            if (UsernameInput) {
+                UsernameInput.disabled = false;
+                UsernameInput.style.caretColor = '';
+                UsernameInput.style.cursor = 'text';
+                UsernameInput.removeAttribute('tabindex');
             }
-            if (remaining <= 0) {
-                clearInterval(interval);
-
-                if (UsernameInput) {
-                    UsernameInput.disabled = false;
-                    UsernameInput.style.caretColor = '';
-                    UsernameInput.style.cursor = 'text';
-                    UsernameInput.removeAttribute('tabindex');
-                }
-                if (PasswordInput) {
-                    PasswordInput.disabled = false;
-                    PasswordInput.style.caretColor = '';
-                    PasswordInput.style.cursor = 'text';
-                    PasswordInput.removeAttribute('tabindex');
-                }
-                if (eye_Icon) {
-                    eye_Icon.disabled = false;
-                    try { eye_Icon.removeAttribute('disabled'); } catch (e) { }
-                }
-                if (loginBtn) {
-                    loginBtn.disabled = false;
-                    try { loginBtn.removeAttribute('disabled'); } catch (e) { }
-                    try { loginBtn.style.pointerEvents = 'auto'; } catch (e) { }
-                }
-                if (lockMsg) {
-                    lockMsg.classList.remove('visible');
-                    lockMsg.textContent = '';
-                }
-                if (overlay) {
-                    overlay.style.display = 'none';
-                    overlay.style.pointerEvents = 'none';
-                }
+            if (PasswordInput) {
+                PasswordInput.disabled = false;
+                PasswordInput.style.caretColor = '';
+                PasswordInput.style.cursor = 'text';
+                PasswordInput.removeAttribute('tabindex');
             }
-        }, 1000);
-    }
+            if (eye_Icon) {
+                eye_Icon.disabled = false;
+                try { eye_Icon.removeAttribute('disabled'); } catch (e) { }
+            }
+            if (loginBtn) {
+                loginBtn.disabled = false;
+                try { loginBtn.removeAttribute('disabled'); } catch (e) { }
+                try { loginBtn.style.pointerEvents = 'auto'; } catch (e) { }
+            }
+            if (lockMsg) {
+                lockMsg.classList.remove('visible');
+                lockMsg.textContent = '';
+            }
+            if (overlay) {
+                overlay.style.display = 'none';
+                overlay.style.pointerEvents = 'none';
+            }
+        }
+    }, 1000);
+}

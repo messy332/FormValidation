@@ -423,7 +423,7 @@ document.addEventListener("DOMContentLoaded", () => {
             },
             {
                 id: 'extensionName', required: false, el: extensionEl,
-                validations: [{ test: (val) => val.trim() === '' || ['Jr.', 'Sr.', 'II', 'III', 'IV', 'V', 'VI', 'X'].includes(val), msg: 'Please select a valid Extension Name.' },]
+                validations: [{ test: (val) => val.trim() === '' || ['Jr.', 'Sr.','I', 'II', 'III', 'IV', 'V', 'VI','VII','VIII','IX','X'].includes(val), msg: 'Please select a valid Extension Name.' },]
             },
             {
                 id: 'sex', required: false, el: sexEl,
@@ -663,7 +663,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Barangay cannot start or end with a hyphen.' },
                     { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
                     { test: (val) => capital_number.test(val), msg: 'Start with capital letter or number follow by lower case.' },
-                    { test: (val) => word_space.test(val), msg: 'must contain capital letter at the start of the word.' },
+                    { test: (val) => word_space.test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },
                 ]
             },
             {
@@ -803,7 +803,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             const firstOk = /^[A-Z][a-z-]*$/.test(parts[0]);
                             const restOk = parts.slice(1).every(wordOk);
                             return firstOk && restOk;
-                        }, msg: 'Each word must start with a capital letter and contain only letters or hyphens.'
+                        }, msg: 'Each word must start with a capital letter followed by lowercase letters and contain only letters or hyphens.'
                     },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 2 cannot be a reserved word.' },
                 ]

@@ -2,6 +2,13 @@
 // Start session and enforce lockout redirection
 session_start();
 
+// Check if user is already logged in
+if (isset($_SESSION['username'])) {
+    // User is already logged in, redirect to home page
+    header("Location: ../pages/home.php");
+    exit;
+}
+
 // If a lockout is active, force redirect to login
 if (isset($_SESSION['lock_until']) && time() < (int)$_SESSION['lock_until']) {
     header('Location: ../pages/login.php');

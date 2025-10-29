@@ -1,3 +1,17 @@
+<?php
+// Check if user is already logged in
+session_start();
+if (isset($_SESSION['username'])) {
+    // User is already logged in, redirect to home page
+    header("Location: ../pages/home.php");
+    exit;
+}
+
+// Prevent caching
+header('Cache-Control: no-cache, no-store, must-revalidate');
+header('Pragma: no-cache');
+header('Expires: 0');
+?>
 <!DOCTYPE html>
 <html lang="en">
 

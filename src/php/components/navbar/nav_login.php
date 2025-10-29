@@ -1,5 +1,4 @@
 <?php
-session_start();
 $locked = (isset($_SESSION['lock_until']) && time() < $_SESSION['lock_until']);
 ?>
 <div class="fixed relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-gray-300 z-10 p-4 sm:p-3 gap:10">

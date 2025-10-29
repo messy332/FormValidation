@@ -1,3 +1,26 @@
+<?php
+// Start session for change password flow
+session_start();
+
+// Check if user is already fully logged in (has username session)
+if (isset($_SESSION['username'])) {
+    // User is already logged in, redirect to home page
+    header("Location: ../pages/home.php");
+    exit;
+}
+
+// Check if user came from forgot password flow (must have user_id but not username)
+if (!isset($_SESSION['user_id'])) {
+    // No user_id means they didn't complete forgot password verification
+    header("Location: ../pages/forgot_pass.php");
+    exit;
+}
+
+// Prevent caching
+header('Cache-Control: no-cache, no-store, must-revalidate');
+header('Pragma: no-cache');
+header('Expires: 0');
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -38,6 +61,57 @@
         <!-- footer -->
         <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
     </div>
+
+    <!-- Back Navigation Prevention Script -->
+    <script>
+        // Prevent back navigation during password change flow
+        (function() {
+            // Clear browser history and prevent back navigation
+            history.replaceState(null, '', window.location.href);
+            
+            // Push multiple states to prevent back navigation
+            for (let i = 0; i < 10; i++) {
+                history.pushState(null, '', window.location.href);
+            }
+            
+            // Handle popstate events (back/forward button clicks)
+            window.addEventListener('popstate', function(event) {
+                // Prevent going back by pushing current state again
+                history.pushState(null, '', window.location.href);
+            });
+            
+            // Prevent keyboard shortcuts for navigation
+            document.addEventListener('keydown', function(event) {
+                // Prevent Alt+Left Arrow (back)
+                if (event.altKey && event.keyCode === 37) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return false;
+                }
+                // Prevent Alt+Right Arrow (forward)
+                if (event.altKey && event.keyCode === 39) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return false;
+                }
+                // Prevent Backspace key navigation (when not in input fields)
+                if (event.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(event.target.tagName)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return false;
+                }
+            });
+            
+            // Handle page show events (back/forward navigation or page cache restore)
+            window.addEventListener('pageshow', function(event) {
+                if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+                    // Page was loaded from cache or via back/forward button
+                    // Redirect to current page to refresh session check
+                    window.location.replace(window.location.href);
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>

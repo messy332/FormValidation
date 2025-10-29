@@ -184,6 +184,19 @@ document.addEventListener("DOMContentLoaded", () => {
         re_password_field.addEventListener('input', checkPasswordMatch);
     }
 
+    // Toggle Security Questions Visibility
+    const auth1_field = document.getElementById("auth1");
+    const auth2_field = document.getElementById("auth2");
+    const auth3_field = document.getElementById("auth3");
+    const toggleAuth1 = document.getElementById("toggleAuth1");
+    const toggleAuth2 = document.getElementById("toggleAuth2");
+    const toggleAuth3 = document.getElementById("toggleAuth3");
+
+    // Bind toggle functionality for security questions
+    bindToggle(toggleAuth1, auth1_field);
+    bindToggle(toggleAuth2, auth2_field);
+    bindToggle(toggleAuth3, auth3_field);
+
     // Automatic Calculate the age in the readmeonly input field
     function calculateAge() {
         const birthdateInput = document.getElementById('birthdate');

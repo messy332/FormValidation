@@ -416,8 +416,6 @@ header('Expires: 0');
     <!-- Footer -->
     <footer>
         <?php
-        // Disable anti-inspect/lock overlay on home page only
-        $disableAntiInspect = 1;
         require_once '../components/footer/footer.php';
         ?>
     </footer>

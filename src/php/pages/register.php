@@ -52,7 +52,7 @@ header('Expires: 0'); // Proxies
         </div>
         <footer>
             <!-- Footer -->
-            <?php $disableAntiInspect = true; require_once __DIR__ . '/../components/footer/footer.php' ?>
+            <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
         </footer>
     </div>
 </div>

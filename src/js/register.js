@@ -50,6 +50,7 @@ const consecutive_hyphens = window.Validation.consecutive_hyphens;
 const digit = window.Validation.digit; // Prevent digits
 const consecutive_letters = window.Validation.consecutive_letters; // Avoid more than 2 identical consecutive letters (case-insensitive)
 const words_words = window.Validation.words_words; // Starts with capital letter, followed by lowercase, has - & '
+const words_nospace = window.Validation.words_nospace;
 const word_space = window.Validation.word_space; // Starts with capital letter, followed by lowercase
 const lead_space = window.Validation.lead_space; // Prevent spaces at the start
 const trailing_space = window.Validation.trailing_space; // Prevent spaces at the end
@@ -84,25 +85,25 @@ const username_only_letters = window.Validation.username_only_letters; // Cannot
 const username_common_patterns = window.Validation.username_common_patterns; // Prevent user1, admin123, test5, etc.
 
 // Back Navigation Prevention
-(function() {
+(function () {
     history.replaceState(null, '', window.location.href);
     for (let i = 0; i < 5; i++) {
         history.pushState(null, '', window.location.href);
     }
-    
-    window.addEventListener('popstate', function() {
+
+    window.addEventListener('popstate', function () {
         history.pushState(null, '', window.location.href);
     });
-    
-    document.addEventListener('keydown', function(e) {
+
+    document.addEventListener('keydown', function (e) {
         if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
             (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
             e.preventDefault();
             return false;
         }
     });
-    
-    window.addEventListener('pageshow', function(e) {
+
+    window.addEventListener('pageshow', function (e) {
         if (e.persisted) window.location.reload(true);
     });
 })();
@@ -395,7 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
             },
             {
                 id: 'extensionName', required: false, el: extensionEl,
-                validations: [{ test: (val) => val.trim() === '' || ['Jr.', 'Sr.','I', 'II', 'III', 'IV', 'V', 'VI','VII','VIII','IX','X'].includes(val), msg: 'Please select a valid Extension Name.' },]
+                validations: [{ test: (val) => val.trim() === '' || ['Jr.', 'Sr.', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(val), msg: 'Please select a valid Extension Name.' },]
             },
             {
                 id: 'sex', required: false, el: sexEl,
@@ -520,16 +521,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 el: usernameEl,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'User Name is required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'User Name cannot contain spaces.' },
+                    { test: (val) => !disable_spaces.test(val), msg: 'User Name cannot contain spaces.' },
                     { test: (val) => !lead_space.test(val), msg: 'User Name must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'User Name must not contain trailing spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'User Name must not be a repeated sequence.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Username must be 2-15 characters long.' },
-                    { test: (val) => /^[A-Z0-9][A-Za-z0-9\-']*(\s[A-Z0-9][A-Za-z0-9\-]*)*$/.test(val), msg: 'Username must contain capital letter at the start of the word.' },
+                    { test: (val) => words_nospace .test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },                      
                     { test: (val) => username_format.test(val), msg: 'User Name can only contain letters, digits, and underscores.' },
                     // { test: (val) => username_letter_digit.test(val), msg: 'User Name must contain both letters and digits.' },
-                    { test: (val) => !username_only_digits.test(val), msg: 'User Name cannot contain only digits.' },
-                    { test: (val) => !username_only_letters.test(val), msg: 'User Name cannot contain only letters.' },
+                    // { test: (val) => !username_only_digits.test(val), msg: 'User Name cannot contain only digits.' },
+                    // { test: (val) => !username_only_letters.test(val), msg: 'User Name cannot contain only letters.' },
                     { test: (val) => !username_start_underscore.test(val), msg: 'User Name cannot start with an underscore.' },
                     { test: (val) => !username_end_underscore.test(val), msg: 'User Name cannot end with an underscore.' },
                     { test: (val) => !username_consecutive_underscore.test(val), msg: 'User Name cannot contain consecutive underscores.' },

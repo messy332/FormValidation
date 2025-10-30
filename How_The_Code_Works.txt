@@ -84,3 +84,17 @@ Prem Fitness Gym - How The Code Works (Concise Doc)
   - APIs: src/php/db/*.php
   - JS: src/js/*.js
   - Entry points for auth: db_login.php, db_register.php, db_forgot_pass.php, db_change_pass.php, db_logout.php, check_lockout.php
+
+- [System Implementation Process]
+  - Setup Environment: Install XAMPP with Apache, MySQL, PHP. Create database 'prem_fitness_gym' using mysql/prem_fitness_gym.sql
+  - Database Layer: Implement db_connection.php with PDO for secure MySQL connections. Create API endpoints in src/php/db/ for CRUD operations
+  - Session Management: Configure PHP sessions with security settings (httponly, strict mode). Implement lockout logic with progressive timeouts
+  - Frontend Components: Build reusable PHP components (navbar, footer, forms) in src/php/components/ for consistent UI
+  - Client-Side Validation: Develop validation/validation.js with regex patterns for input sanitization. Implement real-time feedback in JS files
+  - Authentication Flows:
+    - Login: Form submission → db_login.php → password_verify → session setup → redirect to home
+    - Register: Client validation → AJAX checks (email/username/password uniqueness) → db_register.php → password_hash → insert to signup table
+    - Forgot Password: Security questions verification → session user_id set → change password form → update with new hash
+  - Security Measures: Add anti-inspect script, no-cache headers, history traps in JS, prepared statements everywhere
+  - Testing: Verify each flow (login/register/forgot/change/logout), test lockout behavior, validate form inputs
+  - Deployment: Ensure all paths are relative, test on localhost, configure production server with similar PHP/MySQL setup

@@ -28,38 +28,11 @@ header('Expires: 0');
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- CSS -->
-    <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
-    <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>">
 
     <title>Prem Fitness - Home</title>
     
-    <!-- Early Back Navigation Prevention -->
-    <script>
-        // Immediate execution to prevent back navigation
-        (function() {
-            try {
-                // Clear and manipulate history immediately
-                history.replaceState(null, '', window.location.href);
-                
-                // Push states to prevent back navigation
-                for (let i = 0; i < 20; i++) {
-                    history.pushState(null, '', window.location.href);
-                }
-                
-                // Set up immediate popstate handler
-                window.addEventListener('popstate', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    history.pushState(null, '', window.location.href);
-                    return false;
-                }, true);
-                
-            } catch (error) {
-                console.log('Early navigation prevention error:', error);
-            }
-        })();
-    </script>
+
 </head>
 
 <body class="bg-black">
@@ -453,153 +426,62 @@ header('Expires: 0');
         ?>
     </footer>
 
-    <!-- Back Navigation Prevention Script -->
+    <!-- Back Navigation Prevention & Session Management -->
     <script>
-        // Enhanced back navigation prevention - run immediately
         (function() {
-            // Immediate history manipulation
-            try {
-                history.replaceState(null, '', window.location.href);
-                
-                // Push multiple states to prevent back navigation
-                for (let i = 0; i < 15; i++) {
-                    history.pushState(null, '', window.location.href);
-                }
-            } catch (e) {
-                console.log('History manipulation error:', e);
-            }
-            
-            // Enhanced popstate handler
-            function handlePopState(event) {
-                event.preventDefault();
-                event.stopPropagation();
-                
+            // Initialize history manipulation
+            function initHistoryProtection() {
                 try {
-                    // Push current state again to prevent back navigation
-                    history.pushState(null, '', window.location.href);
-                    
-                    // Optional: Show alert to user
-                    // alert('Navigation back is not allowed from this page.');
-                    
-                    // Force stay on current page
-                    window.location.replace(window.location.href);
-                } catch (e) {
-                    console.log('PopState handler error:', e);
-                }
-                
-                return false;
-            }
-            
-            // Multiple event listeners for better coverage
-            window.addEventListener('popstate', handlePopState, true);
-            window.onpopstate = handlePopState;
-            
-            // Prevent keyboard shortcuts for navigation
-            document.addEventListener('keydown', function(event) {
-                // Prevent Alt+Left Arrow (back)
-                if (event.altKey && (event.keyCode === 37 || event.key === 'ArrowLeft')) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    return false;
-                }
-                // Prevent Alt+Right Arrow (forward)
-                if (event.altKey && (event.keyCode === 39 || event.key === 'ArrowRight')) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    return false;
-                }
-                // Prevent Backspace key navigation (when not in input fields)
-                if ((event.keyCode === 8 || event.key === 'Backspace') && 
-                    !['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName) &&
-                    !event.target.isContentEditable) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    return false;
-                }
-            }, true);
-            
-            // Handle page show events (back/forward navigation or page cache restore)
-            window.addEventListener('pageshow', function(event) {
-                if (event.persisted || 
-                    (window.performance && window.performance.navigation && window.performance.navigation.type === 2)) {
-                    // Page was loaded from cache or via back/forward button
-                    console.log('Page loaded from cache, refreshing...');
-                    window.location.replace(window.location.href);
-                }
-            });
-            
-            // Handle visibility change (when user switches tabs or comes back)
-            document.addEventListener('visibilitychange', function() {
-                if (!document.hidden) {
-                    // Page became visible, check session immediately
-                    fetch('../db/check_session.php')
-                        .then(response => response.json())
-                        .then(result => {
-                            if (result.status === 'unauthorized') {
-                                window.location.replace('../pages/login.php');
-                            }
-                        })
-                        .catch(e => {
-                            console.log('Visibility session check failed:', e);
-                            window.location.replace('../pages/login.php');
-                        });
-                }
-            });
-            
-            // Handle beforeunload to clear any cached data
-            window.addEventListener('beforeunload', function(event) {
-                try {
-                    sessionStorage.removeItem('cameFromLink');
-                } catch (e) {}
-            });
-            
-            // Additional protection: Monitor hash changes
-            window.addEventListener('hashchange', function(event) {
-                // Prevent hash-based navigation attempts
-                if (window.location.hash) {
-                    history.replaceState(null, '', window.location.pathname + window.location.search);
-                }
-            });
-            
-            // Periodic history state reinforcement and session check
-            setInterval(function() {
-                try {
-                    if (history.length <= 1) {
-                        for (let i = 0; i < 5; i++) {
-                            history.pushState(null, '', window.location.href);
-                        }
+                    history.replaceState(null, '', window.location.href);
+                    for (let i = 0; i < 10; i++) {
+                        history.pushState(null, '', window.location.href);
                     }
                 } catch (e) {}
-            }, 1000);
+            }
             
-            // Periodic session validation
-            setInterval(async function() {
+            // Session validation
+            async function checkSession() {
                 try {
                     const response = await fetch('../db/check_session.php');
                     const result = await response.json();
-                    
                     if (result.status === 'unauthorized') {
-                        // Session is invalid, redirect to login
                         window.location.replace('../pages/login.php');
                     }
                 } catch (e) {
-                    // If session check fails, assume session is invalid
-                    console.log('Session check failed:', e);
                     window.location.replace('../pages/login.php');
                 }
-            }, 5000); // Check every 5 seconds
+            }
+            
+            // Initialize immediately
+            initHistoryProtection();
+            
+            // Prevent back navigation
+            window.addEventListener('popstate', function(e) {
+                e.preventDefault();
+                history.pushState(null, '', window.location.href);
+                return false;
+            });
+            
+            // Prevent keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
+                    (e.keyCode === 8 && !['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName))) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+            
+            // Handle page cache restore
+            window.addEventListener('pageshow', function(e) {
+                if (e.persisted) window.location.replace(window.location.href);
+            });
+            
+            // Session monitoring
+            setInterval(checkSession, 10000); // Check every 10 seconds
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) checkSession();
+            });
             
         })();
-        
-        // Additional DOMContentLoaded protection
-        document.addEventListener('DOMContentLoaded', function() {
-            // Reinforce history manipulation after DOM is ready
-            try {
-                history.replaceState(null, '', window.location.href);
-                for (let i = 0; i < 10; i++) {
-                    history.pushState(null, '', window.location.href);
-                }
-            } catch (e) {}
-        });
     </script>
 </body>

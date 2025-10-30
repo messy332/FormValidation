@@ -62,53 +62,28 @@ header('Expires: 0');
         <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
     </div>
 
-    <!-- Back Navigation Prevention Script -->
+    <!-- Back Navigation Prevention -->
     <script>
-        // Prevent back navigation during password change flow
         (function() {
-            // Clear browser history and prevent back navigation
             history.replaceState(null, '', window.location.href);
-            
-            // Push multiple states to prevent back navigation
-            for (let i = 0; i < 10; i++) {
+            for (let i = 0; i < 5; i++) {
                 history.pushState(null, '', window.location.href);
             }
             
-            // Handle popstate events (back/forward button clicks)
-            window.addEventListener('popstate', function(event) {
-                // Prevent going back by pushing current state again
+            window.addEventListener('popstate', function() {
                 history.pushState(null, '', window.location.href);
             });
             
-            // Prevent keyboard shortcuts for navigation
-            document.addEventListener('keydown', function(event) {
-                // Prevent Alt+Left Arrow (back)
-                if (event.altKey && event.keyCode === 37) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    return false;
-                }
-                // Prevent Alt+Right Arrow (forward)
-                if (event.altKey && event.keyCode === 39) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    return false;
-                }
-                // Prevent Backspace key navigation (when not in input fields)
-                if (event.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(event.target.tagName)) {
-                    event.preventDefault();
-                    event.stopPropagation();
+            document.addEventListener('keydown', function(e) {
+                if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
+                    (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
+                    e.preventDefault();
                     return false;
                 }
             });
             
-            // Handle page show events (back/forward navigation or page cache restore)
-            window.addEventListener('pageshow', function(event) {
-                if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
-                    // Page was loaded from cache or via back/forward button
-                    // Redirect to current page to refresh session check
-                    window.location.replace(window.location.href);
-                }
+            window.addEventListener('pageshow', function(e) {
+                if (e.persisted) window.location.replace(window.location.href);
             });
         })();
     </script>

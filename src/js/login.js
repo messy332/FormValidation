@@ -214,46 +214,31 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Enhanced Browser History Management
-    function preventBackNavigation() {
+    // Back Navigation Prevention
+    function initBackNavigation() {
         history.replaceState(null, '', window.location.href);
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 5; i++) {
             history.pushState(null, '', window.location.href);
         }
-        window.addEventListener('popstate', function (event) {
+        
+        window.addEventListener('popstate', function() {
             history.pushState(null, '', window.location.href);
         });
-        document.addEventListener('keydown', function (event) {
-            if (event.altKey && event.keyCode === 37) {
-                event.preventDefault();
-                event.stopPropagation();
-                return false;
-            }
-            if (event.altKey && event.keyCode === 39) {
-                event.preventDefault();
-                event.stopPropagation();
-                return false;
-            }
-            if (event.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(event.target.tagName)) {
-                event.preventDefault();
-                event.stopPropagation();
+        
+        document.addEventListener('keydown', function(e) {
+            if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
+                (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
+                e.preventDefault();
                 return false;
             }
         });
     }
 
-    window.addEventListener('pageshow', function (event) {
-        if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
-            window.location.reload(true);
-        }
+    window.addEventListener('pageshow', function(e) {
+        if (e.persisted) window.location.reload(true);
     });
 
-    window.addEventListener('beforeunload', function (event) {
-        sessionStorage.removeItem('cameFromLink');
-        // Keep inputs and error messages in sessionStorage so they persist across refresh
-    });
-
-    preventBackNavigation();
+    initBackNavigation();
     checkLockoutStatus();
     restoreFormInputs();
     // Restore saved field errors if present (e.g., after refresh during lock)
@@ -284,19 +269,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function activateStrongBackTrap() {
-        try {
-            history.replaceState(null, '', window.location.href);
+        history.replaceState(null, '', window.location.href);
+        window.onpopstate = function() {
             history.pushState(null, '', window.location.href);
-        } catch (e) { }
-
-        function lockPopHandler() {
-            try {
-                history.pushState(null, '', window.location.href);
-                window.location.replace('../pages/login.php');
-            } catch (e) { }
-        }
-        window.onpopstate = lockPopHandler;
-        window.addEventListener('popstate', lockPopHandler);
+            window.location.replace('../pages/login.php');
+        };
     }
 
     async function checkLockoutStatus() {

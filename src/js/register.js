@@ -83,70 +83,29 @@ const username_start_digits = window.Validation.username_start_digits; // Cannot
 const username_only_letters = window.Validation.username_only_letters; // Cannot be only letters
 const username_common_patterns = window.Validation.username_common_patterns; // Prevent user1, admin123, test5, etc.
 
-// Early back button trap: run ASAP to avoid navigating back
-(function () {
-    try {
-        history.replaceState(null, '', window.location.href);
-        history.pushState(null, '', window.location.href);
-        window.addEventListener('popstate', function () {
-            history.pushState(null, '', window.location.href);
-        });
-    } catch (e) { /* ignore */ }
-})();
-// Enhanced Browser History Management - Prevent Back Navigation
-function preventBackNavigation() {
-    // Clear any existing history state
+// Back Navigation Prevention
+(function() {
     history.replaceState(null, '', window.location.href);
-
-    // Push multiple dummy states to prevent back navigation
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 5; i++) {
         history.pushState(null, '', window.location.href);
     }
-
-    // Listen for popstate events (back/forward button clicks)
-    window.addEventListener('popstate', function (event) {
-        // Prevent going back by pushing the current state again
+    
+    window.addEventListener('popstate', function() {
         history.pushState(null, '', window.location.href);
-
-        // Optional: Show a message to the user
-        // alert('Navigation back is not allowed from this page.');
     });
-    // Prevent page navigation using keyboard shortcuts
-    document.addEventListener('keydown', function (event) {
-        // Prevent Alt+Left Arrow (back)
-        if (event.altKey && event.keyCode === 37) {
-            event.preventDefault();
-            event.stopPropagation();
-            return false;
-        }
-        // Prevent Alt+Right Arrow (forward)
-        if (event.altKey && event.keyCode === 39) {
-            event.preventDefault();
-            event.stopPropagation();
-            return false;
-        }
-        // Prevent Backspace key navigation (when not in input fields)
-        if (event.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(event.target.tagName)) {
-            event.preventDefault();
-            event.stopPropagation();
+    
+    document.addEventListener('keydown', function(e) {
+        if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
+            (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
+            e.preventDefault();
             return false;
         }
     });
-}
-// Detect page show events (back/forward navigation or page cache restore)
-window.addEventListener('pageshow', function (event) {
-    if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
-        // Page was loaded from cache or via back/forward button
-        window.location.reload(true); // Force reload
-    }
-});
-// Detect beforeunload to handle browser refresh/close
-window.addEventListener('beforeunload', function (event) {
-    // Clear any session storage that might interfere
-    sessionStorage.removeItem('cameFromLink');
-});
-// Initialize back navigation prevention
-preventBackNavigation();
+    
+    window.addEventListener('pageshow', function(e) {
+        if (e.persisted) window.location.reload(true);
+    });
+})();
 
 // Show and Hide the Password 
 document.addEventListener("DOMContentLoaded", () => {

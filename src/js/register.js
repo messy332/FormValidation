@@ -174,11 +174,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Function to validate password rules
     function isValidPassword(password) {
-        return passwordValidation.hasUpper(password) &&
+        const valid = passwordValidation.hasUpper(password) &&
             passwordValidation.hasLower(password) &&
             passwordValidation.hasDigit(password) &&
             passwordValidation.hasSpecial(password) &&
             passwordValidation.isValidLength(password);
+        return valid;
     }
     // Function to check password strength
     function checkPasswordStrength(password) {
@@ -301,6 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!form) return;
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
+        // Form submission started
 
         // Clear previous inline errors and styles to avoid duplicates
         const prevErrors = form.querySelectorAll('[class^="error-message-"]');
@@ -309,6 +311,7 @@ document.addEventListener("DOMContentLoaded", () => {
             el.classList.remove('form-error');
             el.oninput = null;
         });
+        // Cleared previous errors
         const checks = [
             {
                 id: 'firstname', required: false, el: firstnameEl,
@@ -814,29 +817,38 @@ document.addEventListener("DOMContentLoaded", () => {
         ];
 
         let errors = []; // Store all errors
+        // Starting validation checks for checks.length fields
         for (let i = 0; i < checks.length; i += 1) {
             const rule = checks[i];
             const el = rule.el || document.getElementById(rule.id);
-            if (!el) continue;
+            if (!el) {
+                // Element not found for rule: rule.id
+                continue;
+            }
             const raw = (el.value || '');
             const trimmed = raw.trim();
+            // Validating field: rule.id, value: raw, trimmed: trimmed
 
             if (rule.required && !trimmed) {
                 const errorMsg = rule.id.charAt(0).toUpperCase() + rule.id.slice(1) + ' is required.';
+                // Required field rule.id is empty
                 errors.push({ el, msg: errorMsg });
             }
 
             if (rule.validations) {
                 for (const v of rule.validations) {
                     if (!v.test(raw)) {
+                        // Validation failed for rule.id: v.msg
                         errors.push({ el, msg: v.msg });
                         break; // Stop at first validation error
                     }
                 }
             }
         }
+        // Validation complete. Errors found: errors.length
         // If there are errors, display them all
         if (errors.length > 0) {
+            // Displaying validation errors: errors.map(e => ({ field: e.el.id, msg: e.msg }))
             errors.forEach((error) => {
                 // Visual styling
                 error.el.classList.add('form-error');
@@ -862,25 +874,31 @@ document.addEventListener("DOMContentLoaded", () => {
             errors[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             // Focus on the first error
             setTimeout(() => errors[0].el.focus(), 300);
+            // Form submission blocked due to validation errors
             return;
         }
+        // All validations passed, proceeding with form submission
         // Block submit if duplicate flags were set by blur checks
+        // Checking duplicate flags: emailTaken= window.emailTaken, usernameTaken= window.usernameTaken, passwordTaken= window.passwordTaken
         if (window.emailTaken) {
             const emailEl = document.getElementById('email');
             if (emailEl) emailEl.focus();
             alert('Email already exists. Please use a different email.');
+            // Form submission blocked: email already taken
             return;
         }
         if (window.usernameTaken) {
             const userEl = document.getElementById('username');
             if (userEl) userEl.focus();
             alert('Username already taken. Please choose another.');
+            // Form submission blocked: username already taken
             return;
         }
         if (window.passwordTaken) {
             const passEl = document.getElementById('password');
             if (passEl) passEl.focus();
             alert('Password already taken. Please choose another.');
+            // Form submission blocked: password already taken
             return;
         }
         // Ensure age is populated even if user didn't blur/change birthdate
@@ -894,16 +912,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 const md = td.getMonth() - bd.getMonth();
                 if (md < 0 || (md === 0 && td.getDate() < bd.getDate())) ageNum--;
                 ageElLocal.value = ageNum;
+                // Age calculated and set to: ageNum
             }
         } catch (_) { /* ignore age fallback errors */ }
 
         const formData = new FormData(form);
+        // Sending form data to server
         try {
             const response = await fetch("../db/db_register.php", {
                 method: "POST",
                 body: formData
             });
             const raw = await response.text();
+            // Server response received, status: response.status
             if (!response.ok) {
                 throw new Error("HTTP " + response.status + " " + response.statusText + " - " + raw.slice(0, 300));
             }
@@ -911,6 +932,7 @@ document.addEventListener("DOMContentLoaded", () => {
             try { result = JSON.parse(raw); } catch (e) {
                 throw new Error("Invalid JSON response: " + raw.slice(0, 300));
             }
+            // Parsed server response: result
             if (result.status === "success") {
                 alert(result.message);
                 window.location.replace("../pages/login.php");
@@ -918,6 +940,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 alert("Registration failed: " + (result.message || JSON.stringify(result)));
             }
         } catch (error) {
+            // Form submission error: error
             alert("Error: " + error.message);
         }
     });
@@ -972,7 +995,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .catch(error => {
                 emailFeedback.textContent = '';
                 emailFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-                console.error('Email check error:', error);
+                // Email check error: error
             });
     });
 
@@ -1023,7 +1046,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .catch(error => {
                 usernameFeedback.textContent = '';
                 usernameFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-                console.error('Username check error:', error);
+                // Username check error: error
             });
     });
 
@@ -1084,7 +1107,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .catch(error => {
                 passwordFeedback.textContent = '';
                 passwordFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-                console.error('Password check error:', error);
+                // Password check error: error
             });
     });
 });

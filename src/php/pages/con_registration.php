@@ -15,6 +15,13 @@ if (isset($_SESSION['lock_until']) && time() < (int)$_SESSION['lock_until']) {
     exit;
 }
 
+// Check if first page data exists in session
+if (!isset($_SESSION['registration_data'])) {
+    // No first page data, redirect back to registration
+    header('Location: register.php');
+    exit;
+}
+
 // Prevent caching so users can't navigate back to this page via browser cache
 header('Cache-Control: no-cache, no-store, must-revalidate'); // HTTP 1.1
 header('Pragma: no-cache'); // HTTP 1.0
@@ -35,7 +42,6 @@ header('Expires: 0'); // Proxies
 
     <!-- Tailwindcss -->
     <script src="https://cdn.tailwindcss.com"></script>
-
     <!-- CSS -->
     <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
@@ -44,8 +50,7 @@ header('Expires: 0'); // Proxies
     <!-- Box Icon -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
 
-
-    <title>Registration Form</title>
+    <title>Complete Registration</title>
 </head>
 
 <body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10 ">
@@ -54,9 +59,9 @@ header('Expires: 0'); // Proxies
         <div class="relative z-10 md:pb-10">
             <!-- Navbar -->
             <?php require_once __DIR__ . '/../components/navbar/nav_register.php' ?>
-            <!-- Authentication Form -->
+            <!-- Registration Form -->
             <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-2 w-full max-w-5xl max-h-15 mt-[3px] mx-auto">
-                <?php require_once __DIR__ . '/../components/form/form_con_register.php' ?>
+                <?php require_once __DIR__ . '/../components/form/form_con_registration.php' ?>
             </div>
             <footer>
                 <!-- Footer -->
@@ -64,11 +69,9 @@ header('Expires: 0'); // Proxies
             </footer>
         </div>
     </div>
-    </div>
-    <!-- <div class="absolute inset-0 bg-white/30 -z-10 h-full w-full"></div> -->
     <!-- JavaScript: global validation helpers first, then page script -->
     <script src='../../js/validation/validation.js?v=<?php echo time(); ?>'></script>
-    <script src='../../js/authentication.js?v=<?php echo time(); ?>'></script>
+    <script src='../../js/con_register.js?v=<?php echo time(); ?>'></script>
 </body>
 
 </html>

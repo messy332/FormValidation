@@ -37,7 +37,7 @@ try {
         echo json_encode($response);
         exit; // Stop execution after username check
     }
-    
+
     // CHECK PASSWORD EXISTENCE (AJAX REQUEST)
     if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['check_password'])) {
         require_once __DIR__ . '/../db/db_connection.php';
@@ -59,7 +59,8 @@ try {
     }
 
 
-    if ($_SERVER["REQUEST_METHOD"] == "POST") { // Check POST
+    if ($_SERVER["REQUEST_METHOD"] == "POST" && !isset($_POST['check_email']) && !isset($_POST['check_username']) && !isset($_POST['check_password'])) { // Check POST for full registration
+        session_start();
         require_once __DIR__ . '/../db/db_connection.php'; // Connection
 
         // Initialize errors array and explicitly validate required fields (no loop)
@@ -126,28 +127,31 @@ try {
         //     exit;
         // }
 
-        // Sanitize Input
-        $id = htmlspecialchars(trim($_POST['id']));
-        $fname = htmlspecialchars(trim($_POST['first_name']));
-        $mname = isset($_POST['middle_initial']) ? htmlspecialchars(trim($_POST['middle_initial'])) : '';
-        $lname = htmlspecialchars(trim($_POST['last_name']));
-        $ename = isset($_POST['extension_name']) ? htmlspecialchars(trim($_POST['extension_name'])) : '';
-        $sex = htmlspecialchars(trim($_POST['sex']));
-        $birthdate = htmlspecialchars(trim($_POST['birthdate'])); // Birthdate is calculated
-        $age = htmlspecialchars(trim($_POST['age'])); // This is calculated from the birthdate
-        $purok = htmlspecialchars(trim($_POST['purok']));
-        $barangay = htmlspecialchars(trim($_POST['barangay']));
-        $city = htmlspecialchars(trim($_POST['city']));
-        $province = htmlspecialchars(trim($_POST['province']));
-        $country = htmlspecialchars(trim($_POST['country']));
-        $zipcode = htmlspecialchars(trim($_POST['zipcode']));
-        $email = htmlspecialchars(trim($_POST['email']));
-        $uname = htmlspecialchars(trim($_POST['username']));
-        $password = trim($_POST['password']);
-        $re_password = trim($_POST['re_password']);
-        $auth1 = htmlspecialchars(trim($_POST['auth1']));
-        $auth2 = htmlspecialchars(trim($_POST['auth2']));
-        $auth3 = htmlspecialchars(trim($_POST['auth3']));
+        // Get data from session (first page) and POST (second page)
+        $session_data = $_SESSION['registration_data'] ?? [];
+
+        // Sanitize Input - combine session data with current POST data
+        $id = htmlspecialchars(trim($session_data['id'] ?? $_POST['id'] ?? ''));
+        $fname = htmlspecialchars(trim($session_data['first_name'] ?? $_POST['first_name'] ?? ''));
+        $mname = htmlspecialchars(trim($session_data['middle_initial'] ?? $_POST['middle_initial'] ?? ''));
+        $lname = htmlspecialchars(trim($session_data['last_name'] ?? $_POST['last_name'] ?? ''));
+        $ename = htmlspecialchars(trim($session_data['extension_name'] ?? $_POST['extension_name'] ?? ''));
+        $sex = htmlspecialchars(trim($session_data['sex'] ?? $_POST['sex'] ?? ''));
+        $birthdate = htmlspecialchars(trim($session_data['birthdate'] ?? $_POST['birthdate'] ?? ''));
+        $age = htmlspecialchars(trim($session_data['age'] ?? $_POST['age'] ?? ''));
+        $purok = htmlspecialchars(trim($_POST['purok'] ?? ''));
+        $barangay = htmlspecialchars(trim($_POST['barangay'] ?? ''));
+        $city = htmlspecialchars(trim($_POST['city'] ?? ''));
+        $province = htmlspecialchars(trim($_POST['province'] ?? ''));
+        $country = htmlspecialchars(trim($_POST['country'] ?? ''));
+        $zipcode = htmlspecialchars(trim($_POST['zipcode'] ?? ''));
+        $email = htmlspecialchars(trim($session_data['email'] ?? $_POST['email'] ?? ''));
+        $uname = htmlspecialchars(trim($session_data['username'] ?? $_POST['username'] ?? ''));
+        $password = trim($session_data['password'] ?? $_POST['password'] ?? '');
+        $re_password = trim($session_data['re_password'] ?? $_POST['re_password'] ?? '');
+        $auth1 = htmlspecialchars(trim($_POST['auth1'] ?? ''));
+        $auth2 = htmlspecialchars(trim($_POST['auth2'] ?? ''));
+        $auth3 = htmlspecialchars(trim($_POST['auth3'] ?? ''));
 
         // // Checker 
         // $IdFormat = '/^(?!.*\s{2})(?!.*[^\d-])(?!.*(.)\1{2})\d{4}-\d{4}$/'; // Only Accept XXXX-XXXX
@@ -324,6 +328,10 @@ try {
 
 
         if ($stmt->execute()) {
+            // Clear session data after successful registration
+            if (isset($_SESSION['registration_data'])) {
+                unset($_SESSION['registration_data']);
+            }
             echo json_encode(['status' => 'success', 'message' => 'User registered successfully.']);
         } else {
             echo json_encode(['status' => 'error', 'message' => 'Database insert failed.']);

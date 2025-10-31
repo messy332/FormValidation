@@ -50,7 +50,7 @@ header('Expires: 0'); // Proxies
     <!-- Box Icon -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
 
-    <title>Complete Registration</title>
+    <title>Registration Form</title>
 </head>
 
 <body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10 ">
@@ -60,8 +60,10 @@ header('Expires: 0'); // Proxies
             <!-- Navbar -->
             <?php require_once __DIR__ . '/../components/navbar/nav_register.php' ?>
             <!-- Registration Form -->
-            <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-2 w-full max-w-5xl max-h-15 mt-[3px] mx-auto">
-                <?php require_once __DIR__ . '/../components/form/form_con_registration.php' ?>
+            <div class="mt-[100px]">
+                <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-2 w-full max-w-5xl max-h-15 mt-[3px] mx-auto">
+                    <?php require_once __DIR__ . '/../components/form/form_con_registration.php' ?>
+                </div>
             </div>
             <footer>
                 <!-- Footer -->

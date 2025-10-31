@@ -64,16 +64,16 @@ function setFieldError(inputId, message) {
     el.textContent = message || '';
 }
 function clearFieldError(inputId) { setFieldError(inputId, ''); }
-function clearAllFieldErrors() { ['id','auth1','auth2','auth3'].forEach(clearFieldError); }
+function clearAllFieldErrors() { ['id', 'auth1', 'auth2', 'auth3'].forEach(clearFieldError); }
 
 function focusFirstError() {
-    const ids = ['id','auth1','auth2','auth3'];
+    const ids = ['id', 'auth1', 'auth2', 'auth3'];
     for (let i = 0; i < ids.length; i++) {
         const el = document.getElementById(ids[i] + '-feedback');
         if (el && el.textContent.trim() !== '') {
             const input = document.getElementById(ids[i]);
-            try { if (input) input.focus({ preventScroll: false }); } catch (e) {}
-            try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+            try { if (input) input.focus({ preventScroll: false }); } catch (e) { }
+            try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { }
             break;
         }
     }
@@ -97,7 +97,7 @@ function renderErrorsFlexible(err) {
         Object.keys(asArray).forEach((k) => {
             const key = k.toLowerCase();
             const msg = String(asArray[k] || '');
-            if (['id','idno','id_no','idnumber'].includes(key)) { setFieldError('id', msg); mapped = true; return; }
+            if (['id', 'idno', 'id_no', 'idnumber'].includes(key)) { setFieldError('id', msg); mapped = true; return; }
             if (key.includes('auth1') || key.includes('q1')) { setFieldError('auth1', msg); mapped = true; return; }
             if (key.includes('auth2') || key.includes('q2')) { setFieldError('auth2', msg); mapped = true; return; }
             if (key.includes('auth3') || key.includes('q3')) { setFieldError('auth3', msg); mapped = true; return; }
@@ -157,7 +157,7 @@ if (form) {
     });
 }
 
-['id','auth1','auth2','auth3'].forEach(function(k){
+['id', 'auth1', 'auth2', 'auth3'].forEach(function (k) {
     const el = document.getElementById(k);
-    if (el) el.addEventListener('input', function(){ clearFieldError(k); });
+    if (el) el.addEventListener('input', function () { clearFieldError(k); });
 });

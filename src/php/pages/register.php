@@ -48,15 +48,18 @@ header('Expires: 0'); // Proxies
 </head>
 
 <body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10 ">
-    <div class="relative min-h-screen">
+    <div class="relative min-h-screen ">
         <div class="fixed inset-0 bg-white/30 z-0 w-full h-full pointer-events-none"></div>
         <div class="relative z-10 md:pb-10">
             <!-- Navbar -->
             <?php require_once __DIR__ . '/../components/navbar/nav_register.php' ?>
             <!-- Registration Form -->
+             <div class="mt-[100px]">
             <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-2 w-full max-w-5xl max-h-15 mt-[3px] mx-auto">
                 <?php require_once __DIR__ . '/../components/form/form_register.php' ?>
             </div>
+            </div>
+
             <footer>
                 <!-- Footer -->
                 <?php require_once __DIR__ . '/../components/footer/footer.php' ?>

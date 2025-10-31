@@ -220,12 +220,12 @@ document.addEventListener("DOMContentLoaded", () => {
         for (let i = 0; i < 5; i++) {
             history.pushState(null, '', window.location.href);
         }
-        
-        window.addEventListener('popstate', function() {
+
+        window.addEventListener('popstate', function () {
             history.pushState(null, '', window.location.href);
         });
-        
-        document.addEventListener('keydown', function(e) {
+
+        document.addEventListener('keydown', function (e) {
             if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
                 (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
                 e.preventDefault();
@@ -234,7 +234,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    window.addEventListener('pageshow', function(e) {
+    window.addEventListener('pageshow', function (e) {
         if (e.persisted) window.location.reload(true);
     });
 
@@ -270,7 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function activateStrongBackTrap() {
         history.replaceState(null, '', window.location.href);
-        window.onpopstate = function() {
+        window.onpopstate = function () {
             history.pushState(null, '', window.location.href);
             window.location.replace('../pages/login.php');
         };

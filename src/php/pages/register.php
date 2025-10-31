@@ -69,7 +69,7 @@ header('Expires: 0'); // Proxies
     <!-- <div class="absolute inset-0 bg-white/30 -z-10 h-full w-full"></div> -->
     <!-- JavaScript: global validation helpers first, then page script -->
     <script src='../../js/validation/validation.js?v=<?php echo time(); ?>'></script>
-    <script src='../../js/register_page1.js?v=<?php echo time(); ?>'></script>
+    <script src='../../js/register.js?v=<?php echo time(); ?>'></script>
 </body>
 
 </html>

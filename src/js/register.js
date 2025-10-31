@@ -110,6 +110,13 @@ const username_common_patterns = window.Validation.username_common_patterns; // 
 
 // Show and Hide the Password 
 document.addEventListener("DOMContentLoaded", () => {
+    // Check if returning from second page with session data
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('edit') === '1') {
+        // User is returning from second page to edit, populate fields from session
+        populateFieldsFromSession();
+    }
+    
     // Resolve username input after DOM is ready and clear validity on input
     const username = document.getElementById('username');
     if (username) {
@@ -156,6 +163,40 @@ document.addEventListener("DOMContentLoaded", () => {
     bindToggle(toggleAuth1, auth1_field);
     bindToggle(toggleAuth2, auth2_field);
     bindToggle(toggleAuth3, auth3_field);
+
+    // Function to populate fields from session data when returning from second page
+    async function populateFieldsFromSession() {
+        try {
+            const response = await fetch("../db/get_registration_session.php");
+            const result = await response.json();
+
+            if (result.status === "success" && result.data) {
+                const data = result.data;
+
+                // Populate form fields
+                if (data.first_name) document.getElementById('first_name').value = data.first_name;
+                if (data.middle_initial) document.getElementById('middle_initial').value = data.middle_initial;
+                if (data.last_name) document.getElementById('last_name').value = data.last_name;
+                if (data.extension_name) document.getElementById('extension_name').value = data.extension_name;
+                if (data.sex) document.getElementById('sex').value = data.sex;
+                if (data.birthdate) {
+                    document.getElementById('birthdate').value = data.birthdate;
+                    calculateAge(); // Recalculate age
+                }
+                if (data.email) document.getElementById('email').value = data.email;
+                if (data.username) document.getElementById('username').value = data.username;
+                if (data.password) document.getElementById('password').value = data.password;
+                if (data.re_password) document.getElementById('re_password').value = data.re_password;
+
+                // Trigger password validation if password exists
+                if (data.password) {
+                    passWord();
+                }
+            }
+        } catch (error) {
+            console.error('Error loading session data:', error);
+        }
+    }
 
     // Automatic Calculate the age in the readmeonly input field
     function calculateAge() {
@@ -399,7 +440,19 @@ document.addEventListener("DOMContentLoaded", () => {
             },
             {
                 id: 'extensionName', required: false, el: extensionEl,
-                validations: [{ test: (val) => val.trim() === '' || ['Jr.', 'Sr.', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(val), msg: 'Please select a valid Extension Name.' },]
+                validations: [
+                    // Only validate if field is not empty
+                    { test: (val) => val.trim() === '' || ['Jr.', 'Sr.', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(val), msg: 'Select a valid Extension Name.' },
+                    { test: (val) => val === '' || !spaces_only.test(val), msg: 'Extension Name must not contain spaces.' },
+                    { test: (val) => val.trim() === '' || !repeat_seq.test(val), msg: 'Extension Name must not be a repeated sequence.' },
+                    { test: (val) => val.trim() === '' || !lead_space.test(val), msg: 'Extension Name must not contain leading spaces.' },
+                    { test: (val) => val.trim() === '' || !trailing_space.test(val), msg: 'Extension Name must not contain trailing spaces.' },
+                    { test: (val) => val.trim() === '' || !double_space.test(val), msg: 'Extension Name must not contain double spaces.' },
+                    { test: (val) => val.trim() === '' || !cons_spaces.test(val), msg: 'Extension Name must not contain multiple consecutive spaces.' },
+                    { test: (val) => val.trim() === '' || !digit.test(val), msg: 'Extension Name must not contain digits.' },
+                    { test: (val) => val.trim() === '' || (val.trim().length >= 1 && val.trim().length <= 2), msg: 'Extension Name must be 1-2 characters long.' },
+                    { test: (val) => val.trim() === '' || /^(Jr\.|Sr\.|I|II|III|IV|V|VI|VII|VIII|IX|X)$/i.test(val), msg: 'Extension Name contains invalid characters.' },
+                ]
             },
             {
                 id: 'sex', required: false, el: sexEl,
@@ -529,7 +582,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'User Name must not contain trailing spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'User Name must not be a repeated sequence.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Username must be 2-15 characters long.' },
-                    { test: (val) => words_nospace .test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },                      
+                    { test: (val) => words_nospace.test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },
                     { test: (val) => username_format.test(val), msg: 'User Name can only contain letters, digits, and underscores.' },
                     // { test: (val) => username_letter_digit.test(val), msg: 'User Name must contain both letters and digits.' },
                     // { test: (val) => !username_only_digits.test(val), msg: 'User Name cannot contain only digits.' },
@@ -916,32 +969,63 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         } catch (_) { /* ignore age fallback errors */ }
 
+        // Check if we have address and security question fields (full registration)
+        const hasAddressFields = document.getElementById('purok') && 
+                                 document.getElementById('barangay') && 
+                                 document.getElementById('city') && 
+                                 document.getElementById('province') && 
+                                 document.getElementById('country') && 
+                                 document.getElementById('zipcode');
+        
+        const hasSecurityFields = document.getElementById('auth1') && 
+                                 document.getElementById('auth2') && 
+                                 document.getElementById('auth3');
+
         const formData = new FormData(form);
-        // Sending form data to server
-        try {
-            const response = await fetch("../db/db_register.php", {
-                method: "POST",
-                body: formData
-            });
-            const raw = await response.text();
-            // Server response received, status: response.status
-            if (!response.ok) {
-                throw new Error("HTTP " + response.status + " " + response.statusText + " - " + raw.slice(0, 300));
+
+        if (hasAddressFields && hasSecurityFields) {
+            // Full registration - submit directly to db_register.php
+            try {
+                const response = await fetch("../db/db_register.php", {
+                    method: "POST",
+                    body: formData
+                });
+                const raw = await response.text();
+                if (!response.ok) {
+                    throw new Error("HTTP " + response.status + " " + response.statusText + " - " + raw.slice(0, 300));
+                }
+                let result;
+                try { result = JSON.parse(raw); } catch (e) {
+                    throw new Error("Invalid JSON response: " + raw.slice(0, 300));
+                }
+                if (result.status === "success") {
+                    alert(result.message);
+                    window.location.replace("../pages/login.php");
+                } else {
+                    alert("Registration failed: " + (result.message || JSON.stringify(result)));
+                }
+            } catch (error) {
+                alert("Error: " + error.message);
             }
-            let result;
-            try { result = JSON.parse(raw); } catch (e) {
-                throw new Error("Invalid JSON response: " + raw.slice(0, 300));
+        } else {
+            // First page only - store in session and redirect to second page
+            try {
+                const response = await fetch("../db/store_registration_session.php", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.status === "success") {
+                    // Redirect to second page
+                    window.location.href = "con_registration.php";
+                } else {
+                    alert("Error: " + (result.message || "Failed to store registration data"));
+                }
+            } catch (error) {
+                alert("Error: " + error.message);
             }
-            // Parsed server response: result
-            if (result.status === "success") {
-                alert(result.message);
-                window.location.replace("../pages/login.php");
-            } else {
-                alert("Registration failed: " + (result.message || JSON.stringify(result)));
-            }
-        } catch (error) {
-            // Form submission error: error
-            alert("Error: " + error.message);
         }
     });
 

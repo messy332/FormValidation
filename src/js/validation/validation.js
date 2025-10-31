@@ -8,7 +8,7 @@
     digit: /\d/,
     consecutive_letters: /([A-Za-z])\1{2}/i,
     words_words: /^[A-Z][a-z'-]*(\s[A-Z][a-z'-]*)*$/,
-    words_nospace: /^[A-Z][a-z0-9'_]*(?:[A-Z][a-z0-9'_]*)*$/,
+    words_nospace: /^[A-Z][a-z0-9'_]*$/,
     word_space: /^([A-Z][a-z0-9-]*|[0-9-]+[A-Z]?[a-z0-9-]*)(\s[A-Z0-9][a-z0-9-]*)*$/,
     lead_space: /^\s/,
     trailing_space: / $/,

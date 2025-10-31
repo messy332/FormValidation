@@ -421,6 +421,12 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 'extensionName', el: extensionEl,
                 validations: [
+                    { test: (val) => val === '' || !spaces_only.test(val), msg: 'Extension Name must not contain only spaces.' },
+                    { test: (val) => val.trim() === '' || !repeat_seq.test(val), msg: 'Extension Name must not be a repeated sequence.' },
+                    { test: (val) => val.trim() === '' || !lead_space.test(val), msg: 'Extension Name must not contain leading spaces.' },
+                    { test: (val) => val.trim() === '' || !trailing_space.test(val), msg: 'Extension Name must not contain trailing spaces.' },
+                    { test: (val) => val.trim() === '' || !double_space.test(val), msg: 'Extension Name must not contain double spaces.' },
+                    { test: (val) => val.trim() === '' || !cons_spaces.test(val), msg: 'Extension Name must not contain multiple consecutive spaces.' },
                     { test: (val) => val.trim() === '' || ['Jr.', 'Sr.', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(val), msg: 'Invalid Extension Name.' },
                 ]
             },

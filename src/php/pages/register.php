@@ -43,7 +43,6 @@ header('Expires: 0'); // Proxies
     <!-- Box Icon -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
 
-
     <title>Registration Form</title>
 </head>
 
@@ -66,8 +65,7 @@ header('Expires: 0'); // Proxies
             </footer>
         </div>
     </div>
-    <!-- <div class="absolute inset-0 bg-white/30 -z-10 h-full w-full"></div> -->
-    <!-- JavaScript: global validation helpers first, then page script -->
+    <!-- JavaScript -->
     <script src='../../js/validation/validation.js?v=<?php echo time(); ?>'></script>
     <script src='../../js/register.js?v=<?php echo time(); ?>'></script>
 </body>

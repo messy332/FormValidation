@@ -106,18 +106,41 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Purok must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Purok cannot contain double spaces.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Purok must not contain more than 2 consecutive duplicate letters.' },
-                    { test: (val) => val.trim().length >= 1 && val.trim().length <= 15, msg: 'Purok must be 1-15 characters long.' },
-                    { test: (val) => street_pattern.test(val), msg: 'Purok must only contain letters, numbers and hyphens.' },
+                    { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Purok must be 2-15 characters long.' },
+                    { test: (val) => street_pattern.test(val), msg: 'Purok must only contain letters, hyphens and numbers.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Purok must not contain more than 2 consecutive identical characters.' },
                     { test: (val) => !character_repeated.test(val), msg: 'Purok cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Purok cannot be a reserved word.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Purok cannot contain consecutive hyphens.' },
-                    { test: (val) => /[A-Za-z0-9]/.test(val), msg: 'Purok must contain at least one letter or digit.' },
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Purok cannot start or end with a hyphen.' },
                     { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
-                    { test: (val) => capital_number.test(val), msg: 'Start with capital letter or number follow by lower case.' },
-                    { test: (val) => /^[A-Z0-9][A-Za-z0-9\-']*(\s[A-Z0-9][A-Za-z0-9\-]*)*$/.test(val), msg: 'Purok must contain capital letter at the start of the word.' },
-                ]
+                    { test: (val) => /^[A-Z]/.test(val), msg: 'Purok must start with a capital letter.' },
+                    { test: (val) => /^[A-Za-z0-9\s\-]*$/.test(val), msg: 'Purok can only contain letters, numbers, spaces, and hyphens.' },
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/);
+                            for (let word of words) {
+                                const parts = word.split('-');
+                                for (let part of parts) {
+                                    if (!part) continue;
+                                    // Allow single letter + single digit (A1, B2)
+                                    if (/^[A-Za-z]\d$/.test(part)) {
+                                        continue;
+                                    }
+                                    // Allow single digit + single letter (1A, 2B)
+                                    if (/^\d[A-Za-z]$/.test(part)) {
+                                        continue;
+                                    }
+                                    // If this part contains both letters and numbers mixed
+                                    if (/[A-Za-z]/.test(part) && /\d/.test(part)) {
+                                        return false;
+                                    }
+                                }
+                            }
+                            return true;
+                        },
+                        msg: 'Numbers is not allowed'
+                    }]
             },
             {
                 id: 'barangay', el: barangayEl,
@@ -137,10 +160,36 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Barangay cannot contain consecutive hyphens.' },
                     { test: (val) => /[A-Za-z0-9]/.test(val), msg: 'Barangay must contain at least one letter or digit.' },
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Barangay cannot start or end with a hyphen.' },
-                    { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
-                    { test: (val) => capital_number.test(val), msg: 'Start with capital letter or number follow by lower case.' },
-                    { test: (val) => word_space.test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },
-                ]
+                    // { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
+                    // { test: (val) => capital_number.test(val), msg: 'Start with capital letter or number follow by lower case.' },
+                    // { test: (val) => word_space.test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },
+                    { test: (val) => /^[A-Z]/.test(val), msg: 'Purok must start with a capital letter.' },
+                    { test: (val) => /^[A-Za-z0-9\s\-]*$/.test(val), msg: 'Purok can only contain letters, numbers, spaces, and hyphens.' },
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/);
+                            for (let word of words) {
+                                const parts = word.split('-');
+                                for (let part of parts) {
+                                    if (!part) continue;
+                                    // Allow single letter + single digit (A1, B2)
+                                    if (/^[A-Za-z]\d$/.test(part)) {
+                                        continue;
+                                    }
+                                    // Allow single digit + single letter (1A, 2B)
+                                    if (/^\d[A-Za-z]$/.test(part)) {
+                                        continue;
+                                    }
+                                    // If this part contains both letters and numbers mixed
+                                    if (/[A-Za-z]/.test(part) && /\d/.test(part)) {
+                                        return false;
+                                    }
+                                }
+                            }
+                            return true;
+                        },
+                        msg: 'Numbers is not allowed'
+                    }]
             },
             {
                 id: 'city', el: cityEl,
@@ -218,18 +267,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Zipcode must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Zipcode cannot contain double spaces.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Zipcode must not contain more than 2 consecutive duplicate letters.' },
-                    { test: (val) => val.trim().length >= 1 && val.trim().length <= 15, msg: 'Zipcode must be 1-15 characters long.' },
-                    { test: (val) => street_pattern.test(val), msg: 'Zipcode must only contain letters, numbers and hyphens.' },
+                    { test: (val) => val.trim().length === 4, msg: 'Zipcode must be 4 characters long.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Zipcode must not contain more than 2 consecutive identical characters.' },
                     { test: (val) => !character_repeated.test(val), msg: 'Zipcode cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Zipcode cannot be a reserved word.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Zipcode cannot contain consecutive hyphens.' },
-                    { test: (val) => /[A-Za-z0-9]/.test(val), msg: 'Zipcode must contain at least one letter or digit.' },
+                    { test: (val) => /^[0-9]{4}$/.test(val), msg: 'Zipcode must be exactly 4 digits.' },
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Zipcode cannot start or end with a hyphen.' },
                     { test: (val) => !/-{2,}/.test(val), msg: 'Zipcode cannot contain consecutive hyphens.' },
-                    { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
-                    { test: (val) => capital_number.test(val), msg: 'Start with capital letter or number follow by lower case.' },
-                    { test: (val) => word_space.test(val), msg: 'must contain capital letter at the start of the word.' },
                 ]
             },
             {

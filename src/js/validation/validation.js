@@ -32,7 +32,8 @@
 
     // email
     valid_email: /^(?!.*(.)\1{2})(?!.*\s{2})[a-zA-Z0-9._%+\-]+@(gmail\.com|csucc\.edu\.ph)$/,
-    street_pattern: /^[A-Za-z0-9\s-]+$/,
+    // street_pattern: /^[A-Za-z0-9\s-]+$/,
+    street_pattern: /^[A-Za-z][A-Za-z0-9\s-]*$/,
     email_format: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     email_double_at: /@.*@/,
 

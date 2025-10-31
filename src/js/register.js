@@ -458,7 +458,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: 'sex', required: false, el: sexEl,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Sex is required.' },
-                    { test: (val) => val.trim() !== '' && ['Male', 'Female'].includes(val), msg: 'Please select a valid Sex.' },]
+                    { test: (val) => val.trim() !== '' && ['Male', 'Female'].includes(val), msg: 'Select a valid Sex.' },]
             },
             {
                 id: 'birthdate',
@@ -472,7 +472,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             const birthdate = new Date(val);
                             return !isNaN(birthdate.getTime());
                         },
-                        msg: 'Please enter a valid date.'
+                        msg: 'Enter a valid date.'
                     },
                     {
                         test: (val) => {
@@ -492,7 +492,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             let age = today.getFullYear() - birthdate.getFullYear();
                             return age <= maxAge;
                         },
-                        msg: 'Please enter a valid birthdate.'
+                        msg: 'Enter a valid birthdate.'
                     },
                     {
                         test: (val) => {
@@ -535,7 +535,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             const age = parseInt(val);
                             return age <= 120;
                         },
-                        msg: 'Please enter a valid age.'
+                        msg: 'Enter a valid age.'
                     }
                 ]
             },
@@ -558,7 +558,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     },
                     {
                         test: (val) => valid_email.test(val),
-                        msg: 'Please enter a valid email from gmail.com or csucc.edu.ph domain.'
+                        msg: 'Enter a valid email from gmail.com or csucc.edu.ph domain.'
                     },
                     { test: (val) => !/\.@/.test(val), msg: 'Email cannot have a dot directly before @.' },
                     { test: (val) => !/@\./.test(val), msg: 'Email cannot have a dot directly after @.' },
@@ -593,7 +593,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_chars.test(val), msg: 'User Name cannot contain more than 2 consecutive identical characters.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'User Name cannot be a reserved word.' },
                     { test: (val) => !username_start_digits.test(val), msg: 'User Name cannot start with a digit.' },
-                    { test: (val) => !username_common_patterns.test(val), msg: 'User Name is too common. Please choose a unique username.' },
+                    { test: (val) => !username_common_patterns.test(val), msg: 'User Name is too common. Choose a unique username.' },
                 ]
             },
             {
@@ -616,7 +616,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Password cannot be a common or reserved word.' },
                     // Additional security checks
                     { test: (val) => !/^(.)\1+$/.test(val), msg: 'Password cannot be all the same character.' },
-                    { test: (val) => !/^(12345|password|qwerty|abc123|letmein|welcome)/i.test(val), msg: 'Password is too common. Please choose a stronger password.' },
+                    { test: (val) => !/^(12345|password|qwerty|abc123|letmein|welcome)/i.test(val), msg: 'Password is too common. Choose a stronger password.' },
                 ]
             },
             {
@@ -638,7 +638,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             const passwordField = document.getElementById('password');
                             return passwordField && passwordField.value.length > 0;
                         },
-                        msg: 'Please enter your password first before confirming.'
+                        msg: 'Enter your password first before confirming.'
                     },
                     // Password match (MOST IMPORTANT)
                     {
@@ -936,21 +936,21 @@ document.addEventListener("DOMContentLoaded", () => {
         if (window.emailTaken) {
             const emailEl = document.getElementById('email');
             if (emailEl) emailEl.focus();
-            alert('Email already exists. Please use a different email.');
+            alert('Email already exists. Use a different email.');
             // Form submission blocked: email already taken
             return;
         }
         if (window.usernameTaken) {
             const userEl = document.getElementById('username');
             if (userEl) userEl.focus();
-            alert('Username already taken. Please choose another.');
+            alert('Username already taken. Choose another.');
             // Form submission blocked: username already taken
             return;
         }
         if (window.passwordTaken) {
             const passEl = document.getElementById('password');
             if (passEl) passEl.focus();
-            alert('Password already taken. Please choose another.');
+            alert('Password already taken. Choose another.');
             // Form submission blocked: password already taken
             return;
         }

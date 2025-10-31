@@ -10,7 +10,7 @@ $row = $stmt->fetch();
 $next_id = $row['next_id'] ?? '';
 ?>
 
-<form action="../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg" >
+<form action="../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg">
     <div class="condition flex flex-col items-center text-red-900 z-10">
         <h2 class="text-font shadow-2xl text-xl sm:text-2xl border-2 border-red-950 w-full py-2 shadow-2xl rounded-lg  text-center">
             REGISTRATION FORM
@@ -111,7 +111,7 @@ $next_id = $row['next_id'] ?? '';
         </div>
     </div>
 
-    <div>
+    <!-- <div>
         <p class="w-full font-bold mt-2 mb-1 text-base sm:text-lg text-left text-slate-900">Address</p>
     </div>
 
@@ -144,8 +144,8 @@ $next_id = $row['next_id'] ?? '';
             <label for="zipcode" class="block -mt-1 text-sm font-semibold text-slate-700">Zip Code<span class="text-red-700 font-2xl">*</span></label>
             <input id="zipcode" name="zipcode" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
-    </div>
-
+    </div> -->
+    <!-- 
     <div>
         <p class="w-full font-bold mt-2 text-base sm:text-lg text-left text-slate-900">Security Questions</p>
     </div>
@@ -163,7 +163,7 @@ $next_id = $row['next_id'] ?? '';
             <label for="auth3" class="block -mt-1 text-sm font-semibold text-slate-700">Q3. Favorite childhood book?<span class="text-red-700 font-2xl">*</span></label>
             <input id="auth3" name="auth3" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-blue-800 w-full">
         </div>
-    </div>
+    </div> -->
 
     <div class="text-center -mb-6">
         <p class="text-xs font-medium mt-2">
@@ -175,7 +175,7 @@ $next_id = $row['next_id'] ?? '';
     <div class="flex justify-center">
         <button type="submit" id="submit" name="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-7 mb-1">
             <img src="../../images/icons/arrow-right.png" class="icon-login w-6 h-6 md:ml-[-13px] absolute flex invert" alt="arrow icon">
-            <div class="md:ml-[13px]">Register</div>
+            <div class="md:ml-[13px]">Next</div>
         </button>
     </div>
 </form>

@@ -58,37 +58,37 @@ header('Expires: 0'); // proxies
                 <?php require_once __DIR__ . '/../components/form/form_login.php' ?>
             </div>
 
-        <!-- right side images -->
-        <div class="flex h-screen object-left-top mt-[-125px] mr-[-25px] relative items-start">
-            <img class="w-full h-full object-cover bg-white/20 -z-10"
-                id="imgs-border"
-                src="../../images/bg/image_right.jpg"
-                alt="Background image">
+            <!-- right side images -->
+            <div class="flex h-screen object-left-top mt-[-125px] mr-[-25px] relative items-start">
+                <img class="w-full h-full object-cover bg-white/20 -z-10"
+                    id="imgs-border"
+                    src="../../images/bg/image_right.jpg"
+                    alt="Background image">
 
-            <!-- arrow right and left -->
-            <div class="absolute inset-6 flex justify-end gap-10 items-end px-4 invert">
-                <span>
-                    <img class="bg-black/20 rounded-full border-2 border-white-900" id="imgs-left" name="imgs-left" src="../../images/icons/arrow-left-stroke.png" alt="">
-                </span>
-                <span>
-                    <img class="bg-black/20 rounded-full border-2 border-white-900" id="imgs-right" name="imgs-right" src="../../images/icons/arrow-right-stroke.png" alt="">
-                </span>
-            </div>
-
-            <!-- background text -->
-            <div class="tagline ml-[190px] py-10 sm:py-20 font-semibold sm:text-6xl lg:text-sm absolute">
-                <p class="text-font text-gray-200 mt-[300px] text-lg">
-                    <span id="tagline" name="tagline" class="flex text-justify text-4xl mb-[10px]">
-                        Track Your Progress!
+                <!-- arrow right and left -->
+                <div class="absolute inset-6 flex justify-end gap-10 items-end px-4 invert">
+                    <span>
+                        <img class="bg-black/20 rounded-full border-2 border-white-900" id="imgs-left" name="imgs-left" src="../../images/icons/arrow-left-stroke.png" alt="">
                     </span>
-                    <span id="benefits">Benefits of Working Out:<br> </span>
-                    <span class="px-7" id="image-message"><img class="invert absolute w-6 h-6 animate-bounce shadow-lg" src="../../images/icons/arrow-right-stroke.png" alt="">
-                        Helps achieve your fitness goals<br>
+                    <span>
+                        <img class="bg-black/20 rounded-full border-2 border-white-900" id="imgs-right" name="imgs-right" src="../../images/icons/arrow-right-stroke.png" alt="">
                     </span>
-                </p>
-            </div>
+                </div>
 
-        </div>
+                <!-- background text -->
+                <div class="tagline ml-[190px] py-10 sm:py-20 font-semibold sm:text-6xl lg:text-sm absolute">
+                    <p class="text-font text-gray-200 mt-[300px] text-lg">
+                        <span id="tagline" name="tagline" class="flex text-justify text-4xl mb-[10px]">
+                            Track Your Progress!
+                        </span>
+                        <span id="benefits">Benefits of Working Out:<br> </span>
+                        <span class="px-7" id="image-message"><img class="invert absolute w-6 h-6 animate-bounce shadow-lg" src="../../images/icons/arrow-right-stroke.png" alt="">
+                            Helps achieve your fitness goals<br>
+                        </span>
+                    </p>
+                </div>
+
+            </div>
         </div>
 
         <!-- Footer Path -->

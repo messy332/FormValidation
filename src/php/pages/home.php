@@ -16,12 +16,12 @@ header('Expires: 0');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    
+
     <!-- Prevent caching and back navigation -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    
+
     <link rel="icon" href="../../images/logo/logo.png">
 
     <!-- Tailwindcss -->
@@ -31,7 +31,7 @@ header('Expires: 0');
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
 
     <title>Prem Fitness - Home</title>
-    
+
 
 </head>
 
@@ -438,7 +438,7 @@ header('Expires: 0');
                     }
                 } catch (e) {}
             }
-            
+
             // Session validation
             async function checkSession() {
                 try {
@@ -451,17 +451,17 @@ header('Expires: 0');
                     window.location.replace('../pages/login.php');
                 }
             }
-            
+
             // Initialize immediately
             initHistoryProtection();
-            
+
             // Prevent back navigation
             window.addEventListener('popstate', function(e) {
                 e.preventDefault();
                 history.pushState(null, '', window.location.href);
                 return false;
             });
-            
+
             // Prevent keyboard navigation
             document.addEventListener('keydown', function(e) {
                 if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
@@ -470,18 +470,18 @@ header('Expires: 0');
                     return false;
                 }
             });
-            
+
             // Handle page cache restore
             window.addEventListener('pageshow', function(e) {
                 if (e.persisted) window.location.replace(window.location.href);
             });
-            
+
             // Session monitoring
             setInterval(checkSession, 10000); // Check every 10 seconds
             document.addEventListener('visibilitychange', function() {
                 if (!document.hidden) checkSession();
             });
-            
+
         })();
     </script>
 </body>

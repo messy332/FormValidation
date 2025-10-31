@@ -38,7 +38,7 @@ try {
         if (!empty($missing)) {
             // Count as failed attempt even when fields are empty
             $_SESSION['login_attempts']++;
-            
+
             // Use the same failedLoginResponse function to handle lockouts
             $response = failedLoginResponse();
             echo json_encode($response);
@@ -52,7 +52,7 @@ try {
         $stmt = $pdo_conn->prepare($sql);
         $stmt->bindValue(':username', $username, PDO::PARAM_STR);
         $stmt->execute();
-        
+
         $response = [];
         if ($stmt->rowCount() > 0) {
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -130,4 +130,3 @@ function failedLoginResponse($invalid_field = null)
         'show_reset' => $show_reset
     ];
 }
-?>

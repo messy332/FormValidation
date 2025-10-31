@@ -25,4 +25,3 @@ header('Expires: 0');
 // Redirect to login page; JS will handle history/back prevention globally
 header('Location: ../pages/login.php');
 exit();
-?>

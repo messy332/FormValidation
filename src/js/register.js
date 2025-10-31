@@ -116,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // User is returning from second page to edit, populate fields from session
         populateFieldsFromSession();
     }
-    
+
     // Resolve username input after DOM is ready and clear validity on input
     const username = document.getElementById('username');
     if (username) {
@@ -970,16 +970,16 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (_) { /* ignore age fallback errors */ }
 
         // Check if we have address and security question fields (full registration)
-        const hasAddressFields = document.getElementById('purok') && 
-                                 document.getElementById('barangay') && 
-                                 document.getElementById('city') && 
-                                 document.getElementById('province') && 
-                                 document.getElementById('country') && 
-                                 document.getElementById('zipcode');
-        
-        const hasSecurityFields = document.getElementById('auth1') && 
-                                 document.getElementById('auth2') && 
-                                 document.getElementById('auth3');
+        const hasAddressFields = document.getElementById('purok') &&
+            document.getElementById('barangay') &&
+            document.getElementById('city') &&
+            document.getElementById('province') &&
+            document.getElementById('country') &&
+            document.getElementById('zipcode');
+
+        const hasSecurityFields = document.getElementById('auth1') &&
+            document.getElementById('auth2') &&
+            document.getElementById('auth3');
 
         const formData = new FormData(form);
 

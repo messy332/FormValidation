@@ -45,7 +45,7 @@ try {
 
         // Password pattern
         $PassWord = '/^(?!.*\s)(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/';
-       
+
         $errors = [];
         // Validate password format
         if (!preg_match($PassWord, $password)) {
@@ -87,4 +87,3 @@ try {
 } finally {
     $pdo_conn = null;
 }
-?>

@@ -54,10 +54,10 @@ header('Expires: 0'); // Proxies
             <!-- Navbar -->
             <?php require_once __DIR__ . '/../components/navbar/nav_register.php' ?>
             <!-- Registration Form -->
-             <div class="mt-[100px]">
-            <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-2 w-full max-w-5xl max-h-15 mt-[3px] mx-auto">
-                <?php require_once __DIR__ . '/../components/form/form_register.php' ?>
-            </div>
+            <div class="mt-[100px]">
+                <div class="box-shadow flex justify-center bg-gray-200 rounded-lg border-2 border-red-950 p-2 w-full max-w-5xl max-h-15 mt-[3px] mx-auto">
+                    <?php require_once __DIR__ . '/../components/form/form_register.php' ?>
+                </div>
             </div>
 
             <footer>

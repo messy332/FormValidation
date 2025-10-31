@@ -69,11 +69,11 @@ header('Expires: 0');
             for (let i = 0; i < 5; i++) {
                 history.pushState(null, '', window.location.href);
             }
-            
+
             window.addEventListener('popstate', function() {
                 history.pushState(null, '', window.location.href);
             });
-            
+
             document.addEventListener('keydown', function(e) {
                 if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
                     (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
@@ -81,7 +81,7 @@ header('Expires: 0');
                     return false;
                 }
             });
-            
+
             window.addEventListener('pageshow', function(e) {
                 if (e.persisted) window.location.replace(window.location.href);
             });

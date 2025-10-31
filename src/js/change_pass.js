@@ -49,15 +49,15 @@ function setFieldError(inputId, message) {
     el.textContent = message || '';
 }
 function clearFieldError(inputId) { setFieldError(inputId, ''); }
-function clearAllFieldErrors() { ['password','re-password'].forEach(clearFieldError); }
+function clearAllFieldErrors() { ['password', 're-password'].forEach(clearFieldError); }
 function focusFirstError() {
-    const ids = ['password','re-password'];
+    const ids = ['password', 're-password'];
     for (let i = 0; i < ids.length; i++) {
         const el = document.getElementById(ids[i] + '-feedback');
         if (el && el.textContent.trim() !== '') {
             const input = document.getElementById(ids[i]);
-            try { if (input) input.focus({ preventScroll: false }); } catch (e) {}
-            try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+            try { if (input) input.focus({ preventScroll: false }); } catch (e) { }
+            try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { }
             break;
         }
     }
@@ -159,9 +159,9 @@ if (form) {
 }
 
 // Clear messages as user types
-['password','re-password'].forEach(function(k){
+['password', 're-password'].forEach(function (k) {
     const el = document.getElementById(k);
-    if (el) el.addEventListener('input', function(){
+    if (el) el.addEventListener('input', function () {
         // Only clear that field's message
         const fb = document.getElementById(k + '-feedback');
         if (fb) fb.textContent = '';

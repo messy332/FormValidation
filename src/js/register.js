@@ -577,7 +577,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 el: usernameEl,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'User Name is required.' },
-                    { test: (val) => !disable_spaces.test(val), msg: 'User Name cannot contain spaces.' },
+                    { test: (val) => !disable_spaces.test(val), msg: 'User Name must not contain spaces.' },
                     { test: (val) => !lead_space.test(val), msg: 'User Name must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'User Name must not contain trailing spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'User Name must not be a repeated sequence.' },

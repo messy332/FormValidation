@@ -1,9 +1,13 @@
-// First password field (New Password)
+// Back Navigation Prevention using shared utility
+if (window.Utils) {
+    Utils.preventBackNavigation();
+}
+
+// Password toggle functionality
 const togglePassword = document.getElementById("togglePassword");
 const passwordField = document.getElementById("password");
 const eyeIcon = document.getElementById("eyeIcon");
 
-// Second password field (Confirm Password)
 const togglePassword1 = document.getElementById("togglePassword1");
 const passwordField1 = document.getElementById("re-password");
 const eyeIcon1 = document.getElementById("eyeIcon1");
@@ -30,51 +34,37 @@ if (togglePassword1 && passwordField1 && eyeIcon1) {
     });
 }
 
-// Reusable helpers (top-level for clarity)
-function getOrCreateErrorEl(inputEl) {
-    const id = inputEl.id + '-feedback';
-    let el = document.getElementById(id);
-    if (!el) {
-        el = document.createElement('div');
-        el.id = id;
-        el.classList.add('field-error');
-        inputEl.insertAdjacentElement('afterend', el);
-    }
-    return el;
-}
+// Use shared utility functions
 function setFieldError(inputId, message) {
-    const input = document.getElementById(inputId);
-    if (!input) return;
-    const el = getOrCreateErrorEl(input);
-    el.textContent = message || '';
+    if (window.Utils) {
+        Utils.setFieldError(inputId, message);
+    }
 }
-function clearFieldError(inputId) { setFieldError(inputId, ''); }
-function clearAllFieldErrors() { ['password', 're-password'].forEach(clearFieldError); }
+function clearFieldError(inputId) { 
+    if (window.Utils) {
+        Utils.clearFieldError(inputId);
+    }
+}
+function clearAllFieldErrors() { 
+    ['password', 're-password'].forEach(clearFieldError); 
+}
 function focusFirstError() {
-    const ids = ['password', 're-password'];
-    for (let i = 0; i < ids.length; i++) {
-        const el = document.getElementById(ids[i] + '-feedback');
-        if (el && el.textContent.trim() !== '') {
-            const input = document.getElementById(ids[i]);
-            try { if (input) input.focus({ preventScroll: false }); } catch (e) { }
-            try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { }
-            break;
-        }
+    if (window.Utils) {
+        Utils.focusFirstError(['password', 're-password']);
     }
 }
 function passwordRuleProblems(pass) {
+    if (window.Utils && window.Utils.passwordValidation) {
+        return Utils.passwordValidation.getPasswordProblems(pass);
+    }
+    // Fallback if Utils not available
     const problems = [];
-    const hasSpace = /\s/;
-    const hasUpper = /[A-Z]/;
-    const hasLower = /[a-z]/;
-    const hasDigit = /\d/;
-    const hasSpecial = /[\W_]/;
     if (pass.length < 8 || pass.length > 20) problems.push('8-20 characters');
-    if (hasSpace.test(pass)) problems.push('no spaces');
-    if (!hasUpper.test(pass)) problems.push('uppercase letter');
-    if (!hasLower.test(pass)) problems.push('lowercase letter');
-    if (!hasDigit.test(pass)) problems.push('digit');
-    if (!hasSpecial.test(pass)) problems.push('special character');
+    if (/\s/.test(pass)) problems.push('no spaces');
+    if (!/[A-Z]/.test(pass)) problems.push('uppercase letter');
+    if (!/[a-z]/.test(pass)) problems.push('lowercase letter');
+    if (!/\d/.test(pass)) problems.push('digit');
+    if (!/[\W_]/.test(pass)) problems.push('special character');
     return problems;
 }
 function renderErrorsFlexible(err) {

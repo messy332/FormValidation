@@ -1,14 +1,17 @@
-// First password field (New Password)
+// Back Navigation Prevention using shared utility
+if (window.Utils) {
+    Utils.preventBackNavigation();
+}
+
+// Password toggle functionality
 const togglePassword = document.getElementById("togglePassword");
 const passwordField = document.getElementById("auth1");
 const eyeIcon = document.getElementById("eyeIcon");
 
-// Second password field (Confirm Password)
 const togglePassword1 = document.getElementById("togglePassword1");
 const passwordField1 = document.getElementById("auth2");
 const eyeIcon1 = document.getElementById("eyeIcon1");
 
-// Third password field
 const togglePassword2 = document.getElementById("togglePassword2");
 const passwordField2 = document.getElementById("auth3");
 const eyeIcon2 = document.getElementById("eyeIcon2");
@@ -46,36 +49,23 @@ if (togglePassword2 && passwordField2 && eyeIcon2) {
     });
 }
 
-function getOrCreateErrorEl(inputEl) {
-    const id = inputEl.id + '-feedback';
-    let el = document.getElementById(id);
-    if (!el) {
-        el = document.createElement('div');
-        el.id = id;
-        el.classList.add('field-error');
-        inputEl.insertAdjacentElement('afterend', el);
-    }
-    return el;
-}
+// Use shared utility functions for error handling
 function setFieldError(inputId, message) {
-    const input = document.getElementById(inputId);
-    if (!input) return;
-    const el = getOrCreateErrorEl(input);
-    el.textContent = message || '';
+    if (window.Utils) {
+        Utils.setFieldError(inputId, message);
+    }
 }
-function clearFieldError(inputId) { setFieldError(inputId, ''); }
-function clearAllFieldErrors() { ['id', 'auth1', 'auth2', 'auth3'].forEach(clearFieldError); }
-
+function clearFieldError(inputId) { 
+    if (window.Utils) {
+        Utils.clearFieldError(inputId);
+    }
+}
+function clearAllFieldErrors() { 
+    ['id', 'auth1', 'auth2', 'auth3'].forEach(clearFieldError); 
+}
 function focusFirstError() {
-    const ids = ['id', 'auth1', 'auth2', 'auth3'];
-    for (let i = 0; i < ids.length; i++) {
-        const el = document.getElementById(ids[i] + '-feedback');
-        if (el && el.textContent.trim() !== '') {
-            const input = document.getElementById(ids[i]);
-            try { if (input) input.focus({ preventScroll: false }); } catch (e) { }
-            try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { }
-            break;
-        }
+    if (window.Utils) {
+        Utils.focusFirstError(['id', 'auth1', 'auth2', 'auth3']);
     }
 }
 

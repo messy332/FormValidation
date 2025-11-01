@@ -11,28 +11,7 @@ const usernameEl = document.getElementById('username');
 const passwordEl = document.getElementById('password');
 const re_passwordEl = document.getElementById('re_password');
 
-// Password validation regex patterns
-const passwordRegex = {
-    hasUpper: /[A-Z]/,
-    hasLower: /[a-z]/,
-    hasDigit: /\d/,
-    hasSpecial: /[\W_]/,
-    hasLetter: /[A-Za-z]/,
-    hasOnlyLetters: /^[A-Za-z]+$/,
-    hasLettersAndNumbers: /^[A-Za-z0-9]+$/
-};
-
-// Password validation helper functions
-const passwordValidation = {
-    hasUpper: (password) => passwordRegex.hasUpper.test(password),
-    hasLower: (password) => passwordRegex.hasLower.test(password),
-    hasDigit: (password) => passwordRegex.hasDigit.test(password),
-    hasSpecial: (password) => passwordRegex.hasSpecial.test(password),
-    hasLetter: (password) => passwordRegex.hasLetter.test(password),
-    hasOnlyLetters: (password) => passwordRegex.hasOnlyLetters.test(password),
-    hasLettersAndNumbers: (password) => passwordRegex.hasLettersAndNumbers.test(password) && passwordValidation.hasDigit(password) && passwordValidation.hasLetter(password),
-    isValidLength: (password) => password.length >= 8 && password.length <= 20
-};
+// Use shared password validation from Utils
 
 if (!window.Validation) {
     throw new Error('Validation library not loaded. Ensure validation/validation.js is included before register.js');
@@ -69,29 +48,10 @@ const username_end_underscore = window.Validation.username_end_underscore;
 const username_start_digits = window.Validation.username_start_digits;
 const username_common_patterns = window.Validation.username_common_patterns;
 
-// Back Navigation Prevention
-(function () {
-    history.replaceState(null, '', window.location.href);
-    for (let i = 0; i < 5; i++) {
-        history.pushState(null, '', window.location.href);
-    }
-
-    window.addEventListener('popstate', function () {
-        history.pushState(null, '', window.location.href);
-    });
-
-    document.addEventListener('keydown', function (e) {
-        if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
-            (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
-            e.preventDefault();
-            return false;
-        }
-    });
-
-    window.addEventListener('pageshow', function (e) {
-        if (e.persisted) window.location.reload(true);
-    });
-})();
+// Back Navigation Prevention using shared utility
+if (window.Utils) {
+    Utils.preventBackNavigation();
+}
 
 document.addEventListener("DOMContentLoaded", () => {
     // Check if returning from second page with session data
@@ -218,44 +178,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     window.calculateAge = calculateAge;
 
-    // Function to validate password rules
+    // Use shared password validation functions
     function isValidPassword(password) {
-        const valid = passwordValidation.hasUpper(password) &&
-            passwordValidation.hasLower(password) &&
-            passwordValidation.hasDigit(password) &&
-            passwordValidation.hasSpecial(password) &&
-            passwordValidation.isValidLength(password);
-        return valid;
+        return window.Utils ? Utils.passwordValidation.isValidPassword(password) : false;
     }
 
-    // Function to check password strength
     function checkPasswordStrength(password) {
-        if (password.length === 0) return 'Weak';
-
-        const hasUpper = passwordValidation.hasUpper(password);
-        const hasLower = passwordValidation.hasLower(password);
-        const hasDigit = passwordValidation.hasDigit(password);
-        const hasSpecial = passwordValidation.hasSpecial(password);
-        const validLength = passwordValidation.isValidLength(password);
-
-        // Count criteria met
-        let criteriaCount = 0;
-        if (hasUpper) criteriaCount++;
-        if (hasLower) criteriaCount++;
-        if (hasDigit) criteriaCount++;
-        if (hasSpecial) criteriaCount++;
-        if (validLength) criteriaCount++;
-
-        console.log('Password criteria:', { hasUpper, hasLower, hasDigit, hasSpecial, validLength, criteriaCount });
-
-        // Determine strength based on criteria met
-        if (criteriaCount >= 5) {
-            return 'Strong';
-        } else if (criteriaCount >= 3) {
-            return 'Medium';
-        } else {
-            return 'Weak';
-        }
+        return window.Utils ? Utils.passwordValidation.getPasswordStrength(password) : 'Weak';
     }
 
     // Function to check if passwords match
@@ -329,14 +258,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 let displayText = `Password strength: ${strength}`;
                 let className = `password-help ${strength.toLowerCase()}`;
 
-                if (!isValid) {
-                    const missingReqs = [];
-                    if (!passwordValidation.isValidLength(password)) missingReqs.push('8-20 characters');
-                    if (!passwordValidation.hasUpper(password)) missingReqs.push('uppercase letter');
-                    if (!passwordValidation.hasLower(password)) missingReqs.push('lowercase letter');
-                    if (!passwordValidation.hasDigit(password)) missingReqs.push('digit');
-                    if (!passwordValidation.hasSpecial(password)) missingReqs.push('special character');
-
+                if (!isValid && window.Utils) {
+                    const missingReqs = Utils.passwordValidation.getPasswordProblems(password);
                     if (missingReqs.length > 0) {
                         displayText += ` | Missing: ${missingReqs.join(', ')}`;
                     }
@@ -630,11 +553,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Password must not contain trailing spaces.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'Password cannot contain spaces.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Password cannot contain more than 2 consecutive identical characters.' },
-                    { test: (val) => passwordValidation.isValidLength(val), msg: 'Password must be 8-20 characters long.' },
-                    { test: (val) => passwordValidation.hasUpper(val), msg: 'Password must include at least one uppercase letter.' },
-                    { test: (val) => passwordValidation.hasLower(val), msg: 'Password must include at least one lowercase letter.' },
-                    { test: (val) => passwordValidation.hasDigit(val), msg: 'Password must include at least one digit.' },
-                    { test: (val) => passwordValidation.hasSpecial(val), msg: 'Password must include at least one special character.' },
+                    { test: (val) => window.Utils ? Utils.passwordValidation.isValidLength(val) : val.length >= 8 && val.length <= 20, msg: 'Password must be 8-20 characters long.' },
+                    { test: (val) => window.Utils ? Utils.passwordValidation.hasUpper(val) : /[A-Z]/.test(val), msg: 'Password must include at least one uppercase letter.' },
+                    { test: (val) => window.Utils ? Utils.passwordValidation.hasLower(val) : /[a-z]/.test(val), msg: 'Password must include at least one lowercase letter.' },
+                    { test: (val) => window.Utils ? Utils.passwordValidation.hasDigit(val) : /\d/.test(val), msg: 'Password must include at least one digit.' },
+                    { test: (val) => window.Utils ? Utils.passwordValidation.hasSpecial(val) : /[\W_]/.test(val), msg: 'Password must include at least one special character.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Password cannot be a common or reserved word.' },
                     { test: (val) => !/^(.)\1+$/.test(val), msg: 'Password cannot be all the same character.' },
                     { test: (val) => !/^(12345|password|qwerty|abc123|letmein|welcome)/i.test(val), msg: 'Password is too common. Please choose a stronger password.' },
@@ -672,49 +595,14 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         ];
 
-        let errors = [];
-
-        // Validate all fields
-        for (let i = 0; i < checks.length; i++) {
-            const rule = checks[i];
-            const el = rule.el || document.getElementById(rule.id);
-            if (!el) continue;
-
-            const raw = (el.value || '');
-
-            if (rule.validations) {
-                for (const v of rule.validations) {
-                    if (!v.test(raw)) {
-                        errors.push({ el, msg: v.msg });
-                        break;
-                    }
-                }
-            }
-        }
-
-        // If there are errors, display them
+        // Validate all fields using utility function
+        const errors = window.Utils ? Utils.validateForm(checks) : [];
+        
+        // If there are errors, display them and stop
         if (errors.length > 0) {
-            errors.forEach((error) => {
-                error.el.classList.add('form-error');
-
-                let errorDiv = error.el.parentElement.querySelector('.error-message-' + error.el.id);
-                if (!errorDiv) {
-                    errorDiv = document.createElement('div');
-                    errorDiv.className = 'error-message-' + error.el.id + ' error-message';
-                    error.el.parentElement.appendChild(errorDiv);
-                }
-                errorDiv.textContent = error.msg;
-                errorDiv.classList.remove('hidden');
-
-                error.el.oninput = () => {
-                    error.el.classList.remove('form-error');
-                    if (errorDiv) errorDiv.classList.add('hidden');
-                    error.el.oninput = null;
-                };
-            });
-
-            errors[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => errors[0].el.focus(), 300);
+            if (window.Utils) {
+                Utils.displayFormErrors(errors);
+            }
             return;
         }
 

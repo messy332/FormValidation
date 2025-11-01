@@ -33,8 +33,9 @@ header('Expires: 0');
     <!-- Tailwindcss -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- change_pass.js -->
-    <script src="../../js/change_pass.js?v=w<?php echo time(); ?>" defer></script>
+    <!-- JavaScript files -->
+    <script src="../../js/utils.js?v=<?php echo time(); ?>"></script>
+    <script src="../../js/change_pass.js?v=<?php echo time(); ?>" defer></script>
 
     <!-- CSS -->
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
@@ -62,31 +63,7 @@ header('Expires: 0');
         <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
     </div>
 
-    <!-- Back Navigation Prevention -->
-    <script>
-        (function() {
-            history.replaceState(null, '', window.location.href);
-            for (let i = 0; i < 5; i++) {
-                history.pushState(null, '', window.location.href);
-            }
 
-            window.addEventListener('popstate', function() {
-                history.pushState(null, '', window.location.href);
-            });
-
-            document.addEventListener('keydown', function(e) {
-                if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
-                    (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
-                    e.preventDefault();
-                    return false;
-                }
-            });
-
-            window.addEventListener('pageshow', function(e) {
-                if (e.persisted) window.location.replace(window.location.href);
-            });
-        })();
-    </script>
 </body>
 
 </html>

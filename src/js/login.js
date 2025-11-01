@@ -1,9 +1,20 @@
 // Eye Password Visibility
 document.addEventListener("DOMContentLoaded", () => {
-    // Setup password toggle using utility function
+    // Setup password toggle - revert to direct implementation since the form structure is different
+    const password_field = document.getElementById("password");
+    const toggle_password = document.getElementById("togglePassword");
     const eyeIcon = document.querySelector('#togglePassword img');
-    if (eyeIcon) {
-        Utils.setupPasswordToggle("togglePassword", "password", eyeIcon.id || "eyeIcon");
+
+    if (password_field && toggle_password && eyeIcon) {
+        toggle_password.addEventListener("click", () => {
+            if (password_field.type === "password") {
+                password_field.type = "text";
+                eyeIcon.src = "../../images/icons/eye.png";
+            } else {
+                password_field.type = "password";
+                eyeIcon.src = "../../images/icons/eye-slash.png";
+            }
+        });
     }
 
     // Slide show
@@ -195,31 +206,14 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Back Navigation Prevention
-    function initBackNavigation() {
-        history.replaceState(null, '', window.location.href);
-        for (let i = 0; i < 5; i++) {
-            history.pushState(null, '', window.location.href);
-        }
-
-        window.addEventListener('popstate', function () {
-            history.pushState(null, '', window.location.href);
-        });
-
-        document.addEventListener('keydown', function (e) {
-            if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
-                (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
-                e.preventDefault();
-                return false;
-            }
-        });
+    // Back Navigation Prevention using shared utility
+    if (window.Utils) {
+        Utils.preventBackNavigation();
     }
 
     window.addEventListener('pageshow', function (e) {
         if (e.persisted) window.location.reload(true);
     });
-
-    initBackNavigation();
     checkLockoutStatus();
     restoreFormInputs();
     // Restore saved field errors if present (e.g., after refresh during lock)
@@ -332,152 +326,95 @@ document.addEventListener("DOMContentLoaded", () => {
         return mm + ':' + ss;
     }
 
+    // Consolidated lockout handling functions
+    function lockoutElements(remaining) {
+        const elements = {
+            lockMsg: document.getElementById('lock-message'),
+            loginBtn: document.querySelector('#form-log button[type="submit"]'),
+            usernameInput: document.getElementById('username'),
+            passwordInput: document.getElementById('password'),
+            eyeIcon: document.getElementById('togglePassword'),
+            overlay: document.getElementById('lock-overlay')
+        };
+
+        // Save form inputs and disable elements
+        try { saveFormInputs(); } catch (e) { }
+        
+        Object.entries(elements).forEach(([key, el]) => {
+            if (!el) return;
+            if (key === 'lockMsg') {
+                el.classList.add('visible');
+                el.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
+            } else if (key === 'overlay') {
+                el.style.display = 'block';
+                el.style.background = 'rgba(255,255,255,0.5)';
+                el.style.pointerEvents = 'auto';
+            } else {
+                el.disabled = true;
+                if (key.includes('Input')) {
+                    try { el.blur(); } catch (e) { }
+                    el.style.caretColor = 'transparent';
+                    el.style.cursor = 'not-allowed';
+                    el.setAttribute('tabindex', '-1');
+                }
+            }
+        });
+
+        try { sessionStorage.setItem('login_locked', '1'); } catch (e) { }
+        activateStrongBackTrap();
+        ensureForgotVisible();
+
+        return elements;
+    }
+
+    function unlockElements(elements) {
+        Object.entries(elements).forEach(([key, el]) => {
+            if (!el) return;
+            if (key === 'lockMsg') {
+                el.classList.remove('visible');
+                el.textContent = '';
+            } else if (key === 'overlay') {
+                el.style.display = 'none';
+                el.style.pointerEvents = 'none';
+            } else {
+                el.disabled = false;
+                if (key.includes('Input')) {
+                    el.style.caretColor = '';
+                    el.style.cursor = 'text';
+                    el.removeAttribute('tabindex');
+                } else if (key === 'eyeIcon' || key === 'loginBtn') {
+                    try { el.removeAttribute('disabled'); } catch (e) { }
+                    if (key === 'loginBtn') {
+                        try { el.style.pointerEvents = 'auto'; } catch (e) { }
+                    }
+                }
+            }
+        });
+
+        try {
+            sessionStorage.removeItem('login_locked');
+            sessionStorage.removeItem('err_username');
+            sessionStorage.removeItem('err_password');
+        } catch (e) { }
+    }
+
     function startCountdown(remaining) {
-        const lockMsg = document.getElementById('lock-message');
-        const loginBtn = document.querySelector('#form-log button[type="submit"]');
-        const usernameInput = document.getElementById('username');
-        const passwordInput = document.getElementById('password');
-        const eye_Icon = document.getElementById('togglePassword');
-        const overlay = document.getElementById('lock-overlay');
-
-        if (lockMsg) {
-            lockMsg.classList.add('visible');
-            lockMsg.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
-        }
-
+        const elements = lockoutElements(remaining);
+        
         const interval = setInterval(() => {
             remaining--;
-            if (lockMsg && remaining > 0) {
-                lockMsg.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
+            if (elements.lockMsg && remaining > 0) {
+                elements.lockMsg.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
             }
             if (remaining <= 0) {
                 clearInterval(interval);
-
-                if (usernameInput) {
-                    usernameInput.disabled = false;
-                    usernameInput.style.caretColor = '';
-                    usernameInput.style.cursor = 'text';
-                    usernameInput.removeAttribute('tabindex');
-                }
-                if (passwordInput) {
-                    passwordInput.disabled = false;
-                    passwordInput.style.caretColor = '';
-                    passwordInput.style.cursor = 'text';
-                    passwordInput.removeAttribute('tabindex');
-                }
-                if (eye_Icon) {
-                    eye_Icon.disabled = false;
-                    try { eye_Icon.removeAttribute('disabled'); } catch (e) { }
-                }
-                if (loginBtn) {
-                    loginBtn.disabled = false;
-                    try { loginBtn.removeAttribute('disabled'); } catch (e) { }
-                    try { loginBtn.style.pointerEvents = 'auto'; } catch (e) { }
-                }
-                if (lockMsg) {
-                    lockMsg.classList.remove('visible');
-                    lockMsg.textContent = "";
-                }
-                if (overlay) {
-                    overlay.style.display = 'none';
-                    overlay.style.pointerEvents = 'none';
-                }
-                try {
-                    sessionStorage.removeItem('login_locked');
-                    sessionStorage.removeItem('err_username');
-                    sessionStorage.removeItem('err_password');
-                } catch (e) { }
+                unlockElements(elements);
             }
         }, 1000);
     }
 
     function handleLockout(remaining) {
-        const eye_Icon = document.getElementById('togglePassword');
-        const lockMsg = document.getElementById('lock-message');
-        const loginBtn = document.querySelector('#form-log button[type="submit"]');
-        const UsernameInput = document.getElementById('username');
-        const PasswordInput = document.getElementById('password');
-        const overlay = document.getElementById('lock-overlay');
-
-        try { saveFormInputs(); } catch (e) { }
-
-        if (eye_Icon) eye_Icon.disabled = true;
-        if (loginBtn) loginBtn.disabled = true;
-        if (UsernameInput) UsernameInput.disabled = true;
-        if (PasswordInput) PasswordInput.disabled = true;
-        if (overlay) {
-            overlay.style.display = 'block';
-            overlay.style.background = 'rgba(255,255,255,0.5)';
-            overlay.style.pointerEvents = 'auto';
-        }
-        try { sessionStorage.setItem('login_locked', '1'); } catch (e) { }
-
-        if (UsernameInput) {
-            try { UsernameInput.blur(); } catch (e) { }
-            UsernameInput.style.caretColor = 'transparent';
-            UsernameInput.style.cursor = 'not-allowed';
-            UsernameInput.setAttribute('tabindex', '-1');
-        }
-        if (PasswordInput) {
-            try { PasswordInput.blur(); } catch (e) { }
-            PasswordInput.style.caretColor = 'transparent';
-            PasswordInput.style.cursor = 'not-allowed';
-            PasswordInput.setAttribute('tabindex', '-1');
-        }
-
-        activateStrongBackTrap();
-
-        if (lockMsg) {
-            lockMsg.classList.add('visible');
-            lockMsg.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
-        }
-
-        ensureForgotVisible();
-
-        const interval = setInterval(() => {
-            remaining--;
-            if (lockMsg && remaining > 0) {
-                lockMsg.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
-            }
-            if (remaining <= 0) {
-                clearInterval(interval);
-
-                if (UsernameInput) {
-                    UsernameInput.disabled = false;
-                    UsernameInput.style.caretColor = '';
-                    UsernameInput.style.cursor = 'text';
-                    UsernameInput.removeAttribute('tabindex');
-                }
-                if (PasswordInput) {
-                    PasswordInput.disabled = false;
-                    PasswordInput.style.caretColor = '';
-                    PasswordInput.style.cursor = 'text';
-                    PasswordInput.removeAttribute('tabindex');
-                }
-                if (eye_Icon) {
-                    eye_Icon.disabled = false;
-                    try { eye_Icon.removeAttribute('disabled'); } catch (e) { }
-                }
-                if (loginBtn) {
-                    loginBtn.disabled = false;
-                    try { loginBtn.removeAttribute('disabled'); } catch (e) { }
-                    try { loginBtn.style.pointerEvents = 'auto'; } catch (e) { }
-                }
-                if (lockMsg) {
-                    lockMsg.classList.remove('visible');
-                    lockMsg.textContent = '';
-                }
-                if (overlay) {
-                    overlay.style.display = 'none';
-                    overlay.style.pointerEvents = 'none';
-                }
-                try {
-                    sessionStorage.removeItem('login_locked');
-                    sessionStorage.removeItem('err_username');
-                    sessionStorage.removeItem('err_password');
-                } catch (e) { }
-            }
-        }, 1000);
+        startCountdown(remaining);
     }
 });
 

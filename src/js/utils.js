@@ -2,10 +2,21 @@
 
 window.Utils = {
     // Password toggle functionality
-    setupPasswordToggle: function(toggleButtonId, passwordFieldId, eyeIconId) {
+    setupPasswordToggle: function(toggleButtonId, passwordFieldId, eyeIconSelector) {
         const toggleButton = document.getElementById(toggleButtonId);
         const passwordField = document.getElementById(passwordFieldId);
-        const eyeIcon = document.getElementById(eyeIconId);
+        
+        // Handle different ways to specify the eye icon
+        let eyeIcon;
+        if (typeof eyeIconSelector === 'string') {
+            if (eyeIconSelector.startsWith('#') || eyeIconSelector.startsWith('.')) {
+                eyeIcon = document.querySelector(eyeIconSelector);
+            } else {
+                eyeIcon = document.getElementById(eyeIconSelector);
+            }
+        } else {
+            eyeIcon = eyeIconSelector;
+        }
 
         if (toggleButton && passwordField && eyeIcon) {
             toggleButton.addEventListener("click", function () {

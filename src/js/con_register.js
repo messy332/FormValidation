@@ -31,29 +31,10 @@ const caps = window.Validation.caps;
 const capital_number = window.Validation.capital_number;
 const word_space = window.Validation.word_space;
 
-// Back Navigation Prevention
-(function () {
-    history.replaceState(null, '', window.location.href);
-    for (let i = 0; i < 5; i++) {
-        history.pushState(null, '', window.location.href);
-    }
-
-    window.addEventListener('popstate', function () {
-        history.pushState(null, '', window.location.href);
-    });
-
-    document.addEventListener('keydown', function (e) {
-        if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
-            (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
-            e.preventDefault();
-            return false;
-        }
-    });
-
-    window.addEventListener('pageshow', function (e) {
-        if (e.persisted) window.location.reload(true);
-    });
-})();
+// Back Navigation Prevention using shared utility
+if (window.Utils) {
+    Utils.preventBackNavigation();
+}
 
 document.addEventListener("DOMContentLoaded", () => {
     // Toggle Security Questions Visibility
@@ -363,49 +344,14 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         ];
 
-        let errors = [];
-
-        // Validate all fields
-        for (let i = 0; i < checks.length; i++) {
-            const rule = checks[i];
-            const el = rule.el || document.getElementById(rule.id);
-            if (!el) continue;
-
-            const raw = (el.value || '');
-
-            if (rule.validations) {
-                for (const v of rule.validations) {
-                    if (!v.test(raw)) {
-                        errors.push({ el, msg: v.msg });
-                        break;
-                    }
-                }
-            }
-        }
-
-        // If there are errors, display them
+        // Validate all fields using utility function
+        const errors = window.Utils ? Utils.validateForm(checks) : [];
+        
+        // If there are errors, display them and stop
         if (errors.length > 0) {
-            errors.forEach((error) => {
-                error.el.classList.add('form-error');
-
-                let errorDiv = error.el.parentElement.querySelector('.error-message-' + error.el.id);
-                if (!errorDiv) {
-                    errorDiv = document.createElement('div');
-                    errorDiv.className = 'error-message-' + error.el.id + ' error-message';
-                    error.el.parentElement.appendChild(errorDiv);
-                }
-                errorDiv.textContent = error.msg;
-                errorDiv.classList.remove('hidden');
-
-                error.el.oninput = () => {
-                    error.el.classList.remove('form-error');
-                    if (errorDiv) errorDiv.classList.add('hidden');
-                    error.el.oninput = null;
-                };
-            });
-
-            errors[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => errors[0].el.focus(), 300);
+            if (window.Utils) {
+                Utils.displayFormErrors(errors);
+            }
             return;
         }
 

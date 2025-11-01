@@ -19,7 +19,6 @@ try {
             'password' => trim($_POST['password'] ?? ''), // Don't htmlspecialchars password as it will be hashed
             're_password' => trim($_POST['re_password'] ?? '')
         ];
-
         echo json_encode(['status' => 'success', 'message' => 'Data stored successfully']);
     } else {
         echo json_encode(['status' => 'error', 'message' => 'Invalid request method']);

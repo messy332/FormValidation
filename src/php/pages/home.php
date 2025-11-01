@@ -40,7 +40,7 @@ header('Expires: 0');
     <?php require_once '../components/navbar/nav_home.php' ?>
 
     <!-- Hero Section -->
-    <section class="relative h-screen overflow-hidden">
+    <section id="home" class="relative h-screen overflow-hidden">
         <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black z-10"></div>
         <div class="absolute inset-0">
             <img src="https://img.freepik.com/premium-photo/focused-young-man-lifting-weights-gym-determination-his-eyes_260899-7669.jpg"
@@ -69,7 +69,7 @@ header('Expires: 0');
     </section>
 
     <!-- Why Choose Us Section -->
-    <section class="py-20 bg-gradient-to-b from-black to-gray-900">
+    <section id="aboutus" class="py-20 bg-gradient-to-b from-black to-gray-900">
         <div class="max-w-7xl mx-auto px-4">
             <div class="text-center mb-16">
                 <h2 class="text-5xl font-bold text-white mb-4">
@@ -122,7 +122,7 @@ header('Expires: 0');
     </section>
 
     <!-- Our Classes Section -->
-    <section id="classes" class="py-20 bg-gray-900">
+    <section id="services" class="py-20 bg-gray-900">
         <div class="max-w-7xl mx-auto px-4">
             <div class="text-center mb-16">
                 <h2 class="text-5xl font-bold text-white mb-4">
@@ -168,7 +168,7 @@ header('Expires: 0');
     </section>
 
     <!-- Membership Plans Section -->
-    <section id="pricing" class="py-20 bg-black">
+    <section id="team" class="py-20 bg-black">
         <div class="max-w-7xl mx-auto px-4">
             <div class="text-center mb-16">
                 <h2 class="text-5xl font-bold text-white mb-4">

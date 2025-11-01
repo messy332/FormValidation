@@ -1,4 +1,4 @@
-// Get form elements for first page only
+// DOM Elements
 const firstnameEl = document.getElementById('first_name');
 const middlenameEl = document.getElementById('middle_initial');
 const lastnameEl = document.getElementById('last_name');
@@ -130,7 +130,33 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (password_field) {
-        password_field.addEventListener('input', passWord);
+        console.log('✅ Password field found, setting up event listeners');
+
+        password_field.addEventListener('input', () => {
+            console.log('Password input event triggered, value length:', password_field.value.length);
+            passWord();
+            // Also check password match if confirm password has value
+            if (re_password_field && re_password_field.value.length > 0) {
+                checkPasswordMatch();
+            }
+        });
+
+        // Also trigger on focus to show strength indicator
+        password_field.addEventListener('focus', () => {
+            console.log('Password field focused');
+            passWord();
+        });
+
+        // Add a test function to window for debugging
+        window.testPasswordDisplay = function () {
+            password_field.value = 'Test123!';
+            passWord();
+            console.log('Test password set and validation triggered');
+        };
+
+        console.log('Password event listeners set up successfully');
+    } else {
+        console.error('❌ Password field not found!');
     }
 
     // Add event listener for confirm password field
@@ -200,16 +226,29 @@ document.addEventListener("DOMContentLoaded", () => {
     // Function to check password strength
     function checkPasswordStrength(password) {
         if (password.length === 0) return 'Weak';
-        if (passwordValidation.hasUpper(password) && passwordValidation.hasLower(password) && passwordValidation.hasSpecial(password) && passwordValidation.hasDigit(password)) {
+
+        const hasUpper = passwordValidation.hasUpper(password);
+        const hasLower = passwordValidation.hasLower(password);
+        const hasDigit = passwordValidation.hasDigit(password);
+        const hasSpecial = passwordValidation.hasSpecial(password);
+        const validLength = passwordValidation.isValidLength(password);
+
+        // Count criteria met
+        let criteriaCount = 0;
+        if (hasUpper) criteriaCount++;
+        if (hasLower) criteriaCount++;
+        if (hasDigit) criteriaCount++;
+        if (hasSpecial) criteriaCount++;
+        if (validLength) criteriaCount++;
+
+        console.log('Password criteria:', { hasUpper, hasLower, hasDigit, hasSpecial, validLength, criteriaCount });
+
+        // Determine strength based on criteria met
+        if (criteriaCount >= 5) {
             return 'Strong';
-        }
-        else if (passwordValidation.hasLettersAndNumbers(password)) {
+        } else if (criteriaCount >= 3) {
             return 'Medium';
-        }
-        else if (passwordValidation.hasOnlyLetters(password)) {
-            return 'Weak';
-        }
-        else {
+        } else {
             return 'Weak';
         }
     }
@@ -280,7 +319,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (password.length > 0) {
             const strength = checkPasswordStrength(password);
             const isValid = isValidPassword(password);
+
             if (strengthMessage) {
+                let displayText = `Password strength: ${strength}`;
+                let className = `password-help ${strength.toLowerCase()}`;
+
                 if (!isValid) {
                     const missingReqs = [];
                     if (!passwordValidation.isValidLength(password)) missingReqs.push('8-20 characters');
@@ -289,17 +332,35 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (!passwordValidation.hasDigit(password)) missingReqs.push('digit');
                     if (!passwordValidation.hasSpecial(password)) missingReqs.push('special character');
 
-                    strengthMessage.textContent = `Missing: ${missingReqs.join(', ')}`;
-                    strengthMessage.className = 'password-help error';
-                } else {
-                    strengthMessage.textContent = `Password strength: ${strength}`;
-                    strengthMessage.className = `password-help ${strength.toLowerCase()}`;
+                    if (missingReqs.length > 0) {
+                        displayText += ` | Missing: ${missingReqs.join(', ')}`;
+                    }
                 }
+
+                strengthMessage.textContent = displayText;
+                strengthMessage.className = className;
+                strengthMessage.style.display = 'block';
+                strengthMessage.style.visibility = 'visible';
+                strengthMessage.style.fontSize = '12px';
+                strengthMessage.style.marginTop = '4px';
+                strengthMessage.style.fontWeight = '500';
+
+                // Set color based on strength
+                if (strength === 'Strong') {
+                    strengthMessage.style.color = '#198754'; // Green
+                } else if (strength === 'Medium') {
+                    strengthMessage.style.color = '#FFA500'; // Orange
+                } else {
+                    strengthMessage.style.color = '#dc3545'; // Red
+                }
+
+                console.log('Password strength updated:', strength, 'Valid:', isValid, 'Text:', displayText);
             }
         } else {
             if (strengthMessage) {
                 strengthMessage.textContent = '';
                 strengthMessage.className = 'password-help hidden';
+                strengthMessage.style.display = 'none';
             }
         }
 
@@ -570,6 +631,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Password must not contain trailing spaces.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'Password cannot contain spaces.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Password cannot contain more than 2 consecutive identical characters.' },
+                    { test: (val) => passwordValidation.isValidLength(val), msg: 'Password must be 8-20 characters long.' },
                     { test: (val) => passwordValidation.hasUpper(val), msg: 'Password must include at least one uppercase letter.' },
                     { test: (val) => passwordValidation.hasLower(val), msg: 'Password must include at least one lowercase letter.' },
                     { test: (val) => passwordValidation.hasDigit(val), msg: 'Password must include at least one digit.' },
@@ -657,39 +719,39 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // Check for duplicate flags
-        if (window.emailTaken) {
-            const emailEl = document.getElementById('email');
-            if (emailEl) emailEl.focus();
-            alert('Email already exists. Please use a different email.');
-            return;
-        }
-        if (window.usernameTaken) {
-            const userEl = document.getElementById('username');
-            if (userEl) userEl.focus();
-            alert('Username already taken. Please choose another.');
-            return;
-        }
-        if (window.passwordTaken) {
-            const passEl = document.getElementById('password');
-            if (passEl) passEl.focus();
-            alert('Password already taken. Please choose another.');
-            return;
-        }
+        // // Check for duplicate flags
+        // if (window.emailTaken) {
+        //     const emailEl = document.getElementById('email');
+        //     if (emailEl) emailEl.focus();
+        //     alert('Email already exists. Please use a different email.');
+        //     return;
+        // }
+        // if (window.usernameTaken) {
+        //     const userEl = document.getElementById('username');
+        //     if (userEl) userEl.focus();
+        //     alert('Username already taken. Please choose another.');
+        //     return;
+        // }
+        // if (window.passwordTaken) {
+        //     const passEl = document.getElementById('password');
+        //     if (passEl) passEl.focus();
+        //     alert('Password already taken. Please choose another.');
+        //     return;
+        // }
 
         // Ensure age is populated
-        try {
-            const b = document.getElementById('birthdate')?.value;
-            const ageElLocal = document.getElementById('age');
-            if (b && ageElLocal && !ageElLocal.value) {
-                const bd = new Date(b);
-                const td = new Date();
-                let ageNum = td.getFullYear() - bd.getFullYear();
-                const md = td.getMonth() - bd.getMonth();
-                if (md < 0 || (md === 0 && td.getDate() < bd.getDate())) ageNum--;
-                ageElLocal.value = ageNum;
-            }
-        } catch (_) { }
+        // try {
+        //     const b = document.getElementById('birthdate')?.value;
+        //     const ageElLocal = document.getElementById('age');
+        //     if (b && ageElLocal && !ageElLocal.value) {
+        //         const bd = new Date(b);
+        //         const td = new Date();
+        //         let ageNum = td.getFullYear() - bd.getFullYear();
+        //         const md = td.getMonth() - bd.getMonth();
+        //         if (md < 0 || (md === 0 && td.getDate() < bd.getDate())) ageNum--;
+        //         ageElLocal.value = ageNum;
+        //     }
+        // } catch (_) { }
 
         // First page only - store in session and redirect to second page
         const formData = new FormData(form);

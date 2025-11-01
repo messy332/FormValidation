@@ -62,23 +62,11 @@ document.addEventListener("DOMContentLoaded", () => {
         try { sessionStorage.setItem('forgot_visible', '1'); } catch (e) { }
     }
 
-    function getOrCreateErrorEl(inputEl) {
-        const id = inputEl.id + '-feedback';
-        let el = document.getElementById(id);
-        if (!el) {
-            el = document.createElement('div');
-            el.id = id;
-            el.classList.add('field-error');
-            inputEl.insertAdjacentElement('afterend', el);
-        }
-        return el;
-    }
-
+    // Use shared utility functions for error handling
     function setFieldError(inputId, message) {
-        const input = document.getElementById(inputId);
-        if (!input) return;
-        const el = getOrCreateErrorEl(input);
-        el.textContent = message || '';
+        if (window.Utils) {
+            Utils.setFieldError(inputId, message);
+        }
         try {
             if (message) {
                 sessionStorage.setItem('err_' + inputId, message);
@@ -89,7 +77,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function clearFieldError(inputId) {
-        setFieldError(inputId, '');
+        if (window.Utils) {
+            Utils.clearFieldError(inputId);
+        }
         try { sessionStorage.removeItem('err_' + inputId); } catch (e) { }
     }
 
@@ -190,6 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // Locked response
                 if (result.status === "locked") {
                     handleLockout(result.remaining);
+                    return; // Important: Stop execution here
                 }
 
                 // Success response
@@ -327,8 +318,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Formats seconds to MM:SS string, clamping negatives to 0
+    // Use shared utility function for time formatting
     function formatMMSS(totalSeconds) {
+        if (window.Utils) {
+            return Utils.formatMMSS(totalSeconds);
+        }
+        // Fallback if Utils not available
         const sec = Math.max(0, Math.floor(totalSeconds || 0));
         const m = Math.floor(sec / 60);
         const s = sec % 60;

@@ -95,6 +95,7 @@ header('Expires: 0'); // proxies
         <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
 
         <!-- Java Script Path -->
+        <script src="../../js/utils.js?v=<?php echo time(); ?>"></script>
         <script src="../../js/login.js?v=<?php echo time(); ?>"></script>
 </body>
 

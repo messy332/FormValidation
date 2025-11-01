@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../db/db_connection.php';
+require_once __DIR__ . '/../../db/db_connection.php'; // Directory for the connection of db
 // Compute the next ID in the format YYYY-#### from existing records in `signup.id` for the current year
 $stmt = $pdo_conn->query("
   SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) + 1, 4, '0')) AS next_id

@@ -4,21 +4,18 @@ try {
     // CHECK EMAIL EXISTENCE (AJAX REQUEST)
     if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['check_email'])) {
         require_once __DIR__ . '/../db/db_connection.php';
-
         $response = ['valid' => false, 'exists' => false];
         $email = isset($_POST['email']) ? trim($_POST['email']) : '';
-
+        
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $response['error'] = 'Invalid email format.';
             echo json_encode($response);
             exit;
         }
-
         $check_email = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email");
         $check_email->execute([':email' => $email]);
         $response['exists'] = $check_email->fetchColumn() > 0;
         $response['valid'] = true;
-
         echo json_encode($response);
         exit; // Stop execution after email check
     }
@@ -26,14 +23,11 @@ try {
     // CHECK USERNAME EXISTENCE (AJAX REQUEST)
     if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['check_username'])) {
         require_once __DIR__ . '/../db/db_connection.php';
-
         $response = ['valid' => true, 'exists' => false];
         $username = isset($_POST['username']) ? trim($_POST['username']) : '';
-
         $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username");
         $check_username->execute([':username' => $username]);
         $response['exists'] = $check_username->fetchColumn() > 0;
-
         echo json_encode($response);
         exit; // Stop execution after username check
     }
@@ -41,10 +35,8 @@ try {
     // CHECK PASSWORD EXISTENCE (AJAX REQUEST)
     if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['check_password'])) {
         require_once __DIR__ . '/../db/db_connection.php';
-
         $response = ['valid' => true, 'exists' => false];
         $password = isset($_POST['password']) ? trim($_POST['password']) : '';
-
         $check_password = $pdo_conn->prepare("SELECT password FROM signup");
         $check_password->execute();
         foreach ($check_password->fetchAll(PDO::FETCH_COLUMN) as $existingHash) {
@@ -53,15 +45,14 @@ try {
                 break;
             }
         }
-
         echo json_encode($response);
         exit; // Stop execution after username check
     }
 
-
-    if ($_SERVER["REQUEST_METHOD"] == "POST" && !isset($_POST['check_email']) && !isset($_POST['check_username']) && !isset($_POST['check_password'])) { // Check POST for full registration
+    // Check POST for full registration
+    if ($_SERVER["REQUEST_METHOD"] == "POST" && !isset($_POST['check_email']) && !isset($_POST['check_username']) && !isset($_POST['check_password'])) {
         session_start();
-        require_once __DIR__ . '/../db/db_connection.php'; // Connection
+        require_once __DIR__ . '/../db/db_connection.php'; // Connection db
 
         // Initialize errors array and explicitly validate required fields (no loop)
         // $errors = [];

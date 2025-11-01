@@ -198,18 +198,23 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Automatic Calculate the age in the readonly input field
-    function calculateAge() {
-        const birthdateInput = document.getElementById('birthdate');
-        const ageInput = document.getElementById('age');
-        const birthdate = new Date(birthdateInput.value);
+    // Utility function to calculate age from birthdate
+    function calculateAgeFromDate(birthdate) {
         const today = new Date();
         let age = today.getFullYear() - birthdate.getFullYear();
         const monthDiff = today.getMonth() - birthdate.getMonth();
         if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthdate.getDate())) {
             age -= 1;
         }
-        ageInput.value = age;
+        return age;
+    }
+
+    // Automatic Calculate the age in the readonly input field
+    function calculateAge() {
+        const birthdateInput = document.getElementById('birthdate');
+        const ageInput = document.getElementById('age');
+        const birthdate = new Date(birthdateInput.value);
+        ageInput.value = calculateAgeFromDate(birthdate);
     }
     window.calculateAge = calculateAge;
 
@@ -534,13 +539,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => {
                             if (!val) return false;
                             const birthdate = new Date(val);
-                            const today = new Date();
-                            let age = today.getFullYear() - birthdate.getFullYear();
-                            const monthDiff = today.getMonth() - birthdate.getMonth();
-                            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthdate.getDate())) {
-                                age -= 1;
-                            }
-                            return age >= 18;
+                            return calculateAgeFromDate(birthdate) >= 18;
                         },
                         msg: 'You must be at least 18 years old to register.'
                     }
@@ -719,39 +718,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // // Check for duplicate flags
-        // if (window.emailTaken) {
-        //     const emailEl = document.getElementById('email');
-        //     if (emailEl) emailEl.focus();
-        //     alert('Email already exists. Please use a different email.');
-        //     return;
-        // }
-        // if (window.usernameTaken) {
-        //     const userEl = document.getElementById('username');
-        //     if (userEl) userEl.focus();
-        //     alert('Username already taken. Please choose another.');
-        //     return;
-        // }
-        // if (window.passwordTaken) {
-        //     const passEl = document.getElementById('password');
-        //     if (passEl) passEl.focus();
-        //     alert('Password already taken. Please choose another.');
-        //     return;
-        // }
 
-        // Ensure age is populated
-        // try {
-        //     const b = document.getElementById('birthdate')?.value;
-        //     const ageElLocal = document.getElementById('age');
-        //     if (b && ageElLocal && !ageElLocal.value) {
-        //         const bd = new Date(b);
-        //         const td = new Date();
-        //         let ageNum = td.getFullYear() - bd.getFullYear();
-        //         const md = td.getMonth() - bd.getMonth();
-        //         if (md < 0 || (md === 0 && td.getDate() < bd.getDate())) ageNum--;
-        //         ageElLocal.value = ageNum;
-        //     }
-        // } catch (_) { }
 
         // First page only - store in session and redirect to second page
         const formData = new FormData(form);
@@ -775,28 +742,42 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // CHECK EXIST EMAIL
-    document.getElementById('email').addEventListener('blur', function () {
-        const email = this.value.trim();
-        let emailFeedback = document.getElementById('email-feedback');
-
-        if (!emailFeedback) {
-            emailFeedback = document.createElement('div');
-            emailFeedback.id = 'email-feedback';
-            emailFeedback.className = 'text-sm mt-1 font-medium';
-            this.parentElement.appendChild(emailFeedback);
+    // Utility function to create or get feedback element
+    function getOrCreateFeedback(elementId, feedbackId) {
+        let feedback = document.getElementById(feedbackId);
+        if (!feedback) {
+            const element = document.getElementById(elementId);
+            if (element && element.parentElement) {
+                feedback = document.createElement('div');
+                feedback.id = feedbackId;
+                feedback.className = 'text-sm mt-1 font-medium';
+                element.parentElement.appendChild(feedback);
+            }
         }
+        return feedback;
+    }
 
-        if (email === '') {
-            emailFeedback.textContent = '';
-            emailFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-            window.emailTaken = false;
+    // Utility function to clear feedback
+    function clearFeedback(feedback, flagName) {
+        if (feedback) {
+            feedback.textContent = '';
+            feedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
+        }
+        if (flagName) window[flagName] = false;
+    }
+
+    // Utility function to handle existence check
+    function checkExistence(fieldName, value, checkParam, existsMessage, flagName, onExists = null) {
+        const feedback = getOrCreateFeedback(fieldName, `${fieldName}-feedback`);
+
+        if (value === '') {
+            clearFeedback(feedback, flagName);
             return;
         }
 
         const formData = new FormData();
-        formData.append('email', email);
-        formData.append('check_email', '1');
+        formData.append(fieldName, value);
+        formData.append(checkParam, '1');
 
         fetch('../db/db_register.php', {
             method: 'POST',
@@ -807,129 +788,44 @@ document.addEventListener("DOMContentLoaded", () => {
                 try { return JSON.parse(raw); } catch (_) { throw new Error(raw); }
             })
             .then(data => {
-                emailFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-                if (data && data.error) {
-                    emailFeedback.textContent = data.error;
-                    emailFeedback.classList.add('text-red-500');
-                    window.emailTaken = true;
-                } else if (data && data.exists) {
-                    emailFeedback.textContent = 'Email already exists.';
-                    emailFeedback.classList.add('text-red-500');
-                    window.emailTaken = true;
+                if (feedback) feedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
+
+                if (data && (data.error || data.exists)) {
+                    const message = data.error || existsMessage;
+                    if (feedback) {
+                        feedback.textContent = message;
+                        feedback.classList.add('text-red-500');
+                    }
+                    window[flagName] = true;
+                    if (onExists) onExists();
                 } else {
-                    emailFeedback.textContent = '';
-                    window.emailTaken = false;
+                    if (feedback) feedback.textContent = '';
+                    window[flagName] = false;
                 }
             })
             .catch(error => {
-                emailFeedback.textContent = '';
-                emailFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
+                clearFeedback(feedback, flagName);
             });
+    }
+
+    // CHECK EXIST EMAIL
+    document.getElementById('email').addEventListener('blur', function () {
+        checkExistence('email', this.value.trim(), 'check_email', 'Email already exists.', 'emailTaken');
     });
 
     // CHECK EXIST USER NAME
     document.getElementById('username').addEventListener('blur', function () {
-        const username = this.value.trim();
-        let usernameFeedback = document.getElementById('username-feedback');
-
-        if (!usernameFeedback) {
-            usernameFeedback = document.createElement('div');
-            usernameFeedback.id = 'username-feedback';
-            usernameFeedback.className = 'text-sm mt-1 font-medium';
-            this.parentElement.appendChild(usernameFeedback);
-        }
-
-        if (username === '') {
-            usernameFeedback.textContent = '';
-            usernameFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-            window.usernameTaken = false;
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append('username', username);
-        formData.append('check_username', '1');
-
-        fetch('../db/db_register.php', {
-            method: 'POST',
-            body: formData
-        })
-            .then(async (response) => {
-                const raw = await response.text();
-                try { return JSON.parse(raw); } catch (_) { throw new Error(raw); }
-            })
-            .then(data => {
-                usernameFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-                if (data && data.exists) {
-                    usernameFeedback.textContent = 'Username already taken.';
-                    usernameFeedback.classList.add('text-red-500');
-                    window.usernameTaken = true;
-                } else {
-                    usernameFeedback.textContent = '';
-                    window.usernameTaken = false;
-                }
-            })
-            .catch(error => {
-                usernameFeedback.textContent = '';
-                usernameFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-            });
+        checkExistence('username', this.value.trim(), 'check_username', 'Username already taken.', 'usernameTaken');
     });
 
     // CHECK EXIST PASSWORD
     document.getElementById('password').addEventListener('blur', function () {
-        const password = this.value.trim();
-        let passwordFeedback = document.getElementById('password-feedback');
-
-        if (!passwordFeedback) {
-            passwordFeedback = document.createElement('div');
-            passwordFeedback.id = 'password-feedback';
-            passwordFeedback.className = 'text-sm mt-1 font-medium';
-            this.parentElement.appendChild(passwordFeedback);
-        }
-
-        if (password === '') {
-            passwordFeedback.textContent = '';
-            passwordFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-            window.passwordTaken = false;
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append('password', password);
-        formData.append('check_password', '1');
-
-        fetch('../db/db_register.php', {
-            method: 'POST',
-            body: formData
-        })
-            .then(async (response) => {
-                const raw = await response.text();
-                try { return JSON.parse(raw); } catch (_) { throw new Error(raw); }
-            })
-            .then(data => {
-                passwordFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-                if (data && data.exists) {
-                    passwordFeedback.textContent = 'Password already taken.';
-                    passwordFeedback.classList.add('text-red-500');
-                    window.passwordTaken = true;
-                    const strengthEl = document.getElementById('password-strength-feedback');
-                    if (strengthEl) {
-                        strengthEl.textContent = '';
-                        strengthEl.classList.add('hidden');
-                    }
-                } else {
-                    passwordFeedback.textContent = '';
-                    window.passwordTaken = false;
-                    const strengthEl = document.getElementById('password-strength-feedback');
-                    if (strengthEl) {
-                        strengthEl.classList.remove('hidden');
-                        if (typeof passWord === 'function') passWord();
-                    }
-                }
-            })
-            .catch(error => {
-                passwordFeedback.textContent = '';
-                passwordFeedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-            });
+        checkExistence('password', this.value.trim(), 'check_password', 'Password already taken.', 'passwordTaken', () => {
+            const strengthEl = document.getElementById('password-strength-feedback');
+            if (strengthEl) {
+                strengthEl.textContent = '';
+                strengthEl.classList.add('hidden');
+            }
+        });
     });
 });

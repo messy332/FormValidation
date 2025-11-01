@@ -1,19 +1,9 @@
 // Eye Password Visibility
 document.addEventListener("DOMContentLoaded", () => {
-    const password_field = document.getElementById("password");
-    const toggle_password = document.getElementById("togglePassword");
+    // Setup password toggle using utility function
     const eyeIcon = document.querySelector('#togglePassword img');
-
-    if (password_field && toggle_password && eyeIcon) {
-        toggle_password.addEventListener("click", () => {
-            if (password_field.type === "password") {
-                password_field.type = "text";
-                eyeIcon.src = "../../images/icons/eye.png";
-            } else {
-                password_field.type = "password";
-                eyeIcon.src = "../../images/icons/eye-slash.png";
-            }
-        });
+    if (eyeIcon) {
+        Utils.setupPasswordToggle("togglePassword", "password", eyeIcon.id || "eyeIcon");
     }
 
     // Slide show

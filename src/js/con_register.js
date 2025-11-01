@@ -344,14 +344,49 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         ];
 
-        // Validate all fields using utility function
-        const errors = window.Utils ? Utils.validateForm(checks) : [];
-        
-        // If there are errors, display them and stop
-        if (errors.length > 0) {
-            if (window.Utils) {
-                Utils.displayFormErrors(errors);
+        // Validate all fields and collect ALL errors
+        let errors = [];
+        for (let i = 0; i < checks.length; i++) {
+            const rule = checks[i];
+            const el = rule.el || document.getElementById(rule.id);
+            if (!el) continue;
+
+            const raw = (el.value || '');
+
+            if (rule.validations) {
+                for (const v of rule.validations) {
+                    if (!v.test(raw)) {
+                        errors.push({ el, msg: v.msg });
+                        break; // Only first error per field, but continue to next field
+                    }
+                }
             }
+        }
+
+        // If there are errors, display ALL of them
+        if (errors.length > 0) {
+            errors.forEach((error) => {
+                error.el.classList.add('form-error');
+
+                let errorDiv = error.el.parentElement.querySelector('.error-message-' + error.el.id);
+                if (!errorDiv) {
+                    errorDiv = document.createElement('div');
+                    errorDiv.className = 'error-message-' + error.el.id + ' error-message';
+                    error.el.parentElement.appendChild(errorDiv);
+                }
+                errorDiv.textContent = error.msg;
+                errorDiv.classList.remove('hidden');
+
+                error.el.oninput = () => {
+                    error.el.classList.remove('form-error');
+                    if (errorDiv) errorDiv.classList.add('hidden');
+                    error.el.oninput = null;
+                };
+            });
+
+            // Focus on the first error field
+            errors[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => errors[0].el.focus(), 300);
             return;
         }
 

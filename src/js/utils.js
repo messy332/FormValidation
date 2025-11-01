@@ -2,10 +2,10 @@
 
 window.Utils = {
     // Password toggle functionality
-    setupPasswordToggle: function(toggleButtonId, passwordFieldId, eyeIconSelector) {
+    setupPasswordToggle: function (toggleButtonId, passwordFieldId, eyeIconSelector) {
         const toggleButton = document.getElementById(toggleButtonId);
         const passwordField = document.getElementById(passwordFieldId);
-        
+
         // Handle different ways to specify the eye icon
         let eyeIcon;
         if (typeof eyeIconSelector === 'string') {
@@ -30,14 +30,14 @@ window.Utils = {
     },
 
     // Multiple password toggles setup
-    setupMultiplePasswordToggles: function(toggleConfigs) {
+    setupMultiplePasswordToggles: function (toggleConfigs) {
         toggleConfigs.forEach(config => {
             this.setupPasswordToggle(config.toggleId, config.fieldId, config.iconId);
         });
     },
 
     // Error feedback management
-    getOrCreateErrorElement: function(inputElement, suffix = '-feedback') {
+    getOrCreateErrorElement: function (inputElement, suffix = '-feedback') {
         const id = inputElement.id + suffix;
         let errorElement = document.getElementById(id);
         if (!errorElement) {
@@ -49,31 +49,31 @@ window.Utils = {
         return errorElement;
     },
 
-    setFieldError: function(inputId, message, suffix = '-feedback') {
+    setFieldError: function (inputId, message, suffix = '-feedback') {
         const input = document.getElementById(inputId);
         if (!input) return;
         const errorElement = this.getOrCreateErrorElement(input, suffix);
         errorElement.textContent = message || '';
     },
 
-    clearFieldError: function(inputId, suffix = '-feedback') {
+    clearFieldError: function (inputId, suffix = '-feedback') {
         this.setFieldError(inputId, '', suffix);
     },
 
-    clearMultipleFieldErrors: function(fieldIds, suffix = '-feedback') {
+    clearMultipleFieldErrors: function (fieldIds, suffix = '-feedback') {
         fieldIds.forEach(id => this.clearFieldError(id, suffix));
     },
 
-    focusFirstError: function(fieldIds, suffix = '-feedback') {
+    focusFirstError: function (fieldIds, suffix = '-feedback') {
         for (let i = 0; i < fieldIds.length; i++) {
             const errorElement = document.getElementById(fieldIds[i] + suffix);
             if (errorElement && errorElement.textContent.trim() !== '') {
                 const input = document.getElementById(fieldIds[i]);
-                try { 
-                    if (input) input.focus({ preventScroll: false }); 
+                try {
+                    if (input) input.focus({ preventScroll: false });
                 } catch (e) { }
-                try { 
-                    errorElement.scrollIntoView({ behavior: 'smooth', block: 'center' }); 
+                try {
+                    errorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 } catch (e) { }
                 break;
             }
@@ -81,7 +81,7 @@ window.Utils = {
     },
 
     // Back navigation prevention
-    preventBackNavigation: function() {
+    preventBackNavigation: function () {
         history.replaceState(null, '', window.location.href);
         for (let i = 0; i < 5; i++) {
             history.pushState(null, '', window.location.href);
@@ -112,8 +112,8 @@ window.Utils = {
         hasSpecial: (password) => /[\W_]/.test(password),
         hasSpace: (password) => /\s/.test(password),
         isValidLength: (password) => password.length >= 8 && password.length <= 20,
-        
-        getPasswordProblems: function(password) {
+
+        getPasswordProblems: function (password) {
             const problems = [];
             if (!this.isValidLength(password)) problems.push('8-20 characters');
             if (this.hasSpace(password)) problems.push('no spaces');
@@ -124,16 +124,16 @@ window.Utils = {
             return problems;
         },
 
-        isValidPassword: function(password) {
+        isValidPassword: function (password) {
             return this.hasUpper(password) &&
-                   this.hasLower(password) &&
-                   this.hasDigit(password) &&
-                   this.hasSpecial(password) &&
-                   this.isValidLength(password) &&
-                   !this.hasSpace(password);
+                this.hasLower(password) &&
+                this.hasDigit(password) &&
+                this.hasSpecial(password) &&
+                this.isValidLength(password) &&
+                !this.hasSpace(password);
         },
 
-        getPasswordStrength: function(password) {
+        getPasswordStrength: function (password) {
             if (password.length === 0) return 'Weak';
 
             const criteriaCount = [
@@ -151,10 +151,10 @@ window.Utils = {
     },
 
     // Form validation utilities
-    validateField: function(element, validations) {
+    validateField: function (element, validations) {
         if (!element) return null;
         const value = element.value || '';
-        
+
         for (const validation of validations) {
             if (!validation.test(value)) {
                 return validation.msg;
@@ -163,9 +163,9 @@ window.Utils = {
         return null;
     },
 
-    validateForm: function(validationRules) {
+    validateForm: function (validationRules, stopAtFirst = false) {
         const errors = [];
-        
+
         for (const rule of validationRules) {
             const element = rule.el || document.getElementById(rule.id);
             if (!element) continue;
@@ -173,14 +173,14 @@ window.Utils = {
             const errorMessage = this.validateField(element, rule.validations);
             if (errorMessage) {
                 errors.push({ el: element, msg: errorMessage });
-                break; // Only show first error per field
+                if (stopAtFirst) break; // Stop at first error overall
             }
         }
-        
+
         return errors;
     },
 
-    displayFormErrors: function(errors) {
+    displayFormErrors: function (errors) {
         errors.forEach((error) => {
             error.el.classList.add('form-error');
 
@@ -207,7 +207,7 @@ window.Utils = {
     },
 
     // Time formatting utility
-    formatMMSS: function(totalSeconds) {
+    formatMMSS: function (totalSeconds) {
         const sec = Math.max(0, Math.floor(totalSeconds || 0));
         const m = Math.floor(sec / 60);
         const s = sec % 60;

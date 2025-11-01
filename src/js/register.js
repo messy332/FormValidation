@@ -94,7 +94,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
         password_field.addEventListener('input', () => {
             console.log('Password input event triggered, value length:', password_field.value.length);
+
+            // Clear password taken flag when user starts typing
+            window.passwordTaken = false;
+            const errorDiv = password_field.parentElement.querySelector('.error-message-' + password_field.id);
+            if (errorDiv) {
+                errorDiv.textContent = '';
+                errorDiv.classList.add('hidden');
+            }
+            password_field.classList.remove('form-error');
+
+            // Show password strength
             passWord();
+
             // Also check password match if confirm password has value
             if (re_password_field && re_password_field.value.length > 0) {
                 checkPasswordMatch();
@@ -116,7 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         console.log('Password event listeners set up successfully');
     } else {
-        console.error('❌ Password field not found!');
+        console.error('Password field not found!');
     }
 
     // Add event listener for confirm password field
@@ -595,18 +607,106 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         ];
 
-        // Validate all fields using utility function
-        const errors = window.Utils ? Utils.validateForm(checks) : [];
-        
-        // If there are errors, display them and stop
+        // Validate all fields and collect ALL errors
+        let errors = [];
+        for (let i = 0; i < checks.length; i++) {
+            const rule = checks[i];
+            const el = rule.el || document.getElementById(rule.id);
+            if (!el) continue;
+
+            const raw = (el.value || '');
+
+            if (rule.validations) {
+                for (const v of rule.validations) {
+                    if (!v.test(raw)) {
+                        errors.push({ el, msg: v.msg });
+                        break; // Only first error per field, but continue to next field
+                    }
+                }
+            }
+        }
+
+        // If there are errors, display ALL of them
         if (errors.length > 0) {
-            if (window.Utils) {
-                Utils.displayFormErrors(errors);
+            errors.forEach((error) => {
+                error.el.classList.add('form-error');
+
+                let errorDiv = error.el.parentElement.querySelector('.error-message-' + error.el.id);
+                if (!errorDiv) {
+                    errorDiv = document.createElement('div');
+                    errorDiv.className = 'error-message-' + error.el.id + ' error-message';
+                    error.el.parentElement.appendChild(errorDiv);
+                }
+                errorDiv.textContent = error.msg;
+                errorDiv.classList.remove('hidden');
+
+                error.el.oninput = () => {
+                    error.el.classList.remove('form-error');
+                    if (errorDiv) errorDiv.classList.add('hidden');
+                    error.el.oninput = null;
+                };
+            });
+
+            // Focus on the first error field
+            errors[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => errors[0].el.focus(), 300);
+            return;
+        }
+
+        // Check for duplicate email, username, or password before proceeding
+        if (window.emailTaken) {
+            const emailEl = document.getElementById('email');
+            if (emailEl) {
+                emailEl.classList.add('form-error');
+                emailEl.focus();
+
+                let errorDiv = emailEl.parentElement.querySelector('.error-message-' + emailEl.id);
+                if (!errorDiv) {
+                    errorDiv = document.createElement('div');
+                    errorDiv.className = 'error-message-' + emailEl.id + ' error-message';
+                    emailEl.parentElement.appendChild(errorDiv);
+                }
+                errorDiv.textContent = 'Email already exists. Please use a different email.';
+                errorDiv.classList.remove('hidden');
             }
             return;
         }
 
+        if (window.usernameTaken) {
+            const usernameEl = document.getElementById('username');
+            if (usernameEl) {
+                usernameEl.classList.add('form-error');
+                usernameEl.focus();
 
+                let errorDiv = usernameEl.parentElement.querySelector('.error-message-' + usernameEl.id);
+                if (!errorDiv) {
+                    errorDiv = document.createElement('div');
+                    errorDiv.className = 'error-message-' + usernameEl.id + ' error-message';
+                    usernameEl.parentElement.appendChild(errorDiv);
+                }
+                errorDiv.textContent = 'Username already taken. Please choose another.';
+                errorDiv.classList.remove('hidden');
+            }
+            return;
+        }
+
+        if (window.passwordTaken) {
+            const passwordEl = document.getElementById('password');
+            if (passwordEl) {
+                passwordEl.classList.add('form-error');
+                passwordEl.focus();
+
+                let errorDiv = passwordEl.parentElement.querySelector('.error-message-' + passwordEl.id);
+                if (!errorDiv) {
+                    errorDiv = document.createElement('div');
+                    errorDiv.className = 'error-message-' + passwordEl.id + ' error-message';
+                    passwordEl.parentElement.appendChild(errorDiv);
+                }
+                errorDiv.textContent = 'Password already taken.';
+                errorDiv.classList.remove('hidden');
+            }
+            return;
+        }
 
         // First page only - store in session and redirect to second page
         const formData = new FormData(form);
@@ -630,36 +730,21 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Utility function to create or get feedback element
-    function getOrCreateFeedback(elementId, feedbackId) {
-        let feedback = document.getElementById(feedbackId);
-        if (!feedback) {
-            const element = document.getElementById(elementId);
-            if (element && element.parentElement) {
-                feedback = document.createElement('div');
-                feedback.id = feedbackId;
-                feedback.className = 'text-sm mt-1 font-medium';
-                element.parentElement.appendChild(feedback);
-            }
-        }
-        return feedback;
-    }
-
-    // Utility function to clear feedback
-    function clearFeedback(feedback, flagName) {
-        if (feedback) {
-            feedback.textContent = '';
-            feedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-        }
-        if (flagName) window[flagName] = false;
-    }
-
-    // Utility function to handle existence check
+    // Utility function to handle existence check using the same error system as form validation
     function checkExistence(fieldName, value, checkParam, existsMessage, flagName, onExists = null) {
-        const feedback = getOrCreateFeedback(fieldName, `${fieldName}-feedback`);
+        const element = document.getElementById(fieldName);
+        if (!element) return;
 
+        // Use the same error div naming convention as form validation
+        let errorDiv = element.parentElement.querySelector('.error-message-' + fieldName);
+        
         if (value === '') {
-            clearFeedback(feedback, flagName);
+            if (errorDiv) {
+                errorDiv.textContent = '';
+                errorDiv.classList.add('hidden');
+            }
+            element.classList.remove('form-error');
+            window[flagName] = false;
             return;
         }
 
@@ -676,23 +761,38 @@ document.addEventListener("DOMContentLoaded", () => {
                 try { return JSON.parse(raw); } catch (_) { throw new Error(raw); }
             })
             .then(data => {
-                if (feedback) feedback.classList.remove('error', 'success', 'text-red-500', 'text-green-500');
-
                 if (data && (data.error || data.exists)) {
                     const message = data.error || existsMessage;
-                    if (feedback) {
-                        feedback.textContent = message;
-                        feedback.classList.add('text-red-500');
+                    
+                    // Create error div if it doesn't exist (using same system as form validation)
+                    if (!errorDiv) {
+                        errorDiv = document.createElement('div');
+                        errorDiv.className = 'error-message-' + fieldName + ' error-message';
+                        element.parentElement.appendChild(errorDiv);
                     }
+                    
+                    errorDiv.textContent = message;
+                    errorDiv.classList.remove('hidden');
+                    element.classList.add('form-error');
                     window[flagName] = true;
+                    
                     if (onExists) onExists();
                 } else {
-                    if (feedback) feedback.textContent = '';
+                    if (errorDiv) {
+                        errorDiv.textContent = '';
+                        errorDiv.classList.add('hidden');
+                    }
+                    element.classList.remove('form-error');
                     window[flagName] = false;
                 }
             })
             .catch(error => {
-                clearFeedback(feedback, flagName);
+                if (errorDiv) {
+                    errorDiv.textContent = '';
+                    errorDiv.classList.add('hidden');
+                }
+                element.classList.remove('form-error');
+                window[flagName] = false;
             });
     }
 
@@ -701,9 +801,31 @@ document.addEventListener("DOMContentLoaded", () => {
         checkExistence('email', this.value.trim(), 'check_email', 'Email already exists.', 'emailTaken');
     });
 
+    // Clear email flag when user starts typing
+    document.getElementById('email').addEventListener('input', function () {
+        window.emailTaken = false;
+        const errorDiv = this.parentElement.querySelector('.error-message-' + this.id);
+        if (errorDiv) {
+            errorDiv.textContent = '';
+            errorDiv.classList.add('hidden');
+        }
+        this.classList.remove('form-error');
+    });
+
     // CHECK EXIST USER NAME
     document.getElementById('username').addEventListener('blur', function () {
         checkExistence('username', this.value.trim(), 'check_username', 'Username already taken.', 'usernameTaken');
+    });
+
+    // Clear username flag when user starts typing
+    document.getElementById('username').addEventListener('input', function () {
+        window.usernameTaken = false;
+        const errorDiv = this.parentElement.querySelector('.error-message-' + this.id);
+        if (errorDiv) {
+            errorDiv.textContent = '';
+            errorDiv.classList.add('hidden');
+        }
+        this.classList.remove('form-error');
     });
 
     // CHECK EXIST PASSWORD
@@ -716,4 +838,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     });
+
+
 });

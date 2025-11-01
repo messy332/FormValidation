@@ -6,7 +6,7 @@ try {
         require_once __DIR__ . '/../db/db_connection.php';
         $response = ['valid' => false, 'exists' => false];
         $email = isset($_POST['email']) ? trim($_POST['email']) : '';
-        
+
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $response['error'] = 'Invalid email format.';
             echo json_encode($response);

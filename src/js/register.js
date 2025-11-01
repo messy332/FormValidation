@@ -100,7 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // User is returning from second page to edit, populate fields from session
         populateFieldsFromSession();
     }
-    
+
     // Resolve username input after DOM is ready and clear validity on input
     const username = document.getElementById('username');
     if (username) {
@@ -121,14 +121,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (icon) icon.src = show ? "../../images/icons/eye.png" : "../../images/icons/eye-slash.png";
         });
     };
-    
+
     if (toggleButtons.length > 0) {
         bindToggle(toggleButtons[0], password_field);
         if (toggleButtons.length > 1) {
             bindToggle(toggleButtons[1], re_password_field);
         }
     }
-    
+
     if (password_field) {
         password_field.addEventListener('input', passWord);
     }

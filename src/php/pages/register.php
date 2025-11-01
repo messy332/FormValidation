@@ -1,8 +1,8 @@
 <?php
-session_start();// php handle session before running the html file
+session_start(); // php handle session before running the html file
 
 if (isset($_SESSION['username'])) { // Check if user is already logged in
-    header("Location: ../pages/home.php");// if logged in, redirect to home page
+    header("Location: ../pages/home.php"); // if logged in, redirect to home page
     exit;
 }
 
@@ -19,6 +19,7 @@ header('Expires: 0'); // Proxies
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -56,7 +57,7 @@ header('Expires: 0'); // Proxies
                 <!-- Footer -->
                 <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
             </footer>
-        </div>  
+        </div>
     </div>
     <!-- JavaScript External link -->
     <script src='../../js/validation/validation.js?v=<?php echo time(); ?>'></script>

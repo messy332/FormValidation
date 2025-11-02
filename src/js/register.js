@@ -270,7 +270,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 let displayText = `Password strength: ${strength}`;
                 let className = `password-help ${strength.toLowerCase()}`;
 
-                if (!isValid && window.Utils) {
+                // Always show missing requirements while typing
+                if (window.Utils) {
                     const missingReqs = Utils.passwordValidation.getPasswordProblems(password);
                     if (missingReqs.length > 0) {
                         displayText += ` | Missing: ${missingReqs.join(', ')}`;
@@ -281,8 +282,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 strengthMessage.className = className;
                 strengthMessage.style.display = 'block';
                 strengthMessage.style.visibility = 'visible';
-                strengthMessage.style.fontSize = '12px';
-                strengthMessage.style.marginTop = '4px';
+                strengthMessage.style.fontSize = '0.875rem';
+                strengthMessage.style.marginTop = '0.25rem';
                 strengthMessage.style.fontWeight = '500';
 
                 // Set color based on strength

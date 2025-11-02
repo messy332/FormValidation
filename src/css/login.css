@@ -34,9 +34,72 @@ input[type="password"]::-webkit-password-toggle-button {
 
 /* Inline field error text for login form */
 .field-error {
-  color: #dc2626; /* red-600 */
-  font-size: 0.875rem; /* text-sm */
-  margin-top: 0.25rem; /* mt-1 */
+  color: #dc3545 !important;
+  font-size: 0.875rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 500 !important;
+  display: block !important;
+}
+
+/* Form validation error styling - consistent with register.css */
+.form-error {
+  border-color: #dc3545 !important;
+  border-width: 2px !important;
+}
+
+.error-message {
+  color: #dc3545 !important;
+  font-size: 0.875rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 500 !important;
+  display: block !important;
+}
+
+.error-message.hidden {
+  display: none !important;
+}
+
+/* Password validation styling */
+.password-help {
+  font-size: 0.875rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 500 !important;
+  display: block !important;
+}
+
+.password-help.hidden {
+  display: none !important;
+}
+
+.password-help.weak {
+  color: #dc3545 !important;
+}
+
+.password-help.medium {
+  color: #ffc107 !important;
+}
+
+.password-help.strong {
+  color: #198754 !important;
+}
+
+.password-match {
+  font-size: 0.875rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 500 !important;
+  display: block !important;
+}
+
+.password-match.hidden {
+  display: none !important;
+}
+
+.password-match.error {
+  color: #dc3545 !important;
+}
+
+.password-match.success {
+  color: #198754 !important;
 }
 
 /* Timer (lock message) visibility */

@@ -148,12 +148,148 @@ if (form) {
     });
 }
 
-// Clear messages as user types
-['password', 're-password'].forEach(function (k) {
-    const el = document.getElementById(k);
-    if (el) el.addEventListener('input', function () {
-        // Only clear that field's message
-        const fb = document.getElementById(k + '-feedback');
+// Password strength validation functions
+function isValidPassword(password) {
+    return window.Utils ? Utils.passwordValidation.isValidPassword(password) : false;
+}
+
+function checkPasswordStrength(password) {
+    return window.Utils ? Utils.passwordValidation.getPasswordStrength(password) : 'Weak';
+}
+
+// Function to check if passwords match
+function checkPasswordMatch() {
+    const passwordField = document.getElementById('password');
+    const confirmPasswordField = document.getElementById('re-password');
+    const matchMessage = document.getElementById('password-match-feedback');
+    if (!passwordField || !confirmPasswordField) return false;
+
+    if (passwordField.value.length === 0 || confirmPasswordField.value.length === 0) {
+        if (matchMessage) {
+            matchMessage.textContent = '';
+            matchMessage.className = 'password-match hidden';
+        }
+        return false;
+    }
+
+    if (passwordField.value === confirmPasswordField.value) {
+        if (matchMessage) {
+            matchMessage.textContent = 'Passwords match.';
+            matchMessage.className = 'password-match success';
+            matchMessage.style.color = '#198754'; // Green
+        }
+        return true;
+    } else {
+        if (matchMessage) {
+            matchMessage.textContent = 'Passwords do not match!';
+            matchMessage.className = 'password-match error';
+            matchMessage.style.color = '#dc3545'; // Red
+        }
+        return false;
+    }
+}
+
+// Password validation function with strength indicator
+function showPasswordStrength() {
+    const passwordField = document.getElementById('password');
+    const confirmPasswordField = document.getElementById('re-password');
+    let strengthMessage = document.getElementById('password-strength-feedback');
+    let matchMessage = document.getElementById('password-match-feedback');
+
+    if (!passwordField) return false;
+
+    const password = passwordField.value;
+
+    // Create strength message element if it doesn't exist
+    if (!strengthMessage && passwordField.parentElement) {
+        const strengthDiv = document.createElement('div');
+        strengthDiv.id = 'password-strength-feedback';
+        strengthDiv.className = 'password-help';
+        passwordField.parentElement.appendChild(strengthDiv);
+        strengthMessage = strengthDiv;
+    }
+
+    // Create match message element if it doesn't exist
+    if (!matchMessage && confirmPasswordField && confirmPasswordField.parentElement) {
+        const matchDiv = document.createElement('div');
+        matchDiv.id = 'password-match-feedback';
+        matchDiv.className = 'password-match';
+        confirmPasswordField.parentElement.appendChild(matchDiv);
+        matchMessage = matchDiv;
+    }
+
+    // Always show password strength and requirements
+    if (password.length > 0) {
+        const strength = checkPasswordStrength(password);
+        const isValid = isValidPassword(password);
+
+        if (strengthMessage) {
+            let displayText = `Password strength: ${strength}`;
+            let className = `password-help ${strength.toLowerCase()}`;
+
+            // Always show missing requirements while typing
+            if (window.Utils) {
+                const missingReqs = Utils.passwordValidation.getPasswordProblems(password);
+                if (missingReqs.length > 0) {
+                    displayText += ` | Missing: ${missingReqs.join(', ')}`;
+                }
+            }
+
+            strengthMessage.textContent = displayText;
+            strengthMessage.className = className;
+            strengthMessage.style.display = 'block';
+            strengthMessage.style.visibility = 'visible';
+            strengthMessage.style.fontSize = '0.875rem';
+            strengthMessage.style.marginTop = '0.25rem';
+            strengthMessage.style.fontWeight = '500';
+
+            // Set color based on strength
+            if (strength === 'Strong') {
+                strengthMessage.style.color = '#198754'; // Green
+            } else if (strength === 'Medium') {
+                strengthMessage.style.color = '#FFA500'; // Orange
+            } else {
+                strengthMessage.style.color = '#dc3545'; // Red
+            }
+        }
+    } else {
+        if (strengthMessage) {
+            strengthMessage.textContent = '';
+            strengthMessage.className = 'password-help hidden';
+            strengthMessage.style.display = 'none';
+        }
+    }
+
+    // Check if passwords match
+    if (confirmPasswordField && confirmPasswordField.value.length > 0) {
+        checkPasswordMatch();
+    }
+
+    return isValidPassword(password);
+}
+
+// Set up password field event listeners
+const passwordFieldEl = document.getElementById('password');
+const confirmPasswordFieldEl = document.getElementById('re-password');
+
+if (passwordFieldEl) {
+    passwordFieldEl.addEventListener('input', () => {
+        showPasswordStrength();
+        // Clear error messages when user types
+        const fb = document.getElementById('password-feedback');
         if (fb) fb.textContent = '';
     });
-});
+
+    passwordFieldEl.addEventListener('focus', () => {
+        showPasswordStrength();
+    });
+}
+
+if (confirmPasswordFieldEl) {
+    confirmPasswordFieldEl.addEventListener('input', () => {
+        checkPasswordMatch();
+        // Clear error messages when user types
+        const fb = document.getElementById('re-password-feedback');
+        if (fb) fb.textContent = '';
+    });
+}

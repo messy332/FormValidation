@@ -1,6 +1,30 @@
+# ==========================================
+# JAVASCRIPT FILES SECURITY PROTECTION
+# ==========================================
+# Purpose: Prevents unauthorized access to JavaScript files from external websites
+# Security: Protects against code theft and unauthorized script execution
+# Defense Explanation: "This prevents other websites from stealing our JavaScript code"
+
+# Step 1: Target all JavaScript files (files ending with .js extension)
+# The "\.js$" means: look for files that end with ".js"
+# The backslash (\) escapes the dot, and $ means "end of filename"
 <FilesMatch "\.js$">
+    
+    # Step 2: Check if the request is coming from our own website
+    # HTTP_REFERER tells us which website the user came from
+    # This regex pattern checks if they came from our localhost project:
+    # - ^http://localhost/ = must start with our local server
+    # - Prem( |%20)Fitness( |%20)Gym = matches "Prem Fitness Gym" or "Prem%20Fitness%20Gym"
+    # - ( |%20) handles both spaces and URL-encoded spaces (%20)
+    # - .* = followed by anything else (any page on our site)
     <If "%{HTTP_REFERER} =~ m#^http://localhost/Prem( |%20)Fitness( |%20)Gym/.*#">
+        # Step 3: If request comes from our website, allow access
+        # "Require all granted" = give permission to access the JavaScript file
         Require all granted
     </If>
+    
+    # Step 4: If request comes from anywhere else, deny access
+    # This blocks external websites from using our JavaScript files
+    # Prevents code theft and protects our application logic
     Require all denied
 </FilesMatch>

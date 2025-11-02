@@ -1,45 +1,72 @@
 <?php
-// Check if user is already logged in
+/**
+ * LOGIN PAGE
+ * 
+ * Purpose: Displays the login form and handles user authentication
+ * Features: Session checking, cache prevention, responsive design
+ */
+
+// ==========================================
+// SECURITY CHECK: PREVENT ALREADY LOGGED IN USERS
+// ==========================================
+// Step 1: Start session to check if user is already logged in
 session_start();
+
+// Step 2: If user is already logged in, redirect them to home page
+// This prevents logged-in users from seeing the login form again
 if (isset($_SESSION['username'])) {
-    // User is already logged in, redirect to home page
-    header("Location: ../pages/home.php");
-    exit;
+    header("Location: ../pages/home.php");  // Send them to home page
+    exit;  // Stop executing this page
 }
 
-// prevent caching so users can't navigate back to this page via browser cache
-header('Cache-Control: no-cache, no-store, must-revalidate'); // HTTP 1.1
-header('Pragma: no-cache'); // HTTP 1.0
-header('Expires: 0'); // proxies
+// ==========================================
+// SECURITY: PREVENT BROWSER CACHING
+// ==========================================
+// These headers prevent browsers from caching this page
+// This stops users from using "back" button to return to login after logout
+
+header('Cache-Control: no-cache, no-store, must-revalidate'); // Modern browsers
+header('Pragma: no-cache');                                   // Older browsers  
+header('Expires: 0');                                         // Proxy servers
 ?>
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- ==========================================
+         PAGE METADATA AND CONFIGURATION
+         ========================================== -->
+    
+    <!-- Basic page settings -->
+    <meta charset="UTF-8">                                    <!-- Character encoding for text -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  <!-- Mobile responsiveness -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">     <!-- Internet Explorer compatibility -->
 
-    <!-- prevent caching and back navigation -->
+    <!-- Additional cache prevention (backup to PHP headers) -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
 
-    <!-- logo image -->
+    <!-- ==========================================
+         EXTERNAL RESOURCES AND STYLING
+         ========================================== -->
+    
+    <!-- Website icon (appears in browser tab) -->
     <link rel="icon" href="../../images/logo/logo.png">
 
-    <!-- tailwindcss -->
+    <!-- TailwindCSS framework for styling -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- css -->
-    <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
-    <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>">
-    <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">
+    <!-- Custom CSS files (with cache-busting timestamps) -->
+    <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">      <!-- Media queries -->
+    <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>">     <!-- Login-specific styles -->
+    <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">     <!-- General styles -->
 
-    <!-- box icon -->
+    <!-- Icon libraries for UI elements -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
     <link rel="stylesheet" href="https://unpkg.com/boxicons@latest/css/boxicons.min.css">
-    <!-- page title -->
+    
+    <!-- Page title (appears in browser tab) -->
     <title>Login Form</title>
 </head>
 

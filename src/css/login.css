@@ -1,50 +1,91 @@
+/**
+ * LOGIN PAGE STYLES
+ * 
+ * Purpose: Styles specifically for the login page
+ * Features: Custom fonts, password toggle, error styling, responsive design
+ */
+
+/* ==========================================
+   FONT IMPORTS
+   ========================================== */
+/* Import Google Fonts for consistent typography across the site */
 @import url("https://fonts.googleapis.com/css2?family=Caprasimo&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
 
+/* ==========================================
+   TEXT STYLING
+   ========================================== */
+
+/* Policy text styling - makes legal text readable with subtle shadow */
 .policy {
-  color: black;
-  font-weight: 200;
-  text-shadow: black 1px 0px 0px;
+  color: black;                    /* Black text color */
+  font-weight: 200;               /* Light font weight */
+  text-shadow: black 1px 0px 0px; /* Subtle shadow for readability */
 }
 
+/* Tagline text styling - bold shadow effect for emphasis */
 .tagline {
-  text-shadow: 3px 0px 0px black, 0px -2px 0px black, -2px 0px 0px black, 0px 2px 0px black;
+  /* Creates a bold outline effect using multiple shadows */
+  text-shadow: 3px 0px 0px black,    /* Right shadow */
+               0px -2px 0px black,    /* Top shadow */
+               -2px 0px 0px black,    /* Left shadow */
+               0px 2px 0px black;     /* Bottom shadow */
 }
 
+/* ==========================================
+   PASSWORD TOGGLE BUTTON
+   ========================================== */
+
+/* Styles the eye icon button that shows/hides password */
 .toggle-button {
-  position: absolute;
-  background: none;
-  border: none;
-  z-index: 2;
-  width: 50px;
-  padding: 0;
-  background-color: none;
-  margin-top: 2px;
-}
-.text-font, .logo-name{
-  font-family: "Caprasimo", serif;
+  position: absolute;      /* Position relative to parent container */
+  background: none;        /* No background color */
+  border: none;           /* No border */
+  z-index: 2;             /* Appear above other elements */
+  width: 50px;            /* Fixed width for consistent sizing */
+  padding: 0;             /* No internal padding */
+  background-color: none; /* Ensure no background (redundant but explicit) */
+  margin-top: 2px;        /* Small top margin for alignment */
 }
 
-/* Remove the eye icon on the browser */
-input[type="password"]::-ms-reveal,
-input[type="password"]::-ms-clear,
-input[type="password"]::-webkit-credentials-auto-fill-button,
-input[type="password"]::-webkit-password-toggle-button {
-  display: none !important;
+/* ==========================================
+   FONT FAMILIES
+   ========================================== */
+
+/* Apply custom font to logo and decorative text */
+.text-font, .logo-name {
+  font-family: "Caprasimo", serif; /* Google Font for branding */
 }
 
-/* Inline field error text for login form */
+/* ==========================================
+   BROWSER PASSWORD FIELD CLEANUP
+   ========================================== */
+
+/* Hide browser's built-in password reveal buttons */
+/* We use our own custom eye icon instead for consistent design */
+input[type="password"]::-ms-reveal,                              /* Microsoft Edge */
+input[type="password"]::-ms-clear,                               /* Internet Explorer */
+input[type="password"]::-webkit-credentials-auto-fill-button,    /* Chrome autofill */
+input[type="password"]::-webkit-password-toggle-button {         /* Safari/Chrome toggle */
+  display: none !important; /* Hide all browser password buttons */
+}
+
+/* ==========================================
+   ERROR MESSAGE STYLING
+   ========================================== */
+
+/* Style for error messages that appear under form fields */
 .field-error {
-  color: #dc3545 !important;
-  font-size: 0.875rem !important;
-  margin-top: 0.25rem !important;
-  font-weight: 500 !important;
-  display: block !important;
+  color: #dc3545 !important;        /* Red color for errors */
+  font-size: 0.875rem !important;  /* Smaller text size (14px) */
+  margin-top: 0.25rem !important;  /* Small space above error text */
+  font-weight: 500 !important;     /* Medium font weight for readability */
+  display: block !important;       /* Display as block element (full width) */
 }
 
-/* Form validation error styling - consistent with register.css */
+/* Style for form fields that have validation errors */
 .form-error {
-  border-color: #dc3545 !important;
-  border-width: 2px !important;
+  border-color: #dc3545 !important; /* Red border to highlight error */
+  border-width: 2px !important;     /* Thicker border for visibility */
 }
 
 .error-message {

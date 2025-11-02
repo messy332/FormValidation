@@ -1,36 +1,73 @@
-// Shared utility functions to reduce code duplication across the application
+/**
+ * SHARED UTILITY FUNCTIONS LIBRARY
+ * 
+ * Purpose: Provides common functionality used across multiple pages
+ * Benefits: Reduces code duplication, ensures consistency, easier maintenance
+ * 
+ * MAIN FEATURES:
+ * - Password visibility toggles
+ * - Form validation and error handling
+ * - Back navigation prevention (security)
+ * - Password strength validation
+ * - Time formatting utilities
+ */
 
+// Create a global Utils object that all pages can access
 window.Utils = {
-    // Password toggle functionality
+    // ==========================================
+    // PASSWORD VISIBILITY TOGGLE FUNCTIONALITY
+    // ==========================================
+    
+    /**
+     * Sets up show/hide password functionality for any password field
+     * @param {string} toggleButtonId - ID of the clickable eye button
+     * @param {string} passwordFieldId - ID of the password input field
+     * @param {string|Element} eyeIconSelector - CSS selector or element for the eye icon
+     */
     setupPasswordToggle: function (toggleButtonId, passwordFieldId, eyeIconSelector) {
-        const toggleButton = document.getElementById(toggleButtonId);
-        const passwordField = document.getElementById(passwordFieldId);
+        // Step 1: Get references to the HTML elements we need
+        const toggleButton = document.getElementById(toggleButtonId);  // The clickable button
+        const passwordField = document.getElementById(passwordFieldId); // The password input field
 
-        // Handle different ways to specify the eye icon
+        // Step 2: Handle different ways to specify the eye icon element
         let eyeIcon;
         if (typeof eyeIconSelector === 'string') {
+            // If it's a string, it could be a CSS selector or element ID
             if (eyeIconSelector.startsWith('#') || eyeIconSelector.startsWith('.')) {
+                // CSS selector (like "#myIcon" or ".icon-class")
                 eyeIcon = document.querySelector(eyeIconSelector);
             } else {
+                // Plain ID (like "myIcon")
                 eyeIcon = document.getElementById(eyeIconSelector);
             }
         } else {
+            // If it's already an element object, use it directly
             eyeIcon = eyeIconSelector;
         }
 
+        // Step 3: Set up the toggle functionality if all elements exist
         if (toggleButton && passwordField && eyeIcon) {
             toggleButton.addEventListener("click", function () {
+                // Check current state of password field
                 const isHidden = passwordField.type === "password";
+                
+                // Toggle between hidden and visible
                 passwordField.type = isHidden ? "text" : "password";
+                
+                // Update the eye icon to match the new state
                 eyeIcon.src = isHidden
-                    ? "../../images/icons/eye.png"
-                    : "../../images/icons/eye-slash.png";
+                    ? "../../images/icons/eye.png"        // Open eye (password visible)
+                    : "../../images/icons/eye-slash.png"; // Closed eye (password hidden)
             });
         }
     },
 
-    // Multiple password toggles setup
+    /**
+     * Sets up multiple password toggles at once (for forms with multiple password fields)
+     * @param {Array} toggleConfigs - Array of config objects with toggleId, fieldId, iconId
+     */
     setupMultiplePasswordToggles: function (toggleConfigs) {
+        // Loop through each configuration and set up its password toggle
         toggleConfigs.forEach(config => {
             this.setupPasswordToggle(config.toggleId, config.fieldId, config.iconId);
         });

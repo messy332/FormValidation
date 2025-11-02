@@ -1,17 +1,36 @@
 <?php
-header('Content-Type: application/json');
+/**
+ * PASSWORD CHANGE SYSTEM
+ * 
+ * Purpose: Handles secure password updates after forgot password authentication
+ * 
+ * SECURITY REQUIREMENTS:
+ * - User must have valid session from forgot password process
+ * - New password must meet complexity requirements
+ * - New password must be different from current password
+ * - Password confirmation must match
+ * 
+ * VALIDATION RULES:
+ * - Minimum 8 characters
+ * - Must contain: uppercase, lowercase, numbers, special characters
+ * - No whitespace allowed
+ * - Cannot reuse current password
+ */
+
+header('Content-Type: application/json'); // Set JSON response format
 
 try {
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
         require_once __DIR__ . '/../db/db_connection.php';
-        // Start secure session (must match forgot-pass flow)
+        
+        // SECURITY CONFIGURATIONS (must match forgot password flow)
         ini_set('session.cookie_httponly', 1);
         ini_set('session.use_strict_mode', 1);  
         if (session_status() !== PHP_SESSION_ACTIVE) {
             session_start();
         }
 
-        // Required Fields
+        // STEP 1: Validate required input fields
         $required_fields = ['password', 're-password'];
         $missing_fields = [];
 
@@ -29,7 +48,7 @@ try {
             exit;
         }
 
-        // Ensure user came from forgot-pass flow (session user_id must be set)
+        // STEP 2: Verify user authorization (must come from forgot password process)
         if (!isset($_SESSION['user_id'])) {
             echo json_encode([
                 'status' => 'error',
@@ -39,23 +58,27 @@ try {
         }
         $user_id = (int) $_SESSION['user_id'];
 
-        // Sanitize input
+        // STEP 3: Sanitize input data
         $password = trim($_POST['password']);
         $re_password = trim($_POST['re-password']);
 
-        // Password pattern
+        // STEP 4: Define password complexity requirements
         $PassWord = '/^(?!.*\s)(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/';
 
+        // STEP 5: Comprehensive password validation
         $errors = [];
-        // Validate password format
+        
+        // Validate password complexity
         if (!preg_match($PassWord, $password)) {
             $errors[] = 'Password must contain letters, numbers, special characters, and be at least 8 characters long.';
         }
-        // Confirm match
+        
+        // Validate password confirmation
         if ($password !== $re_password) {
             $errors[] = 'Passwords do not match.';
         }
-        // Check against the current user's existing password (prevent reusing the same password)
+        
+        // Prevent password reuse (security measure)
         $stmt = $pdo_conn->prepare("SELECT password FROM signup WHERE id = :id");
         $stmt->bindValue(':id', $user_id, PDO::PARAM_INT);
         $stmt->execute();
@@ -63,11 +86,13 @@ try {
         if ($currentHash && password_verify($password, $currentHash)) {
             $errors[] = 'New password must be different from your current password.';
         }
+        // STEP 6: Handle validation errors
         if (!empty($errors)) {
             echo json_encode(['status' => 'error', 'message' => $errors]);
             exit;
         }
-        // Hash and update existing user
+        
+        // STEP 7: Update password in database
         $hpass = password_hash($password, PASSWORD_DEFAULT);
         $sql = "UPDATE `signup` SET `password` = :password WHERE `id` = :id";
         $stmt = $pdo_conn->prepare($sql);

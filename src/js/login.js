@@ -1,115 +1,201 @@
-// Eye Password Visibility
-document.addEventListener("DOMContentLoaded", () => {
-    // Setup password toggle - revert to direct implementation since the form structure is different
-    const password_field = document.getElementById("password");
-    const toggle_password = document.getElementById("togglePassword");
-    const eyeIcon = document.querySelector('#togglePassword img');
+/**
+ * LOGIN PAGE FUNCTIONALITY
+ * This file handles all interactive features on the login page
+ */
 
+// Wait for the entire page to load before running our code
+// This ensures all HTML elements exist before we try to use them
+document.addEventListener("DOMContentLoaded", () => {
+    
+    // ==========================================
+    // PASSWORD VISIBILITY TOGGLE FEATURE
+    // ==========================================
+    // This allows users to show/hide their password by clicking an eye icon
+    
+    // Step 1: Get references to the HTML elements we need
+    const password_field = document.getElementById("password");        // The password input box
+    const toggle_password = document.getElementById("togglePassword"); // The clickable eye icon
+    const eyeIcon = document.querySelector('#togglePassword img');     // The actual eye image
+
+    // Step 2: Only set up the toggle if all elements exist on the page
     if (password_field && toggle_password && eyeIcon) {
+        
+        // Step 3: Add a click event listener to the eye icon
         toggle_password.addEventListener("click", () => {
+            
+            // Step 4: Check current password field type and toggle it
             if (password_field.type === "password") {
+                // Currently hidden - show the password as plain text
                 password_field.type = "text";
-                eyeIcon.src = "../../images/icons/eye.png";
+                eyeIcon.src = "../../images/icons/eye.png";        // Show "open eye" icon
             } else {
+                // Currently visible - hide the password
                 password_field.type = "password";
-                eyeIcon.src = "../../images/icons/eye-slash.png";
+                eyeIcon.src = "../../images/icons/eye-slash.png";  // Show "closed eye" icon
             }
         });
     }
 
-    // Slide show
+    // ==========================================
+    // AUTOMATIC SLIDESHOW FEATURE
+    // ==========================================
+    // This creates a rotating slideshow of gym images with motivational messages
+    
+    // Step 1: Define all the images we want to show in the slideshow
     const images = [
-        "../../images/bg/image_next_left.jpg",
-        "../../images/bg/image_girl.jpg",
-        "../../images/bg/gym_girl.png",
-        "../../images/bg/image_next_right.jpg",
-        "../../images/bg/image_right.jpg",
+        "../../images/bg/image_next_left.jpg",   // Gym equipment image
+        "../../images/bg/image_girl.jpg",        // Woman exercising
+        "../../images/bg/gym_girl.png",          // Fitness motivation
+        "../../images/bg/image_next_right.jpg",  // Workout scene
+        "../../images/bg/image_right.jpg",       // Fitness lifestyle
     ];
+    
+    // Step 2: Define motivational messages that match each image
     const messages = [
-        "Boosts energy and stamina",
-        "Improves overall health and immunity",
-        "Strengthens mind and body",
-        "Helps achieve your fitness goals"
+        "Boosts energy and stamina",           // Message for first image
+        "Improves overall health and immunity", // Message for second image
+        "Strengthens mind and body",           // Message for third image
+        "Helps achieve your fitness goals"     // Message for fourth image
     ];
-    let i = 0;
-    const img_id = document.getElementById("imgs-border");
-    const msg_id = document.getElementById("image-message");
+    
+    // Step 3: Set up slideshow variables
+    let i = 0;  // Current slide index (starts at 0 = first image)
+    const img_id = document.getElementById("imgs-border");    // The image element to update
+    const msg_id = document.getElementById("image-message");  // The message element to update
+    
+    // Step 4: Function to display a specific slide
     function showSlide(index) {
+        // Update the image source to show the current slide
         img_id.src = images[index];
+        
+        // Update the message with an arrow icon and motivational text
         msg_id.innerHTML = `<img class="invert absolute w-6 h-6 animate-bounce shadow-lg" 
             src="../../images/icons/arrow-right-stroke.png" alt=""> ${messages[index]}`;
     }
+    
+    // Step 5: Function to move to the next slide
     function nextImage() {
-        i += 1;
+        i += 1;  // Move to next slide
+        
+        // If we've reached the end, go back to the first slide (loop)
         if (i >= images.length) {
             i = 0;
         }
-        showSlide(i);
+        
+        showSlide(i);  // Display the new slide
     }
+    
+    // Step 6: Start the automatic slideshow if the image element exists
     if (img_id) {
-        setInterval(nextImage, 3000);
+        setInterval(nextImage, 3000);  // Change slide every 3 seconds (3000 milliseconds)
     }
-    // Left arrow
+    
+    // ==========================================
+    // MANUAL SLIDESHOW NAVIGATION
+    // ==========================================
+    // These allow users to manually navigate through slides using arrow buttons
+    
+    // Step 7: Left arrow button - go to previous slide
     const leftArrow = document.getElementById("imgs-left");
     if (leftArrow) {
         leftArrow.addEventListener("click", () => {
-            i -= 1;
+            i -= 1;  // Go to previous slide
+            
+            // If we're at the first slide, wrap around to the last slide
             if (i < 0) {
-                i = images.length - 1;
+                i = images.length - 1;  // Go to last slide
             }
-            showSlide(i);
+            
+            showSlide(i);  // Display the new slide
         });
     }
-    // Right arrow
+    
+    // Step 8: Right arrow button - go to next slide
     const rightArrow = document.getElementById("imgs-right");
     if (rightArrow) {
+        // Use the same nextImage function we created for automatic slideshow
         rightArrow.addEventListener("click", nextImage);
     }
 
-    // Login Form Handling - REMOVED CLIENT-SIDE ERROR COUNTER
+    // ==========================================
+    // LOGIN FORM ERROR HANDLING FUNCTIONS
+    // ==========================================
+    // These functions manage error messages and "Forgot Password" link visibility
+    
+    // Function to show the "Forgot Password" link when user has login troubles
     function ensureForgotVisible() {
         const forgotContainer = document.getElementById('forgot-container');
-        if (forgotContainer) forgotContainer.style.display = 'flex';
-        try { sessionStorage.setItem('forgot_visible', '1'); } catch (e) { }
+        if (forgotContainer) forgotContainer.style.display = 'flex';  // Make it visible
+        
+        // Remember this setting in browser storage so it persists across page reloads
+        try { 
+            sessionStorage.setItem('forgot_visible', '1'); 
+        } catch (e) { 
+            // Ignore storage errors (some browsers block this in private mode)
+        }
     }
 
-    // Use shared utility functions for error handling
+    // Function to display error messages under form fields
     function setFieldError(inputId, message) {
+        // Use shared utility functions if available (from utils.js)
         if (window.Utils) {
             Utils.setFieldError(inputId, message);
         }
+        
+        // Also save error to browser storage for persistence
         try {
             if (message) {
-                sessionStorage.setItem('err_' + inputId, message);
+                sessionStorage.setItem('err_' + inputId, message);  // Save error message
             } else {
-                sessionStorage.removeItem('err_' + inputId);
+                sessionStorage.removeItem('err_' + inputId);        // Remove error message
             }
-        } catch (e) { }
+        } catch (e) { 
+            // Ignore storage errors
+        }
     }
 
+    // Function to clear error messages from form fields
     function clearFieldError(inputId) {
+        // Use shared utility functions if available
         if (window.Utils) {
             Utils.clearFieldError(inputId);
         }
-        try { sessionStorage.removeItem('err_' + inputId); } catch (e) { }
+        
+        // Remove error from browser storage
+        try { 
+            sessionStorage.removeItem('err_' + inputId); 
+        } catch (e) { 
+            // Ignore storage errors
+        }
     }
 
+    // Function to clear all error messages at once
     function clearAllFieldErrors() {
-        clearFieldError('username');
-        clearFieldError('password');
+        clearFieldError('username');  // Clear username field errors
+        clearFieldError('password');  // Clear password field errors
     }
 
-    const form = document.getElementById("form-log");
+    // ==========================================
+    // LOGIN FORM SUBMISSION HANDLING
+    // ==========================================
+    // This handles what happens when user clicks the "Login" button
+    
+    const form = document.getElementById("form-log");  // Get the login form
     if (form) {
+        // Add event listener for form submission
         form.addEventListener("submit", async (event) => {
+            // Step 1: Prevent the default form submission (we'll handle it with JavaScript)
             event.preventDefault();
+            
+            // Step 2: Clear any previous error messages
             clearAllFieldErrors();
 
+            // Step 3: Get the form data that user entered
             const formData = new FormData(form);
-            const uname = (formData.get('username') || '').toString().trim();
-            const pword = (formData.get('password') || '').toString().trim();
+            const uname = (formData.get('username') || '').toString().trim();  // Get username, remove spaces
+            const pword = (formData.get('password') || '').toString().trim();  // Get password, remove spaces
 
-            // Client-side validation for empty fields
+            // Step 4: Check if fields are empty (client-side validation)
             let hasClientError = false;
             if (!uname) {
                 setFieldError('username', 'Username is empty.');
@@ -120,25 +206,32 @@ document.addEventListener("DOMContentLoaded", () => {
                 hasClientError = true;
             }
 
-            // IMPORTANT: Still send to server even if empty to count attempts
+            // IMPORTANT: Even if fields are empty, we still send to server
+            // This is because the server needs to count failed login attempts for security
             if (hasClientError) {
-                // Don't return - let server handle the attempt counting
+                // Don't return here - let server handle the attempt counting
             }
 
+            // Step 5: Send login data to server for authentication
             try {
+                // Make an HTTP request to our login PHP script
                 const response = await fetch("../db/db_login.php", {
-                    method: "POST",
-                    body: formData
+                    method: "POST",    // Use POST method to send data securely
+                    body: formData     // Send the username and password
                 });
 
+                // Step 6: Check if the server responded successfully
                 if (!response.ok) {
+                    // If server error, get error details and throw an exception
                     const text = await response.text();
                     throw new Error("HTTP " + response.status + " " + response.statusText + " - " + text.slice(0, 120));
                 }
 
+                // Step 7: Parse the server's JSON response
                 const result = await response.json();
 
-                // Handle show_reset from server
+                // Step 8: Check if server wants us to show "Forgot Password" link
+                // This happens after multiple failed login attempts
                 if (result.show_reset) {
                     ensureForgotVisible();
                 }
@@ -253,7 +346,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function checkLockoutStatus() {
         try {
-            const response = await fetch('../db/check_lockout.php');
+            const response = await fetch('../db/db_login.php?check_lockout=1');
             const result = await response.json();
 
             if (result.status === 'locked') {

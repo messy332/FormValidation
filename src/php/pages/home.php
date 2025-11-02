@@ -442,7 +442,7 @@ header('Expires: 0');
             // Session validation
             async function checkSession() {
                 try {
-                    const response = await fetch('../db/check_session.php');
+                    const response = await fetch('../db/db_login.php?check_session=1');
                     const result = await response.json();
                     if (result.status === 'unauthorized') {
                         window.location.replace('../pages/login.php');

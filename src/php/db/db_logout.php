@@ -1,27 +1,31 @@
 <?php
-session_start();
+/**
+ * SIMPLE LOGOUT HANDLER
+ * 
+ * Purpose: Provides basic logout functionality - destroys all session data
+ * Usage: Direct access via URL (../db/db_logout.php)
+ * 
+ * Functionality:
+ * - Completely destroys the user session
+ * - Redirects to login page
+ * - Simple and clean logout (no lockout preservation)
+ * 
+ * Note: For lockout-aware logout, use db_login.php?logout=1 instead
+ */
 
-// Preserve lockout state before clearing user session
-$login_attempts = $_SESSION['login_attempts'] ?? 0;
-$lock_until = $_SESSION['lock_until'] ?? 0;
+// Step 1: Start the session so we can access and modify session data
+// Sessions store user information like login status, username, etc.
+session_start();        
 
-// Clear user session but preserve lockout state
-$_SESSION = [];
+// Step 2: Completely destroy all session data
+// This removes everything: login status, username, shopping cart, etc.
+// It's like clearing all memory of the user being logged in
+session_destroy();      
 
-// Restore lockout state if it exists
-if ($login_attempts > 0 || $lock_until > 0) {
-    $_SESSION['login_attempts'] = $login_attempts;
-    $_SESSION['lock_until'] = $lock_until;
-}
+// Step 3: Redirect the user back to the login page
+// This automatically sends them to login.php after logout
+header('Location: ../pages/login.php');  
 
-// Regenerate session ID to prevent fixation and invalidate old session
-session_regenerate_id(true);
-
-// Clear browser cache headers
-header('Cache-Control: no-cache, no-store, must-revalidate');
-header('Pragma: no-cache');
-header('Expires: 0');
-
-// Redirect to login page; JS will handle history/back prevention globally
-header('Location: ../pages/login.php');
+// Step 4: Stop the script from running any further code
+// This ensures nothing else happens after the redirect
 exit();

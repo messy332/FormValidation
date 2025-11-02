@@ -414,7 +414,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (result.status === "success") {
                 alert(result.message);
                 // Clear session data
-                await fetch("../db/clear_registration_session.php", { method: "POST" });
+                const clearData = new FormData();
+                clearData.append('clear_session', '1');
+                await fetch("../db/db_register.php", { method: "POST", body: clearData });
                 window.location.replace("../pages/login.php");
             } else {
                 alert("Registration failed: " + (result.message || JSON.stringify(result)));

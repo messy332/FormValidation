@@ -1,52 +1,67 @@
-// DOM Elements
-const firstnameEl = document.getElementById('first_name');
-const middlenameEl = document.getElementById('middle_initial');
-const lastnameEl = document.getElementById('last_name');
-const extensionEl = document.getElementById('extension_name');
-const sexEl = document.getElementById('sex');
-const birthdateEl = document.getElementById('birthdate');
-const ageEl = document.getElementById('age');
-const emailEl = document.getElementById('email');
-const usernameEl = document.getElementById('username');
-const passwordEl = document.getElementById('password');
-const re_passwordEl = document.getElementById('re_password');
+/**
+ * REGISTRATION PAGE FUNCTIONALITY
+ * This file handles the first page of user registration with real-time validation
+ */
 
-// Use shared password validation from Utils
+// ==========================================
+// GET REFERENCES TO ALL FORM ELEMENTS
+// ==========================================
+// These variables store references to HTML form fields so we can validate them
 
+const firstnameEl = document.getElementById('first_name');      // First name input field
+const middlenameEl = document.getElementById('middle_initial'); // Middle initial input field
+const lastnameEl = document.getElementById('last_name');        // Last name input field
+const extensionEl = document.getElementById('extension_name');  // Name extension (Jr., Sr., etc.)
+const sexEl = document.getElementById('sex');                   // Gender selection dropdown
+const birthdateEl = document.getElementById('birthdate');       // Date of birth picker
+const ageEl = document.getElementById('age');                   // Age input field
+const emailEl = document.getElementById('email');               // Email address input
+const usernameEl = document.getElementById('username');         // Username input
+const passwordEl = document.getElementById('password');         // Password input
+const re_passwordEl = document.getElementById('re_password');   // Confirm password input
+
+// ==========================================
+// IMPORT VALIDATION FUNCTIONS
+// ==========================================
+// We use a separate validation library for consistent validation rules across the site
+
+// Check if validation library is loaded
 if (!window.Validation) {
     throw new Error('Validation library not loaded. Ensure validation/validation.js is included before register.js');
 }
 
-// Import validation functions used in first page only
-const disable_spaces = window.Validation.disable_spaces;
-const digit = window.Validation.digit;
-const consecutive_letters = window.Validation.consecutive_letters;
-const words_words = window.Validation.words_words;
-const words_nospace = window.Validation.words_nospace;
-const lead_space = window.Validation.lead_space;
-const trailing_space = window.Validation.trailing_space;
-const double_space = window.Validation.double_space;
-const repeat_seq = window.Validation.repeat_seq;
-const word_number = window.Validation.word_number;
-const cons_spaces = window.Validation.cons_spaces;
-const prev_char = window.Validation.prev_char;
-const each_char = window.Validation.each_char;
-const bet_letter = window.Validation.bet_letter;
-const consecutive_special = window.Validation.consecutive_special;
-const start_with_lowercase = window.Validation.start_with_lowercase;
-const middle_lowercase = window.Validation.middle_lowercase;
-const spaces_only = window.Validation.spaces_only;
-const reserved_word = window.Validation.reserved_word;
-const caps = window.Validation.caps;
-const valid_email = window.Validation.valid_email;
-const email_double_at = window.Validation.email_double_at;
-const username_format = window.Validation.username_format;
-const consecutive_chars = window.Validation.consecutive_chars;
-const username_consecutive_underscore = window.Validation.username_consecutive_underscore;
-const username_start_underscore = window.Validation.username_start_underscore;
-const username_end_underscore = window.Validation.username_end_underscore;
-const username_start_digits = window.Validation.username_start_digits;
-const username_common_patterns = window.Validation.username_common_patterns;
+// Import all the validation functions we need for registration
+// These functions check for various input errors and formatting issues
+
+const disable_spaces = window.Validation.disable_spaces;                           // Prevents spaces in certain fields
+const digit = window.Validation.digit;                                             // Checks for numbers
+const consecutive_letters = window.Validation.consecutive_letters;                 // Finds repeated letters (aaa, bbb)
+const words_words = window.Validation.words_words;                                 // Validates word patterns
+const words_nospace = window.Validation.words_nospace;                             // Checks words without spaces
+const lead_space = window.Validation.lead_space;                                   // Finds leading spaces
+const trailing_space = window.Validation.trailing_space;                           // Finds trailing spaces
+const double_space = window.Validation.double_space;                               // Finds double spaces
+const repeat_seq = window.Validation.repeat_seq;                                   // Finds repeated sequences
+const word_number = window.Validation.word_number;                                 // Validates word-number combinations
+const cons_spaces = window.Validation.cons_spaces;                                 // Checks consecutive spaces
+const prev_char = window.Validation.prev_char;                                     // Validates previous character
+const each_char = window.Validation.each_char;                                     // Validates each character
+const bet_letter = window.Validation.bet_letter;                                   // Validates between letters
+const consecutive_special = window.Validation.consecutive_special;                 // Finds consecutive special chars
+const start_with_lowercase = window.Validation.start_with_lowercase;               // Checks lowercase start
+const middle_lowercase = window.Validation.middle_lowercase;                       // Checks middle lowercase
+const spaces_only = window.Validation.spaces_only;                                 // Detects spaces-only input
+const reserved_word = window.Validation.reserved_word;                             // Checks for reserved words
+const caps = window.Validation.caps;                                               // Validates capitalization
+const valid_email = window.Validation.valid_email;                                 // Email format validation
+const email_double_at = window.Validation.email_double_at;                         // Checks for double @ symbols
+const username_format = window.Validation.username_format;                         // Username format rules
+const consecutive_chars = window.Validation.consecutive_chars;                     // Consecutive character check
+const username_consecutive_underscore = window.Validation.username_consecutive_underscore; // Double underscores
+const username_start_underscore = window.Validation.username_start_underscore;     // Username starts with _
+const username_end_underscore = window.Validation.username_end_underscore;         // Username ends with _
+const username_start_digits = window.Validation.username_start_digits;             // Username starts with numbers
+const username_common_patterns = window.Validation.username_common_patterns;       // Common username patterns
 
 // Back Navigation Prevention using shared utility
 if (window.Utils) {
@@ -139,7 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Function to populate fields from session data when returning from second page
     async function populateFieldsFromSession() {
         try {
-            const response = await fetch("../db/get_registration_session.php");
+            const response = await fetch("../db/db_register.php?get_session=1");
             const result = await response.json();
 
             if (result.status === "success" && result.data) {
@@ -712,8 +727,11 @@ document.addEventListener("DOMContentLoaded", () => {
         // First page only - store in session and redirect to second page
         const formData = new FormData(form);
 
+        // Add store_session parameter to formData
+        formData.append('store_session', '1');
+        
         try {
-            const response = await fetch("../db/store_registration_session.php", {
+            const response = await fetch("../db/db_register.php", {
                 method: "POST",
                 body: formData
             });

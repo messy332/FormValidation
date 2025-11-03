@@ -14,31 +14,31 @@
 
 function preventBackNavigation() {
     // Step 1: Replace current history entry to prevent back navigation
-    history.replaceState(null, '', window.location.href);
-    
+    history.replaceState(null, '', window.location.href);  // Replaces current page in browser history
+
     // Step 2: Add multiple forward entries to make back button ineffective
-    for (let i = 0; i < 5; i++) {
-        history.pushState(null, '', window.location.href);
+    for (let i = 0; i < 5; i++) {                          // Loop 5 times to create multiple entries
+        history.pushState(null, '', window.location.href); // Each push adds a forward entry
     }
-    
+
     // Step 3: Listen for back button attempts and push forward again
-    window.addEventListener('popstate', function () {
-        history.pushState(null, '', window.location.href);
+    window.addEventListener('popstate', function () {       // 'popstate' fires when user clicks back/forward
+        history.pushState(null, '', window.location.href); // Immediately push forward to cancel back action
     });
-    
+
     // Step 4: Prevent keyboard shortcuts for navigation
-    document.addEventListener('keydown', function (e) {
+    document.addEventListener('keydown', function (e) {     // Listen for any key press
         // Block Alt+Left/Right (back/forward) and Backspace (when not in input)
-        if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
-            (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
-            e.preventDefault();
-            return false;
+        if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||  // Alt+Arrow keys for navigation
+            (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {  // Backspace outside inputs
+            e.preventDefault();                             // Stop the default browser action
+            return false;                                   // Extra prevention
         }
     });
-    
+
     // Step 5: Handle page restoration from cache
-    window.addEventListener('pageshow', function (e) {
-        if (e.persisted) window.location.reload(true);
+    window.addEventListener('pageshow', function (e) {      // Fires when page is shown (including from cache)
+        if (e.persisted) window.location.reload(true);     // If page came from cache, force reload
     });
 }
 
@@ -58,33 +58,33 @@ preventBackNavigation();
  */
 function setupPasswordToggle(toggleButtonId, passwordFieldId, eyeIconId) {
     // Step 1: Get references to the HTML elements we need
-    const toggleButton = document.getElementById(toggleButtonId);  // The clickable button
-    const passwordField = document.getElementById(passwordFieldId); // The password input field
-    const eyeIcon = document.getElementById(eyeIconId);            // The eye icon image
+    const toggleButton = document.getElementById(toggleButtonId);   // Find the eye button by its ID
+    const passwordField = document.getElementById(passwordFieldId); // Find the password input by its ID
+    const eyeIcon = document.getElementById(eyeIconId);            // Find the eye image by its ID
 
     // Step 2: Set up the toggle functionality if all elements exist
-    if (toggleButton && passwordField && eyeIcon) {
-        
+    if (toggleButton && passwordField && eyeIcon) {               // Only proceed if all 3 elements found
+
         // Step 3: Add a click event listener to the toggle button
-        toggleButton.addEventListener("click", function () {
-            
+        toggleButton.addEventListener("click", function () {       // When user clicks the eye button
+
             // Step 4: Check the current state of the password field
-            const isHidden = passwordField.type === "password";
-            
+            const isHidden = passwordField.type === "password";   // True if password is hidden, false if visible
+
             // Step 5: Toggle the field type to opposite state
-            passwordField.type = isHidden ? "text" : "password";
-            
+            passwordField.type = isHidden ? "text" : "password";  // Switch between hidden and visible
+
             // Step 6: Update the eye icon to match the new state
-            eyeIcon.src = isHidden
-                ? "../../images/icons/eye.png"        // Open eye = password is now visible
-                : "../../images/icons/eye-slash.png"; // Closed eye = password is now hidden
+            eyeIcon.src = isHidden                                // Change the icon image
+                ? "../../images/icons/eye.png"                   // Open eye = password is now visible
+                : "../../images/icons/eye-slash.png";            // Closed eye = password is now hidden
         });
     }
 }
 
 // Set up password toggles for both fields
-setupPasswordToggle("togglePassword", "password", "eyeIcon");        // New Password field
-setupPasswordToggle("togglePassword1", "re-password", "eyeIcon1");   // Confirm Password field
+setupPasswordToggle("togglePassword", "password", "eyeIcon");        // Setup for New Password field
+setupPasswordToggle("togglePassword1", "re-password", "eyeIcon1");   // Setup for Confirm Password field
 
 
 // ==========================================
@@ -101,20 +101,20 @@ setupPasswordToggle("togglePassword1", "re-password", "eyeIcon1");   // Confirm 
 function getOrCreateErrorElement(inputElement, suffix = '-feedback') {
     // Step 1: Create the expected ID for the error element
     const id = inputElement.id + suffix;
-    
+
     // Step 2: Try to find an existing error element with this ID
     let errorElement = document.getElementById(id);
-    
+
     // Step 3: If no error element exists, create a new one
     if (!errorElement) {
         errorElement = document.createElement('div');  // Create new div element
         errorElement.id = id;                          // Set the ID we calculated
         errorElement.classList.add('field-error');    // Add CSS class for styling
-        
+
         // Step 4: Insert the error element right after the input field
         inputElement.insertAdjacentElement('afterend', errorElement);
     }
-    
+
     return errorElement;
 }
 
@@ -127,10 +127,10 @@ function setFieldError(inputId, message, suffix = '-feedback') {
     // Step 1: Find the input field by its ID
     const input = document.getElementById(inputId);
     if (!input) return;  // Exit if input field doesn't exist
-    
+
     // Step 2: Get or create the error display element for this field
     const errorElement = getOrCreateErrorElement(input, suffix);
-    
+
     // Step 3: Set the error message text (or clear it if message is empty)
     errorElement.textContent = message || '';
 }
@@ -158,27 +158,27 @@ function clearAllFieldErrors() {
  */
 function focusFirstError() {
     const fieldIds = ['password', 're-password'];
-    
+
     // Loop through field IDs to find the first one with an error
     for (let i = 0; i < fieldIds.length; i++) {
         const errorElement = document.getElementById(fieldIds[i] + '-feedback');
-        
+
         // If this field has an error message, focus on it
         if (errorElement && errorElement.textContent.trim() !== '') {
             const input = document.getElementById(fieldIds[i]);
-            
+
             try {
                 if (input) input.focus({ preventScroll: false });
-            } catch (e) { 
+            } catch (e) {
                 // Ignore focus errors
             }
-            
+
             try {
                 errorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            } catch (e) { 
+            } catch (e) {
                 // Ignore scroll errors
             }
-            
+
             break;  // Stop after focusing on first error
         }
     }
@@ -223,11 +223,11 @@ const passwordValidation = {
      */
     isValidPassword: function (password) {
         return this.hasUpper(password) &&
-               this.hasLower(password) &&
-               this.hasDigit(password) &&
-               this.hasSpecial(password) &&
-               this.isValidLength(password) &&
-               !this.hasSpace(password);
+            this.hasLower(password) &&
+            this.hasDigit(password) &&
+            this.hasSpecial(password) &&
+            this.isValidLength(password) &&
+            !this.hasSpace(password);
     },
 
     /**

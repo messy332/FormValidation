@@ -232,20 +232,19 @@ document.addEventListener("DOMContentLoaded", () => {
             // Step 5: Send login data to server for authentication
             try {
                 // Make an HTTP request to our login PHP script
-                const response = await fetch("../db/db_login.php", {
-                    method: "POST",    // Use POST method to send data securely
-                    body: formData     // Send the username and password
+                const response = await fetch("../db/db_login.php", {  // Send to login processing file
+                    method: "POST",                                   // Use POST for security (data not in URL)
+                    body: formData                                    // Send username and password data
                 });
 
                 // Step 6: Check if the server responded successfully
-                if (!response.ok) {
-                    // If server error, get error details and throw an exception
-                    const text = await response.text();
+                if (!response.ok) {                                   // If HTTP status is not 200-299
+                    const text = await response.text();              // Get error details from server
                     throw new Error("HTTP " + response.status + " " + response.statusText + " - " + text.slice(0, 120));
                 }
 
                 // Step 7: Parse the server's JSON response
-                const result = await response.json();
+                const result = await response.json();                // Convert JSON string to JavaScript object
 
                 // Step 8: Check if server wants us to show "Forgot Password" link
                 // This happens after multiple failed login attempts

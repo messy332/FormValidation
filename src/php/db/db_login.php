@@ -19,12 +19,12 @@
  */
 
 // SECURITY CONFIGURATIONS for session cookies
-ini_set('session.cookie_httponly', 1);  // Prevent JavaScript access to session cookies
-ini_set('session.cookie_secure', 1);    // Only send cookies over HTTPS
-ini_set('session.use_strict_mode', 1);  // Reject uninitialized session IDs
+ini_set('session.cookie_httponly', 1);  // Prevent JavaScript from accessing session cookies (XSS protection)
+ini_set('session.cookie_secure', 1);    // Only send cookies over HTTPS connections (man-in-middle protection)
+ini_set('session.use_strict_mode', 1);  // Reject uninitialized session IDs (session fixation protection)
 
-session_start();                         // Start secure session
-header('Content-Type: application/json'); // Set JSON response format
+session_start();                         // Start secure session to track user login state
+header('Content-Type: application/json'); // Tell browser we're sending JSON data back
 
 try {
     // ==========================================
@@ -38,16 +38,16 @@ try {
         
         // Step 1: Initialize security counters if they don't exist yet
         // These track how many times user failed to login and when they're locked until
-        if (!isset($_SESSION['login_attempts'])) $_SESSION['login_attempts'] = 0;  // Count of failed attempts
-        if (!isset($_SESSION['lock_until'])) $_SESSION['lock_until'] = 0;          // Timestamp when lock expires
+        if (!isset($_SESSION['login_attempts'])) $_SESSION['login_attempts'] = 0;  // Start with 0 failed attempts
+        if (!isset($_SESSION['lock_until'])) $_SESSION['lock_until'] = 0;          // Start with no lockout time
 
         // Step 2: Get current time and lockout information
-        $current_time = time();                    // Current timestamp (seconds since 1970)
-        $lock_until = $_SESSION['lock_until'];     // When the lockout expires
-        $attempts = $_SESSION['login_attempts'];   // How many failed attempts so far
+        $current_time = time();                    // Get current Unix timestamp (seconds since Jan 1, 1970)
+        $lock_until = $_SESSION['lock_until'];     // Get the timestamp when lockout should end
+        $attempts = $_SESSION['login_attempts'];   // Get how many times user has failed to login
 
         // Step 3: Determine if user is currently locked out
-        if ($current_time < $lock_until) {
+        if ($current_time < $lock_until) {         // If current time is before lockout end time
             // USER IS LOCKED: Calculate how much time is left
             $remaining = $lock_until - $current_time;  // Seconds remaining in lockout
             
@@ -112,30 +112,30 @@ try {
     // Feature: Maintains lockout state to prevent abuse after logout
     
     if ($_SERVER["REQUEST_METHOD"] === "GET" && isset($_GET['logout'])) {
-        // Preserve lockout state before clearing user session
-        $login_attempts = $_SESSION['login_attempts'] ?? 0;
-        $lock_until = $_SESSION['lock_until'] ?? 0;
+        // Step 1: Preserve lockout state before clearing user session
+        $login_attempts = $_SESSION['login_attempts'] ?? 0;  // Save current failed attempt count (or 0 if none)
+        $lock_until = $_SESSION['lock_until'] ?? 0;          // Save current lockout end time (or 0 if none)
 
-        // Clear user session but preserve lockout state
-        $_SESSION = [];
+        // Step 2: Clear user session but preserve lockout state
+        $_SESSION = [];                                      // Wipe out ALL session data (logout the user)
 
-        // Restore lockout state if it exists
-        if ($login_attempts > 0 || $lock_until > 0) {
-            $_SESSION['login_attempts'] = $login_attempts;
-            $_SESSION['lock_until'] = $lock_until;
+        // Step 3: Restore lockout state if it exists
+        if ($login_attempts > 0 || $lock_until > 0) {       // If there were previous failed attempts or lockout
+            $_SESSION['login_attempts'] = $login_attempts;   // Put back the failed attempt count
+            $_SESSION['lock_until'] = $lock_until;           // Put back the lockout end time
         }
 
-        // Regenerate session ID to prevent fixation and invalidate old session
-        session_regenerate_id(true);
+        // Step 4: Regenerate session ID to prevent fixation and invalidate old session
+        session_regenerate_id(true);                        // Create new session ID, destroy old one (security)
 
-        // Clear browser cache headers
-        header('Cache-Control: no-cache, no-store, must-revalidate');
-        header('Pragma: no-cache');
-        header('Expires: 0');
+        // Step 5: Clear browser cache headers
+        header('Cache-Control: no-cache, no-store, must-revalidate'); // Don't cache this page
+        header('Pragma: no-cache');                         // For older browsers
+        header('Expires: 0');                               // Expire immediately
 
-        // Redirect to login page
-        header('Location: ../pages/login.php');
-        exit;
+        // Step 6: Redirect to login page
+        header('Location: ../pages/login.php');             // Send user back to login page
+        exit;                                               // Stop processing here
     }
 
     // ==========================================

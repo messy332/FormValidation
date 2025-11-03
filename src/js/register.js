@@ -1,5 +1,4 @@
 /**
- * REGISTRATION PAGE FUNCTIONALITY
  * This file handles the first page of user registration with real-time validation
  */
 
@@ -7,24 +6,21 @@
 // GET REFERENCES TO ALL FORM ELEMENTS
 // ==========================================
 // These variables store references to HTML form fields so we can validate them
-
-const firstnameEl = document.getElementById('first_name');      // First name input field
-const middlenameEl = document.getElementById('middle_initial'); // Middle initial input field
-const lastnameEl = document.getElementById('last_name');        // Last name input field
-const extensionEl = document.getElementById('extension_name');  // Name extension (Jr., Sr., etc.)
-const sexEl = document.getElementById('sex');                   // Gender selection dropdown
-const birthdateEl = document.getElementById('birthdate');       // Date of birth picker
-const ageEl = document.getElementById('age');                   // Age input field
-const emailEl = document.getElementById('email');               // Email address input
-const usernameEl = document.getElementById('username');         // Username input
-const passwordEl = document.getElementById('password');         // Password input
-const re_passwordEl = document.getElementById('re_password');   // Confirm password input
+const firstnameEl = document.getElementById('first_name');
+const middlenameEl = document.getElementById('middle_initial');
+const lastnameEl = document.getElementById('last_name');
+const extensionEl = document.getElementById('extension_name');
+const sexEl = document.getElementById('sex');
+const birthdateEl = document.getElementById('birthdate');
+const ageEl = document.getElementById('age');
+const emailEl = document.getElementById('email');
+const usernameEl = document.getElementById('username');
+const passwordEl = document.getElementById('password');
+const re_passwordEl = document.getElementById('re_password');
 
 // ==========================================
 // IMPORT VALIDATION FUNCTIONS
 // ==========================================
-// We use a separate validation library for consistent validation rules across the site
-
 // Check if validation library is loaded
 if (!window.Validation) {
     throw new Error('Validation library not loaded. Ensure validation/validation.js is included before register.js');
@@ -32,7 +28,6 @@ if (!window.Validation) {
 
 // Import all the validation functions we need for registration
 // These functions check for various input errors and formatting issues
-
 const disable_spaces = window.Validation.disable_spaces;                           // Prevents spaces in certain fields
 const digit = window.Validation.digit;                                             // Checks for numbers
 const consecutive_letters = window.Validation.consecutive_letters;                 // Finds repeated letters (aaa, bbb)
@@ -85,7 +80,6 @@ function preventBackNavigation() {
         if (e.persisted) window.location.reload(true);
     });
 }
-
 // Apply back navigation prevention
 preventBackNavigation();
 
@@ -107,7 +101,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const password_field = document.getElementById("password");
     const re_password_field = document.getElementById("re_password");
     const toggleButtons = document.querySelectorAll('#togglePassword');
-
     const bindToggle = (btn, input) => {
         if (!btn || !input) return;
         const icon = btn.querySelector('img');
@@ -117,7 +110,6 @@ document.addEventListener("DOMContentLoaded", () => {
             if (icon) icon.src = show ? "../../images/icons/eye.png" : "../../images/icons/eye-slash.png";
         });
     };
-
     if (toggleButtons.length > 0) {
         bindToggle(toggleButtons[0], password_field);
         if (toggleButtons.length > 1) {
@@ -126,11 +118,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (password_field) {
-        console.log('✅ Password field found, setting up event listeners');
-
+        console.log('Password field found, setting up event listeners');
         password_field.addEventListener('input', () => {
             console.log('Password input event triggered, value length:', password_field.value.length);
-
             // Clear password taken flag when user starts typing
             window.passwordTaken = false;
             const errorDiv = password_field.parentElement.querySelector('.error-message-' + password_field.id);
@@ -139,16 +129,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 errorDiv.classList.add('hidden');
             }
             password_field.classList.remove('form-error');
-
             // Show password strength
             passWord();
-
             // Also check password match if confirm password has value
             if (re_password_field && re_password_field.value.length > 0) {
                 checkPasswordMatch();
             }
         });
-
         // Also trigger on focus to show strength indicator
         password_field.addEventListener('focus', () => {
             console.log('Password field focused');
@@ -156,15 +143,14 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         // Add a test function to window for debugging
-        window.testPasswordDisplay = function () {
-            password_field.value = 'Test123!';
-            passWord();
-            console.log('Test password set and validation triggered');
-        };
-
-        console.log('Password event listeners set up successfully');
-    } else {
-        console.error('Password field not found!');
+        // window.testPasswordDisplay = function () {
+        //     password_field.value = 'Test123!';
+        //     passWord();
+        //     console.log('Test password set and validation triggered');
+        // };
+        //     console.log('Password event listeners set up successfully');
+        // } else {
+        //     console.error('Password field not found!');
     }
 
     // Add event listener for confirm password field
@@ -189,13 +175,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (data.sex) document.getElementById('sex').value = data.sex;
                 if (data.birthdate) {
                     document.getElementById('birthdate').value = data.birthdate;
-                    calculateAge(); // Recalculate age
+                    calculateAge();
                 }
                 if (data.email) document.getElementById('email').value = data.email;
                 if (data.username) document.getElementById('username').value = data.username;
                 if (data.password) document.getElementById('password').value = data.password;
                 if (data.re_password) document.getElementById('re_password').value = data.re_password;
-
                 // Trigger password validation if password exists
                 if (data.password) {
                     passWord();
@@ -227,7 +212,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.calculateAge = calculateAge;
 
     // ==========================================
-    // PASSWORD VALIDATION FUNCTIONS (STANDALONE)
+    // PASSWORD VALIDATION FUNCTIONS
     // ==========================================
     const passwordValidation = {
         hasUpper: (password) => /[A-Z]/.test(password),
@@ -236,7 +221,6 @@ document.addEventListener("DOMContentLoaded", () => {
         hasSpecial: (password) => /[\W_]/.test(password),
         hasSpace: (password) => /\s/.test(password),
         isValidLength: (password) => password.length >= 8 && password.length <= 20,
-
         getPasswordProblems: function (password) {
             const problems = [];
             if (!this.isValidLength(password)) problems.push('8-20 characters');
@@ -250,11 +234,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         isValidPassword: function (password) {
             return this.hasUpper(password) &&
-                   this.hasLower(password) &&
-                   this.hasDigit(password) &&
-                   this.hasSpecial(password) &&
-                   this.isValidLength(password) &&
-                   !this.hasSpace(password);
+                this.hasLower(password) &&
+                this.hasDigit(password) &&
+                this.hasSpecial(password) &&
+                this.isValidLength(password) &&
+                !this.hasSpace(password);
         },
 
         getPasswordStrength: function (password) {
@@ -266,7 +250,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 this.hasSpecial(password),
                 this.isValidLength(password)
             ].filter(Boolean).length;
-
             if (criteriaCount >= 5) return 'Strong';
             if (criteriaCount >= 3) return 'Medium';
             return 'Weak';
@@ -287,13 +270,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const confirmPasswordField = document.getElementById('re_password');
         const matchMessage = document.getElementById('password-match-feedback');
         if (!passwordField || !confirmPasswordField || !matchMessage) return false;
-
         if (passwordField.value.length === 0 || confirmPasswordField.value.length === 0) {
             matchMessage.textContent = '';
             matchMessage.className = 'password-match hidden';
             return false;
         }
-
         if (passwordField.value === confirmPasswordField.value) {
             matchMessage.textContent = 'Passwords match.';
             matchMessage.className = 'password-match success';
@@ -311,11 +292,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const confirmPasswordField = document.getElementById('re_password');
         let strengthMessage = document.getElementById('password-strength-feedback');
         let matchMessage = document.getElementById('password-match-feedback');
-
         if (!passwordField) return false;
-
         const password = passwordField.value;
-
         // Create strength message element if it doesn't exist
         if (!strengthMessage && passwordField.parentElement) {
             const strengthDiv = document.createElement('div');
@@ -324,7 +302,6 @@ document.addEventListener("DOMContentLoaded", () => {
             passwordField.parentElement.appendChild(strengthDiv);
             strengthMessage = strengthDiv;
         }
-
         // Create match message element if it doesn't exist
         if (!matchMessage && confirmPasswordField && confirmPasswordField.parentElement) {
             const matchDiv = document.createElement('div');
@@ -333,7 +310,6 @@ document.addEventListener("DOMContentLoaded", () => {
             confirmPasswordField.parentElement.appendChild(matchDiv);
             matchMessage = matchDiv;
         }
-
         // If server says password is taken, hide strength indicator
         if (window.passwordTaken) {
             if (strengthMessage) {
@@ -347,17 +323,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (password.length > 0) {
             const strength = checkPasswordStrength(password);
             const isValid = isValidPassword(password);
-
             if (strengthMessage) {
                 let displayText = `Password strength: ${strength}`;
                 let className = `password-help ${strength.toLowerCase()}`;
-
                 // Always show missing requirements while typing
                 const missingReqs = passwordValidation.getPasswordProblems(password);
                 if (missingReqs.length > 0) {
-                    displayText += ` | Missing: ${missingReqs.join(', ')}`;
+                    displayText += ` Missing: ${missingReqs.join(', ')}`;
                 }
-
                 strengthMessage.textContent = displayText;
                 strengthMessage.className = className;
                 strengthMessage.style.display = 'block';
@@ -374,7 +347,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 } else {
                     strengthMessage.style.color = '#dc3545'; // Red
                 }
-
                 console.log('Password strength updated:', strength, 'Valid:', isValid, 'Text:', displayText);
             }
         } else {
@@ -384,27 +356,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 strengthMessage.style.display = 'none';
             }
         }
-
         // Always enable confirm password field
         if (confirmPasswordField) {
             confirmPasswordField.disabled = false;
         }
-
         // Check if passwords match
         if (confirmPasswordField && confirmPasswordField.value.length > 0) {
             checkPasswordMatch();
         }
-
         return isValidPassword(password);
     }
 
     // Form submission for first page - validate and store in session
     const form = document.getElementById("form-reg");
     if (!form) return;
-
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
-
         // Clear previous inline errors and styles
         const prevErrors = form.querySelectorAll('[class^="error-message-"]');
         prevErrors.forEach(n => n.remove());
@@ -412,7 +379,6 @@ document.addEventListener("DOMContentLoaded", () => {
             el.classList.remove('form-error');
             el.oninput = null;
         });
-
         // Validation checks for first page fields only
         const checks = [
             {
@@ -508,6 +474,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim() === '' || !lead_space.test(val), msg: 'Extension Name must not contain leading spaces.' },
                     { test: (val) => val.trim() === '' || !trailing_space.test(val), msg: 'Extension Name must not contain trailing spaces.' },
                     { test: (val) => val.trim() === '' || !double_space.test(val), msg: 'Extension Name must not contain double spaces.' },
+                    { test: (val) => val.trim() === '' || !disable_spaces.test(val), msg: 'Extension Name cannot contain spaces.' },
                     { test: (val) => val.trim() === '' || !cons_spaces.test(val), msg: 'Extension Name must not contain multiple consecutive spaces.' },
                     { test: (val) => val.trim() === '' || ['Jr.', 'Sr.', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(val), msg: 'Invalid Extension Name.' },
                 ]
@@ -603,16 +570,16 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Email must be between 3 and 64 characters.'
                     },
-                    {
-                        test: (val) => valid_email.test(val),
-                        msg: 'Please enter a valid email from gmail.com or csucc.edu.ph domain.'
-                    },
+                    { test: (val) => !trailing_space.test(val), msg: 'Email must not contain trailing spaces.' },
+                    { test: (val) => !double_space.test(val), msg: 'Email must not contain double spaces.' },
                     { test: (val) => !/\.@/.test(val), msg: 'Email cannot have a dot directly before @.' },
                     { test: (val) => !/@\./.test(val), msg: 'Email cannot have a dot directly after @.' },
                     { test: (val) => !/^\./.test(val), msg: 'Email cannot start with a dot.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Email must not be a repeated sequence.' },
-                    { test: (val) => !trailing_space.test(val), msg: 'Email must not contain trailing spaces.' },
-                    { test: (val) => !double_space.test(val), msg: 'Email must not contain double spaces.' },
+                    {
+                        test: (val) => valid_email.test(val),
+                        msg: 'Please enter a valid email from gmail.com or csucc.edu.ph domain.'
+                    },
                     { test: (val) => !cons_spaces.test(val), msg: 'Email must not contain multiple consecutive spaces.' },
                 ]
             },
@@ -620,9 +587,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: 'username', el: usernameEl,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'User Name is required.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'User Name must not contain only spaces.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'User Name cannot contain spaces.' },
                     { test: (val) => !lead_space.test(val), msg: 'User Name must not contain leading spaces.' },
-                    { test: (val) => !trailing_space.test(val), msg: 'User Name must not contain trailing spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'User Name must not be a repeated sequence.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Username must be 2-15 characters long.' },
                     { test: (val) => words_nospace.test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },
@@ -631,6 +598,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !username_end_underscore.test(val), msg: 'User Name cannot end with an underscore.' },
                     { test: (val) => !username_consecutive_underscore.test(val), msg: 'User Name cannot contain consecutive underscores.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'User Name cannot contain more than 2 consecutive identical characters.' },
+                    { test: (val) => !trailing_space.test(val), msg: 'User Name must not contain trailing spaces.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'User Name cannot be a reserved word.' },
                     { test: (val) => !username_start_digits.test(val), msg: 'User Name cannot start with a digit.' },
                     { test: (val) => !username_common_patterns.test(val), msg: 'User Name is too common. Please choose a unique username.' },
@@ -640,7 +608,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: 'password', el: passwordEl,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Password is required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'Password must not contain any spaces.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'Password must not contain only spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Password must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Password must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Password must not contain trailing spaces.' },
@@ -660,7 +628,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: 're-password', el: re_passwordEl,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Confirm Password is required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'Confirm Password must not contain spaces.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'Confirm Password must not contain only spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Confirm Password must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Confirm Password must not contain leading spaces.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Confirm Password cannot contain more than 2 consecutive identical characters.' },
@@ -791,18 +759,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // First page only - store in session and redirect to second page
         const formData = new FormData(form);
-
         // Add store_session parameter to formData
         formData.append('store_session', '1');
-        
         try {
             const response = await fetch("../db/db_register.php", {
                 method: "POST",
                 body: formData
             });
-
             const result = await response.json();
-
             if (result.status === "success") {
                 // Redirect to second page
                 window.location.href = "con_registration.php";
@@ -818,10 +782,8 @@ document.addEventListener("DOMContentLoaded", () => {
     function checkExistence(fieldName, value, checkParam, existsMessage, flagName, onExists = null) {
         const element = document.getElementById(fieldName);
         if (!element) return;
-
         // Use the same error div naming convention as form validation
         let errorDiv = element.parentElement.querySelector('.error-message-' + fieldName);
-        
         if (value === '') {
             if (errorDiv) {
                 errorDiv.textContent = '';
@@ -831,7 +793,6 @@ document.addEventListener("DOMContentLoaded", () => {
             window[flagName] = false;
             return;
         }
-
         const formData = new FormData();
         formData.append(fieldName, value);
         formData.append(checkParam, '1');
@@ -847,19 +808,18 @@ document.addEventListener("DOMContentLoaded", () => {
             .then(data => {
                 if (data && (data.error || data.exists)) {
                     const message = data.error || existsMessage;
-                    
+
                     // Create error div if it doesn't exist (using same system as form validation)
                     if (!errorDiv) {
                         errorDiv = document.createElement('div');
                         errorDiv.className = 'error-message-' + fieldName + ' error-message';
                         element.parentElement.appendChild(errorDiv);
                     }
-                    
                     errorDiv.textContent = message;
                     errorDiv.classList.remove('hidden');
                     element.classList.add('form-error');
                     window[flagName] = true;
-                    
+
                     if (onExists) onExists();
                 } else {
                     if (errorDiv) {
@@ -884,7 +844,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('email').addEventListener('blur', function () {
         checkExistence('email', this.value.trim(), 'check_email', 'Email already exists.', 'emailTaken');
     });
-
     // Clear email flag when user starts typing
     document.getElementById('email').addEventListener('input', function () {
         window.emailTaken = false;
@@ -900,7 +859,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('username').addEventListener('blur', function () {
         checkExistence('username', this.value.trim(), 'check_username', 'Username already taken.', 'usernameTaken');
     });
-
     // Clear username flag when user starts typing
     document.getElementById('username').addEventListener('input', function () {
         window.usernameTaken = false;

@@ -24,13 +24,7 @@ session_start();                           // Start session for multi-step regis
 header('Content-Type: application/json'); // Set JSON response format
 
 try {
-    // ==========================================
-    // ENDPOINT 1: RETRIEVE REGISTRATION SESSION DATA
-    // ==========================================
-    // Purpose: Get stored registration data from previous step
-    // Usage: GET request with ?get_session=1 parameter
-    // Returns: JSON with stored registration data or error if none exists
-    
+    //Retrieve stored registration data from session    
     if ($_SERVER["REQUEST_METHOD"] === "GET" && isset($_GET['get_session'])) {
         if (isset($_SESSION['registration_data'])) {
             echo json_encode([

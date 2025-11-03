@@ -143,7 +143,8 @@ document.addEventListener("DOMContentLoaded", () => {
                             return true;
                         },
                         msg: 'Numbers is not allowed'
-                    }]
+                    },
+                    { test: (val) => /^Purok\b/i.test(val.trim()), msg: 'Purok must start with "Purok".' }]
             },
             {
                 id: 'barangay', el: barangayEl,

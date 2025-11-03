@@ -29,7 +29,7 @@ $next_id = $row['next_id'] ?? '';
         </div>
         <div>
             <label for="middle_initial" class="block -mt-1 text-sm font-semibold text-slate-700">Middle Initial<span class="text-red-700">(Optional)</span></label>
-            <input id="middle_initial" name="middle_initial" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Rio">
+            <input id="middle_initial" name="middle_initial" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., R">
         </div>
         <div>
             <label for="last_name" class="block -mt-1 text-sm font-semibold text-slate-700">Last Name<span class="text-red-700 font-2xl">*</span></label>

@@ -107,6 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !lead_space.test(val), msg: 'Purok must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Purok must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Purok cannot contain double spaces.' },
+                    { test: (val) => !/^\d+$/.test(val), msg: 'Purok cannot contain only numbers.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Purok must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Purok must be 2-15 characters long.' },
                     { test: (val) => street_pattern.test(val), msg: 'Purok must only contain letters, hyphens and numbers.' },

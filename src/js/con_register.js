@@ -118,7 +118,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Purok cannot start or end with a hyphen.' },
                     { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
                     { test: (val) => /^[A-Z]/.test(val), msg: 'Purok must start with a capital letter.' },
-                    { test: (val) => /^[A-Za-z0-9\s\-]*$/.test(val), msg: 'Purok can only contain letters, numbers, spaces, and hyphens.' },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/);
@@ -151,22 +150,30 @@ document.addEventListener("DOMContentLoaded", () => {
                             const words = val.trim().split(/[\s-]+/); // Split by spaces or hyphens
                             for (let word of words) {
                                 if (!word) continue;
-                                // Check if word is purely numeric (like "1d", "2a")
-                                if (/^\d+[a-z]*$/i.test(word)) {
-                                    // For alphanumeric parts like "1d", "2a" - letters should be lowercase
-                                    if (!/^\d+[a-z]*$/.test(word)) {
+                                
+                                // Check if word contains both letters and numbers (alphanumeric)
+                                if (/[0-9]/.test(word) && /[a-zA-Z]/.test(word)) {
+                                    // For alphanumeric parts like "1A", "2B", "A1", "B2"
+                                    // Letters should be UPPERCASE
+                                    if (!/^[0-9A-Z]+$/.test(word)) {
                                         return false;
                                     }
                                     continue;
                                 }
-                                // For text words, should start with capital and rest lowercase
+                                
+                                // Check if word is purely numeric
+                                if (/^\d+$/.test(word)) {
+                                    continue;
+                                }
+                                
+                                // For text-only words, should start with capital and rest lowercase
                                 if (!/^[A-Z][a-z]*$/.test(word)) {
                                     return false;
                                 }
                             }
                             return true;
                         },
-                        msg: 'Only the first letter of each word should be capitalized (e.g., "Purok 1d", not "PuroK 1D").'
+                        msg: 'Each word must start with a capital letter followed by lowercase.'
                     }]
             },
             {
@@ -216,55 +223,82 @@ document.addEventListener("DOMContentLoaded", () => {
                     {
                         test: (val) => {
                             // Check if barangay follows proper hyphenated format
-                            // First part should start with capital, parts after hyphen should be lowercase or number
+                            // First part should start with capital, parts after hyphen should be lowercase or alphanumeric
                             const parts = val.trim().split('-');
                             if (parts.length === 1) return true; // No hyphen, other rules handle this
-
                             // First part should start with capital letter
                             if (!/^[A-Z]/.test(parts[0])) return false;
-
-                            // Parts after hyphen should be lowercase
+                            // Parts after hyphen should be lowercase words OR alphanumeric codes
                             for (let i = 1; i < parts.length; i++) {
-                                if (parts[i] && !/^[a-z0-9]/.test(parts[i])) {
+                                if (!parts[i]) continue;
+                                // Check if it's alphanumeric (contains both letters and numbers)
+                                const hasLetters = /[a-zA-Z]/.test(parts[i]);
+                                const hasNumbers = /[0-9]/.test(parts[i]);
+                                if (hasLetters && hasNumbers) {
+                                    // Alphanumeric: allow numbers and uppercase letters only
+                                    if (!/^[0-9A-Z]+$/.test(parts[i])) {
+                                        return false;
+                                    }
+                                } else if (hasNumbers) {
+                                    // Pure number: allow
+                                    if (!/^\d+$/.test(parts[i])) {
+                                        return false;
+                                    }
+                                } else {
+                                    // Pure text: should be all lowercase
+                                    if (!/^[a-z]+$/.test(parts[i])) {
+                                        return false;
+                                    }
+                                }
+                            }
+                            return true;
+                        },
+                        msg: 'Barangay format should be lowercase after hyphen.'
+                    },
+                    {
+                        test: (val) => {
+                            // This rule is for Purok-style entries (space-separated words with optional alphanumeric)
+                            // Skip this rule if it's a hyphenated barangay name
+                            const hasHyphen = val.includes('-');
+                            const words = val.trim().split(/\s+/); // Split by spaces only
+                            // If hyphenated and only one word (no spaces), skip this validation
+                            if (hasHyphen && words.length === 1) {
+                                return true;
+                            }
+                            for (let word of words) {
+                                if (!word) continue;
+                                // If word has hyphen, only validate the first part
+                                if (word.includes('-')) {
+                                    const firstPart = word.split('-')[0];
+                                    if (firstPart && !/^[A-Z][a-z]*$/.test(firstPart)) {
+                                        return false;
+                                    }
+                                    continue;
+                                }
+                                // Check if word contains both letters and numbers (alphanumeric)
+                                if (/[0-9]/.test(word) && /[a-zA-Z]/.test(word)) {
+                                    // For alphanumeric parts like "1A", "2B", "A1", "B2"
+                                    // Letters should be UPPERCASE
+                                    if (!/^[0-9A-Z]+$/.test(word)) {
+                                        return false;
+                                    }
+                                    continue;
+                                }
+                                // Check if word is purely numeric
+                                if (/^\d+$/.test(word)) {
+                                    continue;
+                                }
+                                
+                                // For text-only words, should start with capital and rest lowercase
+                                if (!/^[A-Z][a-z]*$/.test(word)) {
                                     return false;
                                 }
                             }
                             return true;
                         },
-                        msg: 'Barangay format should be lowercase after hyphen or number.'
-                    },
-                    {
-                        test: (val) => {
-                            // Check proper capitalization: only first letter of each word should be capitalized
-                            const parts = val.trim().split('-'); // Split by hyphens first
-
-                            for (let i = 0; i < parts.length; i++) {
-                                const part = parts[i];
-                                if (!part) continue;
-
-                                if (i === 0) {
-                                    // First part: each word must start with capital
-                                    const words = part.split(/\s+/);
-                                    for (let word of words) {
-                                        if (!word) continue;
-                                        if (!/^([A-Z][a-z]*|\d+)$/.test(word)) {
-                                            return false;
-                                        }
-                                    }
-                                } else {
-                                    const words = part.split(/\s+/);
-                                    for (let word of words) {
-                                        if (!word) continue;
-                                        if (!/^([a-z]+|\d+)$/.test(word)) {
-                                            return false;
-                                        }
-                                    }
-                                }
-                            }
-                            return true;
-                        },
                         msg: 'Each word must start with a capital letter followed by lowercase.'
-                    }]
+                    }
+                ]
             },
             {
                 id: 'city', el: cityEl,
@@ -278,7 +312,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_letters.test(val), msg: 'City must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 30, msg: 'City must be 2-30 characters long.' },
                     { test: (val) => !digit.test(val), msg: 'City must not contain digits.' },
-                    { test: (val) => /^[A-Za-z\s-]+$/.test(val), msg: 'City must only contain letters, spaces, hyphens.' },
+                    { test: (val) => /^[A-Za-z\s-]+$/.test(val), msg: 'City must only contain letters and hyphens.' },
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'City cannot start or end with a hyphen.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'City cannot contain consecutive hyphens.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'City must not contain more than 2 consecutive identical characters.' },
@@ -300,7 +334,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_letters.test(val), msg: 'Province must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 30, msg: 'Province must be 2-30 characters long.' },
                     { test: (val) => !digit.test(val), msg: 'Province must not contain digits.' },
-                    { test: (val) => /^[A-Za-z\s-]+$/.test(val), msg: 'Province must only contain letters, spaces, hyphens.' },
+                    { test: (val) => /^[A-Za-z\s-]+$/.test(val), msg: 'Province must only contain letters and hyphens.' },
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Province cannot start or end with a hyphen.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Province cannot contain consecutive hyphens.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Province must not contain more than 2 consecutive identical characters.' },
@@ -322,7 +356,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_letters.test(val), msg: 'Country must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 30, msg: 'Country must be 2-30 characters long.' },
                     { test: (val) => !digit.test(val), msg: 'Country must not contain digits.' },
-                    { test: (val) => /^[A-Za-z\s-]+$/.test(val), msg: 'Country must only contain letters, spaces, hyphens.' },
+                    { test: (val) => /^[A-Za-z\s-]+$/.test(val), msg: 'Country must only contain letters and hyphens.' },
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Country cannot start or end with a hyphen.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Country cannot contain consecutive hyphens.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Country must not contain more than 2 consecutive identical characters.' },
@@ -359,26 +393,40 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Authentication 1 must not be a repeated sequence.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 1 must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !lead_space.test(val), msg: 'Authentication 1 must not contain leading spaces.' },
+                    { test: (val) => !double_space.test(val), msg: 'Authentication 1 cannot contain double spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Authentication 1 must not contain trailing spaces.' },
+                    { test: (val) => !digit.test(val), msg: 'Authentication 1 must not contain digits.' },
                     { test: (val) => val.trim().length >= 3 && val.trim().length <= 30, msg: 'Authentication 1 must be 3-30 characters long.' },
-                    { test: (val) => /^[A-Za-z0-9\- ]+$/.test(val), msg: 'Authentication 1 must contain only letters, digits, hyphens, and spaces.' },
+                    { test: (val) => /^[A-Za-z0-9\- ]+$/.test(val), msg: 'Authentication 1 must contain only letters, digits and hyphens.' },
                     { test: (val) => !cons_spaces.test(val) && !double_space.test(val), msg: 'Authentication 1 must not contain multiple consecutive spaces.' },
                     { test: (val) => !/-{2,}/.test(val), msg: 'Authentication 1 must not contain consecutive hyphens.' },
                     { test: (val) => val.trim().split(/\s+/).every(w => !/^-|-$/.test(w)), msg: 'Authentication 1 must not start or end with a hyphen.' },
+                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 1 cannot be a reserved word.' },
                     {
                         test: (val) => {
                             const parts = val.trim().split(/\s+/);
                             if (parts.length === 0) return false;
-
-                            const wordOk = (w) => /^([A-Z][a-z-]*|\d+)$/.test(w);
-                            const firstOk = /^([A-Z][a-z-]*|\d+)$/.test(parts[0]);
-                            const restOk = parts.slice(1).every(wordOk);
-
-                            return firstOk && restOk;
-                        },
-                        msg: 'Each word must start with a capital letter or be a number, and contain only letters, digits, or hyphens.'
+                            
+                            const wordOk = (w) => {
+                                // If word contains hyphen, validate each part
+                                if (w.includes('-')) {
+                                    const hyphenParts = w.split('-');
+                                    // Each part (before and after hyphen) should start with capital
+                                    for (let part of hyphenParts) {
+                                        if (!part || !/^[A-Z][a-z]*$/.test(part)) {
+                                            return false;
+                                        }
+                                    }
+                                    return true;
+                                }
+                                // No hyphen: should start with capital and rest lowercase
+                                return /^[A-Z][a-z]*$/.test(w);
+                            };
+                            
+                            return parts.every(wordOk);
+                        }, 
+                        msg: 'Each word must start with a capital letter followed by lowercase letters.'
                     },
-                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 1 cannot be a reserved word.' },
                 ]
             },
             {
@@ -389,22 +437,39 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 2 must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !lead_space.test(val), msg: 'Authentication 2 must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Authentication 2 must not contain trailing spaces.' },
+                    { test: (val) => !double_space.test(val), msg: 'Authentication 2 cannot contain double spaces.' },
+                    { test: (val) => !digit.test(val), msg: 'Authentication 2 must not contain digits.' },
                     { test: (val) => val.trim().length >= 3 && val.trim().length <= 50, msg: 'Authentication 2 must be 3-50 characters long.' },
-                    { test: (val) => /^[A-Za-z\- ]+$/.test(val), msg: 'Authentication 2 must contain only letters, hyphens, and spaces.' },
+                    { test: (val) => /^[A-Za-z\- ]+$/.test(val), msg: 'Authentication 2 must contain only letters and hyphens.' },
                     { test: (val) => !cons_spaces.test(val) && !double_space.test(val), msg: 'Authentication 2 must not contain multiple consecutive spaces.' },
                     { test: (val) => !/-{2,}/.test(val), msg: 'Authentication 2 must not contain consecutive hyphens.' },
                     { test: (val) => val.trim().split(/\s+/).every(w => !/^-|-$/.test(w)), msg: 'Authentication 2 must not start or end with a hyphen.' },
+                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 2 cannot be a reserved word.' },
                     {
                         test: (val) => {
                             const parts = val.trim().split(/\s+/);
                             if (parts.length === 0) return false;
-                            const wordOk = (w) => /^[A-Z][a-z-]*$/.test(w);
-                            const firstOk = /^[A-Z][a-z-]*$/.test(parts[0]);
-                            const restOk = parts.slice(1).every(wordOk);
-                            return firstOk && restOk;
-                        }, msg: 'Each word must start with a capital letter followed by lowercase letters and contain only letters or hyphens.'
+                            
+                            const wordOk = (w) => {
+                                // If word contains hyphen, validate each part
+                                if (w.includes('-')) {
+                                    const hyphenParts = w.split('-');
+                                    // Each part (before and after hyphen) should start with capital
+                                    for (let part of hyphenParts) {
+                                        if (!part || !/^[A-Z][a-z]*$/.test(part)) {
+                                            return false;
+                                        }
+                                    }
+                                    return true;
+                                }
+                                // No hyphen: should start with capital and rest lowercase
+                                return /^[A-Z][a-z]*$/.test(w);
+                            };
+                            
+                            return parts.every(wordOk);
+                        }, 
+                        msg: 'Each word must start with a capital letter followed by lowercase letters.'
                     },
-                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 2 cannot be a reserved word.' },
                 ]
             },
             {
@@ -415,25 +480,40 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 3 must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !lead_space.test(val), msg: 'Authentication 3 must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Authentication 3 must not contain trailing spaces.' },
+                    { test: (val) => !double_space.test(val), msg: 'Authentication 3 cannot contain double spaces.' },
                     { test: (val) => val.trim().length >= 3 && val.trim().length <= 30, msg: 'Authentication 3 must be 3-30 characters long.' },
-                    { test: (val) => /^[A-Za-z0-9\- ]+$/.test(val), msg: 'Authentication 3 must contain only letters, digits, hyphens, and spaces.' },
+                    { test: (val) => /^[A-Za-z0-9\- ]+$/.test(val), msg: 'Authentication 3 must contain only letters, digits and hyphens.' },
                     { test: (val) => !cons_spaces.test(val) && !double_space.test(val), msg: 'Authentication 3 must not contain multiple consecutive spaces.' },
                     { test: (val) => !/-{2,}/.test(val), msg: 'Authentication 3 must not contain consecutive hyphens.' },
                     { test: (val) => val.trim().split(/\s+/).every(w => !/^-|-$/.test(w)), msg: 'Authentication 3 must not start or end with a hyphen.' },
+                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 3 cannot be a reserved word.' },
+                    // { test: (val) => word_space.test(val), msg: 'Each word must start with a capital letter followed by lowercase.' },
+                    { test: (val) => !digit.test(val), msg: 'Authentication 3 must not contain digits.' },
                     {
                         test: (val) => {
                             const parts = val.trim().split(/\s+/);
                             if (parts.length === 0) return false;
-
-                            const wordOk = (w) => /^([A-Z][a-z-]*|\d+)$/.test(w);
-                            const firstOk = /^([A-Z][a-z-]*|\d+)$/.test(parts[0]);
-                            const restOk = parts.slice(1).every(wordOk);
-
-                            return firstOk && restOk;
-                        },
-                        msg: 'Each word must start with a capital letter or be a number, and contain only letters, digits, or hyphens.'
+                            
+                            const wordOk = (w) => {
+                                // If word contains hyphen, validate each part
+                                if (w.includes('-')) {
+                                    const hyphenParts = w.split('-');
+                                    // Each part (before and after hyphen) should start with capital
+                                    for (let part of hyphenParts) {
+                                        if (!part || !/^[A-Z][a-z]*$/.test(part)) {
+                                            return false;
+                                        }
+                                    }
+                                    return true;
+                                }
+                                // No hyphen: should start with capital and rest lowercase
+                                return /^[A-Z][a-z]*$/.test(w);
+                            };
+                            
+                            return parts.every(wordOk);
+                        }, 
+                        msg: 'Each word must start with a capital letter followed by lowercase letters.'
                     },
-                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Authentication 3 cannot be a reserved word.' },
                 ]
             }
         ];

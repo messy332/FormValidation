@@ -71,8 +71,8 @@ $reg_data = $_SESSION['registration_data'] ?? [];
                 class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
                 <span><img class="h-[25px] w-[25px] ml-[110px] mt-[22px]" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
             </button>
-            <label for="auth1" class="block -mt-1 text-sm font-semibold text-slate-700">Q1. Street you grew up on?<span class="text-red-700 font-2xl">*</span></label>
-            <input id="auth1" name="auth1" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
+            <label for="auth1" class="block -mt-1 text-sm font-semibold text-slate-700">Q1. What is the name of your companion?<span class="text-red-700 font-2xl">*</span></label>
+            <input id="auth1" name="auth1" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full"Placeholder="e.g., Jonna Ree">
         </div>
         <div>
             <!-- Eye Toggle Button -->
@@ -81,7 +81,7 @@ $reg_data = $_SESSION['registration_data'] ?? [];
                 <span><img class="h-[25px] w-[25px] ml-[110px] mt-[22px]" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
             </button>
             <label for="auth2" class="block -mt-1 text-sm font-semibold text-slate-700">Q2. First school's name?<span class="text-red-700 font-2xl">*</span></label>
-            <input id="auth2" name="auth2" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
+            <input id="auth2" name="auth2" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Mindanao Institute">
         </div>
         <div>
             <!-- Eye Toggle Button -->
@@ -90,7 +90,7 @@ $reg_data = $_SESSION['registration_data'] ?? [];
                 <span><img class="h-[25px] w-[25px] ml-[110px] mt-[22px]" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
             </button>
             <label for="auth3" class="block -mt-1 text-sm font-semibold text-slate-700">Q3. Favorite childhood book?<span class="text-red-700 font-2xl">*</span></label>
-            <input id="auth3" name="auth3" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
+            <input id="auth3" name="auth3" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Harry Potter">
         </div>
     </div>
 

@@ -51,7 +51,6 @@ header('Expires: 0');
     </div>
 
     <!-- Java Script Path -->
-    <script src="../../js/utils.js?v=<?php echo time(); ?>"></script>
     <script src="../../js/forgot_pass.js?v=<?php echo time(); ?>"></script>
 </body>
 

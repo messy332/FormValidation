@@ -1,71 +1,270 @@
-// Back Navigation Prevention using shared utility
-if (window.Utils) {
-    Utils.preventBackNavigation();
-}
+/**
+ * CHANGE PASSWORD PAGE FUNCTIONALITY
+ * 
+ * Purpose: Handles password change form with validation and security features
+ * Features: Password visibility toggles, strength validation, real-time feedback
+ * Note: All functions are now self-contained for easier debugging and tracing
+ */
 
-// Password toggle functionality
-const togglePassword = document.getElementById("togglePassword");
-const passwordField = document.getElementById("password");
-const eyeIcon = document.getElementById("eyeIcon");
+// ==========================================
+// SECURITY: PREVENT BACK NAVIGATION
+// ==========================================
+// This prevents users from using browser back button to return to previous pages
+// Important for security after password changes
 
-const togglePassword1 = document.getElementById("togglePassword1");
-const passwordField1 = document.getElementById("re-password");
-const eyeIcon1 = document.getElementById("eyeIcon1");
-
-// Toggle for first field
-if (togglePassword && passwordField && eyeIcon) {
-    togglePassword.addEventListener("click", function () {
-        const isHidden = passwordField.type === "password";
-        passwordField.type = isHidden ? "text" : "password";
-        eyeIcon.src = isHidden
-            ? "../../images/icons/eye.png"
-            : "../../images/icons/eye-slash.png";
+function preventBackNavigation() {
+    // Step 1: Replace current history entry to prevent back navigation
+    history.replaceState(null, '', window.location.href);
+    
+    // Step 2: Add multiple forward entries to make back button ineffective
+    for (let i = 0; i < 5; i++) {
+        history.pushState(null, '', window.location.href);
+    }
+    
+    // Step 3: Listen for back button attempts and push forward again
+    window.addEventListener('popstate', function () {
+        history.pushState(null, '', window.location.href);
+    });
+    
+    // Step 4: Prevent keyboard shortcuts for navigation
+    document.addEventListener('keydown', function (e) {
+        // Block Alt+Left/Right (back/forward) and Backspace (when not in input)
+        if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
+            (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
+            e.preventDefault();
+            return false;
+        }
+    });
+    
+    // Step 5: Handle page restoration from cache
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) window.location.reload(true);
     });
 }
 
-// Toggle for second field
-if (togglePassword1 && passwordField1 && eyeIcon1) {
-    togglePassword1.addEventListener("click", function () {
-        const isHidden = passwordField1.type === "password";
-        passwordField1.type = isHidden ? "text" : "password";
-        eyeIcon1.src = isHidden
-            ? "../../images/icons/eye.png"
-            : "../../images/icons/eye-slash.png";
-    });
+// Apply back navigation prevention immediately
+preventBackNavigation();
+
+// ==========================================
+// PASSWORD VISIBILITY TOGGLES SETUP
+// ==========================================
+// This sets up the "eye" icons that let users show/hide their passwords
+
+/**
+ * Sets up password visibility toggle for a single field
+ * @param {string} toggleButtonId - ID of the clickable eye button
+ * @param {string} passwordFieldId - ID of the password input field
+ * @param {string} eyeIconId - ID of the eye icon image
+ */
+function setupPasswordToggle(toggleButtonId, passwordFieldId, eyeIconId) {
+    // Step 1: Get references to the HTML elements we need
+    const toggleButton = document.getElementById(toggleButtonId);  // The clickable button
+    const passwordField = document.getElementById(passwordFieldId); // The password input field
+    const eyeIcon = document.getElementById(eyeIconId);            // The eye icon image
+
+    // Step 2: Set up the toggle functionality if all elements exist
+    if (toggleButton && passwordField && eyeIcon) {
+        
+        // Step 3: Add a click event listener to the toggle button
+        toggleButton.addEventListener("click", function () {
+            
+            // Step 4: Check the current state of the password field
+            const isHidden = passwordField.type === "password";
+            
+            // Step 5: Toggle the field type to opposite state
+            passwordField.type = isHidden ? "text" : "password";
+            
+            // Step 6: Update the eye icon to match the new state
+            eyeIcon.src = isHidden
+                ? "../../images/icons/eye.png"        // Open eye = password is now visible
+                : "../../images/icons/eye-slash.png"; // Closed eye = password is now hidden
+        });
+    }
 }
 
-// Use shared utility functions
-function setFieldError(inputId, message) {
-    if (window.Utils) {
-        Utils.setFieldError(inputId, message);
+// Set up password toggles for both fields
+setupPasswordToggle("togglePassword", "password", "eyeIcon");        // New Password field
+setupPasswordToggle("togglePassword1", "re-password", "eyeIcon1");   // Confirm Password field
+
+
+// ==========================================
+// ERROR HANDLING FUNCTIONS
+// ==========================================
+// These functions manage error messages under form fields
+
+/**
+ * Gets an existing error element or creates a new one for displaying error messages
+ * @param {Element} inputElement - The form input element
+ * @param {string} suffix - Suffix to add to input ID for error element ID
+ * @returns {Element} - The error display element
+ */
+function getOrCreateErrorElement(inputElement, suffix = '-feedback') {
+    // Step 1: Create the expected ID for the error element
+    const id = inputElement.id + suffix;
+    
+    // Step 2: Try to find an existing error element with this ID
+    let errorElement = document.getElementById(id);
+    
+    // Step 3: If no error element exists, create a new one
+    if (!errorElement) {
+        errorElement = document.createElement('div');  // Create new div element
+        errorElement.id = id;                          // Set the ID we calculated
+        errorElement.classList.add('field-error');    // Add CSS class for styling
+        
+        // Step 4: Insert the error element right after the input field
+        inputElement.insertAdjacentElement('afterend', errorElement);
     }
+    
+    return errorElement;
 }
-function clearFieldError(inputId) { 
-    if (window.Utils) {
-        Utils.clearFieldError(inputId);
-    }
+
+/**
+ * Display an error message under a specific form field
+ * @param {string} inputId - The ID of the input field (like 'password')
+ * @param {string} message - The error message to show
+ */
+function setFieldError(inputId, message, suffix = '-feedback') {
+    // Step 1: Find the input field by its ID
+    const input = document.getElementById(inputId);
+    if (!input) return;  // Exit if input field doesn't exist
+    
+    // Step 2: Get or create the error display element for this field
+    const errorElement = getOrCreateErrorElement(input, suffix);
+    
+    // Step 3: Set the error message text (or clear it if message is empty)
+    errorElement.textContent = message || '';
 }
-function clearAllFieldErrors() { 
-    ['password', 're-password'].forEach(clearFieldError); 
+
+/**
+ * Clear/remove an error message from a specific form field
+ * @param {string} inputId - The ID of the input field to clear
+ */
+function clearFieldError(inputId) {
+    setFieldError(inputId, '');  // Clear by setting empty message
 }
+
+/**
+ * Clear all error messages from both password fields at once
+ * This is useful when starting a new form submission attempt
+ */
+function clearAllFieldErrors() {
+    // Loop through both password field IDs and clear their errors
+    ['password', 're-password'].forEach(clearFieldError);
+}
+
+/**
+ * Focus on the first field that has an error message
+ * This improves user experience by directing attention to the problem
+ */
 function focusFirstError() {
-    if (window.Utils) {
-        Utils.focusFirstError(['password', 're-password']);
+    const fieldIds = ['password', 're-password'];
+    
+    // Loop through field IDs to find the first one with an error
+    for (let i = 0; i < fieldIds.length; i++) {
+        const errorElement = document.getElementById(fieldIds[i] + '-feedback');
+        
+        // If this field has an error message, focus on it
+        if (errorElement && errorElement.textContent.trim() !== '') {
+            const input = document.getElementById(fieldIds[i]);
+            
+            try {
+                if (input) input.focus({ preventScroll: false });
+            } catch (e) { 
+                // Ignore focus errors
+            }
+            
+            try {
+                errorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } catch (e) { 
+                // Ignore scroll errors
+            }
+            
+            break;  // Stop after focusing on first error
+        }
     }
 }
-function passwordRuleProblems(pass) {
-    if (window.Utils && window.Utils.passwordValidation) {
-        return Utils.passwordValidation.getPasswordProblems(pass);
+
+// ==========================================
+// PASSWORD VALIDATION FUNCTIONS
+// ==========================================
+// These functions check password strength and requirements
+
+/**
+ * Password validation helper functions
+ */
+const passwordValidation = {
+    hasUpper: (password) => /[A-Z]/.test(password),           // Check for uppercase letter
+    hasLower: (password) => /[a-z]/.test(password),           // Check for lowercase letter
+    hasDigit: (password) => /\d/.test(password),              // Check for digit
+    hasSpecial: (password) => /[\W_]/.test(password),         // Check for special character
+    hasSpace: (password) => /\s/.test(password),              // Check for spaces (not allowed)
+    isValidLength: (password) => password.length >= 8 && password.length <= 20,  // Check length
+
+    /**
+     * Get list of missing password requirements
+     * @param {string} password - The password to validate
+     * @returns {Array} - Array of missing requirements
+     */
+    getPasswordProblems: function (password) {
+        const problems = [];
+        if (!this.isValidLength(password)) problems.push('8-20 characters');
+        if (this.hasSpace(password)) problems.push('no spaces');
+        if (!this.hasUpper(password)) problems.push('uppercase letter');
+        if (!this.hasLower(password)) problems.push('lowercase letter');
+        if (!this.hasDigit(password)) problems.push('digit');
+        if (!this.hasSpecial(password)) problems.push('special character');
+        return problems;
+    },
+
+    /**
+     * Check if password meets all requirements
+     * @param {string} password - The password to validate
+     * @returns {boolean} - True if password is valid
+     */
+    isValidPassword: function (password) {
+        return this.hasUpper(password) &&
+               this.hasLower(password) &&
+               this.hasDigit(password) &&
+               this.hasSpecial(password) &&
+               this.isValidLength(password) &&
+               !this.hasSpace(password);
+    },
+
+    /**
+     * Get password strength rating
+     * @param {string} password - The password to evaluate
+     * @returns {string} - 'Weak', 'Medium', or 'Strong'
+     */
+    getPasswordStrength: function (password) {
+        if (password.length === 0) return 'Weak';
+
+        // Count how many criteria are met
+        const criteriaCount = [
+            this.hasUpper(password),
+            this.hasLower(password),
+            this.hasDigit(password),
+            this.hasSpecial(password),
+            this.isValidLength(password)
+        ].filter(Boolean).length;
+
+        if (criteriaCount >= 5) return 'Strong';
+        if (criteriaCount >= 3) return 'Medium';
+        return 'Weak';
     }
-    // Fallback if Utils not available
-    const problems = [];
-    if (pass.length < 8 || pass.length > 20) problems.push('8-20 characters');
-    if (/\s/.test(pass)) problems.push('no spaces');
-    if (!/[A-Z]/.test(pass)) problems.push('uppercase letter');
-    if (!/[a-z]/.test(pass)) problems.push('lowercase letter');
-    if (!/\d/.test(pass)) problems.push('digit');
-    if (!/[\W_]/.test(pass)) problems.push('special character');
-    return problems;
+};
+/**
+ * Check what password requirements are missing from a given password
+ * @param {string} pass - The password to validate
+ * @returns {Array} - Array of missing requirements (empty if password is valid)
+ */
+/**
+ * Check what password requirements are missing from a given password
+ * @param {string} pass - The password to validate
+ * @returns {Array} - Array of missing requirements (empty if password is valid)
+ */
+function passwordRuleProblems(pass) {
+    // Use our local password validation object (no more Utils dependency)
+    return passwordValidation.getPasswordProblems(pass);
 }
 function renderErrorsFlexible(err) {
     const mapMsg = (msg) => String(msg || '');
@@ -148,13 +347,13 @@ if (form) {
     });
 }
 
-// Password strength validation functions
+// Password strength validation functions (now using local passwordValidation object)
 function isValidPassword(password) {
-    return window.Utils ? Utils.passwordValidation.isValidPassword(password) : false;
+    return passwordValidation.isValidPassword(password);
 }
 
 function checkPasswordStrength(password) {
-    return window.Utils ? Utils.passwordValidation.getPasswordStrength(password) : 'Weak';
+    return passwordValidation.getPasswordStrength(password);
 }
 
 // Function to check if passwords match
@@ -228,11 +427,9 @@ function showPasswordStrength() {
             let className = `password-help ${strength.toLowerCase()}`;
 
             // Always show missing requirements while typing
-            if (window.Utils) {
-                const missingReqs = Utils.passwordValidation.getPasswordProblems(password);
-                if (missingReqs.length > 0) {
-                    displayText += ` | Missing: ${missingReqs.join(', ')}`;
-                }
+            const missingReqs = passwordValidation.getPasswordProblems(password);
+            if (missingReqs.length > 0) {
+                displayText += ` | Missing: ${missingReqs.join(', ')}`;
             }
 
             strengthMessage.textContent = displayText;

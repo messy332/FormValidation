@@ -31,10 +31,31 @@ const caps = window.Validation.caps;
 const capital_number = window.Validation.capital_number;
 const word_space = window.Validation.word_space;
 
-// Back Navigation Prevention using shared utility
-if (window.Utils) {
-    Utils.preventBackNavigation();
+// ==========================================
+// SECURITY: PREVENT BACK NAVIGATION
+// ==========================================
+function preventBackNavigation() {
+    history.replaceState(null, '', window.location.href);
+    for (let i = 0; i < 5; i++) {
+        history.pushState(null, '', window.location.href);
+    }
+    window.addEventListener('popstate', function () {
+        history.pushState(null, '', window.location.href);
+    });
+    document.addEventListener('keydown', function (e) {
+        if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
+            (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
+            e.preventDefault();
+            return false;
+        }
+    });
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) window.location.reload(true);
+    });
 }
+
+// Apply back navigation prevention
+preventBackNavigation();
 
 document.addEventListener("DOMContentLoaded", () => {
     // Toggle Security Questions Visibility

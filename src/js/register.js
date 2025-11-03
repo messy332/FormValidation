@@ -63,10 +63,31 @@ const username_end_underscore = window.Validation.username_end_underscore;      
 const username_start_digits = window.Validation.username_start_digits;             // Username starts with numbers
 const username_common_patterns = window.Validation.username_common_patterns;       // Common username patterns
 
-// Back Navigation Prevention using shared utility
-if (window.Utils) {
-    Utils.preventBackNavigation();
+// ==========================================
+// SECURITY: PREVENT BACK NAVIGATION
+// ==========================================
+function preventBackNavigation() {
+    history.replaceState(null, '', window.location.href);
+    for (let i = 0; i < 5; i++) {
+        history.pushState(null, '', window.location.href);
+    }
+    window.addEventListener('popstate', function () {
+        history.pushState(null, '', window.location.href);
+    });
+    document.addEventListener('keydown', function (e) {
+        if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
+            (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
+            e.preventDefault();
+            return false;
+        }
+    });
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) window.location.reload(true);
+    });
 }
+
+// Apply back navigation prevention
+preventBackNavigation();
 
 document.addEventListener("DOMContentLoaded", () => {
     // Check if returning from second page with session data
@@ -205,13 +226,59 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     window.calculateAge = calculateAge;
 
-    // Use shared password validation functions
+    // ==========================================
+    // PASSWORD VALIDATION FUNCTIONS (STANDALONE)
+    // ==========================================
+    const passwordValidation = {
+        hasUpper: (password) => /[A-Z]/.test(password),
+        hasLower: (password) => /[a-z]/.test(password),
+        hasDigit: (password) => /\d/.test(password),
+        hasSpecial: (password) => /[\W_]/.test(password),
+        hasSpace: (password) => /\s/.test(password),
+        isValidLength: (password) => password.length >= 8 && password.length <= 20,
+
+        getPasswordProblems: function (password) {
+            const problems = [];
+            if (!this.isValidLength(password)) problems.push('8-20 characters');
+            if (this.hasSpace(password)) problems.push('no spaces');
+            if (!this.hasUpper(password)) problems.push('uppercase letter');
+            if (!this.hasLower(password)) problems.push('lowercase letter');
+            if (!this.hasDigit(password)) problems.push('digit');
+            if (!this.hasSpecial(password)) problems.push('special character');
+            return problems;
+        },
+
+        isValidPassword: function (password) {
+            return this.hasUpper(password) &&
+                   this.hasLower(password) &&
+                   this.hasDigit(password) &&
+                   this.hasSpecial(password) &&
+                   this.isValidLength(password) &&
+                   !this.hasSpace(password);
+        },
+
+        getPasswordStrength: function (password) {
+            if (password.length === 0) return 'Weak';
+            const criteriaCount = [
+                this.hasUpper(password),
+                this.hasLower(password),
+                this.hasDigit(password),
+                this.hasSpecial(password),
+                this.isValidLength(password)
+            ].filter(Boolean).length;
+
+            if (criteriaCount >= 5) return 'Strong';
+            if (criteriaCount >= 3) return 'Medium';
+            return 'Weak';
+        }
+    };
+
     function isValidPassword(password) {
-        return window.Utils ? Utils.passwordValidation.isValidPassword(password) : false;
+        return passwordValidation.isValidPassword(password);
     }
 
     function checkPasswordStrength(password) {
-        return window.Utils ? Utils.passwordValidation.getPasswordStrength(password) : 'Weak';
+        return passwordValidation.getPasswordStrength(password);
     }
 
     // Function to check if passwords match
@@ -286,11 +353,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 let className = `password-help ${strength.toLowerCase()}`;
 
                 // Always show missing requirements while typing
-                if (window.Utils) {
-                    const missingReqs = Utils.passwordValidation.getPasswordProblems(password);
-                    if (missingReqs.length > 0) {
-                        displayText += ` | Missing: ${missingReqs.join(', ')}`;
-                    }
+                const missingReqs = passwordValidation.getPasswordProblems(password);
+                if (missingReqs.length > 0) {
+                    displayText += ` | Missing: ${missingReqs.join(', ')}`;
                 }
 
                 strengthMessage.textContent = displayText;
@@ -581,11 +646,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Password must not contain trailing spaces.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'Password cannot contain spaces.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Password cannot contain more than 2 consecutive identical characters.' },
-                    { test: (val) => window.Utils ? Utils.passwordValidation.isValidLength(val) : val.length >= 8 && val.length <= 20, msg: 'Password must be 8-20 characters long.' },
-                    { test: (val) => window.Utils ? Utils.passwordValidation.hasUpper(val) : /[A-Z]/.test(val), msg: 'Password must include at least one uppercase letter.' },
-                    { test: (val) => window.Utils ? Utils.passwordValidation.hasLower(val) : /[a-z]/.test(val), msg: 'Password must include at least one lowercase letter.' },
-                    { test: (val) => window.Utils ? Utils.passwordValidation.hasDigit(val) : /\d/.test(val), msg: 'Password must include at least one digit.' },
-                    { test: (val) => window.Utils ? Utils.passwordValidation.hasSpecial(val) : /[\W_]/.test(val), msg: 'Password must include at least one special character.' },
+                    { test: (val) => passwordValidation.isValidLength(val), msg: 'Password must be 8-20 characters long.' },
+                    { test: (val) => passwordValidation.hasUpper(val), msg: 'Password must include at least one uppercase letter.' },
+                    { test: (val) => passwordValidation.hasLower(val), msg: 'Password must include at least one lowercase letter.' },
+                    { test: (val) => passwordValidation.hasDigit(val), msg: 'Password must include at least one digit.' },
+                    { test: (val) => passwordValidation.hasSpecial(val), msg: 'Password must include at least one special character.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Password cannot be a common or reserved word.' },
                     { test: (val) => !/^(.)\1+$/.test(val), msg: 'Password cannot be all the same character.' },
                     { test: (val) => !/^(12345|password|qwerty|abc123|letmein|welcome)/i.test(val), msg: 'Password is too common. Please choose a stronger password.' },

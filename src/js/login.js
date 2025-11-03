@@ -135,14 +135,33 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // ==========================================
+    // ERROR HANDLING FUNCTIONS (STANDALONE)
+    // ==========================================
+    
+    // Function to get or create error display element
+    function getOrCreateErrorElement(inputElement, suffix = '-feedback') {
+        const id = inputElement.id + suffix;
+        let errorElement = document.getElementById(id);
+        if (!errorElement) {
+            errorElement = document.createElement('div');
+            errorElement.id = id;
+            errorElement.classList.add('field-error');
+            inputElement.insertAdjacentElement('afterend', errorElement);
+        }
+        return errorElement;
+    }
+
     // Function to display error messages under form fields
     function setFieldError(inputId, message) {
-        // Use shared utility functions if available (from utils.js)
-        if (window.Utils) {
-            Utils.setFieldError(inputId, message);
+        // Step 1: Update the visual error display
+        const input = document.getElementById(inputId);
+        if (input) {
+            const errorElement = getOrCreateErrorElement(input);
+            errorElement.textContent = message || '';
         }
         
-        // Also save error to browser storage for persistence
+        // Step 2: Also save error to browser storage for persistence
         try {
             if (message) {
                 sessionStorage.setItem('err_' + inputId, message);  // Save error message
@@ -156,10 +175,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Function to clear error messages from form fields
     function clearFieldError(inputId) {
-        // Use shared utility functions if available
-        if (window.Utils) {
-            Utils.clearFieldError(inputId);
-        }
+        // Clear the visual error by setting empty message
+        setFieldError(inputId, '');
         
         // Remove error from browser storage
         try { 
@@ -299,10 +316,31 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Back Navigation Prevention using shared utility
-    if (window.Utils) {
-        Utils.preventBackNavigation();
+    // ==========================================
+    // SECURITY: PREVENT BACK NAVIGATION
+    // ==========================================
+    function preventBackNavigation() {
+        history.replaceState(null, '', window.location.href);
+        for (let i = 0; i < 5; i++) {
+            history.pushState(null, '', window.location.href);
+        }
+        window.addEventListener('popstate', function () {
+            history.pushState(null, '', window.location.href);
+        });
+        document.addEventListener('keydown', function (e) {
+            if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
+                (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
+                e.preventDefault();
+                return false;
+            }
+        });
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) window.location.reload(true);
+        });
     }
+
+    // Apply back navigation prevention
+    preventBackNavigation();
 
     window.addEventListener('pageshow', function (e) {
         if (e.persisted) window.location.reload(true);
@@ -405,12 +443,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Use shared utility function for time formatting
+    // ==========================================
+    // TIME FORMATTING UTILITY
+    // ==========================================
     function formatMMSS(totalSeconds) {
-        if (window.Utils) {
-            return Utils.formatMMSS(totalSeconds);
-        }
-        // Fallback if Utils not available
         const sec = Math.max(0, Math.floor(totalSeconds || 0));
         const m = Math.floor(sec / 60);
         const s = sec % 60;

@@ -34,7 +34,6 @@ header('Expires: 0');
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- JavaScript files -->
-    <script src="../../js/utils.js?v=<?php echo time(); ?>"></script>
     <script src="../../js/change_pass.js?v=<?php echo time(); ?>" defer></script>
 
     <!-- CSS -->

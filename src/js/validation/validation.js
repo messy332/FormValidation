@@ -32,14 +32,12 @@
 
     // email
     valid_email: /^(?!.*(.)\1{2})(?!.*\s{2})[a-zA-Z0-9._%+\-]+@(gmail\.com|csucc\.edu\.ph)$/,
-    // street_pattern: /^[A-Za-z0-9\s-]+$/,
     street_pattern: /^[A-Za-z][A-Za-z0-9\s-]*$/,
     email_format: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     email_double_at: /@.*@/,
 
     // username-specific rules (prefixed to avoid separate global)
     username_format: /^[a-zA-Z0-9_][\sa-zA-Z0-9_]*$/, // Only letters, digits, underscore
-    // username_letter_digit: /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9_]+$/, // Must have both letters and digits
     username_consecutive_underscore: /_{2,}/, // No consecutive underscores
     username_start_underscore: /^_/, // Cannot start with underscore
     username_end_underscore: /_$/, // Cannot end with underscore

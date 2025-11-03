@@ -61,7 +61,6 @@ header('Expires: 0'); // Proxies
     </div>
     <!-- JavaScript External link -->
     <script src='../../js/validation/validation.js?v=<?php echo time(); ?>'></script>
-    <script src='../../js/utils.js?v=<?php echo time(); ?>'></script>
     <script src='../../js/register.js?v=<?php echo time(); ?>'></script>
 </body>
 

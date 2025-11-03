@@ -144,7 +144,30 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Numbers is not allowed'
                     },
-                    { test: (val) => /^Purok\b/i.test(val.trim()), msg: 'Purok must start with "Purok".' }]
+                    { test: (val) => /^Purok\b/i.test(val.trim()), msg: 'Purok must start with "Purok".' },
+                    {
+                        test: (val) => {
+                            // Check proper capitalization for purok: only first letter of each word should be capitalized
+                            const words = val.trim().split(/[\s-]+/); // Split by spaces or hyphens
+                            for (let word of words) {
+                                if (!word) continue;
+                                // Check if word is purely numeric (like "1d", "2a")
+                                if (/^\d+[a-z]*$/i.test(word)) {
+                                    // For alphanumeric parts like "1d", "2a" - letters should be lowercase
+                                    if (!/^\d+[a-z]*$/.test(word)) {
+                                        return false;
+                                    }
+                                    continue;
+                                }
+                                // For text words, should start with capital and rest lowercase
+                                if (!/^[A-Z][a-z]*$/.test(word)) {
+                                    return false;
+                                }
+                            }
+                            return true;
+                        },
+                        msg: 'Only the first letter of each word should be capitalized (e.g., "Purok 1d", not "PuroK 1D").'
+                    }]
             },
             {
                 id: 'barangay', el: barangayEl,
@@ -163,10 +186,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !character_repeated.test(val), msg: 'Barangay cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Barangay cannot be a reserved word.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Barangay cannot contain consecutive hyphens.' },
-                    { test: (val) => /[A-Za-z0-9]/.test(val), msg: 'Barangay must contain at least one letter or digit.' },
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Barangay cannot start or end with a hyphen.' },
-                    { test: (val) => /^[A-Z]/.test(val), msg: 'Purok must start with a capital letter.' },
-                    { test: (val) => /^[A-Za-z0-9\s\-]*$/.test(val), msg: 'Purok can only contain letters, numbers, spaces, and hyphens.' },
+                    { test: (val) => /^[A-Z]/.test(val), msg: 'Barangay must start with a capital letter.' },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/);
@@ -195,40 +216,54 @@ document.addEventListener("DOMContentLoaded", () => {
                     {
                         test: (val) => {
                             // Check if barangay follows proper hyphenated format
-                            // First part should start with capital, parts after hyphen should be lowercase
+                            // First part should start with capital, parts after hyphen should be lowercase or number
                             const parts = val.trim().split('-');
                             if (parts.length === 1) return true; // No hyphen, other rules handle this
-                            
+
                             // First part should start with capital letter
                             if (!/^[A-Z]/.test(parts[0])) return false;
-                            
+
                             // Parts after hyphen should be lowercase
                             for (let i = 1; i < parts.length; i++) {
-                                if (parts[i] && !/^[a-z]/.test(parts[i])) {
+                                if (parts[i] && !/^[a-z0-9]/.test(parts[i])) {
                                     return false;
                                 }
                             }
                             return true;
                         },
-                        msg: 'Barangay format should be (lowercase after hyphen).'
+                        msg: 'Barangay format should be lowercase after hyphen or number.'
                     },
                     {
                         test: (val) => {
                             // Check proper capitalization: only first letter of each word should be capitalized
-                            const words = val.trim().split(/[\s-]+/); // Split by spaces or hyphens
-                            for (let word of words) {
-                                if (!word) continue;
-                                // Each word should either:
-                                // 1. Start with capital and rest lowercase (e.g., "Mabini", "Caloc")
-                                // 2. Be a number (e.g., "1", "2")
-                                // 3. Start with lowercase after hyphen (e.g., "an" in "Caloc-an")
-                                if (!/^([A-Z][a-z]*|[a-z]+|\d+)$/.test(word)) {
-                                    return false;
+                            const parts = val.trim().split('-'); // Split by hyphens first
+
+                            for (let i = 0; i < parts.length; i++) {
+                                const part = parts[i];
+                                if (!part) continue;
+
+                                if (i === 0) {
+                                    // First part: each word must start with capital
+                                    const words = part.split(/\s+/);
+                                    for (let word of words) {
+                                        if (!word) continue;
+                                        if (!/^([A-Z][a-z]*|\d+)$/.test(word)) {
+                                            return false;
+                                        }
+                                    }
+                                } else {
+                                    const words = part.split(/\s+/);
+                                    for (let word of words) {
+                                        if (!word) continue;
+                                        if (!/^([a-z]+|\d+)$/.test(word)) {
+                                            return false;
+                                        }
+                                    }
                                 }
                             }
                             return true;
                         },
-                        msg: 'Only the first letter of each word should be capitalized. Numbers are allowed after hyphens (e.g., "Mabini", "Caloc-an", "Poblacion-1").'
+                        msg: 'Each word must start with a capital letter followed by lowercase.'
                     }]
             },
             {

@@ -150,7 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             const words = val.trim().split(/[\s-]+/); // Split by spaces or hyphens
                             for (let word of words) {
                                 if (!word) continue;
-                                
+
                                 // Check if word contains both letters and numbers (alphanumeric)
                                 if (/[0-9]/.test(word) && /[a-zA-Z]/.test(word)) {
                                     // For alphanumeric parts like "1A", "2B", "A1", "B2"
@@ -160,12 +160,12 @@ document.addEventListener("DOMContentLoaded", () => {
                                     }
                                     continue;
                                 }
-                                
+
                                 // Check if word is purely numeric
                                 if (/^\d+$/.test(word)) {
                                     continue;
                                 }
-                                
+
                                 // For text-only words, should start with capital and rest lowercase
                                 if (!/^[A-Z][a-z]*$/.test(word)) {
                                     return false;
@@ -288,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 if (/^\d+$/.test(word)) {
                                     continue;
                                 }
-                                
+
                                 // For text-only words, should start with capital and rest lowercase
                                 if (!/^[A-Z][a-z]*$/.test(word)) {
                                     return false;
@@ -406,7 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => {
                             const parts = val.trim().split(/\s+/);
                             if (parts.length === 0) return false;
-                            
+
                             const wordOk = (w) => {
                                 // If word contains hyphen, validate each part
                                 if (w.includes('-')) {
@@ -422,9 +422,9 @@ document.addEventListener("DOMContentLoaded", () => {
                                 // No hyphen: should start with capital and rest lowercase
                                 return /^[A-Z][a-z]*$/.test(w);
                             };
-                            
+
                             return parts.every(wordOk);
-                        }, 
+                        },
                         msg: 'Each word must start with a capital letter followed by lowercase letters.'
                     },
                 ]
@@ -449,7 +449,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => {
                             const parts = val.trim().split(/\s+/);
                             if (parts.length === 0) return false;
-                            
+
                             const wordOk = (w) => {
                                 // If word contains hyphen, validate each part
                                 if (w.includes('-')) {
@@ -465,9 +465,9 @@ document.addEventListener("DOMContentLoaded", () => {
                                 // No hyphen: should start with capital and rest lowercase
                                 return /^[A-Z][a-z]*$/.test(w);
                             };
-                            
+
                             return parts.every(wordOk);
-                        }, 
+                        },
                         msg: 'Each word must start with a capital letter followed by lowercase letters.'
                     },
                 ]
@@ -493,7 +493,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => {
                             const parts = val.trim().split(/\s+/);
                             if (parts.length === 0) return false;
-                            
+
                             const wordOk = (w) => {
                                 // If word contains hyphen, validate each part
                                 if (w.includes('-')) {
@@ -509,9 +509,9 @@ document.addEventListener("DOMContentLoaded", () => {
                                 // No hyphen: should start with capital and rest lowercase
                                 return /^[A-Z][a-z]*$/.test(w);
                             };
-                            
+
                             return parts.every(wordOk);
-                        }, 
+                        },
                         msg: 'Each word must start with a capital letter followed by lowercase letters.'
                     },
                 ]

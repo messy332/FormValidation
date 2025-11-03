@@ -475,7 +475,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim() === '' || !trailing_space.test(val), msg: 'Extension Name must not contain trailing spaces.' },
                     { test: (val) => val.trim() === '' || !double_space.test(val), msg: 'Extension Name must not contain double spaces.' },
                     { test: (val) => val.trim() === '' || !disable_spaces.test(val), msg: 'Extension Name cannot contain spaces.' },
+                    { test: (val) => val.trim() === '' || !digit.test(val), msg: 'Extension Name must not contain digits.' },
                     { test: (val) => val.trim() === '' || !cons_spaces.test(val), msg: 'Extension Name must not contain multiple consecutive spaces.' },
+                    { test: (val) => val.trim() === '' || !consecutive_letters.test(val), msg: 'Extension Name must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim() === '' || ['Jr.', 'Sr.', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(val), msg: 'Invalid Extension Name.' },
                 ]
             },
@@ -560,22 +562,35 @@ document.addEventListener("DOMContentLoaded", () => {
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Email is required.' },
                     { test: (val) => !spaces_only.test(val), msg: 'Email must not contain only spaces.' },
-                    { test: (val) => val.includes('@'), msg: 'Email must contain an @ symbol.' },
-                    { test: (val) => !email_double_at.test(val), msg: 'Email must contain only one @ symbol.' },
                     { test: (val) => !lead_space.test(val), msg: 'Email must not contain leading spaces.' },
-                    {
-                        test: (val) => {
-                            const parts = val.split('@');
-                            return parts.length === 2 && parts[0].length >= 3 && parts[0].length <= 64;
-                        },
-                        msg: 'Email must be between 3 and 64 characters.'
-                    },
                     { test: (val) => !trailing_space.test(val), msg: 'Email must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Email must not contain double spaces.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Email must not contain more than 2 consecutive duplicate letters.' },
+                    { test: (val) => !repeat_seq.test(val), msg: 'Email must not be a repeated sequence.' },
+                    { test: (val) => !/^\./.test(val), msg: 'Email cannot start with a dot.' },
+                    { test: (val) => /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(val) || !val.includes('@'), msg: 'Email contains invalid characters. Only letters, numbers, dots, hyphens, and underscores are allowed.' },
+                    { test: (val) => val.includes('@'), msg: 'Email must contain an @ symbol.' },
+                    { test: (val) => !email_double_at.test(val), msg: 'Email must contain only one @ symbol.' },
                     { test: (val) => !/\.@/.test(val), msg: 'Email cannot have a dot directly before @.' },
                     { test: (val) => !/@\./.test(val), msg: 'Email cannot have a dot directly after @.' },
-                    { test: (val) => !/^\./.test(val), msg: 'Email cannot start with a dot.' },
-                    { test: (val) => !repeat_seq.test(val), msg: 'Email must not be a repeated sequence.' },
+                    {
+                        test: (val) => {
+                            if (!val.includes('@')) return true; // Skip this check if no @ symbol
+                            const parts = val.split('@');
+                            if (parts.length !== 2) return true; // Skip if multiple @ symbols
+                            return parts[0].length >= 3 && parts[0].length <= 64;
+                        },
+                        msg: 'Email username part (before @) must be between 3 and 64 characters.'
+                    },
+                    {
+                        test: (val) => {
+                            if (!val.includes('@')) return true; // Skip this check if no @ symbol
+                            const parts = val.split('@');
+                            if (parts.length !== 2) return true; // Skip if multiple @ symbols
+                            return parts[1].length >= 2; // Domain must have at least 2 characters
+                        },
+                        msg: 'Email domain part (after @) must have at least 2 characters.'
+                    },
                     {
                         test: (val) => valid_email.test(val),
                         msg: 'Please enter a valid email from gmail.com or csucc.edu.ph domain.'
@@ -591,13 +606,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !disable_spaces.test(val), msg: 'User Name cannot contain spaces.' },
                     { test: (val) => !lead_space.test(val), msg: 'User Name must not contain leading spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'User Name must not be a repeated sequence.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'User Name must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Username must be 2-15 characters long.' },
-                    { test: (val) => words_nospace.test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },
                     { test: (val) => username_format.test(val), msg: 'User Name can only contain letters, digits, and underscores.' },
+                    { test: (val) => /^[A-Z][a-z0-9_]*$/.test(val), msg: 'User Name must start with a capital letter and contain only lowercase letters, digits, and underscores after that.' },
                     { test: (val) => !username_start_underscore.test(val), msg: 'User Name cannot start with an underscore.' },
                     { test: (val) => !username_end_underscore.test(val), msg: 'User Name cannot end with an underscore.' },
                     { test: (val) => !username_consecutive_underscore.test(val), msg: 'User Name cannot contain consecutive underscores.' },
-                    { test: (val) => !consecutive_chars.test(val), msg: 'User Name cannot contain more than 2 consecutive identical characters.' },
+                    // { test: (val) => !consecutive_chars.test(val), msg: 'User Name cannot contain more than 2 consecutive identical characters.' },
                     { test: (val) => !trailing_space.test(val), msg: 'User Name must not contain trailing spaces.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'User Name cannot be a reserved word.' },
                     { test: (val) => !username_start_digits.test(val), msg: 'User Name cannot start with a digit.' },
@@ -613,6 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !lead_space.test(val), msg: 'Password must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Password must not contain trailing spaces.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'Password cannot contain spaces.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Password must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Password cannot contain more than 2 consecutive identical characters.' },
                     { test: (val) => passwordValidation.isValidLength(val), msg: 'Password must be 8-20 characters long.' },
                     { test: (val) => passwordValidation.hasUpper(val), msg: 'Password must include at least one uppercase letter.' },
@@ -631,6 +648,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !spaces_only.test(val), msg: 'Confirm Password must not contain only spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Confirm Password must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Confirm Password must not contain leading spaces.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Confirm Password must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Confirm Password cannot contain more than 2 consecutive identical characters.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Confirm Password must not contain trailing spaces.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'Confirm Password cannot contain spaces.' },

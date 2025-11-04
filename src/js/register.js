@@ -1,10 +1,6 @@
-/**
- * This file handles the first page of user registration with real-time validation
- */
+// First page Validations
 
-// ==========================================
-// GET REFERENCES TO ALL FORM ELEMENTS
-// ==========================================
+// References to all the element
 // These variables store references to HTML form fields so we can validate them
 const firstnameEl = document.getElementById('first_name');
 const middlenameEl = document.getElementById('middle_initial');
@@ -18,9 +14,7 @@ const usernameEl = document.getElementById('username');
 const passwordEl = document.getElementById('password');
 const re_passwordEl = document.getElementById('re_password');
 
-// ==========================================
-// IMPORT VALIDATION FUNCTIONS
-// ==========================================
+// Import Validation Functions
 // Check if validation library is loaded
 if (!window.Validation) {
     throw new Error('Validation library not loaded. Ensure validation/validation.js is included before register.js');
@@ -58,9 +52,7 @@ const username_end_underscore = window.Validation.username_end_underscore;      
 const username_start_digits = window.Validation.username_start_digits;             // Username starts with numbers
 const username_common_patterns = window.Validation.username_common_patterns;       // Common username patterns
 
-// ==========================================
-// SECURITY: PREVENT BACK NAVIGATION
-// ==========================================
+// Prevent navigation Back
 function preventBackNavigation() {
     history.replaceState(null, '', window.location.href);
     for (let i = 0; i < 5; i++) {
@@ -297,14 +289,14 @@ document.addEventListener("DOMContentLoaded", () => {
         // "initialize in making the div or the helper of the div
         let strengthMessage = document.getElementById('password-strength-feedback');
         let matchMessage = document.getElementById('password-match-feedback');
-       
+
         if (!passwordField) return false;
         const password = passwordField.value;
 
         // Create strength message element if it doesn't exist
         if (!strengthMessage && passwordField.parentElement) {
             const strengthDiv = document.createElement('div');
-            
+
             // creating the id of the element 
             strengthDiv.id = 'password-strength-feedback';
             // Showing what is missing on the tailwind
@@ -350,7 +342,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 strengthMessage.style.fontSize = '0.875rem';
                 strengthMessage.style.marginTop = '0.25rem';
                 strengthMessage.style.fontWeight = '500';
-                
+
                 // Set color based on strength
                 if (strength === 'Strong') {
                     strengthMessage.style.color = '#198754'; // Green
@@ -390,7 +382,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Find all the elements with classes staring with error-message
         const prevErrors = form.querySelectorAll('[class^="error-message-"]');
         prevErrors.forEach(n => n.remove());
-        
+
         form.querySelectorAll('input, select, textarea').forEach((el) => {
             // Remove the error validation all fields
             el.classList.remove('form-error');
@@ -739,73 +731,76 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        // Check Email is Taken
         // Check for duplicate email, username, or password before proceeding
-        if (window.emailTaken) {
-            const emailEl = document.getElementById('email');
-            if (emailEl) {
-                emailEl.classList.add('form-error');
-                emailEl.focus();
-
+        if (window.emailTaken) { // If email was found to exist in database
+            const emailEl = document.getElementById('email'); // Get the email input field
+            if (emailEl) { // Make sure the element exists
+                emailEl.classList.add('form-error'); // Add red border styling to input
+                emailEl.focus(); // Put cursor in the email field
+                // Look for existing error message div using the naming pattern
                 let errorDiv = emailEl.parentElement.querySelector('.error-message-' + emailEl.id);
-                if (!errorDiv) {
-                    errorDiv = document.createElement('div');
-                    errorDiv.className = 'error-message-' + emailEl.id + ' error-message';
-                    emailEl.parentElement.appendChild(errorDiv);
+                if (!errorDiv) { // If no error div exists, create one
+                    errorDiv = document.createElement('div'); // Create new div element
+                    errorDiv.className = 'error-message-' + emailEl.id + ' error-message'; // Set CSS classes
+                    emailEl.parentElement.appendChild(errorDiv); // Add div after the input field
                 }
-                errorDiv.textContent = 'Email already exists. Please use a different email.';
-                errorDiv.classList.remove('hidden');
+                errorDiv.textContent = 'Email already exists. Please use a different email.'; // Set error message
+                errorDiv.classList.remove('hidden'); // Make error message visible
             }
-            return;
+            return; // Stop form submission - don't continue
         }
 
-        if (window.usernameTaken) {
-            const usernameEl = document.getElementById('username');
-            if (usernameEl) {
-                usernameEl.classList.add('form-error');
-                usernameEl.focus();
-
+        // Check Username is Taken
+        if (window.usernameTaken) { // If username was found to exist in database
+            const usernameEl = document.getElementById('username'); // Get the username input field
+            if (usernameEl) { // Make sure the element exists
+                usernameEl.classList.add('form-error'); // Add red border styling to input
+                usernameEl.focus(); // Put cursor in the username field
+                // Look for existing error message div using the naming pattern
                 let errorDiv = usernameEl.parentElement.querySelector('.error-message-' + usernameEl.id);
-                if (!errorDiv) {
-                    errorDiv = document.createElement('div');
-                    errorDiv.className = 'error-message-' + usernameEl.id + ' error-message';
-                    usernameEl.parentElement.appendChild(errorDiv);
+                if (!errorDiv) { // If no error div exists, create one
+                    errorDiv = document.createElement('div'); // Create new div element
+                    errorDiv.className = 'error-message-' + usernameEl.id + ' error-message'; // Set CSS classes
+                    usernameEl.parentElement.appendChild(errorDiv); // Add div after the input field
                 }
-                errorDiv.textContent = 'Username already taken. Please choose another.';
-                errorDiv.classList.remove('hidden');
+                errorDiv.textContent = 'Username already taken. Please choose another.'; // Set error message
+                errorDiv.classList.remove('hidden'); // Make error message visible
             }
-            return;
+            return; // Stop form submission - don't continue
         }
 
-        if (window.passwordTaken) {
-            const passwordEl = document.getElementById('password');
-            if (passwordEl) {
-                passwordEl.classList.add('form-error');
-                passwordEl.focus();
-
+        // Check Password is Taken
+        if (window.passwordTaken) { // If password was found to exist in database
+            const passwordEl = document.getElementById('password'); // Get the password input field
+            if (passwordEl) { // Make sure the element exists
+                passwordEl.classList.add('form-error'); // Add red border styling to input
+                passwordEl.focus(); // Put cursor in the password field
+                // Look for existing error message div using the naming pattern
                 let errorDiv = passwordEl.parentElement.querySelector('.error-message-' + passwordEl.id);
-                if (!errorDiv) {
-                    errorDiv = document.createElement('div');
-                    errorDiv.className = 'error-message-' + passwordEl.id + ' error-message';
-                    passwordEl.parentElement.appendChild(errorDiv);
+                if (!errorDiv) { // If no error div exists, create one
+                    errorDiv = document.createElement('div'); // Create new div element
+                    errorDiv.className = 'error-message-' + passwordEl.id + ' error-message'; // Set CSS classes
+                    passwordEl.parentElement.appendChild(errorDiv); // Add div after the input field
                 }
-                errorDiv.textContent = 'Password already taken.';
-                errorDiv.classList.remove('hidden');
+                errorDiv.textContent = 'Password already taken.'; // Set error message
+                errorDiv.classList.remove('hidden'); // Make error message visible
             }
-            return;
+            return; // Stop form submission - don't continue
         }
 
-        // First page only - store in session and redirect to second page
-        const formData = new FormData(form);
+        // First page only - store in session and redirect to second page 
+        const formData = new FormData(form); // Create form data object from all form inputs
         // Add store_session parameter to formData
-        formData.append('store_session', '1');
+        formData.append('store_session', '1'); // Tell PHP to store data in session (not database yet)
         try {
-            const response = await fetch("../db/db_register.php", {
-                method: "POST",
-                body: formData
+            const response = await fetch("../db/db_register.php", { // Send data to PHP file
+                method: "POST", // Use POST method to send data
+                body: formData // Send the form data
             });
-            const result = await response.json();
-            if (result.status === "success") {
-                // Redirect to second page
+            const result = await response.json(); // Convert PHP response to JavaScript object
+            if (result.status === "success") { // If PHP says data was stored successfully
+                // Redirect to second page after store the data from the register first page
                 window.location.href = "con_registration.php";
             } else {
                 alert("Error: " + (result.message || "Failed to store registration data"));
@@ -817,67 +812,65 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Utility function to handle existence check using the same error system as form validation
     function checkExistence(fieldName, value, checkParam, existsMessage, flagName, onExists = null) {
-        const element = document.getElementById(fieldName);
-        if (!element) return;
+        const element = document.getElementById(fieldName); // Get the input field element
+        if (!element) return; // Exit if element doesn't exist
         // Use the same error div naming convention as form validation
-        let errorDiv = element.parentElement.querySelector('.error-message-' + fieldName);
-        if (value === '') {
-            if (errorDiv) {
-                errorDiv.textContent = '';
-                errorDiv.classList.add('hidden');
+        let errorDiv = element.parentElement.querySelector('.error-message-' + fieldName); // Look for existing error div
+        if (value === '') { // If input field is empty
+            if (errorDiv) { // If error div exists
+                errorDiv.textContent = ''; // Clear error message
+                errorDiv.classList.add('hidden'); // Hide error div
             }
-            element.classList.remove('form-error');
-            window[flagName] = false;
-            return;
+            element.classList.remove('form-error'); // Remove red border from input
+            window[flagName] = false; // Set flag to false (not taken)
+            return; // Exit function - no need to check empty value
         }
-        const formData = new FormData();
-        formData.append(fieldName, value);
-        formData.append(checkParam, '1');
+        const formData = new FormData(); // Create form data to send to server
+        formData.append(fieldName, value); // Add the field value (email/username/password)
+        formData.append(checkParam, '1'); // Add check parameter (check_email, check_username, etc.)
 
-        fetch('../db/db_register.php', {
-            method: 'POST',
-            body: formData
+        fetch('../db/db_register.php', { // Send request to PHP file
+            method: 'POST', // Use POST method
+            body: formData // Send the form data
         })
-            .then(async (response) => {
-                const raw = await response.text();
-                try { return JSON.parse(raw); } catch (_) { throw new Error(raw); }
+            .then(async (response) => { // When server responds
+                const raw = await response.text(); // Get response as text
+                try { return JSON.parse(raw); } catch (_) { throw new Error(raw); } // Convert to JSON
             })
-            .then(data => {
-                if (data && (data.error || data.exists)) {
-                    const message = data.error || existsMessage;
-
+            .then(data => { // When JSON is ready
+                if (data && (data.error || data.exists)) { // If server says it exists or there's an error
+                    const message = data.error || existsMessage; // Use server message or default message
                     // Create error div if it doesn't exist (using same system as form validation)
-                    if (!errorDiv) {
-                        errorDiv = document.createElement('div');
-                        errorDiv.className = 'error-message-' + fieldName + ' error-message';
-                        element.parentElement.appendChild(errorDiv);
+                    if (!errorDiv) { // If no error div exists yet
+                        errorDiv = document.createElement('div'); // Create new div element
+                        errorDiv.className = 'error-message-' + fieldName + ' error-message'; // Set CSS classes
+                        element.parentElement.appendChild(errorDiv); // Add div after input field
                     }
-                    errorDiv.textContent = message;
-                    errorDiv.classList.remove('hidden');
-                    element.classList.add('form-error');
-                    window[flagName] = true;
-
-                    if (onExists) onExists();
-                } else {
-                    if (errorDiv) {
-                        errorDiv.textContent = '';
-                        errorDiv.classList.add('hidden');
+                    errorDiv.textContent = message; // Set error message text
+                    errorDiv.classList.remove('hidden'); // Make error message visible
+                    element.classList.add('form-error'); // Add red border to input
+                    window[flagName] = true; // Set flag to true (taken/exists)
+                    if (onExists) onExists(); // Run callback function if provided (like hiding password strength)
+                } else { // If server says it's available (doesn't exist)
+                    if (errorDiv) { // If error div exists
+                        errorDiv.textContent = ''; // Clear error message
+                        errorDiv.classList.add('hidden'); // Hide error div
                     }
-                    element.classList.remove('form-error');
-                    window[flagName] = false;
+                    element.classList.remove('form-error'); // Remove red border from input
+                    window[flagName] = false; // Set flag to false (not taken/available)
                 }
             })
-            .catch(error => {
-                if (errorDiv) {
-                    errorDiv.textContent = '';
-                    errorDiv.classList.add('hidden');
+            .catch(error => { // If there's a network or server error
+                if (errorDiv) { // If error div exists
+                    errorDiv.textContent = ''; // Clear error message
+                    errorDiv.classList.add('hidden'); // Hide error div
                 }
-                element.classList.remove('form-error');
-                window[flagName] = false;
+                element.classList.remove('form-error'); // Remove red border from input
+                window[flagName] = false; // Set flag to false (assume available on error)
             });
     }
 
-    // CHECK EXIST EMAIL
+    // Check Email Exist
     document.getElementById('email').addEventListener('blur', function () {
         checkExistence('email', this.value.trim(), 'check_email', 'Email already exists.', 'emailTaken');
     });
@@ -896,7 +889,7 @@ document.addEventListener("DOMContentLoaded", () => {
         this.classList.remove('form-error');
     });
 
-    // CHECK EXIST USER NAME
+    // Check Username Exist
     document.getElementById('username').addEventListener('blur', function () {
         checkExistence('username', this.value.trim(), 'check_username', 'Username already taken.', 'usernameTaken');
     });
@@ -911,7 +904,7 @@ document.addEventListener("DOMContentLoaded", () => {
         this.classList.remove('form-error');
     });
 
-    // CHECK EXIST PASSWORD
+    // Check Password Exist
     document.getElementById('password').addEventListener('blur', function () {
         checkExistence('password', this.value.trim(), 'check_password', 'Password already taken.', 'passwordTaken', () => {
             const strengthEl = document.getElementById('password-strength-feedback');

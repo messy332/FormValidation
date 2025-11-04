@@ -211,9 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     window.calculateAge = calculateAge;
 
-    // ==========================================
-    // PASSWORD VALIDATION FUNCTIONS
-    // ==========================================
+    // Password Validation Function
     const passwordValidation = {
         hasUpper: (password) => /[A-Z]/.test(password),
         hasLower: (password) => /[a-z]/.test(password),
@@ -241,6 +239,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 !this.hasSpace(password);
         },
 
+        // Password Strength
         getPasswordStrength: function (password) {
             if (password.length === 0) return 'Weak';
             const criteriaCount = [
@@ -250,7 +249,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 this.hasSpecial(password),
                 this.isValidLength(password)
             ].filter(Boolean).length;
+            // Must meet atleast 5 in the criteria
             if (criteriaCount >= 5) return 'Strong';
+            // Must meet atleast 3 in the criteria
             if (criteriaCount >= 3) return 'Medium';
             return 'Weak';
         }
@@ -275,31 +276,38 @@ document.addEventListener("DOMContentLoaded", () => {
             matchMessage.className = 'password-match hidden';
             return false;
         }
+        // Password Match
         if (passwordField.value === confirmPasswordField.value) {
             matchMessage.textContent = 'Passwords match.';
             matchMessage.className = 'password-match success';
             return true;
-        } else {
+        }
+        // Password do not match 
+        else {
             matchMessage.textContent = 'Passwords do not match!';
             matchMessage.className = 'password-match error';
             return false;
         }
     }
 
-
     // Password validation function
     function passWord() {
         const passwordField = document.getElementById('password');
         const confirmPasswordField = document.getElementById('re_password');
+        // "initialize in making the div or the helper of the div
         let strengthMessage = document.getElementById('password-strength-feedback');
         let matchMessage = document.getElementById('password-match-feedback');
        
         if (!passwordField) return false;
         const password = passwordField.value;
+
         // Create strength message element if it doesn't exist
         if (!strengthMessage && passwordField.parentElement) {
             const strengthDiv = document.createElement('div');
+            
+            // creating the id of the element 
             strengthDiv.id = 'password-strength-feedback';
+            // Showing what is missing on the tailwind
             strengthDiv.className = 'password-help';
             passwordField.parentElement.appendChild(strengthDiv);
             strengthMessage = strengthDiv;
@@ -320,6 +328,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             return false;
         }
+
         // Always show password strength and requirements
         if (password.length > 0) {
             const strength = checkPasswordStrength(password);
@@ -327,11 +336,13 @@ document.addEventListener("DOMContentLoaded", () => {
             if (strengthMessage) {
                 let displayText = `Password strength: ${strength}`;
                 let className = `password-help ${strength.toLowerCase()}`;
+
                 // Always show missing requirements while typing
                 const missingReqs = passwordValidation.getPasswordProblems(password);
                 if (missingReqs.length > 0) {
                     displayText += ` Missing: ${missingReqs.join(', ')}`;
                 }
+                // DOM Document Object Model how the js interacts with the HTML elements 
                 strengthMessage.textContent = displayText;
                 strengthMessage.className = className;
                 strengthMessage.style.display = 'block';
@@ -339,6 +350,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 strengthMessage.style.fontSize = '0.875rem';
                 strengthMessage.style.marginTop = '0.25rem';
                 strengthMessage.style.fontWeight = '500';
+                
                 // Set color based on strength
                 if (strength === 'Strong') {
                     strengthMessage.style.color = '#198754'; // Green
@@ -372,15 +384,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("form-reg");
     if (!form) return;
     form.addEventListener("submit", async function (event) {
-        event.preventDefault();
+        event.preventDefault(); // Stop page reload without checking the submission form
+
         // Clear previous inline errors and styles
+        // Find all the elements with classes staring with error-message
         const prevErrors = form.querySelectorAll('[class^="error-message-"]');
         prevErrors.forEach(n => n.remove());
+        
         form.querySelectorAll('input, select, textarea').forEach((el) => {
+            // Remove the error validation all fields
             el.classList.remove('form-error');
+            // Remove the old error validation to the new validation
             el.oninput = null;
         });
+
         // Validation checks for first page fields only
+        // id as the string identifier, el as the DOM element from the const id nameEl, validations as the array validation objects
         const checks = [
             {
                 id: 'firstname', el: firstnameEl,
@@ -672,16 +691,16 @@ document.addEventListener("DOMContentLoaded", () => {
         // Validate all fields and collect ALL errors
         let errors = [];
         for (let i = 0; i < checks.length; i++) {
-            const rule = checks[i];
-            const el = rule.el || document.getElementById(rule.id);
-            if (!el) continue;
+            const rule = checks[i]; // Get one field obj
+            const el = rule.el || document.getElementById(rule.id); // Get DOM element
+            if (!el) continue; // Skip if not found
 
-            const raw = (el.value || '');
+            const raw = (el.value || ''); // Get input value
 
             if (rule.validations) {
-                for (const v of rule.validations) {
-                    if (!v.test(raw)) {
-                        errors.push({ el, msg: v.msg });
+                for (const v of rule.validations) { // loop through each validation
+                    if (!v.test(raw)) { // if validation fails
+                        errors.push({ el, msg: v.msg }); // Add to errors array 
                         break; // Only first error per field, but continue to next field
                     }
                 }
@@ -690,18 +709,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // If there are errors, display ALL of them
         if (errors.length > 0) {
-            errors.forEach((error) => {
+            errors.forEach((error) => { // loop through each field that has a failsed validation
                 error.el.classList.add('form-error');
 
-                let errorDiv = error.el.parentElement.querySelector('.error-message-' + error.el.id);
+                // Creating a message container
+                let errorDiv = error.el.parentElement.querySelector('.error-message-' + error.el.id); // look for the existing error
+                // Not found create another error-message
                 if (!errorDiv) {
                     errorDiv = document.createElement('div');
                     errorDiv.className = 'error-message-' + error.el.id + ' error-message';
                     error.el.parentElement.appendChild(errorDiv);
                 }
+
+                // Show the error message
                 errorDiv.textContent = error.msg;
                 errorDiv.classList.remove('hidden');
 
+                // When user started typing clear the error message
                 error.el.oninput = () => {
                     error.el.classList.remove('form-error');
                     if (errorDiv) errorDiv.classList.add('hidden');
@@ -709,7 +733,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 };
             });
 
-            // Focus on the first error field
+            // Focus on the first error field ans scroll to the first field with error
             errors[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             setTimeout(() => errors[0].el.focus(), 300);
             return;
@@ -858,9 +882,11 @@ document.addEventListener("DOMContentLoaded", () => {
         checkExistence('email', this.value.trim(), 'check_email', 'Email already exists.', 'emailTaken');
     });
     // Clear email flag when user starts typing
+    // This will always run when the user input a email address
     document.getElementById('email').addEventListener('input', function () {
         window.emailTaken = false;
         // Display the error validation text
+        // the this is the email input element
         const errorDiv = this.parentElement.querySelector('.error-message-' + this.id);
         // Automatically Hide the text if the user retype another emailaddress
         if (errorDiv) {

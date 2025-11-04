@@ -19,7 +19,6 @@ header('Expires: 0'); // Proxies
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,7 +31,7 @@ header('Expires: 0'); // Proxies
     <!-- CDN Tailwindcss -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- CSS External Link-->
-    <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>"> <!-- RealTIme Data -->
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">
     <!-- Box Icon External Link -->
@@ -58,10 +57,10 @@ header('Expires: 0'); // Proxies
                 <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
             </footer>
         </div>
+
     </div>
     <!-- JavaScript External link -->
     <script src='../../js/validation/validation.js?v=<?php echo time(); ?>'></script>
     <script src='../../js/register.js?v=<?php echo time(); ?>'></script>
 </body>
-
 </html>

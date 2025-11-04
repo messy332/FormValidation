@@ -52,7 +52,6 @@ function preventBackNavigation() {
         if (e.persisted) window.location.reload(true);
     });
 }
-
 // Apply back navigation prevention
 preventBackNavigation();
 

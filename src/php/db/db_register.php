@@ -1,28 +1,6 @@
 <?php
-/**
- * COMPREHENSIVE REGISTRATION SYSTEM
- * 
- * Purpose: Handles multi-step user registration with validation and session management
- * 
- * ENDPOINTS:
- * 1. GET ?get_session=1       - Retrieve stored registration data from session
- * 2. POST store_session=1     - Store first page registration data in session
- * 3. POST clear_session=1     - Clear registration session data
- * 4. POST check_email=1       - Validate email availability
- * 5. POST check_username=1    - Validate username availability  
- * 6. POST check_password=1    - Check password uniqueness
- * 7. POST (no parameters)     - Complete registration process
- * 
- * FEATURES:
- * - Multi-step registration with session persistence
- * - Real-time validation (email, username, password)
- * - Data sanitization and security measures
- * - Password hashing for security questions and main password
- */
-
 session_start();                           // Start session for multi-step registration
 header('Content-Type: application/json'); // Set JSON response format
-
 try {
     //Retrieve stored registration data from session    
     if ($_SERVER["REQUEST_METHOD"] === "GET" && isset($_GET['get_session'])) {
@@ -40,13 +18,7 @@ try {
         exit;
     }
 
-    // ==========================================
-    // ENDPOINT 2: STORE REGISTRATION SESSION DATA
-    // ==========================================
-    // Purpose: Save first page registration data in session for multi-step process
-    // Usage: POST request with store_session=1 parameter + form data
-    // Security: Sanitizes all input data except passwords (which will be hashed)
-    
+    // POST store_session=1 Store first page registration data in session
     if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['store_session'])) {
         // Store first page data in session
         $_SESSION['registration_data'] = [
@@ -66,14 +38,8 @@ try {
         echo json_encode(['status' => 'success', 'message' => 'Data stored successfully']);
         exit;
     }
-
-    // ==========================================
-    // ENDPOINT 3: CLEAR REGISTRATION SESSION DATA
-    // ==========================================
-    // Purpose: Remove stored registration data (cleanup after successful registration)
-    // Usage: POST request with clear_session=1 parameter
-    // Used: After successful registration or when user wants to start over
-    
+   
+    // POST clear_session=1     - Clear registration session data Remove stored registration data 
     if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['clear_session'])) {
         // Clear registration session data
         if (isset($_SESSION['registration_data'])) {
@@ -83,23 +49,18 @@ try {
         exit;
     }
 
-    // ==========================================
-    // ENDPOINT 4: EMAIL AVAILABILITY VALIDATION
-    // ==========================================
-    // Purpose: Check if email address is already registered in the system
-    // Usage: POST request with check_email=1 parameter + email field
-    // Returns: JSON with validation status and availability information
-    
+    // Check Email Exist
     if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['check_email'])) {
         require_once __DIR__ . '/../db/db_connection.php';
         $response = ['valid' => false, 'exists' => false];
         $email = isset($_POST['email']) ? trim($_POST['email']) : '';
-
+        // This validate the email format
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $response['error'] = 'Invalid email format.';
             echo json_encode($response);
             exit;
         }
+        // check in the query if the email that user type has exist in the column
         $check_email = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email");
         $check_email->execute([':email' => $email]);
         $response['exists'] = $check_email->fetchColumn() > 0;
@@ -108,13 +69,7 @@ try {
         exit; // Stop execution after email check
     }
 
-    // ==========================================
-    // ENDPOINT 5: USERNAME AVAILABILITY VALIDATION
-    // ==========================================
-    // Purpose: Check if username is already taken in the system
-    // Usage: POST request with check_username=1 parameter + username field
-    // Returns: JSON with availability status for real-time validation
-    
+    // Check Username Exist
     if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['check_username'])) {
         require_once __DIR__ . '/../db/db_connection.php';
         $response = ['valid' => true, 'exists' => false];
@@ -126,13 +81,7 @@ try {
         exit; // Stop execution after username check
     }
 
-    // ==========================================
-    // ENDPOINT 6: PASSWORD UNIQUENESS VALIDATION
-    // ==========================================
-    // Purpose: Ensure password is unique across all users (security measure)
-    // Usage: POST request with check_password=1 parameter + password field
-    // Security: Compares against all existing hashed passwords using password_verify
-    
+    // Check Password Exist
     if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['check_password'])) {
         require_once __DIR__ . '/../db/db_connection.php';
         $response = ['valid' => true, 'exists' => false];
@@ -140,6 +89,7 @@ try {
         $check_password = $pdo_conn->prepare("SELECT password FROM signup");
         $check_password->execute();
         foreach ($check_password->fetchAll(PDO::FETCH_COLUMN) as $existingHash) {
+                // Compares against all existing hashed passwords using password_verify
             if (password_verify($password, $existingHash)) {
                 $response['exists'] = true;
                 break;
@@ -149,20 +99,12 @@ try {
         exit; // Stop execution after username check
     }
 
-    // ==========================================
-    // ENDPOINT 7: COMPLETE REGISTRATION PROCESS
-    // ==========================================
-    // Purpose: Final registration step - insert user data into database
-    // Usage: POST request without special parameters (contains all registration data)
-    // Process: Combines session data (page 1) with current POST data (page 2)
-    
+    // Registration Process combine the register.php and the con_registration.php
     if ($_SERVER["REQUEST_METHOD"] == "POST" && !isset($_POST['check_email']) && !isset($_POST['check_username']) && !isset($_POST['check_password']) && !isset($_POST['store_session']) && !isset($_POST['clear_session'])) {
         require_once __DIR__ . '/../db/db_connection.php';
-
-        // STEP 1: Retrieve data from both sources (session + current POST)
+        // Retrieve data from both sources (session + current POST)
         $session_data = $_SESSION['registration_data'] ?? [];
-
-        // STEP 2: Sanitize and combine data from both registration pages
+        // Sanitize and combine data from both registration pages
         $id = htmlspecialchars(trim($session_data['id'] ?? $_POST['id'] ?? ''));
         $fname = htmlspecialchars(trim($session_data['first_name'] ?? $_POST['first_name'] ?? ''));
         $mname = htmlspecialchars(trim($session_data['middle_initial'] ?? $_POST['middle_initial'] ?? ''));
@@ -184,21 +126,18 @@ try {
         $auth1 = htmlspecialchars(trim($_POST['auth1'] ?? ''));
         $auth2 = htmlspecialchars(trim($_POST['auth2'] ?? ''));
         $auth3 = htmlspecialchars(trim($_POST['auth3'] ?? ''));
-
-        // STEP 3: Hash all sensitive data for security
+        // Hash all sensitive data for security
         $hpass = password_hash($password, PASSWORD_DEFAULT);    // Main login password
         $hauth1 = password_hash($auth1, PASSWORD_DEFAULT);      // Security question 1 answer
         $hauth2 = password_hash($auth2, PASSWORD_DEFAULT);      // Security question 2 answer
         $hauth3 = password_hash($auth3, PASSWORD_DEFAULT);      // Security question 3 answer
-
-        // STEP 4: Prepare database insertion with all user data
+        // Prepare database insertion with all user data
         $sql = "INSERT INTO `signup`(`id`, `first_name`, `middle_initial`, `last_name`, `ex_name`, `sex`, 
                 `birthdate`, `age`, `purok`, `barangay`, `city`, `province`, `country`, `zip_code`, `email_address`,
                 `username`, `password`, `auth1`,`auth2`,`auth3`) VALUES (:id,:first_name,:middle_initial,:last_name,:ex_name,:sex,
                 :birthdate,:age,:purok,:barangay,:city,:province,:country,:zip_code,:email_address,:username,:password,:auth1,:auth2,:auth3)";
         $stmt = $pdo_conn->prepare($sql);
-
-        // STEP 5: Bind all parameters securely (prevents SQL injection)
+        // Bind all parameters securely 
         $stmt->bindValue(':id', $id);
         $stmt->bindValue(':first_name', $fname);
         $stmt->bindValue(':middle_initial', $mname);
@@ -219,24 +158,25 @@ try {
         $stmt->bindValue(':auth1', $hauth1);
         $stmt->bindValue(':auth2', $hauth2);
         $stmt->bindValue(':auth3', $hauth3);
-
-
-        // STEP 6: Execute registration and handle results
+        // Execute registration and handle results
         if ($stmt->execute()) {
-            // SUCCESS: Clear session data after successful registration (cleanup)
+            // Clear session data after successful registration (cleanup)
             if (isset($_SESSION['registration_data'])) {
                 unset($_SESSION['registration_data']);
             }
             echo json_encode(['status' => 'success', 'message' => 'User registered successfully.']);
         } else {
-            // FAILURE: Database insertion failed
+            // Database insertion failed
             echo json_encode(['status' => 'error', 'message' => 'Database insert failed.']);
         }
     } else {
         echo json_encode(['status' => 'error', 'message' => 'Invalid request method or missing data.']);
     }
+    // Catch the error
 } catch (PDOException $e) {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 } finally {
+    // End the condition
     $pdo_conn = null;
 }
+?>

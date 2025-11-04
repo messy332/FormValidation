@@ -9,6 +9,7 @@ const auth1El = document.getElementById('auth1');
 const auth2El = document.getElementById('auth2');
 const auth3El = document.getElementById('auth3');
 
+// This function check if the validation.js is working.
 if (!window.Validation) {
     throw new Error('Validation library not loaded. Ensure validation/validation.js is included before con_register.js');
 }
@@ -31,9 +32,7 @@ const caps = window.Validation.caps;
 const capital_number = window.Validation.capital_number;
 const word_space = window.Validation.word_space;
 
-// ==========================================
 // SECURITY: PREVENT BACK NAVIGATION
-// ==========================================
 function preventBackNavigation() {
     history.replaceState(null, '', window.location.href);
     for (let i = 0; i < 5; i++) {
@@ -65,7 +64,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const toggleAuth1 = document.getElementById("toggleAuth1");
     const toggleAuth2 = document.getElementById("toggleAuth2");
     const toggleAuth3 = document.getElementById("toggleAuth3");
-
     const bindToggle = (btn, input) => {
         if (!btn || !input) return;
         const icon = btn.querySelector('img');
@@ -75,7 +73,6 @@ document.addEventListener("DOMContentLoaded", () => {
             if (icon) icon.src = show ? "../../images/icons/eye.png" : "../../images/icons/eye-slash.png";
         });
     };
-
     // Bind toggle functionality for security questions
     bindToggle(toggleAuth1, auth1_field);
     bindToggle(toggleAuth2, auth2_field);
@@ -84,10 +81,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // Form submission for page 2 - validate and complete registration
     const form = document.getElementById("form-con-reg");
     if (!form) return;
-
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
-
         // Clear previous inline errors and styles
         const prevErrors = form.querySelectorAll('[class^="error-message-"]');
         prevErrors.forEach(n => n.remove());
@@ -95,7 +90,6 @@ document.addEventListener("DOMContentLoaded", () => {
             el.classList.remove('form-error');
             el.oninput = null;
         });
-
         // Validation checks for page 2 fields
         const checks = [
             {
@@ -557,7 +551,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     error.el.oninput = null;
                 };
             });
-
             // Focus on the first error field
             errors[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             setTimeout(() => errors[0].el.focus(), 300);
@@ -566,27 +559,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // All validations passed, submit the complete registration
         const formData = new FormData(form);
-
         try {
             const response = await fetch("../db/db_register.php", {
                 method: "POST",
                 body: formData
             });
-
             const raw = await response.text();
             if (!response.ok) {
                 throw new Error("HTTP " + response.status + " " + response.statusText + " - " + raw.slice(0, 300));
             }
-
             let result;
             try {
                 result = JSON.parse(raw);
             } catch (e) {
                 throw new Error("Invalid JSON response: " + raw.slice(0, 300));
             }
-
+            // No error encounter redirect to the login.php page
             if (result.status === "success") {
-                alert(result.message);
+                // alert(result.message);
                 // Clear session data
                 const clearData = new FormData();
                 clearData.append('clear_session', '1');
@@ -595,6 +585,7 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
                 alert("Registration failed: " + (result.message || JSON.stringify(result)));
             }
+            // catch error validation
         } catch (error) {
             alert("Error: " + error.message);
         }

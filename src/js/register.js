@@ -97,7 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
         username.addEventListener('input', () => username.setCustomValidity(''));
     }
 
-    // Toggle Password Visibility
+    // Password Visibility
     const password_field = document.getElementById("password");
     const re_password_field = document.getElementById("re_password");
     const toggleButtons = document.querySelectorAll('#togglePassword');
@@ -136,9 +136,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 checkPasswordMatch();
             }
         });
-        // Also trigger on focus to show strength indicator
+        // Trigger when the password Strength show
         password_field.addEventListener('focus', () => {
-            console.log('Password field focused');
+            // console.log('Password field focused');
             passWord();
         });
 
@@ -286,12 +286,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+
     // Password validation function
     function passWord() {
         const passwordField = document.getElementById('password');
         const confirmPasswordField = document.getElementById('re_password');
         let strengthMessage = document.getElementById('password-strength-feedback');
         let matchMessage = document.getElementById('password-match-feedback');
+       
         if (!passwordField) return false;
         const password = passwordField.value;
         // Create strength message element if it doesn't exist
@@ -318,7 +320,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             return false;
         }
-
         // Always show password strength and requirements
         if (password.length > 0) {
             const strength = checkPasswordStrength(password);
@@ -338,7 +339,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 strengthMessage.style.fontSize = '0.875rem';
                 strengthMessage.style.marginTop = '0.25rem';
                 strengthMessage.style.fontWeight = '500';
-
                 // Set color based on strength
                 if (strength === 'Strong') {
                     strengthMessage.style.color = '#198754'; // Green
@@ -366,6 +366,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         return isValidPassword(password);
     }
+
 
     // Form submission for first page - validate and store in session
     const form = document.getElementById("form-reg");
@@ -859,7 +860,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Clear email flag when user starts typing
     document.getElementById('email').addEventListener('input', function () {
         window.emailTaken = false;
+        // Display the error validation text
         const errorDiv = this.parentElement.querySelector('.error-message-' + this.id);
+        // Automatically Hide the text if the user retype another emailaddress
         if (errorDiv) {
             errorDiv.textContent = '';
             errorDiv.classList.add('hidden');
@@ -886,12 +889,11 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('password').addEventListener('blur', function () {
         checkExistence('password', this.value.trim(), 'check_password', 'Password already taken.', 'passwordTaken', () => {
             const strengthEl = document.getElementById('password-strength-feedback');
+            // This will show the password strength
             if (strengthEl) {
                 strengthEl.textContent = '';
                 strengthEl.classList.add('hidden');
             }
         });
     });
-
-
 });

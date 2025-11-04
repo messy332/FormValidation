@@ -19,33 +19,42 @@ $next_id = $row['next_id'] ?? '';
 
     <p class="w-full font-bold mt-2 text-base sm:text-lg text-left text-slate-900">Personal Details</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-[2px]">
+
         <div>
             <label for="id" class="block -mt-1 text-sm font-semibold text-slate-700">ID No.<span class="text-red-700 font-2xl">*</span></label>
-            <input id="id" name="id" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" value="<?php echo htmlspecialchars($next_id); ?>" placeholder="xxxx-xxxx" readonly required>
+            <!-- Using readonly to avoid user input the id_no manually -->
+            <!-- Display the Auto Increment Id number through the php -->
+            <input id="id" name="id" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" value="<?php echo htmlspecialchars($next_id); ?>" k
+            placeholder="xxxx-xxxx" readonly required>
         </div>
         <div>
             <label for="first_name" class="block -mt-1 text-sm font-semibold text-slate-700">First Name<span class="text-red-700 font-2xl">*</span></label>
-            <input id="first_name" name="first_name" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Parminder">
+            <input id="first_name" name="first_name" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Parminder">
         </div>
         <div>
             <label for="middle_initial" class="block -mt-1 text-sm font-semibold text-slate-700">Middle Initial<span class="text-red-700">(Optional)</span></label>
-            <input id="middle_initial" name="middle_initial" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., R">
+            <input id="middle_initial" name="middle_initial" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., R">
         </div>
         <div>
             <label for="last_name" class="block -mt-1 text-sm font-semibold text-slate-700">Last Name<span class="text-red-700 font-2xl">*</span></label>
-            <input id="last_name" name="last_name" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Cristoria">
+            <input id="last_name" name="last_name" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Cristoria">
         </div>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-3">
         <div>
             <label for="extension_name" class="block -mt-1 text-sm font-semibold text-slate-700">Extension Name<span class="text-red-700">(Optional)</span></label>
-            <input id="extension_name" name="extension_name" type="text" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Jr., Sr. I, II, III, IV, V, VI, VII, VIII, IX, X">
+            <input id="extension_name" name="extension_name" type="text" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none 
+            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Jr., Sr. I, II, III, IV, V, VI, VII, VIII, IX, X">
         </div>
         <div>
             <label for="sex" class="block -mt-1 text-sm font-semibold text-slate-700">Sex<span class="text-red-700 font-2xl">*</span></label>
-            <select id="sex" name="sex" class="label border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
-                <!-- <select class="border-none bg-red-950 text-white p-2 rounded"> -->
+            <select id="sex" name="sex" class="label border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50
+            focus:border-none focus:ring ring-red-950 w-full">
                 <option value="">Select Sex</option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
@@ -53,26 +62,32 @@ $next_id = $row['next_id'] ?? '';
         </div>
         <div>
             <label for="birthdate" class="block -mt-1 text-sm font-semibold text-slate-700">Birthdate<span class="text-red-700 font-2xl">*</span></label>
-            <input id="birthdate" name="birthdate" type="date" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" onchange="calculateAge()">
+            <!-- Using function to calculate the age -->
+            <input id="birthdate" name="birthdate" type="date" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md 
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" onchange="calculateAge()">
         </div>
         <div>
             <label for="age" class="block -mt-1 text-sm font-semibold text-slate-700">Age<span class="text-red-700 font-2xl">*</span></label>
-            <input id="age" name="age" type="text" readonly class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
+            <!-- Using readonly to avoid user input the age manually -->
+            <input id="age" name="age" type="text" readonly class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
     </div>
+
     <div>
         <p class="w-full font-bold mt-2 text-base sm:text-lg text-left text-slate-900">Credentials</p>
     </div>
-
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-1">
         <div>
             <label for="email" class="block -mt-1 text-sm font-semibold text-slate-700">Email Address<span class="text-red-700 font-2xl">*</span></label>
-            <input id="email" name="email" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., parmindercristoria@gmail.com">
+            <input id="email" name="email" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none 
+            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., parmindercristoria@gmail.com">
             <div id="email-feedback" class="text-sm mt-1 font-medium"></div>
         </div>
         <div>
             <label for="username" class="block -mt-1 text-sm font-semibold text-slate-700">Username<span class="text-red-700 font-2xl">*</span></label>
-            <input id="username" name="username" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Jonnaree_456">
+            <input id="username" name="username" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none 
+            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Jonnaree_456">
         </div>
         <div>
             <!-- Eye Toggle Button -->
@@ -80,9 +95,10 @@ $next_id = $row['next_id'] ?? '';
                 class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
                 <span><img class="h-[25px] w-[25px] ml-[30px] mt-[22px]" id="eyeIcon" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
             </button>
-
             <label for="password" class="block -mt-1 text-sm font-semibold text-slate-700">Password<span class="text-red-700 font-2xl">*</span></label>
-            <input id="password" name="password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" oninput="passWord()">
+            <!-- Using the Function to get the missing requirement of the password and the strength of the length -->
+            <input id="password" name="password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none 
+            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" oninput="passWord()">
         </div>
 
         <div>
@@ -91,9 +107,9 @@ $next_id = $row['next_id'] ?? '';
                 class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
                 <span><img class="h-[25px] w-[25px] ml-[30px] mt-[22px]" id="eyeIcon" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
             </button>
-
             <label for="re_password" class="block -mt-1 text-sm font-semibold text-slate-700">Re-enter Password<span class="text-red-700 font-2xl">*</span></label>
-            <input id="re_password" name="re_password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
+            <input id="re_password" name="re_password" type="password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md 
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
     </div>
 
@@ -103,9 +119,9 @@ $next_id = $row['next_id'] ?? '';
             <a href="../pages/login.php" class="text-slate-900 font-bold hover:font-bold hover:text-red-500">Sign In</a>
         </p>
     </div>
-
     <div class="flex justify-center">
-        <button type="submit" id="submit" name="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-7 mb-1">
+        <button type="submit" id="submit" name="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 
+        hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-7 mb-1">
             <img src="../../images/icons/arrow-right.png" class="icon-login w-6 h-6 md:ml-[-13px] absolute flex invert" alt="arrow icon">
             <div class="md:ml-[13px]">Next</div>
         </button>

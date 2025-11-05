@@ -1,9 +1,11 @@
 <?php
 require_once __DIR__ . '/../../db/db_connection.php'; // Directory for the connection of db
+
 // Compute the next ID in the format YYYY-#### from existing records in `signup.id` for the current year
 // (SUBSTRING(id, 6) as 0001, (CAST(SUBSTRING(id, 6) AS UNSIGNED) making it a whole number, (MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED) finding the large number
 // (IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) if no records return 0 start with 1 then + 1 to the current maximum
 // LPAD(IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) + 1, 4, '0')) number with leading zeros make a 4 digit long
+
 $stmt = $pdo_conn->query("
   SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) + 1, 4, '0')) AS next_id
   FROM signup

@@ -29,22 +29,22 @@ $reg_data = $_SESSION['registration_data'] ?? [];
         <div>
             <label for="purok" class="block -mt-1 text-sm font-semibold text-slate-700">Purok<span class="text-red-700 font-2xl">*</span></label>
             <input id="purok" name="purok" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Purok-1A">
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Purok-x">
         </div>
         <div>
             <label for="barangay" class="block -mt-1 text-sm font-semibold text-slate-700">Barangay<span class="text-red-700 font-2xl">*</span></label>
             <input id="barangay" name="barangay" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" Placeholder="e.g., Caloc-an">
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" Placeholder="ex., Xxxxx">
         </div>
         <div>
             <label for="city" class="block -mt-1 text-sm font-semibold text-slate-700">City<span class="text-red-700 font-2xl">*</span></label>
             <input id="city" name="city" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" Placeholder="e.g., Cabadbaran City">
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" Placeholder="ex., Xxxxx">
         </div>
         <div>
             <label for="province" class="block -mt-1 text-sm font-semibold text-slate-700">Province<span class="text-red-700 font-2xl">*</span></label>
             <input id="province" name="province" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" Placeholder="e.g., Agusan Del Norte">
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" Placeholder="ex., Xxxxx">
         </div>
     </div>
 
@@ -52,12 +52,12 @@ $reg_data = $_SESSION['registration_data'] ?? [];
         <div>
             <label for="country" class="block -mt-1 text-sm font-semibold text-slate-700">Country<span class="text-red-700 font-2xl">*</span></label>
             <input id="country" name="country" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" Placeholder="e.g., Philippine">
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" Placeholder="ex., Xxxxx">
         </div>
         <div>
             <label for="zipcode" class="block -mt-1 text-sm font-semibold text-slate-700">Zip Code<span class="text-red-700 font-2xl">*</span></label>
             <input id="zipcode" name="zipcode" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none 
-            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" Placeholder="e.g., 8605">
+            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" Placeholder="ex., xxxx">
         </div>
     </div>
 
@@ -73,7 +73,7 @@ $reg_data = $_SESSION['registration_data'] ?? [];
             </button>
             <label for="auth1" class="block -mt-1 text-sm font-semibold text-slate-700">Q1. What is the name of your companion?<span class="text-red-700 font-2xl">*</span></label>
             <input id="auth1" name="auth1" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full"Placeholder="e.g., Jonna Ree">
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full"Placeholder="ex., Xxxxx">
         </div>
         <div>
             <!-- Eye Toggle Button -->
@@ -83,7 +83,7 @@ $reg_data = $_SESSION['registration_data'] ?? [];
             </button>
             <label for="auth2" class="block -mt-1 text-sm font-semibold text-slate-700">Q2. First school's name?<span class="text-red-700 font-2xl">*</span></label>
             <input id="auth2" name="auth2" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Mindanao Institute">
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Xxxxx">
         </div>
         <div>
             <!-- Eye Toggle Button -->
@@ -93,7 +93,7 @@ $reg_data = $_SESSION['registration_data'] ?? [];
             </button>
             <label for="auth3" class="block -mt-1 text-sm font-semibold text-slate-700">Q3. Favorite childhood book?<span class="text-red-700 font-2xl">*</span></label>
             <input id="auth3" name="auth3" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:outline-none 
-            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Harry Potter">
+            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Xxxxx">
         </div>
     </div>
 

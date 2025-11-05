@@ -38,17 +38,17 @@ $next_id = $row['next_id'] ?? '';
         <div>
             <label for="first_name" class="block -mt-1 text-sm font-semibold text-slate-700">First Name<span class="text-red-700 font-2xl">*</span></label>
             <input id="first_name" name="first_name" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Parminder">
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Juan">
         </div>
         <div>
             <label for="middle_initial" class="block -mt-1 text-sm font-semibold text-slate-700">Middle Initial<span class="text-red-700">(Optional)</span></label>
             <input id="middle_initial" name="middle_initial" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., R.">
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., X.">
         </div>
         <div>
             <label for="last_name" class="block -mt-1 text-sm font-semibold text-slate-700">Last Name<span class="text-red-700 font-2xl">*</span></label>
             <input id="last_name" name="last_name" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Cristoria">
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Carlos">
         </div>
     </div>
 
@@ -56,7 +56,7 @@ $next_id = $row['next_id'] ?? '';
         <div>
             <label for="extension_name" class="block -mt-1 text-sm font-semibold text-slate-700">Extension Name<span class="text-red-700">(Optional)</span></label>
             <input id="extension_name" name="extension_name" type="text" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none 
-            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Jr., Sr. I, II, III, IV, V, VI, VII, VIII, IX, X">
+            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Jr., Sr., I-X">
         </div>
         <div>
             <label for="sex" class="block -mt-1 text-sm font-semibold text-slate-700">Sex<span class="text-red-700 font-2xl">*</span></label>
@@ -75,9 +75,8 @@ $next_id = $row['next_id'] ?? '';
         </div>
         <div>
             <label for="age" class="block -mt-1 text-sm font-semibold text-slate-700">Age<span class="text-red-700 font-2xl">*</span></label>
-            <!-- Using readonly to avoid user input the age manually -->
-            <input id="age" name="age" type="text" readonly class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
+            <!-- Using disabled and pointer-events-none to completely disable all interactions -->
+            <input id="age" name="age" type="text" disabled class="block border-2 border-gray-400 p-1 shadow-2xl rounded-lg bg-gray-100 text-gray-600 pointer-events-none w-full">
         </div>
     </div>
 
@@ -88,13 +87,13 @@ $next_id = $row['next_id'] ?? '';
         <div>
             <label for="email" class="block -mt-1 text-sm font-semibold text-slate-700">Email Address<span class="text-red-700 font-2xl">*</span></label>
             <input id="email" name="email" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none 
-            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., parmindercristoria@gmail.com">
+            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., xxxxxxx@gmail.com">
             <div id="email-feedback" class="text-sm mt-1 font-medium"></div>
         </div>
         <div>
             <label for="username" class="block -mt-1 text-sm font-semibold text-slate-700">Username<span class="text-red-700 font-2xl">*</span></label>
             <input id="username" name="username" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none 
-            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="e.g., Jonnaree_456">
+            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Xxxxx">
         </div>
         <div>
             <!-- Eye Toggle Button -->
@@ -120,12 +119,12 @@ $next_id = $row['next_id'] ?? '';
         </div>
     </div>
 
-    <div class="text-center -mb-6">
+    <!-- <div class="text-center -mb-6">
         <p class="text-xs font-medium mt-2">
             Already have an account?
             <a href="../pages/login.php" class="text-slate-900 font-bold hover:font-bold hover:text-red-500">Sign In</a>
         </p>
-    </div>
+    </div> -->
     <div class="flex justify-center">
         <button type="submit" id="submit" name="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 
         hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-7 mb-1">

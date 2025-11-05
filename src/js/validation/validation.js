@@ -24,7 +24,7 @@
     middle_lowercase: /\s[a-z]/,
     spaces_only: /^\s+$/,
     reserved_word: /^(test|admin|user|unknown|undefined|null)$/i,
-    caps: /^[A-Z\s]+$/,
+    caps: /(.*[A-Z]){2,}/,
     capital_number: /^[A-Z0-9]/,
     capital: /^[A-Z]/,
     consecutive_chars: /(.)\1{2,}/, // No more than 2 identical consecutive characters

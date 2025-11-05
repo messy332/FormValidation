@@ -393,29 +393,27 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
+                    { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
-                    { test: (val) => !caps.test(val), msg: 'Cannot be all uppercase.' },
+                    { 
+                        test: (val) => {
+                            const words = val.split(/\s+/); // Split by spaces
+                            return !words.some(word => {
+                                const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
+                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                            });
+                        }, 
+                        msg: 'Cannot be all uppercase.' 
+                    },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
                     { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
-                    { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
-                    { test: (val) => !word_number.test(val), msg: 'Numbers not allowed written as words.' },
-
-
-
-                    { test: (val) => words_words.test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },
-                    // { test: (val) => prev_char.test(val), msg: 'First Name must only contain letters, hyphens, or apostrophes.' },
-                    { test: (val) => !word_number.test(val), msg: 'First Name must not contain numbers written as words.' },
-                    // { test: (val) => !each_char.test(val), msg: 'Each word must be at least 2 characters.' },
-                    { test: (val) => !bet_letter.test(val), msg: 'Hyphens and apostrophes must be between letters.' },
-                    { test: (val) => val.trim().split(/\s+/).length <= 3, msg: 'First Name must contain no more than 3 words.' },
-                    { test: (val) => !/^[-']/.test(val.trim()), msg: 'First Name must not start with hyphen or apostrophe.' },
-                    { test: (val) => !/[-']$/.test(val.trim()), msg: 'First Name must not end with hyphen or apostrophe.' },
-                    { test: (val) => !consecutive_special.test(val), msg: 'First Name must not contain consecutive hyphens or apostrophes.' },
-                    // { test: (val) => !middle_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
-                    { test: (val) => !reserved_word.test(val.trim()), msg: 'First Name cannot be a reserved word.' },
-                    { test: (val) => !/[!@#$%^&*()_+=\[\]{}|\\:";'<>?,./~`]/.test(val), msg: 'Special characters are not allowed.' },
-                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'First Name contains invalid characters.' },
+                    { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
+                    { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
+                    { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
+                    { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
+                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                 ]
             },
             {
@@ -436,13 +434,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim() === '' || !start_with_lowercase.test(val), msg: 'Middle Name must start with a capital letter.' },
                     { test: (val) => val.trim() === '' || !middle_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => val.trim() === '' || !reserved_word.test(val.trim()), msg: 'Middle Name cannot be a reserved word.' },
-                    { test: (val) => val.trim() === '' || !caps.test(val), msg: 'Only the first letter of each word should be capitalized.' },
+                    { test: (val) => val.trim() === '' || (!/^[A-Z\s'-]+$/.test(val) || val === val.toLowerCase()), msg: 'Only the first letter of each word should be capitalized.' },
                 ]
             },
             {
                 id: 'lastname', el: lastnameEl,
                 validations: [
-                    { test: (val) => val && val.length > 0, msg: 'Last Name is required.' },
+                    { test: (val) => val && val.length > 0, msg: 'Input field required.' },
                     { test: (val) => !spaces_only.test(val), msg: 'Last Name must not contain only spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Last Name must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Last Name must not contain leading spaces.' },
@@ -458,7 +456,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_letters.test(val), msg: 'Last Name must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !word_number.test(val), msg: 'Last Name must not contain numbers written as words.' },
                     { test: (val) => !each_char.test(val), msg: 'Each word must be at least 2 characters.' },
-                    { test: (val) => !bet_letter.test(val), msg: 'Hyphens and apostrophes must be between letters.' },
+                    // { test: (val) => !bet_letter.test(val), msg: 'Hyphens and apostrophes must be between letters.' },
                     { test: (val) => val.trim().split(/\s+/).length <= 3, msg: 'Last Name must contain no more than 3 words.' },
                     { test: (val) => !/^[-']/.test(val.trim()), msg: 'Last Name must not start with hyphen or apostrophe.' },
                     { test: (val) => !/[-']$/.test(val.trim()), msg: 'Last Name must not end with hyphen or apostrophe.' },
@@ -466,7 +464,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !middle_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Last Name cannot be a reserved word.' },
                     { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Last Name contains invalid characters.' },
-                    { test: (val) => !caps.test(val), msg: 'Only the first letter of each word should be capitalized.' },
+                    { test: (val) => !/^[A-Z\s'-]+$/.test(val) || val === val.toLowerCase(), msg: 'Only the first letter of each word should be capitalized.' },
                 ]
             },
             {
@@ -520,14 +518,14 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 'sex', el: sexEl,
                 validations: [
-                    { test: (val) => val && val.length > 0, msg: 'Sex is required.' },
+                    { test: (val) => val && val.length > 0, msg: 'Input field required.' },
                     { test: (val) => val.trim() !== '' && ['Male', 'Female'].includes(val), msg: 'Please select a valid Sex.' },
                 ]
             },
             {
                 id: 'birthdate', el: birthdateEl,
                 validations: [
-                    { test: (val) => val && val.length > 0, msg: 'Birthdate is required.' },
+                    { test: (val) => val && val.length > 0, msg: 'Input field required.' },
                     {
                         test: (val) => {
                             if (!val) return false;
@@ -569,7 +567,7 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 'email', el: emailEl,
                 validations: [
-                    { test: (val) => val && val.length > 0, msg: 'Email is required.' },
+                    { test: (val) => val && val.length > 0, msg: 'Input field required.' },
                     { test: (val) => !spaces_only.test(val), msg: 'Email must not contain only spaces.' },
                     { test: (val) => !lead_space.test(val), msg: 'Email must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Email must not contain trailing spaces.' },
@@ -610,7 +608,7 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 'username', el: usernameEl,
                 validations: [
-                    { test: (val) => val && val.length > 0, msg: 'User Name is required.' },
+                    { test: (val) => val && val.length > 0, msg: 'Input field required.' },
                     { test: (val) => !spaces_only.test(val), msg: 'User Name must not contain only spaces.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'User Name cannot contain spaces.' },
                     { test: (val) => !lead_space.test(val), msg: 'User Name must not contain leading spaces.' },
@@ -636,7 +634,7 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 'password', el: passwordEl,
                 validations: [
-                    { test: (val) => val && val.length > 0, msg: 'Password is required.' },
+                    { test: (val) => val && val.length > 0, msg: 'Input field required.' },
                     { test: (val) => !spaces_only.test(val), msg: 'Password must not contain only spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Password must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Password must not contain leading spaces.' },
@@ -652,7 +650,7 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 're-password', el: re_passwordEl,
                 validations: [
-                    { test: (val) => val && val.length > 0, msg: 'Confirm Password is required.' },
+                    { test: (val) => val && val.length > 0, msg: 'Input field required.' },
                     { test: (val) => !spaces_only.test(val), msg: 'Confirm Password must not contain only spaces.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Confirm Password must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Confirm Password must not contain leading spaces.' },

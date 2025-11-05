@@ -15,7 +15,6 @@
     double_space: / {2,}/,
     repeat_seq: /^([A-Za-z]{2,})\1+$/,
     letter_number: /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9]+$/,
-    word_number: /\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/i,
     cons_spaces: /\s{2,}/,
     prev_char: /^[A-Za-z\s'-]+$/,
     each_char: /\b[A-Za-z]{1}\b/,
@@ -25,7 +24,7 @@
     middle_lowercase: /\s[a-z]/,
     spaces_only: /^\s+$/,
     reserved_word: /^(test|admin|user|unknown|undefined|null)$/i,
-    caps: /[A-Z]{2,}/,
+    caps: /^[A-Z\s]+$/,
     capital_number: /^[A-Z0-9]/,
     capital: /^[A-Z]/,
     consecutive_chars: /(.)\1{2,}/, // No more than 2 identical consecutive characters

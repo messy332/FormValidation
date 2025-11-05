@@ -133,18 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
             // console.log('Password field focused');
             passWord();
         });
-
-        // Add a test function to window for debugging
-        // window.testPasswordDisplay = function () {
-        //     password_field.value = 'Test123!';
-        //     passWord();
-        //     console.log('Test password set and validation triggered');
-        // };
-        //     console.log('Password event listeners set up successfully');
-        // } else {
-        //     console.error('Password field not found!');
     }
-
     // Add event listener for confirm password field
     if (re_password_field) {
         re_password_field.addEventListener('input', checkPasswordMatch);
@@ -396,31 +385,37 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 'firstname', el: firstnameEl,
                 validations: [
-                    { test: (val) => val && val.length > 0, msg: 'First Name is required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'First Name must not contain only spaces.' },
-                    { test: (val) => !repeat_seq.test(val), msg: 'First Name must not be a repeated sequence.' },
-                    { test: (val) => !lead_space.test(val), msg: 'First Name must not contain leading spaces.' },
-                    { test: (val) => !trailing_space.test(val), msg: 'First Name must not contain trailing spaces.' },
-                    { test: (val) => !double_space.test(val), msg: 'First Name must not contain double spaces.' },
-                    { test: (val) => !cons_spaces.test(val), msg: 'First Name must not contain multiple consecutive spaces.' },
-                    { test: (val) => !digit.test(val), msg: 'First Name must not contain digits.' },
-                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
-                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
-                    { test: (val) => prev_char.test(val), msg: 'First Name must only contain letters, hyphens, or apostrophes.' },
-                    { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'First Name must be 2-15 characters long.' },
+                    { test: (val) => val && val.length > 0, msg: 'Input field required.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'Cannot be whitespace.' },
+                    { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
+                    { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
+                    { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
+                    { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
+                    { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
+                    { test: (val) => !caps.test(val), msg: 'Cannot be all uppercase.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
+                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
+                    { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
+                    { test: (val) => !word_number.test(val), msg: 'Numbers not allowed written as words.' },
+
+
+
                     { test: (val) => words_words.test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },
-                    { test: (val) => !consecutive_letters.test(val), msg: 'First Name must not contain more than 2 consecutive duplicate letters.' },
+                    // { test: (val) => prev_char.test(val), msg: 'First Name must only contain letters, hyphens, or apostrophes.' },
                     { test: (val) => !word_number.test(val), msg: 'First Name must not contain numbers written as words.' },
-                    { test: (val) => !each_char.test(val), msg: 'Each word must be at least 2 characters.' },
+                    // { test: (val) => !each_char.test(val), msg: 'Each word must be at least 2 characters.' },
                     { test: (val) => !bet_letter.test(val), msg: 'Hyphens and apostrophes must be between letters.' },
                     { test: (val) => val.trim().split(/\s+/).length <= 3, msg: 'First Name must contain no more than 3 words.' },
                     { test: (val) => !/^[-']/.test(val.trim()), msg: 'First Name must not start with hyphen or apostrophe.' },
                     { test: (val) => !/[-']$/.test(val.trim()), msg: 'First Name must not end with hyphen or apostrophe.' },
                     { test: (val) => !consecutive_special.test(val), msg: 'First Name must not contain consecutive hyphens or apostrophes.' },
-                    { test: (val) => !middle_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
+                    // { test: (val) => !middle_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'First Name cannot be a reserved word.' },
+                    { test: (val) => !/[!@#$%^&*()_+=\[\]{}|\\:";'<>?,./~`]/.test(val), msg: 'Special characters are not allowed.' },
                     { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'First Name contains invalid characters.' },
-                    { test: (val) => !caps.test(val), msg: 'Only the first letter of each word should be capitalized.' },
                 ]
             },
             {

@@ -23,6 +23,7 @@ const double_space = window.Validation.double_space;
 const cons_spaces = window.Validation.cons_spaces;
 const digit = window.Validation.digit;
 const consecutive_letters = window.Validation.consecutive_letters;
+const start_with_lowercase = window.Validation.start_with_lowercase;               // Checks lowercase start
 const street_pattern = window.Validation.street_pattern;
 const consecutive_chars = window.Validation.consecutive_chars;
 const character_repeated = window.Validation.character_repeated;
@@ -101,16 +102,17 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Purok must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Purok cannot contain double spaces.' },
                     { test: (val) => !/^\d+$/.test(val), msg: 'Purok cannot contain only numbers.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Purok must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Purok must be 2-15 characters long.' },
+                    { test: (val) => /^Purok\b/i.test(val.trim()), msg: 'Purok must start with "Purok".' },
                     { test: (val) => street_pattern.test(val), msg: 'Purok must only contain letters, hyphens and numbers.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Purok must not contain more than 2 consecutive identical characters.' },
                     { test: (val) => !character_repeated.test(val), msg: 'Purok cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Purok cannot be a reserved word.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Purok cannot contain consecutive hyphens.' },
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Purok cannot start or end with a hyphen.' },
-                    { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
-                    { test: (val) => /^[A-Z]/.test(val), msg: 'Purok must start with a capital letter.' },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/);
@@ -136,7 +138,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Numbers is not allowed'
                     },
-                    { test: (val) => /^Purok\b/i.test(val.trim()), msg: 'Purok must start with "Purok".' },
                     {
                         test: (val) => {
                             // Check proper capitalization for purok: only first letter of each word should be capitalized
@@ -179,6 +180,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Barangay must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Barangay cannot contain double spaces.' },
                     { test: (val) => !/^\d+$/.test(val), msg: 'Barangay cannot contain only numbers.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Barangay must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Barangay must be 2-15 characters long.' },
                     { test: (val) => street_pattern.test(val), msg: 'Barangay must only contain letters, numbers and hyphens.' },
@@ -213,15 +216,60 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Numbers is not allowed'
                     },
+                    // {
+                    //     test: (val) => {
+                    //         // Check if barangay follows proper hyphenated format
+                    //         // First part should start with capital, parts after hyphen should be lowercase or alphanumeric
+                    //         const parts = val.trim().split('-');
+                    //         if (parts.length === 1) return true; // No hyphen, other rules handle this
+                    //         // First part should start with capital letter
+                    //         if (!/^[A-Z][a-z]*$/.test(parts[0])) return false;
+                    //         // Parts after hyphen should be lowercase words OR alphanumeric codes
+                    //         for (let i = 1; i < parts.length; i++) {
+                    //             if (!parts[i]) continue;
+                    //             // Check if it's alphanumeric (contains both letters and numbers)
+                    //             const hasLetters = /[a-zA-Z]/.test(parts[i]);
+                    //             const hasNumbers = /[0-9]/.test(parts[i]);
+                    //             if (hasLetters && hasNumbers) {
+                    //                 // Alphanumeric: allow numbers and uppercase letters only
+                    //                 if (!/^[0-9A-Z]+$/.test(parts[i])) {
+                    //                     return false;
+                    //                 }
+                    //             } else if (hasNumbers) {
+                    //                 // Pure number: allow
+                    //                 if (!/^\d+$/.test(parts[i])) {
+                    //                     return false;
+                    //                 }
+                    //             } else {
+                    //                 // Pure text: should be all lowercase
+                    //                 if (!/^[a-z]+$/.test(parts[i])) {
+                    //                     return false;
+                    //                 }
+                    //             }
+                    //         }
+                    //         return true;
+                    //     },
+                    //     msg: 'Barangay format should be lowercase after hyphen.'
+                    // },
+                    // Add this as a separate validation rule BEFORE the hyphen format check:
+                    {
+                        test: (val) => {
+                            const parts = val.trim().split('-');
+                            if (parts.length === 1) return true; // No hyphen, skip this check
+                            // Check if first part follows "Capital + lowercase" pattern
+                            return /^[A-Z][a-z]*$/.test(parts[0]);
+                        },
+                        msg: 'Barangay must start with capital letter followed by lowercase letters.'
+                    },
+                    // Then keep your existing hyphen format check but remove the first part validation:
                     {
                         test: (val) => {
                             // Check if barangay follows proper hyphenated format
-                            // First part should start with capital, parts after hyphen should be lowercase or alphanumeric
                             const parts = val.trim().split('-');
                             if (parts.length === 1) return true; // No hyphen, other rules handle this
-                            // First part should start with capital letter
-                            if (!/^[A-Z]/.test(parts[0])) return false;
-                            // Parts after hyphen should be lowercase words OR alphanumeric codes
+                            
+                            // Skip first part validation (handled by previous rule)
+                            // Only validate parts after hyphen
                             for (let i = 1; i < parts.length; i++) {
                                 if (!parts[i]) continue;
                                 // Check if it's alphanumeric (contains both letters and numbers)
@@ -302,6 +350,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !lead_space.test(val), msg: 'City must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'City must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'City cannot contain double spaces.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'City must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 30, msg: 'City must be 2-30 characters long.' },
                     { test: (val) => !digit.test(val), msg: 'City must not contain digits.' },
@@ -311,7 +361,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_chars.test(val), msg: 'City must not contain more than 2 consecutive identical characters.' },
                     { test: (val) => !character_repeated.test(val), msg: 'City cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'City cannot be a reserved word.' },
-                    { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
                     { test: (val) => word_space.test(val), msg: 'Each word must start with a capital letter followed by lowercase.' },
                 ]
             },
@@ -324,6 +373,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !lead_space.test(val), msg: 'Province must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Province must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Province cannot contain double spaces.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Province must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 30, msg: 'Province must be 2-30 characters long.' },
                     { test: (val) => !digit.test(val), msg: 'Province must not contain digits.' },
@@ -333,7 +384,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_chars.test(val), msg: 'Province must not contain more than 2 consecutive identical characters.' },
                     { test: (val) => !character_repeated.test(val), msg: 'Province cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Province cannot be a reserved word.' },
-                    { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
                     { test: (val) => word_space.test(val), msg: 'Each word must start with a capital letter followed by lowercase.' },
                 ]
             },
@@ -346,6 +396,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !lead_space.test(val), msg: 'Country must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Country must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Country cannot contain double spaces.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Country must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 30, msg: 'Country must be 2-30 characters long.' },
                     { test: (val) => !digit.test(val), msg: 'Country must not contain digits.' },
@@ -355,7 +407,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_chars.test(val), msg: 'Country must not contain more than 2 consecutive identical characters.' },
                     { test: (val) => !character_repeated.test(val), msg: 'Country cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Country cannot be a reserved word.' },
-                    { test: (val) => !caps.test(val), msg: 'Only the first letter should be capitalized.' },
                     { test: (val) => word_space.test(val), msg: 'Each word must start with a capital letter followed by lowercase.' },
                 ]
             },
@@ -369,12 +420,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Zipcode must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Zipcode cannot contain double spaces.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Zipcode must not contain more than 2 consecutive duplicate letters.' },
+                    { test: (val) => !/[a-zA-Z]/.test(val), msg: 'Zip code cannot contain letters.' },
                     { test: (val) => val.trim().length === 4, msg: 'Zipcode must be 4 characters long.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Zipcode must not contain more than 2 consecutive identical characters.' },
                     { test: (val) => !character_repeated.test(val), msg: 'Zipcode cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Zipcode cannot be a reserved word.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Zipcode cannot contain consecutive hyphens.' },
-                    { test: (val) => /^[0-9]{4}$/.test(val), msg: 'Zipcode must be exactly 4 digits.' },
+                    { test: (val) => /^\d+$/.test(val), msg: 'Zip code only contain numbers.' },
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Zipcode cannot start or end with a hyphen.' },
                     { test: (val) => !/-{2,}/.test(val), msg: 'Zipcode cannot contain consecutive hyphens.' },
                 ]
@@ -385,10 +437,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val && val.length > 0, msg: 'Authentication 1 is required.' },
                     { test: (val) => !repeat_seq.test(val), msg: 'Authentication 1 must not be a repeated sequence.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 1 must not contain more than 2 consecutive duplicate letters.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'Authentication 1 must not contain only spaces.' },
                     { test: (val) => !lead_space.test(val), msg: 'Authentication 1 must not contain leading spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Authentication 1 cannot contain double spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Authentication 1 must not contain trailing spaces.' },
                     { test: (val) => !digit.test(val), msg: 'Authentication 1 must not contain digits.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => val.trim().length >= 3 && val.trim().length <= 30, msg: 'Authentication 1 must be 3-30 characters long.' },
                     { test: (val) => /^[A-Za-z0-9\- ]+$/.test(val), msg: 'Authentication 1 must contain only letters, digits and hyphens.' },
                     { test: (val) => !cons_spaces.test(val) && !double_space.test(val), msg: 'Authentication 1 must not contain multiple consecutive spaces.' },
@@ -429,9 +484,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Authentication 2 must not be a repeated sequence.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 2 must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !lead_space.test(val), msg: 'Authentication 2 must not contain leading spaces.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'Authentication 2 must not contain only spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Authentication 2 must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Authentication 2 cannot contain double spaces.' },
                     { test: (val) => !digit.test(val), msg: 'Authentication 2 must not contain digits.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => val.trim().length >= 3 && val.trim().length <= 50, msg: 'Authentication 2 must be 3-50 characters long.' },
                     { test: (val) => /^[A-Za-z\- ]+$/.test(val), msg: 'Authentication 2 must contain only letters and hyphens.' },
                     { test: (val) => !cons_spaces.test(val) && !double_space.test(val), msg: 'Authentication 2 must not contain multiple consecutive spaces.' },
@@ -473,7 +531,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_letters.test(val), msg: 'Authentication 3 must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !lead_space.test(val), msg: 'Authentication 3 must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Authentication 3 must not contain trailing spaces.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'Authentication 3 must not contain only spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Authentication 3 cannot contain double spaces.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => val.trim().length >= 3 && val.trim().length <= 30, msg: 'Authentication 3 must be 3-30 characters long.' },
                     { test: (val) => /^[A-Za-z0-9\- ]+$/.test(val), msg: 'Authentication 3 must contain only letters, digits and hyphens.' },
                     { test: (val) => !cons_spaces.test(val) && !double_space.test(val), msg: 'Authentication 3 must not contain multiple consecutive spaces.' },

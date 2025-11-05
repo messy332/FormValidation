@@ -75,8 +75,8 @@ $next_id = $row['next_id'] ?? '';
         </div>
         <div>
             <label for="age" class="block -mt-1 text-sm font-semibold text-slate-700">Age<span class="text-red-700 font-2xl">*</span></label>
-            <!-- Using disabled and pointer-events-none to completely disable all interactions -->
-            <input id="age" name="age" type="text" disabled class="block border-2 border-gray-400 p-1 shadow-2xl rounded-lg bg-gray-100 text-gray-600 pointer-events-none w-full">
+            <!-- Display-only field - completely blocked from user interaction, only shows calculated age -->
+            <input id="age" name="age" type="text" readonly tabindex="-1" class="block border-2 border-gray-500 p-1 shadow-2xl rounded-lg bg-gray-200 text-gray-800 pointer-events-none w-full select-none cursor-default" style="caret-color: transparent;">
         </div>
     </div>
 

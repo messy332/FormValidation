@@ -97,12 +97,12 @@ $reg_data = $_SESSION['registration_data'] ?? [];
         </div>
     </div>
 
-    <div class="text-center -mb-6">
+    <!-- <div class="text-center -mb-6">
         <p class="text-xs font-medium mt-2">
             Already have an account?
             <a href="../pages/login.php" class="text-slate-900 font-bold hover:font-bold hover:text-red-500">Sign In</a>
         </p>
-    </div>
+    </div> -->
     <div class="flex justify-center gap-4">
         <!-- using a function of populateFieldsFromSession() to retrieve the stored data and return to the page -->
         <button type="button" onclick="window.location.href='register.php?edit=1'" class="bg-gray-600 text-white py-2 px-16 border-2 border-gray-600 rounded-lg 

@@ -572,33 +572,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 ]
             },
             {
-                id: 'age', el: ageEl,
-                validations: [
-                    { test: (val) => val && val.length > 0, msg: 'Age is required.' },
-                    {
-                        test: (val) => {
-                            const age = parseInt(val);
-                            return !isNaN(age) && age > 0;
-                        },
-                        msg: 'Age must be a valid number.'
-                    },
-                    {
-                        test: (val) => {
-                            const age = parseInt(val);
-                            return age >= 18;
-                        },
-                        msg: 'You must be at least 18 years old above to register.'
-                    },
-                    {
-                        test: (val) => {
-                            const age = parseInt(val); // Convert input to a number
-                            return age <= 120;
-                        },
-                        msg: 'Please enter a valid age.'
-                    }
-                ]
-            },
-            {
                 id: 'email', el: emailEl,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Email is required.' },

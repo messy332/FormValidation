@@ -17,7 +17,6 @@
         <input type="password" id="password" name="password"
             class="w-full px-3 py-1 border shadow-xl rounded-lg -mt-1 border-2 border-red-950 focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
     </div>
-
     <!-- This Visible to the UI if it has 2 consecutive error of 2 -->
     <div id="forgot-container" class="w-full flex flex-row-reverse mt-[-12px] text-xs" style="display:none;">
         <p class="text-red-600 font-normal"><i class='bx bx-lock font-bolder'></i>Forget Password?
@@ -29,11 +28,6 @@
         <img src="../../images/icons/arrow-right.png" class="icon-login w-6 h-6 md:ml-[70px] absolute flex invert" alt="arrow icon">
         <div class="login md:ml-[20px]">Login</div>
     </button>
-    <!-- <div class="text-xs font-medium mt-[-8px]">
-        <p>New to Prem Fitness Gym? <span class="text-slate-700 font-semibold font-bold hover:text-red-500"><a href="../pages/register.php" 
-        id="register_link" name="register_link">Sign Up</a></span></p>
-    </div> -->
-    
     <!-- Display the lock message timer -->
     <div id="lock-message" class="w-full text-center px-2 py-2 text-xs text-red-500 font-medium mt-2 mb-2"></div>
 </form>

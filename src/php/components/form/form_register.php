@@ -31,9 +31,9 @@ $next_id = $row['next_id'] ?? '';
             <label for="id" class="block -mt-1 text-sm font-semibold text-slate-700">ID No.<span class="text-red-700 font-2xl">*</span></label>
             <!-- Using readonly to avoid user input the id_no manually -->
             <!-- Display the Auto Increment Id number through the php -->
-            <input id="id" name="id" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" value="<?php echo htmlspecialchars($next_id); ?>" k
-            placeholder="xxxx-xxxx" readonly required>
+            <input id="id" name="id" type="text" class="block border-2 border-gray-500 p-1 shadow-2xl rounded-lg bg-gray-200 text-gray-800 pointer-events-none 
+            w-full select-none cursor-default" value="<?php echo htmlspecialchars($next_id); ?>" k
+            placeholder="xxxx-xxxx" readonly tabindex="-1" style="caret-color: transparent;">
         </div>
         <div>
             <label for="first_name" class="block -mt-1 text-sm font-semibold text-slate-700">First Name<span class="text-red-700 font-2xl">*</span></label>
@@ -76,7 +76,8 @@ $next_id = $row['next_id'] ?? '';
         <div>
             <label for="age" class="block -mt-1 text-sm font-semibold text-slate-700">Age<span class="text-red-700 font-2xl">*</span></label>
             <!-- Display-only field - completely blocked from user interaction, only shows calculated age -->
-            <input id="age" name="age" type="text" readonly tabindex="-1" class="block border-2 border-gray-500 p-1 shadow-2xl rounded-lg bg-gray-200 text-gray-800 pointer-events-none w-full select-none cursor-default" style="caret-color: transparent;">
+            <input id="age" name="age" type="text" readonly tabindex="-1" class="block border-2 border-gray-500 p-1 shadow-2xl rounded-lg bg-gray-200 text-gray-800 pointer-events-none w-full select-none cursor-default" 
+            style="caret-color: transparent;">
         </div>
     </div>
 
@@ -98,7 +99,8 @@ $next_id = $row['next_id'] ?? '';
         <div>
             <!-- Eye Toggle Button -->
             <button type="button" id="togglePassword"
-                class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
+                class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 t
+                t-sm">
                 <span><img class="h-[25px] w-[25px] ml-[30px] mt-[22px]" id="eyeIcon" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
             </button>
             <label for="password" class="block -mt-1 text-sm font-semibold text-slate-700">Password<span class="text-red-700 font-2xl">*</span></label>
@@ -118,13 +120,6 @@ $next_id = $row['next_id'] ?? '';
             shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
     </div>
-
-    <!-- <div class="text-center -mb-6">
-        <p class="text-xs font-medium mt-2">
-            Already have an account?
-            <a href="../pages/login.php" class="text-slate-900 font-bold hover:font-bold hover:text-red-500">Sign In</a>
-        </p>
-    </div> -->
     <div class="flex justify-center">
         <button type="submit" id="submit" name="submit" class="bg-red-900 text-white py-2 px-20 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 
         hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus: ring-red-900 mt-7 mb-1">

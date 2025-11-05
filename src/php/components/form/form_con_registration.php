@@ -75,6 +75,7 @@ $reg_data = $_SESSION['registration_data'] ?? [];
             <input id="auth1" name="auth1" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
             shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full"Placeholder="ex., Xxxxx">
         </div>
+
         <div>
             <!-- Eye Toggle Button -->
             <button type="button" id="toggleAuth2"
@@ -85,6 +86,7 @@ $reg_data = $_SESSION['registration_data'] ?? [];
             <input id="auth2" name="auth2" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
             shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Xxxxx">
         </div>
+
         <div>
             <!-- Eye Toggle Button -->
             <button type="button" id="toggleAuth3"
@@ -97,12 +99,6 @@ $reg_data = $_SESSION['registration_data'] ?? [];
         </div>
     </div>
 
-    <!-- <div class="text-center -mb-6">
-        <p class="text-xs font-medium mt-2">
-            Already have an account?
-            <a href="../pages/login.php" class="text-slate-900 font-bold hover:font-bold hover:text-red-500">Sign In</a>
-        </p>
-    </div> -->
     <div class="flex justify-center gap-4">
         <!-- using a function of populateFieldsFromSession() to retrieve the stored data and return to the page -->
         <button type="button" onclick="window.location.href='register.php?edit=1'" class="bg-gray-600 text-white py-2 px-16 border-2 border-gray-600 rounded-lg 
@@ -112,8 +108,8 @@ $reg_data = $_SESSION['registration_data'] ?? [];
                 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
             </svg>
             <div class="md:ml-[13px]">Back</div>
+            
         </button>
-
         <button type="submit" id="submit" name="submit" class="bg-red-900 text-white py-2 px-16 border-2 border-red-900 rounded-lg shadow-2xl hover:bg-red-950 
         hover:border-2 border-red-950 transition duration-300 focus:ring-2 focus:ring-red-900 mt-7 mb-1">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 absolute">

@@ -216,42 +216,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Numbers is not allowed'
                     },
-                    // {
-                    //     test: (val) => {
-                    //         // Check if barangay follows proper hyphenated format
-                    //         // First part should start with capital, parts after hyphen should be lowercase or alphanumeric
-                    //         const parts = val.trim().split('-');
-                    //         if (parts.length === 1) return true; // No hyphen, other rules handle this
-                    //         // First part should start with capital letter
-                    //         if (!/^[A-Z][a-z]*$/.test(parts[0])) return false;
-                    //         // Parts after hyphen should be lowercase words OR alphanumeric codes
-                    //         for (let i = 1; i < parts.length; i++) {
-                    //             if (!parts[i]) continue;
-                    //             // Check if it's alphanumeric (contains both letters and numbers)
-                    //             const hasLetters = /[a-zA-Z]/.test(parts[i]);
-                    //             const hasNumbers = /[0-9]/.test(parts[i]);
-                    //             if (hasLetters && hasNumbers) {
-                    //                 // Alphanumeric: allow numbers and uppercase letters only
-                    //                 if (!/^[0-9A-Z]+$/.test(parts[i])) {
-                    //                     return false;
-                    //                 }
-                    //             } else if (hasNumbers) {
-                    //                 // Pure number: allow
-                    //                 if (!/^\d+$/.test(parts[i])) {
-                    //                     return false;
-                    //                 }
-                    //             } else {
-                    //                 // Pure text: should be all lowercase
-                    //                 if (!/^[a-z]+$/.test(parts[i])) {
-                    //                     return false;
-                    //                 }
-                    //             }
-                    //         }
-                    //         return true;
-                    //     },
-                    //     msg: 'Barangay format should be lowercase after hyphen.'
-                    // },
-                    // Add this as a separate validation rule BEFORE the hyphen format check:
                     {
                         test: (val) => {
                             const parts = val.trim().split('-');

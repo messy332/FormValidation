@@ -434,13 +434,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim() === '' || !cons_spaces.test(val), msg: 'Middle Name must not contain multiple consecutive spaces.' },
                     { test: (val) => val.trim() === '' || !digit.test(val), msg: 'Middle Name must not contain digits.' },
                     { test: (val) => val.trim() === '' || !consecutive_letters.test(val), msg: 'Middle Initial must not contain more than 2 consecutive duplicate letters.' },
-                    { test: (val) => val.trim() === '' || val.trim().length === 1, msg: 'Middle Initial must be 1 character long.' },
-                    { test: (val) => val.trim() === '' || /^[A-Z]$/.test(val.trim()), msg: 'Middle Initial must be a single uppercase letter.' },
+                    { test: (val) => val.trim() === '' || !/^[A-Z]$/.test(val.trim()), msg: 'Middle Initial must be followed by a period.' },
+                    { test: (val) => val.trim() === '' || val.trim().length === 2, msg: 'Middle Initial must be 2 characters long.' },
+                    { test: (val) => val.trim() === '' || /^[A-Z]\.$/.test(val.trim()), msg: 'Middle Initial must be a single uppercase letter followed by a period.' },
                     { test: (val) => val.trim() === '' || !word_number.test(val), msg: 'Middle Name must not contain numbers written as words.' },
                     { test: (val) => val.trim() === '' || !start_with_lowercase.test(val), msg: 'Middle Name must start with a capital letter.' },
                     { test: (val) => val.trim() === '' || !middle_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => val.trim() === '' || !reserved_word.test(val.trim()), msg: 'Middle Name cannot be a reserved word.' },
-                    { test: (val) => val.trim() === '' || /^[\p{L}\s'-]+$/u.test(val), msg: 'Middle Name contains invalid characters.' },
                     { test: (val) => val.trim() === '' || !caps.test(val), msg: 'Only the first letter of each word should be capitalized.' },
                 ]
             },
@@ -486,12 +486,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim() === '' || !digit.test(val), msg: 'Extension Name must not contain digits.' },
                     { test: (val) => val.trim() === '' || !cons_spaces.test(val), msg: 'Extension Name must not contain multiple consecutive spaces.' },
                     { test: (val) => val.trim() === '' || !consecutive_letters.test(val), msg: 'Extension Name must not contain more than 2 consecutive duplicate letters.' },
-                   // Check format first (period required)
+                    // Check format first (period required)
                     {
                         test: (val) => {
                             const trimmed = val.trim();
                             const upperVal = trimmed.toUpperCase();
-                            
+
                             if (['JR', 'SR'].includes(upperVal)) {
                                 return false; // Missing period
                             }
@@ -504,7 +504,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => {
                             const trimmed = val.trim();
                             const upperVal = trimmed.toUpperCase();
-                            
+
                             if (['JR.', 'SR.'].includes(upperVal)) {
                                 return ['Jr.', 'Sr.'].includes(trimmed);
                             }
@@ -654,7 +654,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     // Second check: No capital letters after the first character
                     { test: (val) => /^[A-Z][^A-Z]*$/.test(val), msg: 'User Name cannot have capital letters after the first character.' },
                     // Third check: After first capital, only lowercase, digits, underscores allowed
-                    { test: (val) => /^[A-Z][a-z0-9_]*$/.test(val),msg: 'User Name must contain only lowercase letters, digits, or underscores after the first letter.'},
+                    { test: (val) => /^[A-Z][a-z0-9_]*$/.test(val), msg: 'User Name must contain only lowercase letters, digits, or underscores after the first letter.' },
                     { test: (val) => !username_start_underscore.test(val), msg: 'User Name cannot start with an underscore.' },
                     { test: (val) => !username_end_underscore.test(val), msg: 'User Name cannot end with an underscore.' },
                     { test: (val) => !username_consecutive_underscore.test(val), msg: 'User Name cannot contain consecutive underscores.' },

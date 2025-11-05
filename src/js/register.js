@@ -404,7 +404,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !double_space.test(val), msg: 'First Name must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'First Name must not contain multiple consecutive spaces.' },
                     { test: (val) => !digit.test(val), msg: 'First Name must not contain digits.' },
-                    { test: (val) => prev_char.test(val), msg: 'First Name must only contain letters, single space, hyphens, or apostrophes.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
+                    { test: (val) => prev_char.test(val), msg: 'First Name must only contain letters, hyphens, or apostrophes.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'First Name must be 2-15 characters long.' },
                     { test: (val) => words_words.test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'First Name must not contain more than 2 consecutive duplicate letters.' },
@@ -415,7 +417,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/^[-']/.test(val.trim()), msg: 'First Name must not start with hyphen or apostrophe.' },
                     { test: (val) => !/[-']$/.test(val.trim()), msg: 'First Name must not end with hyphen or apostrophe.' },
                     { test: (val) => !consecutive_special.test(val), msg: 'First Name must not contain consecutive hyphens or apostrophes.' },
-                    { test: (val) => !start_with_lowercase.test(val), msg: 'First Name must start with a capital letter.' },
                     { test: (val) => !middle_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'First Name cannot be a reserved word.' },
                     { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'First Name contains invalid characters.' },
@@ -454,8 +455,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !double_space.test(val), msg: 'Last Name must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Last Name must not contain multiple consecutive spaces.' },
                     { test: (val) => !digit.test(val), msg: 'Last Name must not contain digits.' },
-                    { test: (val) => prev_char.test(val), msg: 'Last Name must only contain letters, single space, hyphens, or apostrophes.' },
+                    { test: (val) => prev_char.test(val), msg: 'Last Name must only contain letters, hyphens, or apostrophes.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Last Name must be 2-15 characters long.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => words_words.test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Last Name must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !word_number.test(val), msg: 'Last Name must not contain numbers written as words.' },
@@ -465,7 +468,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/^[-']/.test(val.trim()), msg: 'Last Name must not start with hyphen or apostrophe.' },
                     { test: (val) => !/[-']$/.test(val.trim()), msg: 'Last Name must not end with hyphen or apostrophe.' },
                     { test: (val) => !consecutive_special.test(val), msg: 'Last Name must not contain consecutive hyphens or apostrophes.' },
-                    { test: (val) => !start_with_lowercase.test(val), msg: 'Last Name must start with a capital letter.' },
                     { test: (val) => !middle_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Last Name cannot be a reserved word.' },
                     { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Last Name contains invalid characters.' },
@@ -484,7 +486,40 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim() === '' || !digit.test(val), msg: 'Extension Name must not contain digits.' },
                     { test: (val) => val.trim() === '' || !cons_spaces.test(val), msg: 'Extension Name must not contain multiple consecutive spaces.' },
                     { test: (val) => val.trim() === '' || !consecutive_letters.test(val), msg: 'Extension Name must not contain more than 2 consecutive duplicate letters.' },
-                    { test: (val) => val.trim() === '' || ['Jr.', 'Sr.', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(val), msg: 'Invalid Extension Name.' },
+                   // Check format first (period required)
+                    {
+                        test: (val) => {
+                            const trimmed = val.trim();
+                            const upperVal = trimmed.toUpperCase();
+                            
+                            if (['JR', 'SR'].includes(upperVal)) {
+                                return false; // Missing period
+                            }
+                            return true;
+                        },
+                        msg: 'Jr. and Sr. must have a period at the end.'
+                    },
+                    // Then check capitalization
+                    {
+                        test: (val) => {
+                            const trimmed = val.trim();
+                            const upperVal = trimmed.toUpperCase();
+                            
+                            if (['JR.', 'SR.'].includes(upperVal)) {
+                                return ['Jr.', 'Sr.'].includes(trimmed);
+                            }
+                            return true;
+                        },
+                        msg: 'Jr. and Sr. must start with uppercase followed by lowercase.'
+                    },
+                    {
+                        test: (val) => {
+                            const trimmed = val.trim();
+                            return !/^(i{1,3}|i[vx]|x|vi{0,3})$/i.test(trimmed) || /^(I{1,3}|I[VX]|X|VI{0,3})$/.test(trimmed);
+                        },
+                        msg: 'Roman numerals I-X must be uppercase.'
+                    },
+                    { test: (val) => val.trim() === '' || ['Jr.', 'Sr.', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(val), msg: 'Please enter a valid extension (Jr., Sr., or Roman numerals I-X)' },
                 ]
             },
             {
@@ -532,7 +567,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             const birthdate = new Date(val);
                             return calculateAgeFromDate(birthdate) >= 18;
                         },
-                        msg: 'You must be at least 18 years old to register.'
+                        msg: 'You must be at least 18 years old above to register.'
                     }
                 ]
             },
@@ -552,11 +587,11 @@ document.addEventListener("DOMContentLoaded", () => {
                             const age = parseInt(val);
                             return age >= 18;
                         },
-                        msg: 'You must be at least 18 years old to register.'
+                        msg: 'You must be at least 18 years old above to register.'
                     },
                     {
                         test: (val) => {
-                            const age = parseInt(val);
+                            const age = parseInt(val); // Convert input to a number
                             return age <= 120;
                         },
                         msg: 'Please enter a valid age.'
@@ -615,7 +650,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_letters.test(val), msg: 'User Name must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Username must be 2-15 characters long.' },
                     { test: (val) => username_format.test(val), msg: 'User Name can only contain letters, digits, and underscores.' },
-                    { test: (val) => /^[A-Z][a-z0-9_]*$/.test(val), msg: 'User Name must start with a capital letter and contain only lowercase letters, digits, and underscores after that.' },
+                    { test: (val) => /^[A-Z]/.test(val), msg: 'User Name must start with a capital letter.' },
+                    // Second check: No capital letters after the first character
+                    { test: (val) => /^[A-Z][^A-Z]*$/.test(val), msg: 'User Name cannot have capital letters after the first character.' },
+                    // Third check: After first capital, only lowercase, digits, underscores allowed
+                    { test: (val) => /^[A-Z][a-z0-9_]*$/.test(val),msg: 'User Name must contain only lowercase letters, digits, or underscores after the first letter.'},
                     { test: (val) => !username_start_underscore.test(val), msg: 'User Name cannot start with an underscore.' },
                     { test: (val) => !username_end_underscore.test(val), msg: 'User Name cannot end with an underscore.' },
                     { test: (val) => !username_consecutive_underscore.test(val), msg: 'User Name cannot contain consecutive underscores.' },
@@ -637,11 +676,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !disable_spaces.test(val), msg: 'Password cannot contain spaces.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Password must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Password cannot contain more than 2 consecutive identical characters.' },
-                    { test: (val) => passwordValidation.isValidLength(val), msg: 'Password must be 8-20 characters long.' },
-                    { test: (val) => passwordValidation.hasUpper(val), msg: 'Password must include at least one uppercase letter.' },
-                    { test: (val) => passwordValidation.hasLower(val), msg: 'Password must include at least one lowercase letter.' },
-                    { test: (val) => passwordValidation.hasDigit(val), msg: 'Password must include at least one digit.' },
-                    { test: (val) => passwordValidation.hasSpecial(val), msg: 'Password must include at least one special character.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Password cannot be a common or reserved word.' },
                     { test: (val) => !/^(.)\1+$/.test(val), msg: 'Password cannot be all the same character.' },
                     { test: (val) => !/^(12345|password|qwerty|abc123|letmein|welcome)/i.test(val), msg: 'Password is too common. Please choose a stronger password.' },

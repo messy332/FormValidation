@@ -21,7 +21,7 @@
     each_char: /\b[A-Za-z]{1}\b/,
     bet_letter: /(^[-'])|([-']$)|([-']{2,})/,
     consecutive_special: /[-']{2,}/,
-    start_with_lowercase: /^[a-z]/,
+    start_with_lowercase: /\s[a-z]/,
     middle_lowercase: /\s[a-z]/,
     spaces_only: /^\s+$/,
     reserved_word: /^(test|admin|user|unknown|undefined|null)$/i,

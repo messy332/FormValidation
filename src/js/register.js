@@ -567,13 +567,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
+                    { test: (val) => /^[\p{L}\d.@_\- ]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !/^\./.test(val), msg: 'Cannot start with a dot.' },
                     { test: (val) => val.includes('@'), msg: 'Missing: @ symbol' },
                     { test: (val) => !email_double_at.test(val), msg: 'Only one @ symbol allowed.' },
                     { test: (val) => !/\.@/.test(val), msg: 'Cannot have dot directly before @.' },
                     { test: (val) => !/@\./.test(val), msg: 'Cannot have dot directly after @.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot have more than 2 consecutive duplicate letters.' },
-                    { test: (val) => /^[\p{L}'-._ @]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     {
                         test: (val) => {
                             if (!val.includes('@')) return true;

@@ -120,16 +120,19 @@ input[type="password"]::-webkit-password-toggle-button {
 #lock-message {
   display: none !important;
   color: #dc2626 !important;
-  font-weight: 600 !important;
+  font-weight:500 !important;
   text-align: center !important;
-  padding: 6px 12px !important;
+  padding: 4px 8px !important;
   border-radius: 6px !important;
-  background-color: #fef2f22b !important;
-  margin-top: 4px !important;
+  margin-top: 0px !important;
+  margin-bottom: 10px !important;
   margin-bottom: 0 !important;
-  font-size: 0.875rem !important;
-  line-height: 1.25rem !important;
-  min-height: 36px !important;
+  font-size: 0.625rem !important;
+  line-height: 0.875rem !important;
+  min-height: 30px !important;
+  position: relative !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
   transition: all 0.2s ease-in-out !important;
 }
 

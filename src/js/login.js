@@ -26,24 +26,24 @@ document.addEventListener("DOMContentLoaded", () => {
     // This creates a rotating slideshow of gym images with motivational messages
     //  Define all the images we want to show in the slideshow
     const images = [
-        "../../images/bg/image_next_left.jpg",   
-        "../../images/bg/image_girl.jpg",        
-        "../../images/bg/gym_girl.png",         
-        "../../images/bg/image_next_right.jpg", 
-        "../../images/bg/image_right.jpg",      
+        "../../images/bg/image_next_left.jpg",
+        "../../images/bg/image_girl.jpg",
+        "../../images/bg/gym_girl.png",
+        "../../images/bg/image_next_right.jpg",
+        "../../images/bg/image_right.jpg",
     ];
-     // Define motivational messages that match each image
+    // Define motivational messages that match each image
     const messages = [
-        "Boosts energy and stamina",           
-        "Improves overall health and immunity", 
-        "Strengthens mind and body",          
-        "Helps achieve your fitness goals"     
+        "Boosts energy and stamina",
+        "Improves overall health and immunity",
+        "Strengthens mind and body",
+        "Helps achieve your fitness goals"
     ];
-      // Set up slideshow variables
+    // Set up slideshow variables
     let i = 0;  // Current slide index (starts at 0 = first image)
-    const img_id = document.getElementById("imgs-border");    
-    const msg_id = document.getElementById("image-message");  
-        // Function to display a specific slide
+    const img_id = document.getElementById("imgs-border");
+    const msg_id = document.getElementById("image-message");
+    // Function to display a specific slide
     function showSlide(index) {
         // Update the image source to show the current slide
         img_id.src = images[index];
@@ -89,9 +89,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const forgotContainer = document.getElementById('forgot-container');
         if (forgotContainer) forgotContainer.style.display = 'flex';  // Make it visible
         // Remember this setting in browser storage so it persists across page reloads
-        try { 
-            sessionStorage.setItem('forgot_visible', '1'); 
-        } catch (e) { 
+        try {
+            sessionStorage.setItem('forgot_visible', '1');
+        } catch (e) {
             // Ignore storage errors (some browsers block this in private mode)
         }
     }
@@ -125,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
                 sessionStorage.removeItem('err_' + inputId);        // Remove error message
             }
-        } catch (e) { 
+        } catch (e) {
             // Ignore storage errors
         }
     }
@@ -136,9 +136,9 @@ document.addEventListener("DOMContentLoaded", () => {
         // Clear the visual error by setting empty message
         setFieldError(inputId, '');
         // Remove error from browser storage
-        try { 
-            sessionStorage.removeItem('err_' + inputId); 
-        } catch (e) { 
+        try {
+            sessionStorage.removeItem('err_' + inputId);
+        } catch (e) {
             // Ignore storage errors
         }
     }
@@ -164,17 +164,23 @@ document.addEventListener("DOMContentLoaded", () => {
             const pword = (formData.get('password') || '').toString().trim();  // Get password, remove spaces
             // Step 4: Check if fields are empty (client-side validation)
             let hasClientError = false;
+
+            // Check for empty username
             if (!uname) {
-                setFieldError('username', 'Username is empty.');
+                setFieldError('username', 'This field is required.');
                 hasClientError = true;
             }
+
+            // Check for empty password
             if (!pword) {
-                setFieldError('password', 'Password is empty.');
+                setFieldError('password', 'This field is required.');
                 hasClientError = true;
             }
-            // send to server
+
+            // Don't send to server if ANY field is empty (prevents lockout counting)
+            // Lockout only counts when both fields have values but are invalid
             if (hasClientError) {
-                // server handle the error validation
+                return; // Stop execution - don't send request to server
             }
             //  Send login data to server for authentication
             try {
@@ -190,7 +196,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 // Parse the server's JSON response
                 const result = await response.json();                // Convert JSON string to JavaScript object
-                  // Step 8: Check if server wants us to show "Forgot Password" link
+                // Step 8: Check if server wants us to show "Forgot Password" link
                 // This happens after multiple failed login attempts 2 failed
                 if (result.show_reset) {
                     ensureForgotVisible();
@@ -251,7 +257,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // Success response the user successfully login
                 if (result.status === "success") {
                     // Form is clear when it is successfully login
-                    clearFormInputs(); 
+                    clearFormInputs();
                     // Then restore or hide back the forgot password
                     try { sessionStorage.removeItem('forgot_visible'); } catch (e) { }
                     window.location.replace("../pages/home.php");
@@ -431,12 +437,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 el.style.display = 'block';
                 el.classList.add('visible');
                 el.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
-            // This show the semi-transparent block interaction with the form
+                // This show the semi-transparent block interaction with the form
             } else if (key === 'overlay') {
                 el.style.display = 'block';
                 el.classList.add('active');
                 el.style.pointerEvents = 'auto';
-            // Disable the all the input buttons
+                // Disable the all the input buttons
             } else {
                 el.disabled = true;
                 if (key.includes('Input')) {
@@ -452,7 +458,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (formContainer) {
             formContainer.classList.add('locked');
         }
-        
+
         // This stored in the session that this account or the web is currently locked
         try { sessionStorage.setItem('login_locked', '1'); } catch (e) { }
         activateStrongBackTrap(); //Prevent user from pressing the back button
@@ -473,7 +479,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 el.classList.remove('active');
                 el.style.display = 'none';
                 el.style.pointerEvents = 'none';
-            // Re-enables form fields and the buttons
+                // Re-enables form fields and the buttons
             } else {
                 el.disabled = false;
                 if (key.includes('Input')) {
@@ -493,7 +499,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (formContainer) {
             formContainer.classList.remove('locked');
         }
-        
+
         // this remove the lockout and the error flags
         try {
             sessionStorage.removeItem('login_locked');

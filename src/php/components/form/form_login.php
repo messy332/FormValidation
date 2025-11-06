@@ -29,5 +29,5 @@
         <div class="login md:ml-[20px]">Login</div>
     </button>
     <!-- Display the lock message timer - positioned below login button -->
-    <div id="lock-message" class="w-full text-center px-2 py-1 text-sm text-red-600 font-semibold bg-red-50 rounded-md mt-1" style="display: none; min-height: 0;"></div>
+    <div id="lock-message" class="w-full text-center " style="display: none;"></div>
 </form>

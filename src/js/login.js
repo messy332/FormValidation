@@ -352,7 +352,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // If it is time start the login.php page will be all lock
                 if (overlay) {
                     overlay.style.display = 'block';
-                    overlay.style.background = 'rgba(255,255,255,0.5)';
+                    overlay.style.background = 'rgba(0,0,0,0.08)';
                     overlay.style.pointerEvents = 'auto';
                 }
                 try { sessionStorage.setItem('login_locked', '1'); } catch (e) { }
@@ -371,6 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 // If lock it will show the message the format is minutes per seconds.
                 if (lockMsg) {
+                    lockMsg.style.display = 'block';
                     lockMsg.classList.add('visible');
                     lockMsg.textContent = 'Account locked. Try again in ' + formatMMSS(result.remaining) + '.';
                 }
@@ -427,12 +428,13 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!el) return;
             // Show the lock message and the update of the remaining time
             if (key === 'lockMsg') {
+                el.style.display = 'block';
                 el.classList.add('visible');
                 el.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
             // This show the semi-transparent block interaction with the form
             } else if (key === 'overlay') {
                 el.style.display = 'block';
-                el.style.background = 'rgba(255,255,255,0.5)';
+                el.classList.add('active');
                 el.style.pointerEvents = 'auto';
             // Disable the all the input buttons
             } else {
@@ -445,6 +447,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             }
         });
+        // Add visual locked state to form container
+        const formContainer = document.querySelector('.form-padding');
+        if (formContainer) {
+            formContainer.classList.add('locked');
+        }
+        
         // This stored in the session that this account or the web is currently locked
         try { sessionStorage.setItem('login_locked', '1'); } catch (e) { }
         activateStrongBackTrap(); //Prevent user from pressing the back button
@@ -458,9 +466,11 @@ document.addEventListener("DOMContentLoaded", () => {
             // This remove the locked message
             if (key === 'lockMsg') {
                 el.classList.remove('visible');
+                el.style.display = 'none';
                 el.textContent = '';
                 // This hide the overlay of the web page
             } else if (key === 'overlay') {
+                el.classList.remove('active');
                 el.style.display = 'none';
                 el.style.pointerEvents = 'none';
             // Re-enables form fields and the buttons
@@ -478,6 +488,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             }
         });
+        // Remove visual locked state from form container
+        const formContainer = document.querySelector('.form-padding');
+        if (formContainer) {
+            formContainer.classList.remove('locked');
+        }
+        
         // this remove the lockout and the error flags
         try {
             sessionStorage.removeItem('login_locked');

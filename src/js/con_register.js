@@ -106,7 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Purok must not contain more than 2 consecutive duplicate letters.' },
                     { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Purok must be 2-15 characters long.' },
-                    { test: (val) => /^Purok\b/i.test(val.trim()), msg: 'Purok must start with "Purok".' },
+                    // { test: (val) => /^Purok\b/i.test(val.trim()), msg: 'Purok must start with "Purok".' },
                     { test: (val) => street_pattern.test(val), msg: 'Purok must only contain letters, hyphens and numbers.' },
                     { test: (val) => !consecutive_chars.test(val), msg: 'Purok must not contain more than 2 consecutive identical characters.' },
                     { test: (val) => !character_repeated.test(val), msg: 'Purok cannot be the same character repeated.' },

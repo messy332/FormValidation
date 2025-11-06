@@ -413,7 +413,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
                     { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
-                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
+                    { test: (val) => val.trim().length <= 16, msg: 'Maximum 15 characters allowed.' },
                 ]
             },
             {
@@ -465,7 +465,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
                     { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
-                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
+                    { test: (val) => val.trim().length <= 16, msg: 'Maximum 15 characters allowed.' },
                 ]
             },
             {
@@ -622,7 +622,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         msg: 'Cannot be all uppercase.'
                     },
                     { test: (val) => /^[A-Z][a-z0-9_]*(\s+[A-Z][a-z0-9_]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
-                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
+                    { test: (val) => val.trim().length <= 16, msg: 'Maximum 15 characters allowed.' },
                 ]
             },
             {

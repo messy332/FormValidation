@@ -101,6 +101,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !lead_space.test(val), msg: 'Purok must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Purok must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Purok cannot contain double spaces.' },
+
+
                     { test: (val) => !/^\d+$/.test(val), msg: 'Purok cannot contain only numbers.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
@@ -111,24 +113,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_chars.test(val), msg: 'Purok must not contain more than 2 consecutive identical characters.' },
                     { test: (val) => !character_repeated.test(val), msg: 'Purok cannot be the same character repeated.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Purok cannot be a reserved word.' },
+
+
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Purok cannot contain consecutive hyphens.' },
                     { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Purok cannot start or end with a hyphen.' },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/);
                             for (let word of words) {
-                                const parts = word.split('-');
+                                const parts = word.split(/[-']/); // Split by hyphens and apostrophes
                                 for (let part of parts) {
                                     if (!part) continue;
-                                    // Allow single letter + single digit (A1, B2)
-                                    if (/^[A-Za-z]\d$/.test(part)) {
-                                        continue;
-                                    }
-                                    // Allow single digit + single letter (1A, 2B)
-                                    if (/^\d[A-Za-z]$/.test(part)) {
-                                        continue;
-                                    }
-                                    // If this part contains both letters and numbers mixed
+                                    // Block ALL mixed letter-number combinations (no exceptions)
                                     if (/[A-Za-z]/.test(part) && /\d/.test(part)) {
                                         return false;
                                     }
@@ -136,7 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             }
                             return true;
                         },
-                        msg: 'Numbers is not allowed'
+                        msg: 'Numbers mixed with letters are not allowed (e.g., 1Purok, Puro1k, A1, 2B)'
                     },
                     {
                         test: (val) => {
@@ -195,18 +191,10 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => {
                             const words = val.split(/\s+/);
                             for (let word of words) {
-                                const parts = word.split('-');
+                                const parts = word.split(/[-']/); // Split by hyphens and apostrophes
                                 for (let part of parts) {
                                     if (!part) continue;
-                                    // Allow single letter + single digit (A1, B2)
-                                    if (/^[A-Za-z]\d$/.test(part)) {
-                                        continue;
-                                    }
-                                    // Allow single digit + single letter (1A, 2B)
-                                    if (/^\d[A-Za-z]$/.test(part)) {
-                                        continue;
-                                    }
-                                    // If this part contains both letters and numbers mixed
+                                    // Block ALL mixed letter-number combinations (no exceptions)
                                     if (/[A-Za-z]/.test(part) && /\d/.test(part)) {
                                         return false;
                                     }
@@ -214,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             }
                             return true;
                         },
-                        msg: 'Numbers is not allowed'
+                        msg: 'Numbers mixed with letters are not allowed (e.g., 1Purok, Puro1k, A1, 2B)'
                     },
                     {
                         test: (val) => {
@@ -231,7 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             // Check if barangay follows proper hyphenated format
                             const parts = val.trim().split('-');
                             if (parts.length === 1) return true; // No hyphen, other rules handle this
-                            
+
                             // Skip first part validation (handled by previous rule)
                             // Only validate parts after hyphen
                             for (let i = 1; i < parts.length; i++) {
@@ -405,7 +393,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
-                    { test: (val) => /^[\p{L}]+$/u.test(val), msg: 'Special characters Not allowed.' }, 
+                    { test: (val) => /^[\p{L}]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => val.trim().length >= 4, msg: 'Minimum 4 characters required.' },
                     { test: (val) => !/[a-zA-Z]/.test(val), msg: 'Cannot contain letters.' },

@@ -49,7 +49,7 @@ header('Expires: 0');                                         // Proxy servers
         </div>
         <!-- Left Side: Form -->
         <div class="left-text grid grid-cols-2 sm:grid-cols-2 gap-5 p-6">
-            <div class="form-padding mx-auto mt-[100px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:p-10 rounded-lg shadow-md sm:w-[300px] 
+            <div class="form-padding mx-auto mt-[80px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:p-10 rounded-lg shadow-md sm:w-[300px] 
             lg:w-[320px] min-h-[300px] max-h-[440px] h-auto flex flex-col">
                 <?php require_once __DIR__ . '/../components/form/form_login.php' ?>
             </div>

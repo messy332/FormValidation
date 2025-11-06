@@ -188,7 +188,7 @@ input[type="password"]::-webkit-password-toggle-button {
 /* Responsive adjustments for timer and form layout */
 @media (max-width: 640px) {
   .form-padding {
-    margin-top: 60px !important;
+    margin-top: 50px !important;
     width: 90% !important;
     max-width: 300px !important;
   }

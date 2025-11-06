@@ -395,6 +395,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
+                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { 
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
@@ -405,36 +408,30 @@ document.addEventListener("DOMContentLoaded", () => {
                         }, 
                         msg: 'Cannot be all uppercase.' 
                     },
-                    { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
-                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
-                    { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
-                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
                 ]
             },
             {
                 id: 'middleinitial', el: middlenameEl,
                 validations: [
-                    { test: (val) => val === '' || !spaces_only.test(val), msg: 'Middle Name must not contain only spaces.' },
-                    { test: (val) => val.trim() === '' || !repeat_seq.test(val), msg: 'Middle Name must not be a repeated sequence.' },
-                    { test: (val) => val.trim() === '' || !lead_space.test(val), msg: 'Middle Name must not contain leading spaces.' },
-                    { test: (val) => val.trim() === '' || !trailing_space.test(val), msg: 'Middle Name must not contain trailing spaces.' },
-                    { test: (val) => val.trim() === '' || !double_space.test(val), msg: 'Middle Name must not contain double spaces.' },
-                    { test: (val) => val.trim() === '' || !cons_spaces.test(val), msg: 'Middle Name must not contain multiple consecutive spaces.' },
-                    { test: (val) => val.trim() === '' || !digit.test(val), msg: 'Middle Name must not contain digits.' },
-                    { test: (val) => val.trim() === '' || !consecutive_letters.test(val), msg: 'Middle Initial must not contain more than 2 consecutive duplicate letters.' },
-                    { test: (val) => val.trim() === '' || !/^[A-Z]$/.test(val.trim()), msg: 'Middle Initial must be followed by a period.' },
-                    { test: (val) => val.trim() === '' || val.trim().length === 2, msg: 'Middle Initial must be 2 characters long.' },
-                    { test: (val) => val.trim() === '' || /^[A-Z]\.$/.test(val.trim()), msg: 'Middle Initial must be a single uppercase letter followed by a period.' },
-                    { test: (val) => val.trim() === '' || !word_number.test(val), msg: 'Middle Name must not contain numbers written as words.' },
-                    { test: (val) => val.trim() === '' || !start_with_lowercase.test(val), msg: 'Middle Name must start with a capital letter.' },
-                    { test: (val) => val.trim() === '' || !middle_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
-                    { test: (val) => val.trim() === '' || !reserved_word.test(val.trim()), msg: 'Middle Name cannot be a reserved word.' },
-                    { test: (val) => val.trim() === '' || (!/^[A-Z\s'-]+$/.test(val) || val === val.toLowerCase()), msg: 'Only the first letter of each word should be capitalized.' },
+                    { test: (val) => val === '' || val && val.length > 0, msg: 'Input field required.' },
+                    { test: (val) => val === '' || !spaces_only.test(val), msg: 'Cannot be whitespace.' },
+                    { test: (val) => val === '' || !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
+                    { test: (val) => val === '' || !lead_space.test(val), msg: 'Must not contain leading spaces.' },
+                    { test: (val) => val === '' || !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    { test: (val) => val === '' || !double_space.test(val), msg: 'Must not contain double spaces.' },
+                    { test: (val) => val === '' || !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
+                    { test: (val) => val === '' || !digit.test(val), msg: 'Numbers not allowed.' },
+                    { test: (val) => val === '' || val.trim().length >= 0, msg: 'Minimum 1 characters required.' },
+                    { test: (val) => val === '' || !/^[a-z]/.test(val), msg: 'Must be capitalized.' },
+                     { test: (val) => val === '' || /^[\p{L}]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    { test: (val) => val === '' || !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
+                    { test: (val) => val === '' || val.trim().length <= 1, msg: 'Maximum 1 characters allowed.' },
                 ]
             },
             {
@@ -450,6 +447,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
+                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { 
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
@@ -460,63 +460,52 @@ document.addEventListener("DOMContentLoaded", () => {
                         }, 
                         msg: 'Cannot be all uppercase.' 
                     },
-                    { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
-                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
-                    { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
-                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
                 ]
             },
             {
                 id: 'extensionName', el: extensionEl,
                 validations: [
-                    { test: (val) => val === '' || !spaces_only.test(val), msg: 'Extension Name must not contain only spaces.' },
-                    { test: (val) => val.trim() === '' || !repeat_seq.test(val), msg: 'Extension Name must not be a repeated sequence.' },
-                    { test: (val) => val.trim() === '' || !lead_space.test(val), msg: 'Extension Name must not contain leading spaces.' },
-                    { test: (val) => val.trim() === '' || !trailing_space.test(val), msg: 'Extension Name must not contain trailing spaces.' },
-                    { test: (val) => val.trim() === '' || !double_space.test(val), msg: 'Extension Name must not contain double spaces.' },
-                    { test: (val) => val.trim() === '' || !disable_spaces.test(val), msg: 'Extension Name cannot contain spaces.' },
-                    { test: (val) => val.trim() === '' || !digit.test(val), msg: 'Extension Name must not contain digits.' },
-                    { test: (val) => val.trim() === '' || !cons_spaces.test(val), msg: 'Extension Name must not contain multiple consecutive spaces.' },
-                    { test: (val) => val.trim() === '' || !consecutive_letters.test(val), msg: 'Extension Name must not contain more than 2 consecutive duplicate letters.' },
-                    // Check format first (period required)
-                    {
-                        test: (val) => {
-                            const trimmed = val.trim();
-                            const upperVal = trimmed.toUpperCase();
-
-                            if (['JR', 'SR'].includes(upperVal)) {
-                                return false; // Missing period
-                            }
-                            return true;
-                        },
-                        msg: 'Jr. and Sr. must have a period at the end.'
-                    },
-                    // Then check capitalization
+                    { test: (val) => val === '' ||  val && val.length > 0, msg: 'Input field required.' },
+                    { test: (val) => val === '' ||  !spaces_only.test(val), msg: 'Cannot be whitespace.' },
+                    { test: (val) => val === '' ||  !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
+                    { test: (val) => val === '' || !lead_space.test(val), msg: 'Must not contain leading spaces.' },
+                    { test: (val) => val === '' || !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    { test: (val) => val === '' || !double_space.test(val), msg: 'Must not contain double spaces.' },
+                    { test: (val) => val === '' || !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
+                    { test: (val) => val === '' || !disable_spaces.test(val), msg: 'Cannot contain space.' },
+                    { test: (val) => val === '' || !digit.test(val), msg: 'Numbers not allowed.' },
+                    { test: (val) => val === '' || val.trim().length >= 1, msg: 'Minimum 1 characters required.' },
+                    { test: (val) => val === '' || !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
+                    { test: (val) => val === '' || val.trim().length >= 0, msg: 'Minimum 1 characters required.' },
+                    { test: (val) => val === '' || /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    { test: (val) => val === '' || !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     {
                         test: (val) => {
                             const trimmed = val.trim();
                             const upperVal = trimmed.toUpperCase();
 
                             if (['JR.', 'SR.'].includes(upperVal)) {
-                                return ['Jr.', 'Sr.'].includes(trimmed);
+                                return ['Jr', 'Sr'].includes(trimmed);
                             }
                             return true;
                         },
-                        msg: 'Jr. and Sr. must start with uppercase followed by lowercase.'
+                        msg: 'First letter must be capitalized.'
                     },
+                    { test: (val) => val.trim().length <= 4, msg: 'Maximum 4 characters allowed.' },
                     {
                         test: (val) => {
                             const trimmed = val.trim();
                             return !/^(i{1,3}|i[vx]|x|vi{0,3})$/i.test(trimmed) || /^(I{1,3}|I[VX]|X|VI{0,3})$/.test(trimmed);
                         },
-                        msg: 'Roman numerals I-X must be uppercase.'
+                        msg: 'Must be capitalized.'
                     },
-                    { test: (val) => val.trim() === '' || ['Jr.', 'Sr.', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(val), msg: 'Please enter a valid extension (Jr., Sr., or Roman numerals I-X)' },
+                    { test: (val) => val.trim() === '' || ['Jr', 'Sr', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(val), msg: 'Invalid Extension Name' },
                 ]
             },
             {
@@ -628,7 +617,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !username_start_underscore.test(val), msg: 'User Name cannot start with an underscore.' },
                     { test: (val) => !username_end_underscore.test(val), msg: 'User Name cannot end with an underscore.' },
                     { test: (val) => !username_consecutive_underscore.test(val), msg: 'User Name cannot contain consecutive underscores.' },
-                    // { test: (val) => !consecutive_chars.test(val), msg: 'User Name cannot contain more than 2 consecutive identical characters.' },
                     { test: (val) => !trailing_space.test(val), msg: 'User Name must not contain trailing spaces.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'User Name cannot be a reserved word.' },
                     { test: (val) => !username_start_digits.test(val), msg: 'User Name cannot start with a digit.' },

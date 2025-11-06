@@ -567,42 +567,34 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
-                    { test: (val) => !disable_spaces.test(val), msg: 'Cannot contain space.' },
-
-                    { test: (val) => !/^\./.test(val), msg: 'Email cannot start with a dot.' },
-                    { test: (val) => val.includes('@'), msg: 'Missing @ symbol.' },
-                    { test: (val) => !val.includes('@') || val.split('@')[1]?.includes('.'), msg: 'Missing .com or .edu.ph.' },
-                    { test: (val) => !val.includes('@') || /\.(com|edu\.ph)$/i.test(val.split('@')[1] || ''), msg: 'Missing gmail.com or csucc.edu.ph domain' },
-                    { test: (val) => !email_double_at.test(val), msg: 'Email must contain only one @ symbol.' },
-                    { test: (val) => !/\.@/.test(val), msg: 'Email cannot have a dot directly before @.' },
-                    { test: (val) => !/@\./.test(val), msg: 'Email cannot have a dot directly after @.' },
-                    { test: (val) => val.includes('@'), msg: 'Email must contain an @ symbol.' },
-                    // { test: (val) => /^[\p{L}'-\.@_]+$/u.test(val), msg: 'Special characters Not allowed.' },
-                    { test: (val) => /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(val), msg: 'Special characters Not allowed.' },
-
-                   
+                    { test: (val) => !/^\./.test(val), msg: 'Cannot start with a dot.' },
+                    { test: (val) => val.includes('@'), msg: 'Missing: @ symbol' },
+                    { test: (val) => !email_double_at.test(val), msg: 'Only one @ symbol allowed.' },
+                    { test: (val) => !/\.@/.test(val), msg: 'Cannot have dot directly before @.' },
+                    { test: (val) => !/@\./.test(val), msg: 'Cannot have dot directly after @.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Cannot have more than 2 consecutive duplicate letters.' },
+                    { test: (val) => /^[\p{L}'-._ @]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     {
                         test: (val) => {
-                            if (!val.includes('@')) return true; // Skip this check if no @ symbol
+                            if (!val.includes('@')) return true;
                             const parts = val.split('@');
-                            if (parts.length !== 2) return true; // Skip if multiple @ symbols
-                            return parts[0].length >= 3 && parts[0].length <= 64;
+                            if (parts.length !== 2) return true;
+                            return parts[0].length >= 3;
                         },
-                        msg: 'Email username part (before @) must be between 3 and 64 characters.'
+                        msg: 'Must have at least 3 characters (before @).'
                     },
+                    { test: (val) => !val.includes('@') || val.split('@')[1]?.includes('.'), msg: 'Missing: domain extension (.com or .edu.ph)' },
                     {
                         test: (val) => {
-                            if (!val.includes('@')) return true; // Skip this check if no @ symbol
+                            if (!val.includes('@')) return true;
                             const parts = val.split('@');
-                            if (parts.length !== 2) return true; // Skip if multiple @ symbols
-                            return parts[1].length >= 2; // Domain must have at least 2 characters
+                            if (parts.length !== 2) return true;
+                            return parts[1].length >= 2;
                         },
-                        msg: 'Email domain part (after @) must have at least 2 characters.'
+                        msg: 'Domain part (after @) must be at least 2 characters.'
                     },
-                    {
-                        test: (val) => valid_email.test(val),
-                        msg: 'Please enter a valid email from gmail.com or csucc.edu.ph domain.'
-                    },
+                    { test: (val) => !val.includes('@') || /\.(com|edu\.ph)$/i.test(val.split('@')[1] || ''), msg: 'Missing: gmail.com or csucc.edu.ph domain' },
+                    // { test: (val) => /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(val), msg: 'Invalid characters. Only letters, numbers, dots, hyphens, underscores allowed.' },
                 ]
             },
             {

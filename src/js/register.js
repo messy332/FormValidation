@@ -398,15 +398,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
                     { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
-                    { 
+                    {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
                             return !words.some(word => {
                                 const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
                                 return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
                             });
-                        }, 
-                        msg: 'Cannot be all uppercase.' 
+                        },
+                        msg: 'Cannot be all uppercase.'
                     },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
@@ -429,7 +429,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val === '' || !digit.test(val), msg: 'Numbers not allowed.' },
                     { test: (val) => val === '' || val.trim().length >= 0, msg: 'Minimum 1 characters required.' },
                     { test: (val) => val === '' || !/^[a-z]/.test(val), msg: 'Must be capitalized.' },
-                     { test: (val) => val === '' || /^[\p{L}]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    { test: (val) => val === '' || /^[\p{L}]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => val === '' || !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => val === '' || val.trim().length <= 1, msg: 'Maximum 1 characters allowed.' },
                 ]
@@ -450,15 +450,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
                     { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
-                    { 
+                    {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
                             return !words.some(word => {
                                 const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
                                 return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
                             });
-                        }, 
-                        msg: 'Cannot be all uppercase.' 
+                        },
+                        msg: 'Cannot be all uppercase.'
                     },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
@@ -471,9 +471,9 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 'extensionName', el: extensionEl,
                 validations: [
-                    { test: (val) => val === '' ||  val && val.length > 0, msg: 'Input field required.' },
-                    { test: (val) => val === '' ||  !spaces_only.test(val), msg: 'Cannot be whitespace.' },
-                    { test: (val) => val === '' ||  !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
+                    { test: (val) => val === '' || val && val.length > 0, msg: 'Input field required.' },
+                    { test: (val) => val === '' || !spaces_only.test(val), msg: 'Cannot be whitespace.' },
+                    { test: (val) => val === '' || !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => val === '' || !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => val === '' || !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
                     { test: (val) => val === '' || !double_space.test(val), msg: 'Must not contain double spaces.' },
@@ -561,18 +561,26 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: 'email', el: emailEl,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Input field required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'Email must not contain only spaces.' },
-                    { test: (val) => !lead_space.test(val), msg: 'Email must not contain leading spaces.' },
-                    { test: (val) => !trailing_space.test(val), msg: 'Email must not contain trailing spaces.' },
-                    { test: (val) => !double_space.test(val), msg: 'Email must not contain double spaces.' },
-                    { test: (val) => !consecutive_letters.test(val), msg: 'Email must not contain more than 2 consecutive duplicate letters.' },
-                    { test: (val) => !repeat_seq.test(val), msg: 'Email must not be a repeated sequence.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'Cannot be whitespace.' },
+                    { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
+                    { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
+                    { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
+                    { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
+                    { test: (val) => !disable_spaces.test(val), msg: 'Cannot contain space.' },
+
                     { test: (val) => !/^\./.test(val), msg: 'Email cannot start with a dot.' },
-                    { test: (val) => /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(val) || !val.includes('@'), msg: 'Email contains invalid characters. Only letters, numbers, dots, hyphens, and underscores are allowed.' },
-                    { test: (val) => val.includes('@'), msg: 'Email must contain an @ symbol.' },
+                    { test: (val) => val.includes('@'), msg: 'Missing @ symbol.' },
+                    { test: (val) => !val.includes('@') || val.split('@')[1]?.includes('.'), msg: 'Missing .com or .edu.ph.' },
+                    { test: (val) => !val.includes('@') || /\.(com|edu\.ph)$/i.test(val.split('@')[1] || ''), msg: 'Missing gmail.com or csucc.edu.ph domain' },
                     { test: (val) => !email_double_at.test(val), msg: 'Email must contain only one @ symbol.' },
                     { test: (val) => !/\.@/.test(val), msg: 'Email cannot have a dot directly before @.' },
                     { test: (val) => !/@\./.test(val), msg: 'Email cannot have a dot directly after @.' },
+                    { test: (val) => val.includes('@'), msg: 'Email must contain an @ symbol.' },
+                    // { test: (val) => /^[\p{L}'-\.@_]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    { test: (val) => /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(val), msg: 'Special characters Not allowed.' },
+
+                   
                     {
                         test: (val) => {
                             if (!val.includes('@')) return true; // Skip this check if no @ symbol
@@ -595,7 +603,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => valid_email.test(val),
                         msg: 'Please enter a valid email from gmail.com or csucc.edu.ph domain.'
                     },
-                    { test: (val) => !cons_spaces.test(val), msg: 'Email must not contain multiple consecutive spaces.' },
                 ]
             },
             {

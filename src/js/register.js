@@ -406,6 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         msg: 'Cannot be all uppercase.' 
                     },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
+                    { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
@@ -413,7 +414,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
                     { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
-                    { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                 ]
             },
             {
@@ -441,30 +441,34 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: 'lastname', el: lastnameEl,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Input field required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'Last Name must not contain only spaces.' },
-                    { test: (val) => !repeat_seq.test(val), msg: 'Last Name must not be a repeated sequence.' },
-                    { test: (val) => !lead_space.test(val), msg: 'Last Name must not contain leading spaces.' },
-                    { test: (val) => !trailing_space.test(val), msg: 'Last Name must not contain trailing spaces.' },
-                    { test: (val) => !double_space.test(val), msg: 'Last Name must not contain double spaces.' },
-                    { test: (val) => !cons_spaces.test(val), msg: 'Last Name must not contain multiple consecutive spaces.' },
-                    { test: (val) => !digit.test(val), msg: 'Last Name must not contain digits.' },
-                    { test: (val) => prev_char.test(val), msg: 'Last Name must only contain letters, hyphens, or apostrophes.' },
-                    { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Last Name must be 2-15 characters long.' },
-                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
-                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
-                    { test: (val) => words_words.test(val), msg: 'Each word must start with a capital letter followed by lowercase letters.' },
-                    { test: (val) => !consecutive_letters.test(val), msg: 'Last Name must not contain more than 2 consecutive duplicate letters.' },
-                    { test: (val) => !word_number.test(val), msg: 'Last Name must not contain numbers written as words.' },
-                    { test: (val) => !each_char.test(val), msg: 'Each word must be at least 2 characters.' },
-                    // { test: (val) => !bet_letter.test(val), msg: 'Hyphens and apostrophes must be between letters.' },
-                    { test: (val) => val.trim().split(/\s+/).length <= 3, msg: 'Last Name must contain no more than 3 words.' },
-                    { test: (val) => !/^[-']/.test(val.trim()), msg: 'Last Name must not start with hyphen or apostrophe.' },
-                    { test: (val) => !/[-']$/.test(val.trim()), msg: 'Last Name must not end with hyphen or apostrophe.' },
-                    { test: (val) => !consecutive_special.test(val), msg: 'Last Name must not contain consecutive hyphens or apostrophes.' },
-                    { test: (val) => !middle_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
-                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Last Name cannot be a reserved word.' },
-                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Last Name contains invalid characters.' },
-                    { test: (val) => !/^[A-Z\s'-]+$/.test(val) || val === val.toLowerCase(), msg: 'Only the first letter of each word should be capitalized.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'Cannot be whitespace.' },
+                    { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
+                    { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
+                    { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
+                    { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
+                    { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
+                    { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
+                    { 
+                        test: (val) => {
+                            const words = val.split(/\s+/); // Split by spaces
+                            return !words.some(word => {
+                                const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
+                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                            });
+                        }, 
+                        msg: 'Cannot be all uppercase.' 
+                    },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
+                    { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
+                    { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
+                    { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
+                    { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
+                    { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
+                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
                 ]
             },
             {

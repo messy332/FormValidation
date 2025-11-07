@@ -104,6 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
+                    { test: (val) => !/^\d+$/.test(val), msg: 'Cannot contain only numbers.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
                     { test: (val) => /^[\p{L}\s\d-]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
@@ -185,7 +186,6 @@ document.addEventListener("DOMContentLoaded", () => {
                                     }
                                     continue;
                                 }
-
                                 // For text-only parts, must start with capital and rest lowercase
                                 if (/^[A-Za-z]+$/.test(part)) {
                                     if (!/^[A-Z][a-z]*$/.test(part)) {
@@ -204,24 +204,39 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 'barangay', el: barangayEl,
                 validations: [
-                    { test: (val) => val && val.length > 0, msg: 'Barangay is required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'Barangay must not contain only spaces.' },
-                    { test: (val) => !repeat_seq.test(val), msg: 'Barangay must not be a repeated sequence.' },
-                    { test: (val) => !lead_space.test(val), msg: 'Barangay must not contain leading spaces.' },
-                    { test: (val) => !trailing_space.test(val), msg: 'Barangay must not contain trailing spaces.' },
-                    { test: (val) => !double_space.test(val), msg: 'Barangay cannot contain double spaces.' },
-                    { test: (val) => !/^\d+$/.test(val), msg: 'Barangay cannot contain only numbers.' },
-                    { test: (val) => !/^[a-z]/.test(val), msg: 'Each word must start with a capital letter.' },
-                    { test: (val) => !start_with_lowercase.test(val), msg: 'Each word must start with a capital letter.' },
-                    { test: (val) => !consecutive_letters.test(val), msg: 'Barangay must not contain more than 2 consecutive duplicate letters.' },
-                    { test: (val) => val.trim().length >= 2 && val.trim().length <= 15, msg: 'Barangay must be 2-15 characters long.' },
-                    { test: (val) => street_pattern.test(val), msg: 'Barangay must only contain letters, numbers and hyphens.' },
-                    { test: (val) => !consecutive_chars.test(val), msg: 'Barangay must not contain more than 2 consecutive identical characters.' },
-                    { test: (val) => !character_repeated.test(val), msg: 'Barangay cannot be the same character repeated.' },
-                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Barangay cannot be a reserved word.' },
-                    { test: (val) => !consecutive_hyphens.test(val), msg: 'Barangay cannot contain consecutive hyphens.' },
-                    { test: (val) => !/^-|-$/.test(val.trim()), msg: 'Barangay cannot start or end with a hyphen.' },
-                    { test: (val) => /^[A-Z]/.test(val), msg: 'Barangay must start with a capital letter.' },
+                    { test: (val) => val && val.length > 0, msg: 'Input field required.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'Cannot be whitespace.' },
+                    { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
+                    { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
+                    { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
+                    { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
+                    { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
+                    { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
+                    { test: (val) => !/^\d+$/.test(val), msg: 'Cannot contain only numbers.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
+                    { test: (val) => /^[\p{L}\s\d-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
+                    { test: (val) => !consecutive_hyphens.test(val), msg: 'Cannot contain consecutive hyphens.' },
+                    { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
+                    { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/); // Split by spaces
+                            return !words.some(word => {
+                                const parts = word.split(/[-]/); // Split by hyphens and apostrophes
+                                return parts.some(part => {
+                                    // Allow alphanumeric parts like "1A", "A1" to be uppercase
+                                    if (/\d/.test(part)) {
+                                        return false; // Don't consider alphanumeric parts as "all uppercase"
+                                    }
+                                    // Only check pure letter words for all uppercase (more than 2 letters)
+                                    return part.length > 1 && /^[A-Z]+$/.test(part);
+                                });
+                            });
+                        },
+                        msg: 'Cannot all uppercase.'
+                    },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/);
@@ -230,12 +245,12 @@ document.addEventListener("DOMContentLoaded", () => {
                                 for (let part of parts) {
                                     if (!part) continue;
 
-                                    // Allow common formats: letter(s) + digit(s) or digit(s) + letter(s)
+                                    // Allow common Purok formats: letter(s) + digit(s) or digit(s) + letter(s)
                                     if (/^[A-Za-z]+\d+$/.test(part) || /^\d+[A-Za-z]+$/.test(part)) {
                                         continue; // These are allowed (A1, 1A, AB12, 12AB, etc.)
                                     }
 
-                                    // Block complex mixed combinations in middle like "Ba1rangay", "1Ba2rangay"
+                                    // Block complex mixed combinations in middle like "Pu1rok", "1Pu2rok"
                                     if (/[A-Za-z].*\d.*[A-Za-z]/.test(part) || /\d.*[A-Za-z].*\d/.test(part)) {
                                         return false;
                                     }
@@ -243,95 +258,140 @@ document.addEventListener("DOMContentLoaded", () => {
                             }
                             return true;
                         },
-                        msg: 'Complex mixed patterns not allowed (e.g., Ba1rangay, 1Ba2rangay). Use simple formats like Barangay-1A, Barangay-A1.'
+                        msg: 'Number not allowed.'
                     },
                     {
                         test: (val) => {
-                            const parts = val.trim().split('-');
-                            if (parts.length === 1) return true; // No hyphen, skip this check
-                            // Check if first part follows "Capital + lowercase" pattern
-                            return /^[A-Z][a-z]*$/.test(parts[0]);
-                        },
-                        msg: 'Barangay must start with capital letter followed by lowercase letters.'
-                    },
-                    // Then keep your existing hyphen format check but remove the first part validation:
-                    {
-                        test: (val) => {
-                            // Check if barangay follows proper hyphenated format
-                            const parts = val.trim().split('-');
-                            if (parts.length === 1) return true; // No hyphen, other rules handle this
-
-                            // Skip first part validation (handled by previous rule)
-                            // Only validate parts after hyphen
-                            for (let i = 1; i < parts.length; i++) {
-                                if (!parts[i]) continue;
-                                // Check if it's alphanumeric (contains both letters and numbers)
-                                const hasLetters = /[a-zA-Z]/.test(parts[i]);
-                                const hasNumbers = /[0-9]/.test(parts[i]);
-                                if (hasLetters && hasNumbers) {
-                                    // Alphanumeric: allow numbers and uppercase letters only
-                                    if (!/^[0-9A-Z]+$/.test(parts[i])) {
-                                        return false;
-                                    }
-                                } else if (hasNumbers) {
-                                    // Pure number: allow
-                                    if (!/^\d+$/.test(parts[i])) {
-                                        return false;
-                                    }
-                                } else {
-                                    // Pure text: should be all lowercase
-                                    if (!/^[a-z]+$/.test(parts[i])) {
-                                        return false;
-                                    }
-                                }
-                            }
-                            return true;
-                        },
-                        msg: 'Barangay format should be lowercase after hyphen.'
-                    },
-                    {
-                        test: (val) => {
-                            // This rule is for Purok-style entries (space-separated words with optional alphanumeric)
-                            // Skip this rule if it's a hyphenated barangay name
-                            const hasHyphen = val.includes('-');
-                            const words = val.trim().split(/\s+/); // Split by spaces only
-                            // If hyphenated and only one word (no spaces), skip this validation
-                            if (hasHyphen && words.length === 1) {
-                                return true;
-                            }
+                            const words = val.trim().split(/[\s-]+/);
                             for (let word of words) {
                                 if (!word) continue;
-                                // If word has hyphen, only validate the first part
-                                if (word.includes('-')) {
-                                    const firstPart = word.split('-')[0];
-                                    if (firstPart && !/^[A-Z][a-z]*$/.test(firstPart)) {
-                                        return false;
-                                    }
+                                
+                                // Allow ONLY simple unit patterns: 1-3 digits + 1 letter OR 1 letter + 1-3 digits
+                                if (/^[A-Za-z]\d{1,3}$/.test(word) || /^\d{1,3}[A-Za-z]$/.test(word)) {
                                     continue;
                                 }
-                                // Check if word contains both letters and numbers (alphanumeric)
+                                
+                                // Block everything else with mixed letters and numbers
                                 if (/[0-9]/.test(word) && /[a-zA-Z]/.test(word)) {
-                                    // For alphanumeric parts like "1A", "2B", "A1", "B2"
-                                    // Letters should be UPPERCASE
-                                    if (!/^[0-9A-Z]+$/.test(word)) {
-                                        return false;
-                                    }
-                                    continue;
-                                }
-                                // Check if word is purely numeric
-                                if (/^\d+$/.test(word)) {
-                                    continue;
-                                }
-
-                                // For text-only words, should start with capital and rest lowercase
-                                if (!/^[A-Z][a-z]*$/.test(word)) {
                                     return false;
                                 }
                             }
                             return true;
                         },
-                        msg: 'Each word must start with a capital letter followed by lowercase.'
-                    }
+                        msg: 'Number not allowed.'
+                    },
+                    // {
+                    //     test: (val) => {
+                    //         const words = val.split(/\s+/);
+                    //         for (let word of words) {
+                    //             const parts = word.split(/[-']/); // Split by hyphens and apostrophes
+                    //             for (let part of parts) {
+                    //                 if (!part) continue;
+
+                    //                 // Allow common formats: letter(s) + digit(s) or digit(s) + letter(s)
+                    //                 if (/^[A-Za-z]+\d+$/.test(part) || /^\d+[A-Za-z]+$/.test(part)) {
+                    //                     continue; // These are allowed (A1, 1A, AB12, 12AB, etc.)
+                    //                 }
+
+                    //                 // Block complex mixed combinations in middle like "Ba1rangay", "1Ba2rangay"
+                    //                 if (/[A-Za-z].*\d.*[A-Za-z]/.test(part) || /\d.*[A-Za-z].*\d/.test(part)) {
+                    //                     return false;
+                    //                 }
+                    //             }
+                    //         }
+                    //         return true;
+                    //     },
+                    //     msg: 'Complex mixed patterns not allowed (e.g., Ba1rangay, 1Ba2rangay). Use simple formats like Barangay-1A, Barangay-A1.'
+                    // },
+                    // {
+                    //     test: (val) => {
+                    //         const parts = val.trim().split('-');
+                    //         if (parts.length === 1) return true; // No hyphen, skip this check
+                    //         // Check if first part follows "Capital + lowercase" pattern
+                    //         return /^[A-Z][a-z]*$/.test(parts[0]);
+                    //     },
+                    //     msg: 'Barangay must start with capital letter followed by lowercase letters.'
+                    // },
+                    // Then keep your existing hyphen format check but remove the first part validation:
+                    // {
+                    //     test: (val) => {
+                    //         // Check if barangay follows proper hyphenated format
+                    //         const parts = val.trim().split('-');
+                    //         if (parts.length === 1) return true; // No hyphen, other rules handle this
+                    //         // Skip first part validation (handled by previous rule)
+                    //         // Only validate parts after hyphen
+                    //         for (let i = 1; i < parts.length; i++) {
+                    //             if (!parts[i]) continue;
+                    //             // Check if it's alphanumeric (contains both letters and numbers)
+                    //             const hasLetters = /[a-zA-Z]/.test(parts[i]);
+                    //             const hasNumbers = /[0-9]/.test(parts[i]);
+                    //             if (hasLetters && hasNumbers) {
+                    //                 // Alphanumeric: allow numbers and uppercase letters only
+                    //                 if (!/^[0-9A-Z]+$/.test(parts[i])) {
+                    //                     return false;
+                    //                 }
+                    //             } else if (hasNumbers) {
+                    //                 // Pure number: allow
+                    //                 if (!/^\d+$/.test(parts[i])) {
+                    //                     return false;
+                    //                 }
+                    //             } else {
+                    //                 // Pure text: should be all lowercase
+                    //                 if (!/^[a-z]+$/.test(parts[i])) {
+                    //                     return false;
+                    //                 }
+                    //             }
+                    //         }
+                    //         return true;
+                    //     },
+                    //     msg: 'Should be lowercase after hyphen.'
+                    // },
+                    
+                    {
+                        test: (val) => {
+                            // Split only on spaces, keep hyphens intact initially
+                            const words = val.trim().split(/\s+/);
+                            
+                            for (let word of words) {
+                                if (!word) continue;
+                                
+                                // Split each word by hyphens to check parts
+                                const parts = word.split('-');
+                                
+                                for (let i = 0; i < parts.length; i++) {
+                                    const part = parts[i];
+                                    if (!part) continue;
+                    
+                                    // If part is alphanumeric (contains both letters and numbers)
+                                    if (/\d/.test(part) && /[a-zA-Z]/.test(part)) {
+                                        // For alphanumeric parts, just check no lowercase letters
+                                        if (/[a-z]/.test(part)) {
+                                            return false;
+                                        }
+                                        continue;
+                                    }
+                                    
+                                    // For text-only parts
+                                    if (/^[A-Za-z]+$/.test(part)) {
+                                        // First part of the word must start with capital
+                                        if (i === 0) {
+                                            if (!/^[A-Z][a-z]*$/.test(part)) {
+                                                return false;
+                                            }
+                                        } else {
+                                            // Parts after hyphen can start with lowercase
+                                            if (!/^[a-z]+$/.test(part) && !/^[A-Z][a-z]*$/.test(part)) {
+                                                return false;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            return true;
+                        },
+                        msg: 'Subsequent letters must be lowercase.'
+                    },
+                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
                 ]
             },
             {
@@ -434,12 +494,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
-                    { test: (val) => /^[\p{L}]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    { test: (val) => /^[\p{L}\d]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
-                    { test: (val) => val.trim().length >= 4, msg: 'Minimum 4 characters required.' },
                     { test: (val) => !/[a-zA-Z]/.test(val), msg: 'Cannot contain letters.' },
-                    { test: (val) => /^\d+$/.test(val), msg: 'Zip code only contain numbers.' },
+                    { test: (val) => val.trim().length >= 4, msg: 'Minimum 4 characters required.' },
                     { test: (val) => val.trim().length <= 4, msg: 'Maximum 4 characters allowed.' },
+                    // { test: (val) => /^\d+$/.test(val), msg: 'Zip code only contain numbers.' },
                 ]
             },
             {

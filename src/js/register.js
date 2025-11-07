@@ -534,7 +534,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             const today = new Date();
                             return birthdate <= today;
                         },
-                        msg: 'Birthdate cannot be in the future.'
+                        msg: 'Please enter a valid birthdate.'
                     },
                     {
                         test: (val) => {
@@ -662,14 +662,14 @@ document.addEventListener("DOMContentLoaded", () => {
                         msg: 'Please enter your password first before confirming.'
                     },
                     // Password match (MOST IMPORTANT)
-                    {
-                        test: (val) => {
-                            const passwordField = document.getElementById('password');
-                            if (!passwordField || passwordField.value.length === 0) return true;
-                            return val === passwordField.value;
-                        },
-                        msg: 'Passwords do not match!'
-                    },
+                    // {
+                    //     test: (val) => {
+                    //         const passwordField = document.getElementById('password');
+                    //         if (!passwordField || passwordField.value.length === 0) return true;
+                    //         return val === passwordField.value;
+                    //     },
+                    //     msg: 'Passwords do not match!'
+                    // },
                 ]
             }
         ];

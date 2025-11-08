@@ -257,6 +257,11 @@ document.addEventListener("DOMContentLoaded", () => {
             matchMessage.className = 'password-match hidden';
             return false;
         }
+        // There is a password but empty confirm password
+        if(passwordField.value !== "" && confirmPasswordField.value === ""){
+            matchMessage.textContent = 'Please confirm your password.';
+            matchMessage.className = 'password-match error';
+        }
         // Password Match
         if (passwordField.value === confirmPasswordField.value) {
             matchMessage.textContent = 'Passwords match.';
@@ -412,7 +417,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
-                    { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => val.trim().length <= 16, msg: 'Maximum 15 characters allowed.' },
                 ]
             },
@@ -421,17 +426,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 validations: [
                     { test: (val) => val === '' || val && val.length > 0, msg: 'Input field required.' },
                     { test: (val) => val === '' || !spaces_only.test(val), msg: 'Cannot be whitespace.' },
+                    { test: (val) => val === '' || val.trim().length >= 1, msg: 'Minimum 1 character required.' },
+                    { test: (val) => val === '' || val.trim().length <= 1, msg: 'Maximum 1 characters allowed.' },
                     { test: (val) => val === '' || !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => val === '' || !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => val === '' || !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
                     { test: (val) => val === '' || !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => val === '' || !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => val === '' || !digit.test(val), msg: 'Numbers not allowed.' },
-                    { test: (val) => val === '' || val.trim().length >= 0, msg: 'Minimum 1 characters required.' },
                     { test: (val) => val === '' || !/^[a-z]/.test(val), msg: 'Must be capitalized.' },
                     { test: (val) => val === '' || /^[\p{L}]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => val === '' || !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
-                    { test: (val) => val === '' || val.trim().length <= 1, msg: 'Maximum 1 characters allowed.' },
                 ]
             },
             {
@@ -464,7 +469,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
-                    { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    // { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => val.trim().length <= 16, msg: 'Maximum 15 characters allowed.' },
                 ]
             },
@@ -473,31 +479,44 @@ document.addEventListener("DOMContentLoaded", () => {
                 validations: [
                     { test: (val) => val === '' || val && val.length > 0, msg: 'Input field required.' },
                     { test: (val) => val === '' || !spaces_only.test(val), msg: 'Cannot be whitespace.' },
-                    { test: (val) => val === '' || !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => val === '' || !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => val === '' || !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
                     { test: (val) => val === '' || !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => val === '' || !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => val === '' || !disable_spaces.test(val), msg: 'Cannot contain space.' },
                     { test: (val) => val === '' || !digit.test(val), msg: 'Numbers not allowed.' },
-                    { test: (val) => val === '' || val.trim().length >= 1, msg: 'Minimum 1 characters required.' },
+                    { test: (val) => val === '' || val.trim().length >= 1, msg: 'Minimum 1 character required.'},
                     { test: (val) => val === '' || !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
-                    { test: (val) => val === '' || val.trim().length >= 0, msg: 'Minimum 1 characters required.' },
                     { test: (val) => val === '' || /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
-                    { test: (val) => val === '' || !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
+                    { test: (val) => val.trim().length <= 4, msg: 'Maximum 4 characters allowed.' },
+                    {
+                        test: (val) => {
+                          if (val === '') return true;
+                      
+                          const trimmed = val.trim();
+                      
+                          // Regex to match valid extensions (case-insensitive)
+                          const extensionRegex = /^(Jr|Sr|I{1,3}|IV|V|VI{0,3}|VII|VIII|IX|X)$/i;
+                      
+                          if (extensionRegex.test(trimmed)) return true;
+                      
+                          // Reject repeated letters 3+ times in normal values
+                          return !consecutive_letters.test(trimmed);
+                        },
+                        msg: 'Cannot contain repeated letters.'
+                      },
                     {
                         test: (val) => {
                             const trimmed = val.trim();
                             const upperVal = trimmed.toUpperCase();
 
-                            if (['JR.', 'SR.'].includes(upperVal)) {
+                            if (['JR', 'SR'].includes(upperVal)) {
                                 return ['Jr', 'Sr'].includes(trimmed);
                             }
                             return true;
                         },
-                        msg: 'First letter must be capitalized.'
+                        msg: 'Subsequent letters must be lowercase.'
                     },
-                    { test: (val) => val.trim().length <= 4, msg: 'Maximum 4 characters allowed.' },
                     {
                         test: (val) => {
                             const trimmed = val.trim();
@@ -506,6 +525,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         msg: 'Must be capitalized.'
                     },
                     { test: (val) => val.trim() === '' || ['Jr', 'Sr', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(val), msg: 'Invalid Extension Name' },
+                    { test: (val) => val === '' || !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                 ]
             },
             {
@@ -553,7 +573,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             const birthdate = new Date(val);
                             return calculateAgeFromDate(birthdate) >= 18;
                         },
-                        msg: 'You must be at least 18 years old above to register.'
+                        msg: 'Atleast 18 years old above to register.'
                     }
                 ]
             },
@@ -645,15 +665,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: 're-password', el: re_passwordEl,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Input field required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'Confirm Password must not contain only spaces.' },
-                    { test: (val) => !repeat_seq.test(val), msg: 'Confirm Password must not be a repeated sequence.' },
-                    { test: (val) => !lead_space.test(val), msg: 'Confirm Password must not contain leading spaces.' },
-                    { test: (val) => !consecutive_letters.test(val), msg: 'Confirm Password must not contain more than 2 consecutive duplicate letters.' },
-                    { test: (val) => !consecutive_chars.test(val), msg: 'Confirm Password cannot contain more than 2 consecutive identical characters.' },
-                    { test: (val) => !trailing_space.test(val), msg: 'Confirm Password must not contain trailing spaces.' },
-                    { test: (val) => !disable_spaces.test(val), msg: 'Confirm Password cannot contain spaces.' },
-                    { test: (val) => val.length >= 8 && val.length <= 20, msg: 'Confirm Password must be 8-20 characters long.' },
+                    // { test: (val) => !spaces_only.test(val), msg: 'Confirm Password must not contain only spaces.' },
+                    // { test: (val) => !repeat_seq.test(val), msg: 'Confirm Password must not be a repeated sequence.' },
+                    // { test: (val) => !lead_space.test(val), msg: 'Confirm Password must not contain leading spaces.' },
+                    // { test: (val) => !consecutive_letters.test(val), msg: 'Confirm Password must not contain more than 2 consecutive duplicate letters.' },
+                    // { test: (val) => !consecutive_chars.test(val), msg: 'Confirm Password cannot contain more than 2 consecutive identical characters.' },
+                    // { test: (val) => !trailing_space.test(val), msg: 'Confirm Password must not contain trailing spaces.' },
+                    // { test: (val) => !disable_spaces.test(val), msg: 'Confirm Password cannot contain spaces.' },
+                    // { test: (val) => val.length >= 8 && val.length <= 20, msg: 'Confirm Password must be 8-20 characters long.' },
                     // Ensure password field has value first
+                    
                     {
                         test: (val) => {
                             const passwordField = document.getElementById('password');
@@ -661,6 +682,15 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Please enter your password first before confirming.'
                     },
+
+                    // const validatePasswordMatch = (password, confirmPassword) => {
+                    //     if (confirmPassword.trim() === "") return "Please confirm your password.";
+                    //     if (password.trim() !== confirmPassword.trim()) {
+                    //       return "Passwords do not match.";
+                    //     }
+                    //     return null;
+                    //   };
+
                     // Password match (MOST IMPORTANT)
                     // {
                     //     test: (val) => {

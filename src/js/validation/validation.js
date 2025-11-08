@@ -13,7 +13,7 @@
     lead_space: /^\s/,
     trailing_space: / $/,
     double_space: / {2,}/,
-    repeat_seq: /^([A-Za-z]{2,})\1+$/,
+    repeat_seq: /^([A-Za-z]{2,})\1+$/i,
     letter_number: /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9]+$/,
     cons_spaces: /\s{2,}/,
     prev_char: /^[A-Za-z\s'-]+$/,

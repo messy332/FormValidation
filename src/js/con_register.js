@@ -173,23 +173,41 @@ document.addEventListener("DOMContentLoaded", () => {
                     },
                     {
                         test: (val) => {
-                            // Check capitalization: text parts must be proper case, alphanumeric parts can have uppercase
-                            const parts = val.trim().split(/[\s-]+/);
-                            for (let part of parts) {
-                                if (!part) continue;
-
-                                // If part is alphanumeric (contains both letters and numbers)
-                                if (/\d/.test(part) && /[a-zA-Z]/.test(part)) {
-                                    // For alphanumeric parts, just check no lowercase letters
-                                    if (/[a-z]/.test(part)) {
-                                        return false;
+                            // Split only on spaces, keep hyphens intact initially
+                            const words = val.trim().split(/\s+/);
+                            
+                            for (let word of words) {
+                                if (!word) continue;
+                                
+                                // Split each word by hyphens to check parts
+                                const parts = word.split('-');
+                                
+                                for (let i = 0; i < parts.length; i++) {
+                                    const part = parts[i];
+                                    if (!part) continue;
+                    
+                                    // If part is alphanumeric (contains both letters and numbers)
+                                    if (/\d/.test(part) && /[a-zA-Z]/.test(part)) {
+                                        // For alphanumeric parts, just check no lowercase letters
+                                        if (/[a-z]/.test(part)) {
+                                            return false;
+                                        }
+                                        continue;
                                     }
-                                    continue;
-                                }
-                                // For text-only parts, must start with capital and rest lowercase
-                                if (/^[A-Za-z]+$/.test(part)) {
-                                    if (!/^[A-Z][a-z]*$/.test(part)) {
-                                        return false;
+                                    
+                                    // For text-only parts
+                                    if (/^[A-Za-z]+$/.test(part)) {
+                                        // First part of the word must start with capital
+                                        if (i === 0) {
+                                            if (!/^[A-Z][a-z]*$/.test(part)) {
+                                                return false;
+                                            }
+                                        } else {
+                                            // Parts after hyphen can start with lowercase
+                                            if (!/^[a-z]+$/.test(part) && !/^[A-Z][a-z]*$/.test(part)) {
+                                                return false;
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -197,6 +215,32 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Subsequent letters must be lowercase.'
                     },
+                    // {
+                    //     test: (val) => {
+                    //         // Check capitalization: text parts must be proper case, alphanumeric parts can have uppercase
+                    //         const parts = val.trim().split(/[\s-]+/);
+                    //         for (let part of parts) {
+                    //             if (!part) continue;
+
+                    //             // If part is alphanumeric (contains both letters and numbers)
+                    //             if (/\d/.test(part) && /[a-zA-Z]/.test(part)) {
+                    //                 // For alphanumeric parts, just check no lowercase letters
+                    //                 if (/[a-z]/.test(part)) {
+                    //                     return false;
+                    //                 }
+                    //                 continue;
+                    //             }
+                    //             // For text-only parts, must start with capital and rest lowercase
+                    //             if (/^[A-Za-z]+$/.test(part)) {
+                    //                 if (!/^[A-Z][a-z]*$/.test(part)) {
+                    //                     return false;
+                    //                 }
+                    //             }
+                    //         }
+                    //         return true;
+                    //     },
+                    //     msg: 'Subsequent letters must be lowercase.'
+                    // },
 
                     { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
                 ]
@@ -280,73 +324,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Number not allowed.'
                     },
-                    // {
-                    //     test: (val) => {
-                    //         const words = val.split(/\s+/);
-                    //         for (let word of words) {
-                    //             const parts = word.split(/[-']/); // Split by hyphens and apostrophes
-                    //             for (let part of parts) {
-                    //                 if (!part) continue;
-
-                    //                 // Allow common formats: letter(s) + digit(s) or digit(s) + letter(s)
-                    //                 if (/^[A-Za-z]+\d+$/.test(part) || /^\d+[A-Za-z]+$/.test(part)) {
-                    //                     continue; // These are allowed (A1, 1A, AB12, 12AB, etc.)
-                    //                 }
-
-                    //                 // Block complex mixed combinations in middle like "Ba1rangay", "1Ba2rangay"
-                    //                 if (/[A-Za-z].*\d.*[A-Za-z]/.test(part) || /\d.*[A-Za-z].*\d/.test(part)) {
-                    //                     return false;
-                    //                 }
-                    //             }
-                    //         }
-                    //         return true;
-                    //     },
-                    //     msg: 'Complex mixed patterns not allowed (e.g., Ba1rangay, 1Ba2rangay). Use simple formats like Barangay-1A, Barangay-A1.'
-                    // },
-                    // {
-                    //     test: (val) => {
-                    //         const parts = val.trim().split('-');
-                    //         if (parts.length === 1) return true; // No hyphen, skip this check
-                    //         // Check if first part follows "Capital + lowercase" pattern
-                    //         return /^[A-Z][a-z]*$/.test(parts[0]);
-                    //     },
-                    //     msg: 'Barangay must start with capital letter followed by lowercase letters.'
-                    // },
-                    // Then keep your existing hyphen format check but remove the first part validation:
-                    // {
-                    //     test: (val) => {
-                    //         // Check if barangay follows proper hyphenated format
-                    //         const parts = val.trim().split('-');
-                    //         if (parts.length === 1) return true; // No hyphen, other rules handle this
-                    //         // Skip first part validation (handled by previous rule)
-                    //         // Only validate parts after hyphen
-                    //         for (let i = 1; i < parts.length; i++) {
-                    //             if (!parts[i]) continue;
-                    //             // Check if it's alphanumeric (contains both letters and numbers)
-                    //             const hasLetters = /[a-zA-Z]/.test(parts[i]);
-                    //             const hasNumbers = /[0-9]/.test(parts[i]);
-                    //             if (hasLetters && hasNumbers) {
-                    //                 // Alphanumeric: allow numbers and uppercase letters only
-                    //                 if (!/^[0-9A-Z]+$/.test(parts[i])) {
-                    //                     return false;
-                    //                 }
-                    //             } else if (hasNumbers) {
-                    //                 // Pure number: allow
-                    //                 if (!/^\d+$/.test(parts[i])) {
-                    //                     return false;
-                    //                 }
-                    //             } else {
-                    //                 // Pure text: should be all lowercase
-                    //                 if (!/^[a-z]+$/.test(parts[i])) {
-                    //                     return false;
-                    //                 }
-                    //             }
-                    //         }
-                    //         return true;
-                    //     },
-                    //     msg: 'Should be lowercase after hyphen.'
-                    // },
-                    
                     {
                         test: (val) => {
                             // Split only on spaces, keep hyphens intact initially

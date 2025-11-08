@@ -258,7 +258,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
         // There is a password but empty confirm password
-        if(passwordField.value !== "" && confirmPasswordField.value === ""){
+        if(confirmPasswordField.value === "" && passwordField.value !== ""){
             matchMessage.textContent = 'Please confirm your password.';
             matchMessage.className = 'password-match error';
         }

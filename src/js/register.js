@@ -123,8 +123,8 @@ document.addEventListener("DOMContentLoaded", () => {
             password_field.classList.remove('form-error');
             // Show password strength
             passWord();
-            // Also check password match if confirm password has value
-            if (re_password_field && re_password_field.value.length > 0) {
+            // Always check password match (even if confirm password is empty)
+            if (re_password_field) {
                 checkPasswordMatch();
             }
         });
@@ -252,24 +252,43 @@ document.addEventListener("DOMContentLoaded", () => {
         const confirmPasswordField = document.getElementById('re_password');
         const matchMessage = document.getElementById('password-match-feedback');
         if (!passwordField || !confirmPasswordField || !matchMessage) return false;
-        if (passwordField.value.length === 0 || confirmPasswordField.value.length === 0) {
+        
+        // If both fields are empty, hide the message
+        if (passwordField.value.length === 0 && confirmPasswordField.value.length === 0) {
             matchMessage.textContent = '';
             matchMessage.className = 'password-match hidden';
             return false;
         }
-        // There is a password but empty confirm password
-        if(confirmPasswordField.value === "" && passwordField.value !== ""){
+        
+        // If password is empty but confirm password has value, hide message
+        if (passwordField.value.length === 0 && confirmPasswordField.value.length > 0) {
+            matchMessage.textContent = '';
+            matchMessage.className = 'password-match hidden';
+            return false;
+        }
+        
+        // If password has value but confirm password is empty, show prompt
+        if (passwordField.value.length > 0 && confirmPasswordField.value.length === 0) {
             matchMessage.textContent = 'Please confirm your password.';
             matchMessage.className = 'password-match error';
+            
+            // Hide the "Input field required" error message
+            const errorDiv = confirmPasswordField.parentElement.querySelector('.error-message-' + confirmPasswordField.id);
+            if (errorDiv) {
+                errorDiv.textContent = '';
+                errorDiv.classList.add('hidden');
+            }
+            confirmPasswordField.classList.remove('form-error');
+            
+            return false;
         }
-        // Password Match
+        
+        // Both fields have values - check if they match
         if (passwordField.value === confirmPasswordField.value) {
             matchMessage.textContent = 'Passwords match.';
             matchMessage.className = 'password-match success';
             return true;
-        }
-        // Password do not match 
-        else {
+        } else {
             matchMessage.textContent = 'Passwords do not match!';
             matchMessage.className = 'password-match error';
             return false;
@@ -664,7 +683,17 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 're-password', el: re_passwordEl,
                 validations: [
-                    { test: (val) => val && val.length > 0, msg: 'Input field required.' },
+                    { 
+                        test: (val) => {
+                            // Check if "Please confirm your password" message is already showing
+                            const matchMessage = document.getElementById('password-match-feedback');
+                            if (matchMessage && matchMessage.textContent === 'Please confirm your password.') {
+                                return true; // Skip this validation, the match message is already showing
+                            }
+                            return val && val.length > 0;
+                        }, 
+                        msg: 'Input field required.' 
+                    },
                     // { test: (val) => !spaces_only.test(val), msg: 'Confirm Password must not contain only spaces.' },
                     // { test: (val) => !repeat_seq.test(val), msg: 'Confirm Password must not be a repeated sequence.' },
                     // { test: (val) => !lead_space.test(val), msg: 'Confirm Password must not contain leading spaces.' },
@@ -680,7 +709,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             const passwordField = document.getElementById('password');
                             return passwordField && passwordField.value.length > 0;
                         },
-                        msg: 'Please enter your password first before confirming.'
+                        msg: 'Enter your password before confirming.'
                     },
 
                     // const validatePasswordMatch = (password, confirmPassword) => {

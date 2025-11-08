@@ -423,6 +423,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     {
+                        test: (val) => !/--/.test(val),
+                        msg: 'Consecutive hyphens are not allowed.'
+                    },
+                    {
+                        test: (val) => !/''/.test(val),
+                        msg: 'Consecutive apostrophes are not allowed.'
+                    },
+                    {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
                             return !words.some(word => {
@@ -474,6 +482,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
                     { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
+                    {
+                        test: (val) => !/--/.test(val),
+                        msg: 'Consecutive hyphens are not allowed.'
+                    },
+                    {
+                        test: (val) => !/''/.test(val),
+                        msg: 'Consecutive apostrophes are not allowed.'
+                    },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
@@ -613,6 +629,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/\.@/.test(val), msg: 'Cannot have dot directly before @.' },
                     { test: (val) => !/@\./.test(val), msg: 'Cannot have dot directly after @.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot have more than 2 consecutive duplicate letters.' },
+                    { test: (val) => !val.includes('@') || /\.(com|edu\.ph)$/i.test(val.split('@')[1] || ''), msg: 'Missing: domain.' },
+                    // { test: (val) => !val.includes('@') || /\.(com|edu\.ph)$/i.test(val.split('@')[1] || ''), msg: 'Missing: gmail.com or csucc.edu.ph domain' },
                     {
                         test: (val) => {
                             if (!val.includes('@')) return true;
@@ -622,7 +640,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Must have at least 3 characters (before @).'
                     },
-                    { test: (val) => !val.includes('@') || val.split('@')[1]?.includes('.'), msg: 'Missing: domain extension (.com or .edu.ph)' },
+                    // { test: (val) => !val.includes('@') || val.split('@')[1]?.includes('.'), msg: 'Missing: domain extension (.com or .edu.ph)' },
                     {
                         test: (val) => {
                             if (!val.includes('@')) return true;
@@ -632,7 +650,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Domain part (after @) must be at least 2 characters.'
                     },
-                    { test: (val) => !val.includes('@') || /\.(com|edu\.ph)$/i.test(val.split('@')[1] || ''), msg: 'Missing: gmail.com or csucc.edu.ph domain' },
                 ]
             },
             {
@@ -646,10 +663,17 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'Cannot contain space.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
-                    { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
+                    { test: (val) => val.trim().length >= 3, msg: 'Minimum 3 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => /^[\p{L}\d_]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
+                    { test: (val) => !/^[_]/.test(val.trim()), msg: 'Must not start with underscore.' },
+                    { test: (val) => !/[_]$/.test(val.trim()), msg: 'Must not end with underscore.' },
+                    { test: (val) => !/_.*_/.test(val), msg: 'Only one _ symbol allowed.' },
+                    {
+                        test: (val) => !/__/.test(val), 
+                        msg: 'Consecutive underscores are not allowed.'
+                    },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
@@ -660,24 +684,24 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Cannot be all uppercase.'
                     },
-                    { test: (val) => /^[A-Z][a-z0-9_]*(\s+[A-Z][a-z0-9_]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
-                    { test: (val) => val.trim().length <= 16, msg: 'Maximum 15 characters allowed.' },
+                    { test: (val) => /^[A-Z][a-z0-9_]*(?:_[A-Z]?[a-z0-9_]+)*(?:\s+[A-Z][a-z0-9_]*(?:_[A-Z]?[a-z0-9_]+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
                 ]
             },
             {
                 id: 'password', el: passwordEl,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Input field required.' },
-                    { test: (val) => !spaces_only.test(val), msg: 'Password must not contain only spaces.' },
-                    { test: (val) => !repeat_seq.test(val), msg: 'Password must not be a repeated sequence.' },
-                    { test: (val) => !lead_space.test(val), msg: 'Password must not contain leading spaces.' },
-                    { test: (val) => !trailing_space.test(val), msg: 'Password must not contain trailing spaces.' },
-                    { test: (val) => !disable_spaces.test(val), msg: 'Password cannot contain spaces.' },
-                    { test: (val) => !consecutive_letters.test(val), msg: 'Password must not contain more than 2 consecutive duplicate letters.' },
-                    { test: (val) => !consecutive_chars.test(val), msg: 'Password cannot contain more than 2 consecutive identical characters.' },
-                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Password cannot be a common or reserved word.' },
-                    { test: (val) => !/^(.)\1+$/.test(val), msg: 'Password cannot be all the same character.' },
-                    { test: (val) => !/^(12345|password|qwerty|abc123|letmein|welcome)/i.test(val), msg: 'Password is too common. Please choose a stronger password.' },
+                    { test: (val) => !spaces_only.test(val), msg: 'Cannot be whitespace.' },
+                    { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
+                    { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
+                    { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
+                    { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
+                    { test: (val) => !disable_spaces.test(val), msg: 'Cannot contain space.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
+                    { test: (val) => !reserved_word.test(val.trim()), msg: 'Cannot a reserved word.' },
+                    { test: (val) => !/^(.)\1+$/.test(val), msg: 'Cannot all the same character.' },
                 ]
             },
             {
@@ -694,16 +718,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         }, 
                         msg: 'Input field required.' 
                     },
-                    // { test: (val) => !spaces_only.test(val), msg: 'Confirm Password must not contain only spaces.' },
-                    // { test: (val) => !repeat_seq.test(val), msg: 'Confirm Password must not be a repeated sequence.' },
-                    // { test: (val) => !lead_space.test(val), msg: 'Confirm Password must not contain leading spaces.' },
-                    // { test: (val) => !consecutive_letters.test(val), msg: 'Confirm Password must not contain more than 2 consecutive duplicate letters.' },
-                    // { test: (val) => !consecutive_chars.test(val), msg: 'Confirm Password cannot contain more than 2 consecutive identical characters.' },
-                    // { test: (val) => !trailing_space.test(val), msg: 'Confirm Password must not contain trailing spaces.' },
-                    // { test: (val) => !disable_spaces.test(val), msg: 'Confirm Password cannot contain spaces.' },
-                    // { test: (val) => val.length >= 8 && val.length <= 20, msg: 'Confirm Password must be 8-20 characters long.' },
-                    // Ensure password field has value first
-                    
                     {
                         test: (val) => {
                             const passwordField = document.getElementById('password');
@@ -711,24 +725,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Enter your password before confirming.'
                     },
-
-                    // const validatePasswordMatch = (password, confirmPassword) => {
-                    //     if (confirmPassword.trim() === "") return "Please confirm your password.";
-                    //     if (password.trim() !== confirmPassword.trim()) {
-                    //       return "Passwords do not match.";
-                    //     }
-                    //     return null;
-                    //   };
-
-                    // Password match (MOST IMPORTANT)
-                    // {
-                    //     test: (val) => {
-                    //         const passwordField = document.getElementById('password');
-                    //         if (!passwordField || passwordField.value.length === 0) return true;
-                    //         return val === passwordField.value;
-                    //     },
-                    //     msg: 'Passwords do not match!'
-                    // },
                 ]
             }
         ];

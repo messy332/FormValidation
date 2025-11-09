@@ -208,7 +208,7 @@ if (form) {
         }
         // Check if password field has value before requiring confirm password
         if (!password && confirmPassword) {
-            showError('password', 'Enter your password before confirming.');
+            showError('re-password', 'Enter your password before confirming.');
             hasErrors = true;
         }
 

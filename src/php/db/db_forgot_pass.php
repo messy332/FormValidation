@@ -58,13 +58,13 @@ try {
         // FAILURE: Provide detailed feedback for incorrect answers
         $errors = [];
         if (!$m1) {
-            $errors['auth1'] = 'Incorrect answer for Question 1.';
+            $errors['auth1'] = 'Incorrect answer.';
         }
         if (!$m2) {
-            $errors['auth2'] = 'Incorrect answer for Question 2.';
+            $errors['auth2'] = 'Incorrect answer.';
         }
         if (!$m3) {
-            $errors['auth3'] = 'Incorrect answer for Question 3.';
+            $errors['auth3'] = 'Incorrect answer.';
         }
         echo json_encode(['status' => 'error', 'message' => $errors]);
         exit;

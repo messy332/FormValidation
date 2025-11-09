@@ -175,10 +175,10 @@ if (form) {
         const a3 = (formData.get('auth3') || '').toString().trim();
         // Client-side validation
         let hasClientError = false;
-        if (!idVal) { setFieldError('id', 'ID No. is empty.'); hasClientError = true; }
-        if (!a1) { setFieldError('auth1', 'Question 1 is empty.'); hasClientError = true; }
-        if (!a2) { setFieldError('auth2', 'Question 2 is empty.'); hasClientError = true; }
-        if (!a3) { setFieldError('auth3', 'Question 3 is empty.'); hasClientError = true; }
+        if (!idVal) { setFieldError('id', 'Input field is required.'); hasClientError = true; }
+        if (!a1) { setFieldError('auth1', 'Input field is required.'); hasClientError = true; }
+        if (!a2) { setFieldError('auth2', 'Input field is required.'); hasClientError = true; }
+        if (!a3) { setFieldError('auth3', 'Input field is required.'); hasClientError = true; }
         if (hasClientError) {
             focusFirstError();
             return;

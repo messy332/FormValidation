@@ -422,23 +422,31 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
                     { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
-                    {
-                        test: (val) => !/--/.test(val),
-                        msg: 'Consecutive hyphens are not allowed.'
-                    },
-                    {
-                        test: (val) => !/''/.test(val),
-                        msg: 'Consecutive apostrophes are not allowed.'
-                    },
+                    { test: (val) => !/--/.test(val), msg: 'Consecutive hyphens are not allowed.' },
+                    { test: (val) => !/''/.test(val), msg: 'Consecutive apostrophes are not allowed.' },
+                    // {
+                    //     test: (val) => {
+                    //         const words = val.split(/\s+/); // Split by spaces
+                    //         return !words.some(word => {
+                    //             const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
+                    //             return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                    //         });
+                    //     },
+                    //     msg: 'Cannot be all uppercase.'
+                    // },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
                             return !words.some(word => {
-                                const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
-                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                                const parts = word.split(/[-']/); // Split by hyphens and apostrophes
+                                return parts.some(part => {
+                                    // Disallow any part that is all uppercase (letters or alphanumeric)
+                                    // Only ignore single-letter words (like "A")
+                                    return part.length > 1 && /^[A-Z0-9]+$/.test(part);
+                                });
                             });
                         },
-                        msg: 'Cannot be all uppercase.'
+                        msg: 'Cannot all uppercase.'
                     },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
@@ -490,15 +498,29 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => !/''/.test(val),
                         msg: 'Consecutive apostrophes are not allowed.'
                     },
+                    // {
+                    //     test: (val) => {
+                    //         const words = val.split(/\s+/); // Split by spaces
+                    //         return !words.some(word => {
+                    //             const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
+                    //             return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                    //         });
+                    //     },
+                    //     msg: 'Cannot be all uppercase.'
+                    // },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
                             return !words.some(word => {
-                                const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
-                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                                const parts = word.split(/[-']/); // Split by hyphens and apostrophes
+                                return parts.some(part => {
+                                    // Disallow any part that is all uppercase (letters or alphanumeric)
+                                    // Only ignore single-letter words (like "A")
+                                    return part.length > 1 && /^[A-Z0-9]+$/.test(part);
+                                });
                             });
                         },
-                        msg: 'Cannot be all uppercase.'
+                        msg: 'Cannot all uppercase.'
                     },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },

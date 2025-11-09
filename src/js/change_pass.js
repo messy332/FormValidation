@@ -202,11 +202,11 @@ if (form) {
         // Validate inputs
         let hasErrors = false;
         if (!password) {
-            showError('password', 'Password is required.');
+            showError('password', 'Input field required.');
             hasErrors = true;
         }
         if (!confirmPassword) {
-            showError('re-password', 'Please confirm your password.');
+            showError('re-password', 'Input field required.');
             hasErrors = true;
         }
         // Check password requirements

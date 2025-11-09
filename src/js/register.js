@@ -424,16 +424,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !/--/.test(val), msg: 'Consecutive hyphens are not allowed.' },
                     { test: (val) => !/''/.test(val), msg: 'Consecutive apostrophes are not allowed.' },
-                    // {
-                    //     test: (val) => {
-                    //         const words = val.split(/\s+/); // Split by spaces
-                    //         return !words.some(word => {
-                    //             const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
-                    //             return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
-                    //         });
-                    //     },
-                    //     msg: 'Cannot be all uppercase.'
-                    // },
+                  
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
@@ -498,16 +489,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => !/''/.test(val),
                         msg: 'Consecutive apostrophes are not allowed.'
                     },
-                    // {
-                    //     test: (val) => {
-                    //         const words = val.split(/\s+/); // Split by spaces
-                    //         return !words.some(word => {
-                    //             const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
-                    //             return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
-                    //         });
-                    //     },
-                    //     msg: 'Cannot be all uppercase.'
-                    // },
+                   
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
@@ -527,7 +509,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
                     { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
-                    // { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => val.trim().length <= 16, msg: 'Maximum 15 characters allowed.' },
                 ]
             },

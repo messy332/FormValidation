@@ -328,12 +328,31 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     // Prevents users from navigating back; redirects to login page instead
     function activateStrongBackTrap() {
-        history.replaceState(null, '', window.location.href); // Update the current history state
-        // This is always run when the user click the back button
+        // Prevent back/forward navigation - keep user on login.php
+        history.replaceState({ locked: true }, '', window.location.href);
+        
         window.onpopstate = function () {
-            history.pushState(null, '', window.location.href); // This prevent from going back
-            window.location.replace('../pages/login.php');
+            history.pushState({ locked: true }, '', window.location.href);
+            // Don't allow any navigation away from login.php
+            return false;
         };
+        
+        // Note: We don't block page refresh (F5) - only navigation to other pages
+        // The immediate lockout check will restore the lockout state on refresh
+        
+        // Block all link clicks during lockout
+        document.addEventListener('click', function(e) {
+            const isLocked = sessionStorage.getItem('login_locked') === '1';
+            if (isLocked) {
+                const link = e.target.closest('a');
+                if (link && link.href) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    alert('Account is locked. Please wait for the timer to expire.');
+                    return false;
+                }
+            }
+        }, true);
     }
 
     async function checkLockoutStatus() {

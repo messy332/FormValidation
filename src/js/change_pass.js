@@ -1,3 +1,29 @@
+// Check if user is locked out - redirect to login if locked
+(async function checkLoginLockout() {
+    try {
+        // Check if lockout flag is set in session storage (instant check)
+        const isLocked = sessionStorage.getItem('login_locked') === '1';
+        if (isLocked) {
+            // Redirect back to login page immediately
+            window.location.replace('../pages/login.php');
+            return;
+        }
+
+        // Also verify with server to ensure accuracy
+        const response = await fetch('../db/db_login.php?check_lockout=1');
+        const result = await response.json();
+
+        if (result.status === 'locked') {
+            // Set lockout flag and redirect to login page
+            sessionStorage.setItem('login_locked', '1');
+            window.location.replace('../pages/login.php');
+            return;
+        }
+    } catch (error) {
+        console.error('Error checking lockout status:', error);
+    }
+})();
+
 // Prevent Navigation Back
 // Prevent users from going back after password change
 function preventBackNavigation() {

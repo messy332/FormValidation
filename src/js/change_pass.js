@@ -2,21 +2,22 @@
 // Prevent users from going back after password change
 function preventBackNavigation() {
     history.replaceState(null, '', window.location.href);
-        // Add multiple forward entries to block back button
+    // Add multiple forward entries to block back button
     for (let i = 0; i < 5; i++) {
         history.pushState(null, '', window.location.href);
     }
-        // Block back button attempts
+    // Block back button attempts
     window.addEventListener('popstate', function () {
         history.pushState(null, '', window.location.href);
     });
-        // Block keyboard navigation shortcuts
+    // Block keyboard navigation shortcuts
     document.addEventListener('keydown', function (e) {
         if ((e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) ||
             (e.key === 'Backspace' && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
             e.preventDefault();
-        }});
-        // Force reload if page comes from cache
+        }
+    });
+    // Force reload if page comes from cache
     window.addEventListener('pageshow', function (e) {
         if (e.persisted) window.location.reload(true);
     });
@@ -34,8 +35,8 @@ function setupPasswordToggle(buttonId, fieldId, iconId) {
             // Toggle between hidden and visible
             field.type = isHidden ? "text" : "password";
             // Update icon
-            icon.src = isHidden 
-                ? "../../images/icons/eye.png" 
+            icon.src = isHidden
+                ? "../../images/icons/eye.png"
                 : "../../images/icons/eye-slash.png";
         });
     }
@@ -105,7 +106,7 @@ const passwordRules = {
     hasNoSpaces: (pwd) => !/\s/.test(pwd),
     isCorrectLength: (pwd) => pwd.length >= 8 && pwd.length <= 20,
     // Get list of missing requirements
-    getMissingRequirements: function(password) {
+    getMissingRequirements: function (password) {
         const missing = [];
         if (!this.isCorrectLength(password)) missing.push('8-20 characters');
         if (!this.hasNoSpaces(password)) missing.push('no spaces');
@@ -115,19 +116,19 @@ const passwordRules = {
         if (!this.hasSpecialChar(password)) missing.push('special character');
         return missing;
     },
-    
+
     // Check if password is valid
-    isValid: function(password) {
+    isValid: function (password) {
         return this.hasUppercase(password) &&
-               this.hasLowercase(password) &&
-               this.hasNumber(password) &&
-               this.hasSpecialChar(password) &&
-               this.isCorrectLength(password) &&
-               this.hasNoSpaces(password);
+            this.hasLowercase(password) &&
+            this.hasNumber(password) &&
+            this.hasSpecialChar(password) &&
+            this.isCorrectLength(password) &&
+            this.hasNoSpaces(password);
     },
-    
+
     // Get password strength
-    getStrength: function(password) {
+    getStrength: function (password) {
         if (password.length === 0) return 'Weak';
         const criteriaCount = [
             this.hasUppercase(password),
@@ -162,7 +163,7 @@ function handleServerErrors(errors) {
         Object.keys(errors).forEach((key) => {
             const fieldName = key.toLowerCase();
             const message = String(errors[key] || '');
-            
+
             if (fieldName.includes('re-password') || fieldName.includes('confirm')) {
                 showError('re-password', message);
                 errorMapped = true;
@@ -181,7 +182,7 @@ function handleServerErrors(errors) {
             errorMapped = true;
         }
     }
-    
+
     // If we couldn't map the error, show it on password field
     if (!errorMapped) {
         showError('password', typeof errors === 'string' ? errors : 'Invalid input.');
@@ -205,9 +206,22 @@ if (form) {
             showError('password', 'Input field required.');
             hasErrors = true;
         }
-        if (!confirmPassword) {
-            showError('re-password', 'Input field required.');
+        // Check if password field has value before requiring confirm password
+        if (!password && confirmPassword) {
+            showError('password', 'Enter your password before confirming.');
             hasErrors = true;
+        }
+
+        if (!confirmPassword) {
+            // Check if "Please confirm your password" message is already showing
+            const matchMessage = document.getElementById('password-match-feedback');
+            if (matchMessage && matchMessage.textContent === 'Please confirm your password.') {
+                // Skip this validation, the match message is already showing
+                hasErrors = true;
+            } else {
+                showError('re-password', 'Input field required.');
+                hasErrors = true;
+            }
         }
         // Check password requirements
         if (password) {
@@ -236,19 +250,19 @@ if (form) {
                 const text = await response.text();
                 throw new Error(`HTTP ${response.status} - ${text.slice(0, 100)}`);
             }
-            
+
             const result = await response.json();
-            
+
             if (result.status === "error") {
                 const errorData = result.message || result.errors || result;
                 handleServerErrors(errorData);
                 return;
             }
-            
+
             if (result.status === "success") {
                 window.location.replace("../pages/login.php");
             }
-            
+
         } catch (error) {
             showError('password', 'Error: ' + error.message);
         }
@@ -306,15 +320,40 @@ function checkPasswordMatch() {
     }
     const password = passwordField.value;
     const confirm = confirmField.value;
-    if (password.length === 0 || confirm.length === 0) {
+
+    // If both fields are empty, hide the message
+    if (password.length === 0 && confirm.length === 0) {
         matchElement.textContent = '';
+        matchElement.className = 'password-match hidden';
         return;
     }
+
+    // If password is empty but confirm has value, hide message
+    if (password.length === 0 && confirm.length > 0) {
+        matchElement.textContent = '';
+        matchElement.className = 'password-match hidden';
+        return;
+    }
+
+    // If password has value but confirm is empty, show prompt
+    if (password.length > 0 && confirm.length === 0) {
+        matchElement.textContent = 'Please confirm your password.';
+        matchElement.className = 'password-match error';
+        matchElement.style.color = '#dc3545'; // Red
+
+        // Hide the "Input field required" error message
+        clearError('re-password');
+        return;
+    }
+
+    // Both fields have values - check if they match
     if (password === confirm) {
         matchElement.textContent = 'Passwords match';
+        matchElement.className = 'password-match success';
         matchElement.style.color = '#198754'; // Green
     } else {
         matchElement.textContent = 'Passwords do not match';
+        matchElement.className = 'password-match error';
         matchElement.style.color = '#dc3545'; // Red
     }
 }
@@ -326,6 +365,10 @@ if (passwordField) {
     passwordField.addEventListener('input', () => {
         showPasswordStrength();
         clearError('password'); // Clear errors when typing
+        // Always check password match (even if confirm password is empty)
+        if (confirmField) {
+            checkPasswordMatch();
+        }
     });
     passwordField.addEventListener('focus', showPasswordStrength);
 }

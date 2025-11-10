@@ -550,14 +550,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     {
                         test: (val) => /^[\p{L}\s]+$/u.test(val),
                         msg: (val) => {
-                          const specialChars = val.match(/[^\p{L}\s]/gu);
-                          if (specialChars && specialChars.length > 0) {
-                            const uniqueChars = [...new Set(specialChars)].join(', ');
-                            return `Special character ${uniqueChars} not allowed.`;
-                          }
-                          return 'Special characters not allowed.';
+                            const specialChars = val.match(/[^\p{L}\s]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
                         }
-                      },
+                    },
                     { test: (val) => val.trim().length <= 4, msg: 'Maximum 4 characters allowed.' },
                     {
                         test: (val) => {
@@ -657,15 +657,41 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
-                    { test: (val) => /^[\p{L}\d.@_\- ]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\d.@_\-]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\d.@_\-]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
+                    // { test: (val) => /^[\p{L}\d.@_\- ]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !/^\./.test(val), msg: 'Cannot start with a dot.' },
                     { test: (val) => val.includes('@'), msg: 'Missing: @ symbol' },
                     { test: (val) => !email_double_at.test(val), msg: 'Only one @ symbol allowed.' },
                     { test: (val) => !/\.@/.test(val), msg: 'Cannot have dot directly before @.' },
                     { test: (val) => !/@\./.test(val), msg: 'Cannot have dot directly after @.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot have more than 2 consecutive duplicate letters.' },
-                    { test: (val) => !val.includes('@') || /\.(com|edu\.ph)$/i.test(val.split('@')[1] || ''), msg: 'Missing: domain.' },
-                    // { test: (val) => !val.includes('@') || /\.(com|edu\.ph)$/i.test(val.split('@')[1] || ''), msg: 'Missing: gmail.com or csucc.edu.ph domain' },
+                    {
+                        test: (val) => !val.includes('@') || /\.(com|edu\.ph)$/i.test(val.split('@')[1] || ''),
+                        msg: (val) => {
+                            if (!val.includes('@')) return 'Missing: @ symbol';
+                            const domain = val.split('@')[1] || '';
+                            if (!domain) return 'Missing: domain (use gmail.com or csucc.edu.ph)';
+
+                            // Check what's missing
+                            if (!domain.includes('.')) {
+                                return 'Missing: domain extension (use gmail.com or csucc.edu.ph)';
+                            }
+
+                            // Generic message for any invalid domain
+                            // return 'Only gmail.com or csucc.edu.ph domains allowed';
+                            return'Invalid email format.';
+                        }
+                    },
                     {
                         test: (val) => {
                             if (!val.includes('@')) return true;
@@ -699,9 +725,21 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !disable_spaces.test(val), msg: 'Cannot contain space.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => val.trim().length >= 3, msg: 'Minimum 3 characters required.' },
+                    { test: (val) => !/^\d+$/.test(val), msg: 'Cannot contain only numbers.' },
                     { test: (val) => !/^[0-9]/.test(val), msg: 'Must not start with number.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
-                    { test: (val) => /^[\p{L}\d_]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\d_]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\d_]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
+                    // { test: (val) => /^[\p{L}\d_]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !/^[_]/.test(val.trim()), msg: 'Must not start with underscore.' },
                     { test: (val) => !/[_]$/.test(val.trim()), msg: 'Must not end with underscore.' },

@@ -509,7 +509,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
                     { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
-                    { test: (val) => val.trim().length <= 16, msg: 'Maximum 15 characters allowed.' },
+                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
                 ]
             },
             {
@@ -667,6 +667,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !disable_spaces.test(val), msg: 'Cannot contain space.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => val.trim().length >= 3, msg: 'Minimum 3 characters required.' },
+                    { test: (val) => !/^[0-9]/.test(val), msg: 'Must not start with number.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => /^[\p{L}\d_]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },

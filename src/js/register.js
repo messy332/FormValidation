@@ -252,26 +252,26 @@ document.addEventListener("DOMContentLoaded", () => {
         const confirmPasswordField = document.getElementById('re_password');
         const matchMessage = document.getElementById('password-match-feedback');
         if (!passwordField || !confirmPasswordField || !matchMessage) return false;
-        
+
         // If both fields are empty, hide the message
         if (passwordField.value.length === 0 && confirmPasswordField.value.length === 0) {
             matchMessage.textContent = '';
             matchMessage.className = 'password-match hidden';
             return false;
         }
-        
+
         // If password is empty but confirm password has value, hide message
         if (passwordField.value.length === 0 && confirmPasswordField.value.length > 0) {
             matchMessage.textContent = '';
             matchMessage.className = 'password-match hidden';
             return false;
         }
-        
+
         // If password has value but confirm password is empty, show prompt
         if (passwordField.value.length > 0 && confirmPasswordField.value.length === 0) {
             matchMessage.textContent = 'Please confirm your password.';
             matchMessage.className = 'password-match error';
-            
+
             // Hide the "Input field required" error message
             const errorDiv = confirmPasswordField.parentElement.querySelector('.error-message-' + confirmPasswordField.id);
             if (errorDiv) {
@@ -279,10 +279,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 errorDiv.classList.add('hidden');
             }
             confirmPasswordField.classList.remove('form-error');
-            
+
             return false;
         }
-        
+
         // Both fields have values - check if they match
         if (passwordField.value === confirmPasswordField.value) {
             matchMessage.textContent = 'Passwords match.';
@@ -420,11 +420,21 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\s'-]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\s'-]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !/--/.test(val), msg: 'Consecutive hyphens are not allowed.' },
                     { test: (val) => !/''/.test(val), msg: 'Consecutive apostrophes are not allowed.' },
-                  
+
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
@@ -479,7 +489,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    // { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\s'-]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\s'-]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     {
                         test: (val) => !/--/.test(val),
@@ -489,7 +510,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => !/''/.test(val),
                         msg: 'Consecutive apostrophes are not allowed.'
                     },
-                   
+
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
@@ -523,26 +544,37 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val === '' || !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => val === '' || !disable_spaces.test(val), msg: 'Cannot contain space.' },
                     { test: (val) => val === '' || !digit.test(val), msg: 'Numbers not allowed.' },
-                    { test: (val) => val === '' || val.trim().length >= 1, msg: 'Minimum 1 character required.'},
+                    { test: (val) => val === '' || val.trim().length >= 1, msg: 'Minimum 1 character required.' },
                     { test: (val) => val === '' || !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
-                    { test: (val) => val === '' || /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    // { test: (val) => val === '' || /^[\p{L}\s]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\s]+$/u.test(val),
+                        msg: (val) => {
+                          const specialChars = val.match(/[^\p{L}\s]/gu);
+                          if (specialChars && specialChars.length > 0) {
+                            const uniqueChars = [...new Set(specialChars)].join(', ');
+                            return `Special character ${uniqueChars} not allowed.`;
+                          }
+                          return 'Special characters not allowed.';
+                        }
+                      },
                     { test: (val) => val.trim().length <= 4, msg: 'Maximum 4 characters allowed.' },
                     {
                         test: (val) => {
-                          if (val === '') return true;
-                      
-                          const trimmed = val.trim();
-                      
-                          // Regex to match valid extensions (case-insensitive)
-                          const extensionRegex = /^(Jr|Sr|I{1,3}|IV|V|VI{0,3}|VII|VIII|IX|X)$/i;
-                      
-                          if (extensionRegex.test(trimmed)) return true;
-                      
-                          // Reject repeated letters 3+ times in normal values
-                          return !consecutive_letters.test(trimmed);
+                            if (val === '') return true;
+
+                            const trimmed = val.trim();
+
+                            // Regex to match valid extensions (case-insensitive)
+                            const extensionRegex = /^(Jr|Sr|I{1,3}|IV|V|VI{0,3}|VII|VIII|IX|X)$/i;
+
+                            if (extensionRegex.test(trimmed)) return true;
+
+                            // Reject repeated letters 3+ times in normal values
+                            return !consecutive_letters.test(trimmed);
                         },
                         msg: 'Cannot contain repeated letters.'
-                      },
+                    },
                     {
                         test: (val) => {
                             const trimmed = val.trim();
@@ -675,7 +707,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/[_]$/.test(val.trim()), msg: 'Must not end with underscore.' },
                     { test: (val) => !/_.*_/.test(val), msg: 'Only one _ symbol allowed.' },
                     {
-                        test: (val) => !/__/.test(val), 
+                        test: (val) => !/__/.test(val),
                         msg: 'Consecutive underscores are not allowed.'
                     },
                     {
@@ -711,7 +743,7 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 're-password', el: re_passwordEl,
                 validations: [
-                    { 
+                    {
                         test: (val) => {
                             // Check if "Please confirm your password" message is already showing
                             const matchMessage = document.getElementById('password-match-feedback');
@@ -719,8 +751,8 @@ document.addEventListener("DOMContentLoaded", () => {
                                 return true; // Skip this validation, the match message is already showing
                             }
                             return val && val.length > 0;
-                        }, 
-                        msg: 'Input field required.' 
+                        },
+                        msg: 'Input field required.'
                     },
                     {
                         test: (val) => {
@@ -745,7 +777,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (rule.validations) {
                 for (const v of rule.validations) { // loop through each validation
                     if (!v.test(raw)) { // if validation fails
-                        errors.push({ el, msg: v.msg }); // Add to errors array 
+                        // Check if msg is a function (dynamic message) or string
+                        const errorMsg = typeof v.msg === 'function' ? v.msg(raw) : v.msg;
+                        errors.push({ el, msg: errorMsg }); // Add to errors array 
                         break; // Only first error per field, but continue to next field
                     }
                 }

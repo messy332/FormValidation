@@ -104,8 +104,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
-                    { test: (val) => !/^[0-9]/.test(val), msg: 'Must not start with number.' },
                     { test: (val) => !/^\d+$/.test(val), msg: 'Cannot contain only numbers.' },
+                    { test: (val) => !/^[0-9]/.test(val), msg: 'Must not start with number.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
                     { test: (val) => /^[\p{L}\s\d-]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
@@ -150,7 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             }
                             return true;
                         },
-                        msg: 'Number not allowed.'
+                        msg: 'Invalid alphanumeric format.'
                     },
                     {
                         test: (val) => {

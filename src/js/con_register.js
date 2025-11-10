@@ -232,6 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !/^\d+$/.test(val), msg: 'Cannot contain only numbers.' },
+                    { test: (val) => !/^[0-9]/.test(val), msg: 'Must not start with number.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
                     { test: (val) => /^[\p{L}\s\d-]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
@@ -276,7 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             }
                             return true;
                         },
-                        msg: 'Number not allowed.'
+                        msg: 'Invalid alphanumeric format.'
                     },
                     {
                         test: (val) => {
@@ -296,7 +297,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             }
                             return true;
                         },
-                        msg: 'Number not allowed.'
+                        msg: 'Invalid alphanumeric format.'
                     },
                     {
                         test: (val) => {
@@ -359,7 +360,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    { test: (val) => /^[\p{L}\s]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\s]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\s]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
+                    // { test: (val) => /^[\p{L}\s]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     {
                         test: (val) => {
@@ -389,7 +401,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    { test: (val) => /^[\p{L}\s]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\s]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\s]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
+                    // { test: (val) => /^[\p{L}\s]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     {
                         test: (val) => {
@@ -419,7 +442,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    { test: (val) => /^[\p{L}\s]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\s]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\s]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
+                    // { test: (val) => /^[\p{L}\s]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     {
                         test: (val) => {
@@ -445,7 +479,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
-                    { test: (val) => /^[\p{L}\d]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    // { test: (val) => /^[\p{L}\d]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\d]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\s]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !/[a-zA-Z]/.test(val), msg: 'Cannot contain letters.' },
                     { test: (val) => val.trim().length >= 4, msg: 'Minimum 4 characters required.' },
@@ -467,7 +512,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    // { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\s'-]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\s'-]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Cannot contain consecutive hyphens.' },
                     { test: (val) => !/''/.test(val), msg: 'Consecutive apostrophes are not allowed.' },
@@ -509,7 +565,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    // { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\s'-]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\s'-]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Cannot contain consecutive hyphens.' },
                     { test: (val) => !/''/.test(val), msg: 'Consecutive apostrophes are not allowed.' },
@@ -552,7 +619,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    // { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\s'-]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\s'-]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Cannot contain consecutive hyphens.' },
                     { test: (val) => !/''/.test(val), msg: 'Consecutive apostrophes are not allowed.' },
@@ -595,7 +673,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (rule.validations) {
                 for (const v of rule.validations) {
                     if (!v.test(raw)) {
-                        errors.push({ el, msg: v.msg });
+                        const errorMsg = typeof v.msg === 'function' ? v.msg(raw) : v.msg;
+                        errors.push({ el, msg: errorMsg }); // Add to errors array 
                         break; // Only first error per field, but continue to next field
                     }
                 }

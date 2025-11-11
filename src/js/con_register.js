@@ -107,7 +107,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/^\d+$/.test(val), msg: 'Cannot contain only numbers.' },
                     { test: (val) => !/^[0-9]/.test(val), msg: 'Must not start with number.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    { test: (val) => /^[\p{L}\s\d-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    // { test: (val) => /^[\p{L}\s\d-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\s\d-]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\s\d-]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Cannot contain consecutive hyphens.' },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
@@ -234,7 +245,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/^\d+$/.test(val), msg: 'Cannot contain only numbers.' },
                     { test: (val) => !/^[0-9]/.test(val), msg: 'Must not start with number.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    { test: (val) => /^[\p{L}\s\d-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    // { test: (val) => /^[\p{L}\s\d-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    {
+                        test: (val) => /^[\p{L}\s\d-]+$/u.test(val),
+                        msg: (val) => {
+                            const specialChars = val.match(/[^\p{L}\s\d-]/gu);
+                            if (specialChars && specialChars.length > 0) {
+                                const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                                return `Special character ${uniqueChars} not allowed.`;
+                            }
+                            return 'Special characters not allowed.';
+                        }
+                    },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Cannot contain consecutive hyphens.' },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
@@ -483,7 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     {
                         test: (val) => /^[\p{L}\d]+$/u.test(val),
                         msg: (val) => {
-                            const specialChars = val.match(/[^\p{L}\s]/gu);
+                            const specialChars = val.match(/[^\p{L}\d]/gu);
                             if (specialChars && specialChars.length > 0) {
                                 const uniqueChars = [...new Set(specialChars)].join(', ');
                                 return `Special character ${uniqueChars} not allowed.`;

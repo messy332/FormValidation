@@ -548,7 +548,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val === '' || !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     // { test: (val) => val === '' || /^[\p{L}\s]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     {
-                        test: (val) => /^[\p{L}\s]+$/u.test(val),
+                        test: (val) => val === '' || /^[\p{L}\s]+$/u.test(val),
                         msg: (val) => {
                             const specialChars = val.match(/[^\p{L}\s]/gu);
                             if (specialChars && specialChars.length > 0) {

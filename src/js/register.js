@@ -674,22 +674,67 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !email_double_at.test(val), msg: 'Only one @ symbol allowed.' },
                     { test: (val) => !/\.@/.test(val), msg: 'Cannot have dot directly before @.' },
                     { test: (val) => !/@\./.test(val), msg: 'Cannot have dot directly after @.' },
-                    { test: (val) => !consecutive_letters.test(val), msg: 'Cannot have more than 2 consecutive duplicate letters.' },
+                    { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     {
-                        test: (val) => !val.includes('@') || /\.(com|edu\.ph)$/i.test(val.split('@')[1] || ''),
+                        test: (val) => {
+                            // First check if basic email format is valid
+                            if (!val.includes('@')) return false;
+                            const parts = val.split('@');
+                            if (parts.length !== 2) return false;
+                            const localPart = parts[0];
+                            const domain = parts[1];
+
+                            // Check if local part and domain exist
+                            if (!localPart || !domain) return false;
+
+                            // Check if domain has a dot
+                            if (!domain.includes('.')) return false;
+
+                            // Check if domain doesn't start or end with dot
+                            if (domain.startsWith('.') || domain.endsWith('.')) return false;
+
+                            // Check if local part doesn't start or end with dot
+                            if (localPart.startsWith('.') || localPart.endsWith('.')) return false;
+
+                            return true;
+                        },
+                        msg: 'Invalid email format.'
+                    },
+                    {
+                        test: (val) => {
+                            if (!val.includes('@')) return false;
+                            const domain = val.split('@')[1] || '';
+                            const lowerDomain = domain.toLowerCase();
+
+                            // Check if domain contains gmail.com or csucc.edu.ph but isn't exactly that
+                            // This catches typos like "parmindergmail.com" or "gmailcom" etc.
+                            if ((lowerDomain.includes('gmail') || lowerDomain.includes('csucc')) &&
+                                lowerDomain !== 'gmail.com' && lowerDomain !== 'csucc.edu.ph') {
+                                return false; // Invalid format - looks like a typo
+                            }
+
+                            // Only allow gmail.com or csucc.edu.ph (case insensitive)
+                            return lowerDomain === 'gmail.com' || lowerDomain === 'csucc.edu.ph';
+                        },
                         msg: (val) => {
                             if (!val.includes('@')) return 'Missing: @ symbol';
                             const domain = val.split('@')[1] || '';
+                            const lowerDomain = domain.toLowerCase();
+
                             if (!domain) return 'Missing: domain (use gmail.com or csucc.edu.ph)';
+
+                            // Check if it looks like a typo (contains gmail/csucc but isn't exact)
+                            if ((lowerDomain.includes('gmail') || lowerDomain.includes('csucc')) &&
+                                lowerDomain !== 'gmail.com' && lowerDomain !== 'csucc.edu.ph') {
+                                return 'Invalid email format.';
+                            }
 
                             // Check what's missing
                             if (!domain.includes('.')) {
                                 return 'Missing: domain extension (use gmail.com or csucc.edu.ph)';
                             }
-
                             // Generic message for any invalid domain
-                            // return 'Only gmail.com or csucc.edu.ph domains allowed';
-                            return'Invalid email format.';
+                            return 'Only gmail.com or csucc.edu.ph domains allowed';
                         }
                     },
                     {
@@ -701,7 +746,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Must have at least 3 characters (before @).'
                     },
-                    // { test: (val) => !val.includes('@') || val.split('@')[1]?.includes('.'), msg: 'Missing: domain extension (.com or .edu.ph)' },
                     {
                         test: (val) => {
                             if (!val.includes('@')) return true;

@@ -32,7 +32,7 @@ $next_id = $row['next_id'] ?? '';
             <!-- Using readonly to avoid user input the id_no manually -->
             <!-- Display the Auto Increment Id number through the php -->
             <input id="id" name="id" type="text" class="block border-2 border-gray-500 p-1 shadow-2xl rounded-lg bg-gray-200 text-gray-800 pointer-events-none 
-            w-full select-none cursor-default" value="<?php echo htmlspecialchars($next_id); ?>" k
+            w-full select-none cursor-not-allowed" value="<?php echo htmlspecialchars($next_id); ?>" k
             placeholder="xxxx-xxxx" readonly tabindex="-1" style="caret-color: transparent;">
         </div>
         <div>

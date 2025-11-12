@@ -127,22 +127,55 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Cannot contain consecutive hyphens.' },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
+                    // {
+                    //     test: (val) => {
+                    //         const words = val.split(/\s+/); // Split by spaces
+                    //         return !words.some(word => {
+                    //             const parts = word.split(/[-]/); // Split by hyphens and apostrophes
+                    //             return parts.some(part => {
+                    //                 // Allow alphanumeric parts like "1A", "A1" to be uppercase
+                    //                 if (/\d/.test(part)) {
+                    //                     return false; // Don't consider alphanumeric parts as "all uppercase"
+                    //                 }
+                    //                 // Only check pure letter words for all uppercase (more than 2 letters)
+                    //                 return part.length > 1 && /^[A-Z]+$/.test(part);
+                    //             });
+                    //         });
+                    //     },
+                    //     msg: 'Cannot all uppercase.'
+                    // },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
+                            return !words.every(word => {
+                                const lettersOnly = word.replace(/[-]/g, ''); // Remove hyphens and apostrophes
+                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                            });
+                        },
+                        msg: 'Cannot all uppercase.'
+                    },
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/);
                             return !words.some(word => {
-                                const parts = word.split(/[-]/); // Split by hyphens and apostrophes
+                                const parts = word.split(/[-]/);
                                 return parts.some(part => {
-                                    // Allow alphanumeric parts like "1A", "A1" to be uppercase
-                                    if (/\d/.test(part)) {
-                                        return false; // Don't consider alphanumeric parts as "all uppercase"
-                                    }
-                                    // Only check pure letter words for all uppercase (more than 2 letters)
                                     return part.length > 1 && /^[A-Z]+$/.test(part);
                                 });
                             });
                         },
-                        msg: 'Cannot all uppercase.'
+                        msg: (val) => {
+                            const words = val.split(/\s+/);
+                            for (let word of words) {
+                                const parts = word.split(/[-]/);
+                                for (let part of parts) {
+                                    if (part.length > 1 && /^[A-Z]+$/.test(part)) {
+                                        return `${part} must not all uppercase.`;
+                                    }
+                                }
+                            }
+                            return 'Each word must not all uppercase.';
+                        }
                     },
                     {
                         test: (val) => {
@@ -269,22 +302,55 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Cannot contain consecutive hyphens.' },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
+                    // {
+                    //     test: (val) => {
+                    //         const words = val.split(/\s+/); // Split by spaces
+                    //         return !words.some(word => {
+                    //             const parts = word.split(/[-]/); // Split by hyphens and apostrophes
+                    //             return parts.some(part => {
+                    //                 // Allow alphanumeric parts like "1A", "A1" to be uppercase
+                    //                 if (/\d/.test(part)) {
+                    //                     return false; // Don't consider alphanumeric parts as "all uppercase"
+                    //                 }
+                    //                 // Only check pure letter words for all uppercase (more than 2 letters)
+                    //                 return part.length > 1 && /^[A-Z]+$/.test(part);
+                    //             });
+                    //         });
+                    //     },
+                    //     msg: 'Cannot all uppercase.'
+                    // },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
+                            return !words.every(word => {
+                                const lettersOnly = word.replace(/[-]/g, ''); // Remove hyphens and apostrophes
+                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                            });
+                        },
+                        msg: 'Cannot all uppercase.'
+                    },
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/);
                             return !words.some(word => {
-                                const parts = word.split(/[-]/); // Split by hyphens and apostrophes
+                                const parts = word.split(/[-]/);
                                 return parts.some(part => {
-                                    // Allow alphanumeric parts like "1A", "A1" to be uppercase
-                                    if (/\d/.test(part)) {
-                                        return false; // Don't consider alphanumeric parts as "all uppercase"
-                                    }
-                                    // Only check pure letter words for all uppercase (more than 2 letters)
                                     return part.length > 1 && /^[A-Z]+$/.test(part);
                                 });
                             });
                         },
-                        msg: 'Cannot all uppercase.'
+                        msg: (val) => {
+                            const words = val.split(/\s+/);
+                            for (let word of words) {
+                                const parts = word.split(/[-]/);
+                                for (let part of parts) {
+                                    if (part.length > 1 && /^[A-Z]+$/.test(part)) {
+                                        return `${part} must not all uppercase.`;
+                                    }
+                                }
+                            }
+                            return 'Each word must not all uppercase.';
+                        }
                     },
                     {
                         test: (val) => {
@@ -407,15 +473,41 @@ document.addEventListener("DOMContentLoaded", () => {
                     },
                     // { test: (val) => /^[\p{L}\s]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
+                    // {
+                    //     test: (val) => {
+                    //         const words = val.split(/\s+/); // Split by spaces
+                    //         return !words.some(word => {
+                    //             const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
+                    //             return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                    //         });
+                    //     },
+                    //     msg: 'Cannot be all uppercase.'
+                    // },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
-                            return !words.some(word => {
-                                const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
-                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                            return !words.every(word => {
+                                return word.length > 0 && word === word.toUpperCase();
                             });
                         },
-                        msg: 'Cannot be all uppercase.'
+                        msg: 'Cannot all uppercase.'
+                    },
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/);
+                            return !words.some(word => {
+                                return word.length > 1 && /^[A-Z]+$/.test(word);
+                            });
+                        },
+                        msg: (val) => {
+                            const words = val.split(/\s+/);
+                            for (let word of words) {
+                                if (word.length > 1 && /^[A-Z]+$/.test(word)) {
+                                    return `${word} must not be all uppercase.`;
+                                }
+                            }
+                            return 'Each word must not be all uppercase.';
+                        }
                     },
                     { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => val.trim().length <= 30, msg: 'Maximum 30 characters allowed.' },
@@ -452,15 +544,41 @@ document.addEventListener("DOMContentLoaded", () => {
                     },
                     // { test: (val) => /^[\p{L}\s]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
+                    // {
+                    //     test: (val) => {
+                    //         const words = val.split(/\s+/); // Split by spaces
+                    //         return !words.some(word => {
+                    //             const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
+                    //             return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                    //         });
+                    //     },
+                    //     msg: 'Cannot be all uppercase.'
+                    // },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
-                            return !words.some(word => {
-                                const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
-                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                            return !words.every(word => {
+                                return word.length > 0 && word === word.toUpperCase();
                             });
                         },
-                        msg: 'Cannot be all uppercase.'
+                        msg: 'Cannot all uppercase.'
+                    },
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/);
+                            return !words.some(word => {
+                                return word.length > 1 && /^[A-Z]+$/.test(word);
+                            });
+                        },
+                        msg: (val) => {
+                            const words = val.split(/\s+/);
+                            for (let word of words) {
+                                if (word.length > 1 && /^[A-Z]+$/.test(word)) {
+                                    return `${word} must not be all uppercase.`;
+                                }
+                            }
+                            return 'Each word must not be all uppercase.';
+                        }
                     },
                     { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => val.trim().length <= 30, msg: 'Maximum 30 characters allowed.' },
@@ -497,15 +615,41 @@ document.addEventListener("DOMContentLoaded", () => {
                     },
                     // { test: (val) => /^[\p{L}\s]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
+                    // {
+                    //     test: (val) => {
+                    //         const words = val.split(/\s+/); // Split by spaces
+                    //         return !words.some(word => {
+                    //             const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
+                    //             return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                    //         });
+                    //     },
+                    //     msg: 'Cannot be all uppercase.'
+                    // },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
-                            return !words.some(word => {
-                                const lettersOnly = word.replace(/['-]/g, ''); // Remove only hyphens and apostrophes from each word
-                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                            return !words.every(word => {
+                                return word.length > 0 && word === word.toUpperCase();
                             });
                         },
-                        msg: 'Cannot be all uppercase.'
+                        msg: 'Cannot all uppercase.'
+                    },
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/);
+                            return !words.some(word => {
+                                return word.length > 1 && /^[A-Z]+$/.test(word);
+                            });
+                        },
+                        msg: (val) => {
+                            const words = val.split(/\s+/);
+                            for (let word of words) {
+                                if (word.length > 1 && /^[A-Z]+$/.test(word)) {
+                                    return `${word} must not be all uppercase.`;
+                                }
+                            }
+                            return 'Each word must not be all uppercase.';
+                        }
                     },
                     { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => val.trim().length <= 30, msg: 'Maximum 30 characters allowed.' },
@@ -519,6 +663,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    { test: (val) => !/[a-zA-Z]/.test(val), msg: 'Cannot contain letters.' },
                     {
                         test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
                         msg: 'Cannot contain 3 or more consecutive spaces.'
@@ -537,8 +682,18 @@ document.addEventListener("DOMContentLoaded", () => {
                             return 'Special characters not allowed.';
                         }
                     },
+                    // {
+                    //     test: (val) => /^\d+$/u.test(val),
+                    //     msg: (val) => {
+                    //         const invalidChars = val.match(/[^\d]/gu);
+                    //         if (invalidChars && invalidChars.length > 0) {
+                    //             const uniqueChars = [...new Set(invalidChars)].join(', ');
+                    //             return `Invalid character(s) "${uniqueChars}" not allowed. Only numbers allowed.`;
+                    //         }
+                    //         return 'Only numbers allowed.';
+                    //     }
+                    // },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
-                    { test: (val) => !/[a-zA-Z]/.test(val), msg: 'Cannot contain letters.' },
                     { test: (val) => val.trim().length >= 4, msg: 'Minimum 4 characters required.' },
                     { test: (val) => val.trim().length <= 4, msg: 'Maximum 4 characters allowed.' },
                     // { test: (val) => /^\d+$/.test(val), msg: 'Zip code only contain numbers.' },
@@ -591,17 +746,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     //     },
                     //     msg: 'Cannot all uppercase.'
                     // },
-
-                    {
-                        test: (val) => {
-                            const words = val.split(/\s+/);
-                            return !words.some(word => {
-                                const lettersOnly = word.replace(/['-]/g, '');
-                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
-                            });
-                        },
-                        msg: 'Each word must not be all uppercase.'
-                    },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
@@ -610,7 +754,30 @@ document.addEventListener("DOMContentLoaded", () => {
                                 return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
                             });
                         },
-                        msg: 'Cannot all uppercase..'
+                        msg: 'Cannot all uppercase.'
+                    },
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/);
+                            return !words.some(word => {
+                                const parts = word.split(/[-']/);
+                                return parts.some(part => {
+                                    return part.length > 1 && /^[A-Z]+$/.test(part);
+                                });
+                            });
+                        },
+                        msg: (val) => {
+                            const words = val.split(/\s+/);
+                            for (let word of words) {
+                                const parts = word.split(/[-']/);
+                                for (let part of parts) {
+                                    if (part.length > 1 && /^[A-Z]+$/.test(part)) {
+                                        return `${part} must not all uppercase.`;
+                                    }
+                                }
+                            }
+                            return 'Each word must not all uppercase.';
+                        }
                     },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
@@ -655,19 +822,52 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Cannot contain consecutive hyphens.' },
                     { test: (val) => !/''/.test(val), msg: 'Consecutive apostrophes are not allowed.' },
 
+                    // {
+                    //     test: (val) => {
+                    //         const words = val.split(/\s+/); // Split by spaces
+                    //         return !words.some(word => {
+                    //             const parts = word.split(/[-']/); // Split by hyphens and apostrophes
+                    //             return parts.some(part => {
+                    //                 // Disallow any part that is all uppercase (letters or alphanumeric)
+                    //                 // Only ignore single-letter words (like "A")
+                    //                 return part.length > 1 && /^[A-Z0-9]+$/.test(part);
+                    //             });
+                    //         });
+                    //     },
+                    //     msg: 'Cannot all uppercase.'   
+                    // },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
+                            return !words.every(word => {
+                                const lettersOnly = word.replace(/['-]/g, ''); // Remove hyphens and apostrophes
+                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                            });
+                        },
+                        msg: 'Cannot all uppercase.'
+                    },
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/);
                             return !words.some(word => {
-                                const parts = word.split(/[-']/); // Split by hyphens and apostrophes
+                                const parts = word.split(/[-']/);
                                 return parts.some(part => {
-                                    // Disallow any part that is all uppercase (letters or alphanumeric)
-                                    // Only ignore single-letter words (like "A")
-                                    return part.length > 1 && /^[A-Z0-9]+$/.test(part);
+                                    return part.length > 1 && /^[A-Z]+$/.test(part);
                                 });
                             });
                         },
-                        msg: 'Cannot all uppercase.'   
+                        msg: (val) => {
+                            const words = val.split(/\s+/);
+                            for (let word of words) {
+                                const parts = word.split(/[-']/);
+                                for (let part of parts) {
+                                    if (part.length > 1 && /^[A-Z]+$/.test(part)) {
+                                        return `${part} must not all uppercase.`;
+                                    }
+                                }
+                            }
+                            return 'Each word must not all uppercase.';
+                        }
                     },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
@@ -713,19 +913,52 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Cannot contain consecutive hyphens.' },
                     { test: (val) => !/''/.test(val), msg: 'Consecutive apostrophes are not allowed.' },
 
+                    // {
+                    //     test: (val) => {
+                    //         const words = val.split(/\s+/); // Split by spaces
+                    //         return !words.some(word => {
+                    //             const parts = word.split(/[-']/); // Split by hyphens and apostrophes
+                    //             return parts.some(part => {
+                    //                 // Disallow any part that is all uppercase (letters or alphanumeric)
+                    //                 // Only ignore single-letter words (like "A")
+                    //                 return part.length > 1 && /^[A-Z0-9]+$/.test(part);
+                    //             });
+                    //         });
+                    //     },
+                    //     msg: 'Cannot all uppercase.'
+                    // },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
-                            return !words.some(word => {
-                                const parts = word.split(/[-']/); // Split by hyphens and apostrophes
-                                return parts.some(part => {
-                                    // Disallow any part that is all uppercase (letters or alphanumeric)
-                                    // Only ignore single-letter words (like "A")
-                                    return part.length > 1 && /^[A-Z0-9]+$/.test(part);
-                                });
+                            return !words.every(word => {
+                                const lettersOnly = word.replace(/['-]/g, ''); // Remove hyphens and apostrophes
+                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
                             });
                         },
                         msg: 'Cannot all uppercase.'
+                    },
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/);
+                            return !words.some(word => {
+                                const parts = word.split(/[-']/);
+                                return parts.some(part => {
+                                    return part.length > 1 && /^[A-Z]+$/.test(part);
+                                });
+                            });
+                        },
+                        msg: (val) => {
+                            const words = val.split(/\s+/);
+                            for (let word of words) {
+                                const parts = word.split(/[-']/);
+                                for (let part of parts) {
+                                    if (part.length > 1 && /^[A-Z]+$/.test(part)) {
+                                        return `${part} must not all uppercase.`;
+                                    }
+                                }
+                            }
+                            return 'Each word must not all uppercase.';
+                        }
                     },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },

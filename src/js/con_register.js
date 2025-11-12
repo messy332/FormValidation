@@ -109,13 +109,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !/^\d+$/.test(val), msg: 'Cannot contain only numbers.' },
-                    { test: (val) => !/^[0-9]/.test(val), msg: 'Must not start with number.' },
+                    // { test: (val) => !/^[0-9]/.test(val), msg: 'Must not start with number.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
                     // { test: (val) => /^[\p{L}\s\d-]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     {
-                        test: (val) => /^[\p{L}\s\d-]+$/u.test(val),
+                        test: (val) => /^[\p{L}\s\d,\-]+$/u.test(val),
                         msg: (val) => {
-                            const specialChars = val.match(/[^\p{L}\s\d-]/gu);
+                            const specialChars = val.match(/[^\p{L}\s\d,\-]/gu);
                             if (specialChars && specialChars.length > 0) {
                                 const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
                                 return `Special character ${uniqueChars} not allowed.`;
@@ -125,8 +125,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Cannot contain consecutive hyphens.' },
+                    { test: (val) => !/,{2,}/.test(val), msg: 'Cannot contain consecutive comma.' },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
+                    { test: (val) => !/^[,]/.test(val.trim()), msg: 'Must not start with comma.' },
+                    { test: (val) => !/[,]$/.test(val.trim()), msg: 'Must not end with comma.' },
                     // {
                     //     test: (val) => {
                     //         const words = val.split(/\s+/); // Split by spaces
@@ -181,7 +184,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => {
                             const words = val.split(/\s+/);
                             for (let word of words) {
-                                const parts = word.split(/[-']/); // Split by hyphens and apostrophes
+                                const parts = word.split(/[-,]/); // Split by hyphens and apostrophes
                                 for (let part of parts) {
                                     if (!part) continue;
 
@@ -202,7 +205,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     },
                     {
                         test: (val) => {
-                            const words = val.trim().split(/[\s-]+/);
+                            const words = val.trim().split(/[\s,-]+/);
                             for (let word of words) {
                                 if (!word) continue;
                                 
@@ -323,7 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
                             return !words.every(word => {
-                                const lettersOnly = word.replace(/[-]/g, ''); // Remove hyphens and apostrophes
+                                const lettersOnly = word.replace(/[-,]/g, ''); // Remove hyphens and comma
                                 return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
                             });
                         },
@@ -356,7 +359,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => {
                             const words = val.split(/\s+/);
                             for (let word of words) {
-                                const parts = word.split(/[-']/); // Split by hyphens and apostrophes
+                                const parts = word.split(/[-,]/); // Split by hyphens and apostrophes
                                 for (let part of parts) {
                                     if (!part) continue;
 
@@ -377,7 +380,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     },
                     {
                         test: (val) => {
-                            const words = val.trim().split(/[\s-]+/);
+                            const words = val.trim().split(/[\s,-]+/);
                             for (let word of words) {
                                 if (!word) continue;
                                 

@@ -27,7 +27,7 @@ $reg_data = $_SESSION['registration_data'] ?? [];
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
-            <label for="purok" class="block -mt-1 text-sm font-semibold text-slate-700">Purok<span class="text-red-700 font-2xl">*</span></label>
+            <label for="purok" class="block -mt-1 text-sm font-semibold text-slate-700">Purok/Street<span class="text-red-700 font-2xl">*</span></label>
             <input id="purok" name="purok" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
             shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Purok-x">
         </div>
@@ -37,7 +37,7 @@ $reg_data = $_SESSION['registration_data'] ?? [];
             shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" Placeholder="ex., Xxxxx">
         </div>
         <div>
-            <label for="city" class="block -mt-1 text-sm font-semibold text-slate-700">City<span class="text-red-700 font-2xl">*</span></label>
+            <label for="city" class="block -mt-1 text-sm font-semibold text-slate-700">Municipality/City<span class="text-red-700 font-2xl">*</span></label>
             <input id="city" name="city" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md 
             shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" Placeholder="ex., Xxxxx">
         </div>

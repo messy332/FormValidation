@@ -852,7 +852,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 return 'Missing: domain extension (use gmail.com or csucc.edu.ph)';
                             }
                             // Generic message for any invalid domain
-                            return 'Only gmail.com or csucc.edu.ph domains allowed';
+                            return 'Invalid domain.';
                         }
                     },
                     { test: (val) => val.trim().length <= 64, msg: 'Maximum 64 characters allowed.' },
@@ -1077,7 +1077,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     errorDiv.className = 'error-message-' + emailEl.id + ' error-message'; // Set CSS classes
                     emailEl.parentElement.appendChild(errorDiv); // Add div after the input field
                 }
-                errorDiv.textContent = 'Email already exists. Please use a different email.'; // Set error message
+                errorDiv.textContent = 'Email already exists.'; // Set error message
                 errorDiv.classList.remove('hidden'); // Make error message visible
             }
             return; // Stop form submission - don't continue
@@ -1096,7 +1096,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     errorDiv.className = 'error-message-' + usernameEl.id + ' error-message'; // Set CSS classes
                     usernameEl.parentElement.appendChild(errorDiv); // Add div after the input field
                 }
-                errorDiv.textContent = 'Username already taken. Please choose another.'; // Set error message
+                errorDiv.textContent = 'Username already exists.'; // Set error message
                 errorDiv.classList.remove('hidden'); // Make error message visible
             }
             return; // Stop form submission - don't continue
@@ -1223,7 +1223,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Check Username Exist
     document.getElementById('username').addEventListener('blur', function () {
-        checkExistence('username', this.value.trim(), 'check_username', 'Username already taken.', 'usernameTaken');
+        checkExistence('username', this.value.trim(), 'check_username', 'Username already exists.', 'usernameTaken');
     });
     // Clear username flag when user starts typing
     document.getElementById('username').addEventListener('input', function () {

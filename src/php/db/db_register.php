@@ -74,7 +74,7 @@ try {
         require_once __DIR__ . '/../db/db_connection.php';
         $response = ['valid' => true, 'exists' => false];
         $username = isset($_POST['username']) ? trim($_POST['username']) : '';
-        $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE username = :username");
+        $check_username = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE BINARY username = :username");
         $check_username->execute([':username' => $username]);
         $response['exists'] = $check_username->fetchColumn() > 0;
         echo json_encode($response);

@@ -330,18 +330,18 @@ document.addEventListener("DOMContentLoaded", () => {
     function activateStrongBackTrap() {
         // Prevent back/forward navigation - keep user on login.php
         history.replaceState({ locked: true }, '', window.location.href);
-        
+
         window.onpopstate = function () {
             history.pushState({ locked: true }, '', window.location.href);
             // Don't allow any navigation away from login.php
             return false;
         };
-        
+
         // Note: We don't block page refresh (F5) - only navigation to other pages
         // The immediate lockout check will restore the lockout state on refresh
-        
+
         // Block all link clicks during lockout
-        document.addEventListener('click', function(e) {
+        document.addEventListener('click', function (e) {
             const isLocked = sessionStorage.getItem('login_locked') === '1';
             if (isLocked) {
                 const link = e.target.closest('a');
@@ -398,7 +398,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (lockMsg) {
                     lockMsg.style.display = 'block';
                     lockMsg.classList.add('visible');
-                    lockMsg.textContent = 'Account locked. Try again in ' + formatMMSS(result.remaining) + '.';
+                    lockMsg.textContent = 'Account locked ' + formatSS(result.remaining) + '.';
                 }
                 // Show forgot password if there is 2 consecutive error
                 if (result.show_reset) {
@@ -415,21 +415,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Converts into a readable minutes and seconds
-    function formatMMSS(totalSeconds) {
+    // Converts into a readable seconds format
+    function formatSS(totalSeconds) {
         // if the second is not given used 0 instead
         // Insure the value is not negative
         const sec = Math.max(0, Math.floor(totalSeconds || 0));
-        // This removes any decimal
-        // Converts seconds to minutes
-        const m = Math.floor(sec / 60);
-        // Give the remaining seconds
-        const s = sec % 60;
-        // Convert minutes to string
-        const mm = String(m).padStart(2, '0');
-        const ss = String(s).padStart(2, '0');
-        // This join the two value with colon
-        return mm + ':' + ss;
+        // Return seconds with 's' suffix
+        return sec + 's';
     }
 
     // Consolidated lockout handling functions
@@ -455,7 +447,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (key === 'lockMsg') {
                 el.style.display = 'block';
                 el.classList.add('visible');
-                el.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
+                el.textContent = 'Account locked ' + formatSS(remaining) + '.';
                 // This show the semi-transparent block interaction with the form
             } else if (key === 'overlay') {
                 el.style.display = 'block';
@@ -535,7 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
             remaining--;
             // This update the message on the screen
             if (elements.lockMsg && remaining > 0) {
-                elements.lockMsg.textContent = 'Account locked. Try again in ' + formatMMSS(remaining) + '.';
+                elements.lockMsg.textContent = 'Account locked ' + formatSS(remaining) + '.';
             }
             // If the timer stop it enable the web pages
             if (remaining <= 0) {

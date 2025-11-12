@@ -414,6 +414,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
@@ -454,7 +458,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
                     { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
-                    { test: (val) => val.trim().length <= 16, msg: 'Maximum 15 characters allowed.' },
+                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
                 ]
             },
             {
@@ -467,6 +471,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val === '' || !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => val === '' || !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => val === '' || !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => val === '' || !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => val === '' || !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => val === '' || !digit.test(val), msg: 'Numbers not allowed.' },
@@ -483,6 +491,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
@@ -540,6 +552,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val === '' || !spaces_only.test(val), msg: 'Cannot be whitespace.' },
                     { test: (val) => val === '' || !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => val === '' || !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => val === '' || !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => val === '' || !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => val === '' || !disable_spaces.test(val), msg: 'Cannot contain space.' },
@@ -650,13 +666,49 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 'email', el: emailEl,
                 validations: [
+                    // 1. Basic required and whitespace checks
                     { test: (val) => val && val.length > 0, msg: 'Input field required.' },
                     { test: (val) => !spaces_only.test(val), msg: 'Cannot be whitespace.' },
-                    { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
+                    { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
+                    { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
+                    // 2. Basic structure checks
+                    { test: (val) => !/^\./.test(val), msg: 'Cannot start with a dot.' },
+                    { test: (val) => val.includes('@'), msg: 'Missing: @ symbol' },
+                    { test: (val) => !email_double_at.test(val), msg: 'Only one @ symbol allowed.' },
+
+                    // 3. Length checks (before detailed format checks)
+                    {
+                        test: (val) => {
+                            if (!val.includes('@')) return true;
+                            const parts = val.split('@');
+                            if (parts.length !== 2) return true;
+                            return parts[0].length >= 3;
+                        },
+                        msg: 'Must have at least 3 characters (before @).'
+                    },
+                    {
+                        test: (val) => {
+                            if (!val.includes('@')) return true;
+                            const parts = val.split('@');
+                            if (parts.length !== 2) return true;
+                            return parts[1].length >= 2;
+                        },
+                        msg: 'Must have at least 5 characters (after @).'
+                    },
+
+                    // 4. Dot position checks
+                    { test: (val) => !/\.@/.test(val), msg: 'Cannot have dot directly before @.' },
+                    { test: (val) => !/@\./.test(val), msg: 'Cannot have dot directly after @.' },
+
+                    // 5. Allowed characters check
                     {
                         test: (val) => /^[\p{L}\d.@_\-]+$/u.test(val),
                         msg: (val) => {
@@ -668,13 +720,11 @@ document.addEventListener("DOMContentLoaded", () => {
                             return 'Special characters not allowed.';
                         }
                     },
-                    // { test: (val) => /^[\p{L}\d.@_\- ]+$/u.test(val), msg: 'Special characters Not allowed.' },
-                    { test: (val) => !/^\./.test(val), msg: 'Cannot start with a dot.' },
-                    { test: (val) => val.includes('@'), msg: 'Missing: @ symbol' },
-                    { test: (val) => !email_double_at.test(val), msg: 'Only one @ symbol allowed.' },
-                    { test: (val) => !/\.@/.test(val), msg: 'Cannot have dot directly before @.' },
-                    { test: (val) => !/@\./.test(val), msg: 'Cannot have dot directly after @.' },
+
+                    // 6. Pattern checks
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
+
+                    // 7. Email format structure validation
                     {
                         test: (val) => {
                             // First check if basic email format is valid
@@ -700,6 +750,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Invalid email format.'
                     },
+
+                    // 8. Domain validation (must be gmail.com or csucc.edu.ph)
                     {
                         test: (val) => {
                             if (!val.includes('@')) return false;
@@ -737,24 +789,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             return 'Only gmail.com or csucc.edu.ph domains allowed';
                         }
                     },
-                    {
-                        test: (val) => {
-                            if (!val.includes('@')) return true;
-                            const parts = val.split('@');
-                            if (parts.length !== 2) return true;
-                            return parts[0].length >= 3;
-                        },
-                        msg: 'Must have at least 3 characters (before @).'
-                    },
-                    {
-                        test: (val) => {
-                            if (!val.includes('@')) return true;
-                            const parts = val.split('@');
-                            if (parts.length !== 2) return true;
-                            return parts[1].length >= 2;
-                        },
-                        msg: 'Domain part (after @) must be at least 2 characters.'
-                    },
+                    { test: (val) => val.trim().length <= 64, msg: 'Maximum 64 characters allowed.' },
                 ]
             },
             {
@@ -765,6 +800,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'Cannot contain space.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
@@ -814,6 +853,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'Cannot contain space.' },

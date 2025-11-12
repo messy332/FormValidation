@@ -100,6 +100,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
@@ -238,6 +242,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
@@ -376,6 +384,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
@@ -417,6 +429,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
@@ -458,6 +474,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
@@ -499,6 +519,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     // { test: (val) => /^[\p{L}\d]+$/u.test(val), msg: 'Special characters Not allowed.' },
@@ -528,13 +552,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
-                    // { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     {
                         test: (val) => /^[\p{L}\s'-]+$/u.test(val),
                         msg: (val) => {
@@ -550,19 +577,40 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_hyphens.test(val), msg: 'Cannot contain consecutive hyphens.' },
                     { test: (val) => !/''/.test(val), msg: 'Consecutive apostrophes are not allowed.' },
 
+                    // {
+                    //     test: (val) => {
+                    //         const words = val.split(/\s+/); // Split by spaces
+                    //         return !words.some(word => {
+                    //             const parts = word.split(/[-']/); // Split by hyphens and apostrophes
+                    //             return parts.some(part => {
+                    //                 // Disallow any part that is all uppercase (letters or alphanumeric)
+                    //                 // Only ignore single-letter words (like "A")
+                    //                 return part.length > 1 && /^[A-Z0-9]+$/.test(part);
+                    //             });
+                    //         });
+                    //     },
+                    //     msg: 'Cannot all uppercase.'
+                    // },
+
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/);
+                            return !words.some(word => {
+                                const lettersOnly = word.replace(/['-]/g, '');
+                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                            });
+                        },
+                        msg: 'Each word must not be all uppercase.'
+                    },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
-                            return !words.some(word => {
-                                const parts = word.split(/[-']/); // Split by hyphens and apostrophes
-                                return parts.some(part => {
-                                    // Disallow any part that is all uppercase (letters or alphanumeric)
-                                    // Only ignore single-letter words (like "A")
-                                    return part.length > 1 && /^[A-Z0-9]+$/.test(part);
-                                });
+                            return !words.every(word => {
+                                const lettersOnly = word.replace(/['-]/g, ''); // Remove hyphens and apostrophes
+                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
                             });
                         },
-                        msg: 'Cannot all uppercase.'
+                        msg: 'Cannot all uppercase..'
                     },
                     { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
                     { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
@@ -581,6 +629,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
@@ -635,6 +687,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    {
+                        test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
+                        msg: 'Cannot contain 3 or more consecutive spaces.'
+                    },
                     { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },

@@ -985,6 +985,27 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Enter your password before confirming.'
                     },
+                    {
+                        test: (val) => {
+                            const passwordField = document.getElementById('password');
+                            const matchMessage = document.getElementById('password-match-feedback');
+
+                            if (!passwordField) return true;
+
+                            // Check if passwords match
+                            if (val === passwordField.value) {
+                                return true;
+                            } else {
+                                // Update the match message instead of showing field error
+                                if (matchMessage) {
+                                    matchMessage.textContent = 'Passwords do not match!';
+                                    matchMessage.className = 'password-match error';
+                                }
+                                return false;
+                            }
+                        },
+                        msg: '' // Empty message since we handle it in the match feedback
+                    },
                 ]
             }
         ];

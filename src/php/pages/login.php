@@ -41,8 +41,8 @@ header('Expires: 0');                                         // Proxy servers
     <title>Login Form</title>
 </head>
 
-<body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10 overflow-hidden">
-    <div id="lock-overlay" class="fixed inset-0 z-50 cursor-not-allowed" style="display:none;" aria-hidden="true"></div>
+<body class="-z-10" style="background-image: url('../../images/bg/bcg.png'); background-repeat: no-repeat; background-position: top; background-size: cover; overflow: hidden;">
+    <div id="lock-overlay" class="hidden fixed inset-0 z-50 cursor-not-allowed" aria-hidden="true"></div>
     <div class="absolute inset-0 bg-white/20 -z-10"></div>
     <div id="login-wrapper">
         <!-- navbar path -->

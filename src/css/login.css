@@ -253,3 +253,9 @@ button:disabled {
   filter: grayscale(10%) brightness(0.95) !important;
   transition: filter 0.3s ease-in-out !important;
 }
+.bg-gym {
+  background-image: url('../src/images/bg/bcg.png');
+  background-repeat: no-repeat;
+  background-position: top;
+  background-size: cover;
+}

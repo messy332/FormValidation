@@ -22,3 +22,11 @@ body {
     margin: 0;
     padding: 0;
 }
+
+/* Custom background image class */
+.bg-gym {
+    background-image: url('../src/images/bg/bcg.png');
+    background-repeat: no-repeat;
+    background-position: top;
+    background-size: cover;
+}

@@ -180,3 +180,9 @@ div#email-feedback.warning {
 .password-match.success {
   color: #198754 !important;
 }
+.bg-gym {
+  background-image: url('../src/images/bg/bcg.png');
+  background-repeat: no-repeat;
+  background-position: top;
+  background-size: cover;
+}

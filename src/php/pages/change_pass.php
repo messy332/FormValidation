@@ -41,7 +41,7 @@ header('Expires: 0');
     <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">
 </head>
 
-<body class="inset-0 bg-[url('../../images/bg/bcg.png')] bg-no-repeat bg-top bg-cover overflow-x-hidden">
+<body class="-z-10" style="background-image: url('../../images/bg/bcg.png'); background-repeat: no-repeat; background-position: top; background-size: cover;">
     <div class="absolute inset-0 bg-white/30 -z-10"></div>
     <div id="login-wrapper" class="min-h-screen flex flex-col">
         <!-- Navbar -->

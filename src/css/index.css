@@ -93,3 +93,9 @@ div form label {
   padding: 20px;
   border-radius: 10px;
 }
+.bg-gym {
+  background-image: url('../src/images/bg/bcg.png');
+  background-repeat: no-repeat;
+  background-position: top;
+  background-size: cover;
+}

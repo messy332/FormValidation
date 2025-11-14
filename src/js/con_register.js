@@ -267,7 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         msg: 'Subsequent letters must be lowercase.'
                     },
 
-                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
+                    { test: (val) => val.trim().length <= 30, msg: 'Maximum 30 characters allowed.' },
                 ]
             },
             {
@@ -442,7 +442,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Subsequent letters must be lowercase.'
                     },
-                    { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
+                    { test: (val) => val.trim().length <= 30, msg: 'Maximum 30 characters allowed.' },
                 ]
             },
             {

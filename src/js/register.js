@@ -897,6 +897,51 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => !/__/.test(val),
                         msg: 'Consecutive underscores are not allowed.'
                     },
+                    { test: (val) => /_/.test(val), msg: 'Must contain an underscore.' },
+                    { test: (val) => /_\d+$/.test(val), msg: 'Underscore must not follow by character.' },
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/);
+                            for (let word of words) {
+                                const parts = word.split(/[_]/); // Split by hyphens and apostrophes
+                                for (let part of parts) {
+                                    if (!part) continue;
+
+                                    // Allow common Purok formats: letter(s) + digit(s) or digit(s) + letter(s)
+                                    if (/^[A-Za-z]+\d+$/.test(part) || /^\d+[A-Za-z]+$/.test(part)) {
+                                        continue; // These are allowed (A1, 1A, AB12, 12AB, etc.)
+                                    }
+
+                                    // Block complex mixed combinations in middle like "Pu1rok", "1Pu2rok"
+                                    if (/[A-Za-z].*\d.*[A-Za-z]/.test(part) || /\d.*[A-Za-z].*\d/.test(part)) {
+                                        return false;
+                                    }
+                                }
+                            }
+                            return true;
+                        },
+                        msg: 'Invalid alphanumeric format.'
+                    },
+                    {
+                        test: (val) => {
+                            const words = val.trim().split(/[\s_]+/);
+                            for (let word of words) {
+                                if (!word) continue;
+                                
+                                // Allow ONLY simple unit patterns: 1-3 digits + 1 letter OR 1 letter + 1-3 digits
+                                if (/^[A-Za-z]\d{1,3}$/.test(word) || /^\d{1,3}[A-Za-z]$/.test(word)) {
+                                    continue;
+                                }
+                                
+                                // Block everything else with mixed letters and numbers
+                                if (/[0-9]/.test(word) && /[a-zA-Z]/.test(word)) {
+                                    return false;
+                                }
+                            }
+                            return true;
+                        },
+                        msg: 'Invalid alphanumeric format.'
+                    },
                     // {
                     //     test: (val) => {
                     //         const words = val.split(/\s+/); // Split by spaces

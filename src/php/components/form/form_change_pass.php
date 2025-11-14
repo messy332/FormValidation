@@ -2,10 +2,18 @@
     <div>
         <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950">Reset<span class="text-font text-red-900">Password</span></p>
     </div>
-    <div class="text-normal text-red-900 mt-[-20px] flex flex-none w-90 text-xs">
+ 
+    <div class="text-normal text-red-900 mt-[-10px] flex flex-none w-90 text-xs">
         <p>Just set your new password to regain access to your account.</p>
     </div>
-    <div class="grid grid-cols-1 gap-4 mt-5 w-full max-w-[350px]">
+       <!-- Display User Info -->
+       <div class="bg-red-50 border border-red-900 rounded-lg px-4 py-3 w-full max-w-[350px] mb-2">
+        <div class="text-sm">
+            <p class="text-red-950 font-semibold">ID No: <span class="font-normal text-red-900"><?php echo htmlspecialchars($display_id); ?></span></p>
+            <p class="text-red-950 font-semibold">Username: <span class="font-normal text-red-900"><?php echo htmlspecialchars($display_username); ?></span></p>
+        </div>
+    </div>
+    <div class="grid grid-cols-1 gap-4 mt-[-10px] w-full max-w-[350px]">
         <div>
             <label for="password" class="block text-sm font-semibold text-slate-700 mb-1">New Password<span class="text-red-700 text-xl">*</span></label>
             <div class="relative">

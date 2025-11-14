@@ -8,11 +8,15 @@ if (isset($_SESSION['username'])) {
     exit;
 }
 // Check if user came from forgot password flow (must have user_id but not username)
-if (!isset($_SESSION['user_id'])) {
-    // No user_id means they didn't complete forgot password verification
+if (!isset($_SESSION['user_id']) || !isset($_SESSION['temp_username'])) {
+    // No user_id or temp_username means they didn't complete forgot password verification
     header("Location: ../pages/forgot_pass.php");
     exit;
 }
+
+// Get user info for display
+$display_username = $_SESSION['temp_username'];
+$display_id = $_SESSION['user_id'];
 // Prevent caching
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');

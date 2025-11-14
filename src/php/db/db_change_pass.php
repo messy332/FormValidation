@@ -25,7 +25,7 @@ try {
             exit;
         }
         // Verify user authorization (must come from forgot password process)
-        if (!isset($_SESSION['user_id'])) {
+        if (!isset($_SESSION['user_id']) || !isset($_SESSION['temp_username'])) {
             echo json_encode([
                 'status' => 'error',
                 'message' => 'Unauthorized or session expired. Please re-verify via Forgot Password.'
@@ -52,6 +52,9 @@ try {
         $stmt->bindValue(':password', $hpass, PDO::PARAM_STR);
         $stmt->bindValue(':id', $user_id, PDO::PARAM_INT);
         if ($stmt->execute() && $stmt->rowCount() > 0) {
+            // Clear temporary session data after successful password change
+            unset($_SESSION['user_id']);
+            unset($_SESSION['temp_username']);
             echo json_encode(['status' => 'success', 'message' => 'Password changed successfully.']);
         } else {
             echo json_encode(['status' => 'error', 'message' => 'No changes applied or database update failed.']);

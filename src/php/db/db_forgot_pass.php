@@ -27,8 +27,8 @@ try {
         $auth2 = trim($_POST['auth2']);
         $auth3 = trim($_POST['auth3']);
 
-        // Retrieve user's security question answers from database
-        $sql = "SELECT `id`, `auth1`, `auth2`, `auth3` FROM `signup` WHERE `id` = :id LIMIT 1";
+        // Retrieve user's security question answers and username from database
+        $sql = "SELECT `id`, `username`, `auth1`, `auth2`, `auth3` FROM `signup` WHERE `id` = :id LIMIT 1";
         $stmt = $pdo_conn->prepare($sql);
         $stmt->bindValue(':id', $userIdInput, PDO::PARAM_STR);
         $stmt->execute();
@@ -48,6 +48,7 @@ try {
             // SUCCESS: Grant access to password change functionality
             session_regenerate_id(true);  // Regenerate session ID for security
             $_SESSION['user_id'] = $row['id'];  // Store user ID for password change process
+            $_SESSION['temp_username'] = $row['username'];  // Store username temporarily for display
             echo json_encode([
                 'status' => 'success',
                 'message' => 'Authentication matched. You may change your password.',

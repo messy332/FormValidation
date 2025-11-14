@@ -24,8 +24,8 @@ header('Expires: 0');
 
     <link rel="icon" href="../../images/logo/logo.png">
 
-    <!-- Tailwindcss -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Local Tailwind CSS -->
+    <link rel="stylesheet" href="../../../dist/main.css?v=<?php echo time(); ?>">
 
     <!-- CSS -->
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">

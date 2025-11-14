@@ -19,8 +19,8 @@ header('Expires: 0');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="../../images/logo/logo.png">
     <title>Forgot Password</title>
-    <!-- Tailwindcss -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Local Tailwind CSS -->
+    <link rel="stylesheet" href="../../../dist/main.css?v=<?php echo time(); ?>">
     <!-- CSS -->
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>">

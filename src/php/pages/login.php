@@ -16,29 +16,31 @@ header('Expires: 0');                                         // Proxy servers
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <!-- Basic page settings -->
-    <meta charset="UTF-8">                                    <!-- Character encoding for text -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">  <!-- Mobile responsiveness -->
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">     <!-- Internet Explorer compatibility -->
+    <meta charset="UTF-8"> <!-- Character encoding for text -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Mobile responsiveness -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"> <!-- Internet Explorer compatibility -->
     <!-- Additional cache prevention (backup to PHP headers) -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <!-- Website icon (appears in browser tab) -->
     <link rel="icon" href="../../images/logo/logo.png">
-    <!-- TailwindCSS framework for styling -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Local Tailwind CSS -->
+    <link rel="stylesheet" href="../../../dist/main.css?v=<?php echo time(); ?>">
     <!-- Custom CSS files (with cache-busting timestamps) -->
-    <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">      <!-- Media queries -->
-    <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>">     <!-- Login-specific styles -->
-    <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">     <!-- General styles -->
+    <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>"> <!-- Media queries -->
+    <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>"> <!-- Login-specific styles -->
+    <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>"> <!-- General styles -->
     <!-- Icon libraries for UI elements -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
     <link rel="stylesheet" href="https://unpkg.com/boxicons@latest/css/boxicons.min.css">
-        <!-- Page title (appears in browser tab) -->
+    <!-- Page title (appears in browser tab) -->
     <title>Login Form</title>
 </head>
+
 <body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10 overflow-hidden">
     <div id="lock-overlay" class="fixed inset-0 z-50 cursor-not-allowed" style="display:none;" aria-hidden="true"></div>
     <div class="absolute inset-0 bg-white/20 -z-10"></div>
@@ -63,12 +65,12 @@ header('Expires: 0');                                         // Proxy servers
                 <!-- arrow right and left -->
                 <div class="absolute inset-6 flex justify-end gap-10 items-end px-4 invert">
                     <span>
-                        <img class="bg-black/20 rounded-full border-2 border-white-900" id="imgs-left" name="imgs-left" src="../../images/icons/arrow-left-stroke.png" 
-                        alt="image1.png">
+                        <img class="bg-black/20 rounded-full border-2 border-white-900" id="imgs-left" name="imgs-left" src="../../images/icons/arrow-left-stroke.png"
+                            alt="image1.png">
                     </span>
-                                        <span>
+                    <span>
                         <img class="bg-black/20 rounded-full border-2 border-white-900" id="imgs-right" name="imgs-right" src="../../images/icons/arrow-right-stroke.png"
-                        alt="image2.png">
+                            alt="image2.png">
                     </span>
                 </div>
                 <!-- background text -->
@@ -78,8 +80,8 @@ header('Expires: 0');                                         // Proxy servers
                             Track Your Progress!
                         </span>
                         <span id="benefits">Benefits of Working Out:<br> </span>
-                        <span class="px-7" id="image-message"><img class="invert absolute w-6 h-6 animate-bounce shadow-lg" src="../../images/icons/arrow-right-stroke.png" 
-                        alt="image3.png">
+                        <span class="px-7" id="image-message"><img class="invert absolute w-6 h-6 animate-bounce shadow-lg" src="../../images/icons/arrow-right-stroke.png"
+                                alt="image3.png">
                             Helps achieve your fitness goals<br>
                         </span>
                     </p>
@@ -92,4 +94,5 @@ header('Expires: 0');                                         // Proxy servers
         <script src="../../js/login.js?v=<?php echo time(); ?>"></script>
 </body>
 </div>
+
 </html>

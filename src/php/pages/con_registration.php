@@ -26,6 +26,7 @@ header('Expires: 0'); // Proxies
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,8 +36,8 @@ header('Expires: 0'); // Proxies
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <link rel="icon" href="../../images/logo/logo.png">
-   <!-- Tailwindcss -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Local Tailwind CSS -->
+    <link rel="stylesheet" href="../../../dist/main.css?v=<?php echo time(); ?>">
     <!-- CSS -->
     <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
@@ -45,6 +46,7 @@ header('Expires: 0'); // Proxies
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
     <title>Registration Form</title>
 </head>
+
 <body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10 ">
     <div class="relative min-h-screen">
         <div class="fixed inset-0 bg-white/30 z-0 w-full h-full pointer-events-none"></div>
@@ -67,4 +69,5 @@ header('Expires: 0'); // Proxies
     <script src='../../js/validation/validation.js?v=<?php echo time(); ?>'></script>
     <script src='../../js/con_register.js?v=<?php echo time(); ?>'></script>
 </body>
+
 </html>

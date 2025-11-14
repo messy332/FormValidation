@@ -28,12 +28,12 @@ header('Expires: 0'); // Proxies
     <meta http-equiv="Expires" content="0">
     <link rel="icon" href="../../images/logo/logo.png">
 
-    <!-- CDN Tailwindcss -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- CSS External Link-->
-    <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>"> <!-- RealTIme Data -->
-    <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
+    <!-- Local Tailwind CSS -->
+    <link rel="stylesheet" href="../../../dist/main.css?v=<?php echo time(); ?>">
+    <!-- Custom CSS -->
     <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
     <!-- Box Icon External Link -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
     <title>Registration Form</title>

@@ -1,6 +1,6 @@
 <form action="../db/db_forgot_pass.php" method="POST" name="form-log" id="form-log" class="flex flex-col gap-4 items-center px-1 py-1">
     <div class="">
-        <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950 ">Security<span class="text-font text-red-900">Questions</span></p>
+        <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950 " style="font-weight:bold">Security<span class="text-font text-red-900">Questions</span></p>
     </div>
     <div class="text-normal text-red-900 mt-[-20px] flex flex-none w-90 text-xs">
         <p>Please verify your identity before resetting your password.</p>

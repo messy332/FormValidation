@@ -15,6 +15,7 @@ if (!window.Validation) {
 }
 
 // Import validation functions
+const disable_spaces = window.Validation.disable_spaces;                           // Prevents spaces in certain fields
 const spaces_only = window.Validation.spaces_only;
 const repeat_seq = window.Validation.repeat_seq;
 const lead_space = window.Validation.lead_space;
@@ -667,6 +668,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
                     { test: (val) => !/[a-zA-Z]/.test(val), msg: 'Cannot contain letters.' },
+                    { test: (val) => !disable_spaces.test(val), msg: 'Cannot contain space.' },
                     {
                         test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
                         msg: 'Cannot contain 3 or more consecutive spaces.'
@@ -787,7 +789,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
                     //  { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
-                     { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']*)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']*)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    //  { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']*)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']*)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    { test: (val) => /^[A-Z][a-z]*(?:[-'][A-Z]?[a-z]+)*(?:\s+[A-Z][a-z]*(?:[-'][A-Z]?[a-z]+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => val.trim().length <= 64, msg: 'Maximum 64 characters allowed.' },
                 ]
             },
@@ -878,7 +881,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
                     // { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     // { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
-                    { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']*)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']*)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    // { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']*)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']*)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    { test: (val) => /^[A-Z][a-z]*(?:[-'][A-Z]?[a-z]+)*(?:\s+[A-Z][a-z]*(?:[-'][A-Z]?[a-z]+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => val.trim().length <= 64, msg: 'Maximum 64 characters allowed.' },
                 ]
             },
@@ -969,7 +973,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
                     // { test: (val) => /^[A-Z][a-z'-]*(\s+[A-Z][a-z'-]*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     // { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
-                    { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']*)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']*)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    // { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']*)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']*)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
+                    { test: (val) => /^[A-Z][a-z]*(?:[-'][A-Z]?[a-z]+)*(?:\s+[A-Z][a-z]*(?:[-'][A-Z]?[a-z]+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => val.trim().length <= 64, msg: 'Maximum 64 characters allowed.' },
                 ]
             }

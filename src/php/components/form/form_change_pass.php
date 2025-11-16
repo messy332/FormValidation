@@ -1,6 +1,6 @@
 <form action="../db/db_change_pass.php" method="POST" name="form-log" id="form-log" class="flex flex-col gap-4 items-center px-1 py-1">
     <div>
-        <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950">Reset<span class="text-font text-red-900">Password</span></p>
+        <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950" style="font-weight:bold">Reset<span class="text-font text-red-900">Password</span></p>
     </div>
  
     <div class="text-normal text-red-900 mt-[-10px] flex flex-none w-90 text-xs">

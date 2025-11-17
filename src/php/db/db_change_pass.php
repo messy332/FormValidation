@@ -42,7 +42,7 @@ try {
         $stmt->execute();
         $currentHash = $stmt->fetch(PDO::FETCH_COLUMN);
         if ($currentHash && password_verify($password, $currentHash)) {
-            echo json_encode(['status' => 'error', 'message' => 'New password must be different from your current password.']);
+            echo json_encode(['status' => 'error', 'message' => 'Must be different from your current password.']);
             exit;
         }
         // Update password in database

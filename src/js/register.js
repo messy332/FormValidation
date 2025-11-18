@@ -202,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
         isValidLength: (password) => password.length >= 8 && password.length <= 20,
         getPasswordProblems: function (password) {
             const problems = [];
-            if (!this.isValidLength(password)) problems.push('8-20 characters');
+            // if (!this.isValidLength(password)) problems.push('8-20 characters');
             // if (this.hasSpace(password)) problems.push('remove spaces');
             if (!this.hasUpper(password)) problems.push('uppercase letter');
             if (!this.hasLower(password)) problems.push('lowercase letter');
@@ -786,6 +786,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.includes('@'), msg: 'Missing: @ symbol' },
                     { test: (val) => !email_double_at.test(val), msg: 'Only one @ symbol allowed.' },
 
+                    {
+                        test: (val) => {
+                            const words = val.split(/\s+/); // Split by spaces
+                            return !words.every(word => {
+                                const lettersOnly = word.replace(/[@]/g, ''); // Remove hyphens and apostrophes
+                                return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                            });
+                        },
+                        msg: 'Cannot all uppercase.'
+                    },
                     // Length checks (before detailed format checks)
                     {
                         test: (val) => {
@@ -905,7 +915,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
                         msg: 'Cannot contain 3 or more consecutive spaces.'
                     },
-                    { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
+                    // { test: (val) => !double_space.test(val), msg: 'Must not contain double spaces.' },
                     { test: (val) => !disable_spaces.test(val), msg: 'Cannot contain space.' },
                     { test: (val) => !cons_spaces.test(val), msg: 'Must not contain multiple consecutive whitespace.' },
                     { test: (val) => val.trim().length >= 3, msg: 'Minimum 3 characters required.' },
@@ -1032,6 +1042,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
                     { test: (val) => !trailing_space.test(val), msg: 'Must not contain trailing spaces.' },
+                    { test: (val) => val.trim().length >= 8, msg: 'Minimum 8 characters required.' },
                     {
                         test: (val) => !/\s{3,}/.test(val), // Regex: 3 or more whitespace characters
                         msg: 'Cannot contain 3 or more consecutive spaces.'
@@ -1042,6 +1053,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !reserved_word.test(val.trim()), msg: 'Cannot a reserved word.' },
                     { test: (val) => !/^(.)\1+$/.test(val), msg: 'Cannot all the same character.' },
+                    { test: (val) => val.trim().length <= 20, msg: 'Maximum 20 characters allowed.' },
                 ]
             },
             {

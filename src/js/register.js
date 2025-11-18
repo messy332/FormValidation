@@ -423,7 +423,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !digit.test(val), msg: 'Numbers not allowed.' },
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
-                    { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
+                    { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each name must be capitalized.' },
                     {
                         test: (val) => /^[\p{L}\s'-]+$/u.test(val),
                         msg: (val) => {

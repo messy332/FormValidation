@@ -47,8 +47,8 @@ try {
         if ($matchCount >= 2) {
             // SUCCESS: Grant access to password change functionality
             session_regenerate_id(true);  // Regenerate session ID for security
-            $_SESSION['user_id'] = $row['id'];  // Store user ID for password change process
-            $_SESSION['temp_username'] = $row['username'];  // Store username temporarily for display
+            $_SESSION['reset_user_id'] = $row['id'];  // Store user ID for password change process (different from login user_id)
+            $_SESSION['reset_username'] = $row['username'];  // Store username temporarily for display
             echo json_encode([
                 'status' => 'success',
                 'message' => 'Authentication matched. You may change your password.',

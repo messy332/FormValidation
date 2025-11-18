@@ -160,10 +160,9 @@ try {
         $stmt->bindValue(':auth3', $hauth3);
         // Execute registration and handle results
         if ($stmt->execute()) {
-            // Clear session data after successful registration (cleanup)
-            if (isset($_SESSION['registration_data'])) {
-                unset($_SESSION['registration_data']);
-            }
+            // Clear ALL session data after successful registration (cleanup)
+            $_SESSION = []; // Clear entire session array
+            session_destroy(); // Destroy the session completely
             echo json_encode(['status' => 'success', 'message' => 'User registered successfully.']);
         } else {
             // Database insertion failed

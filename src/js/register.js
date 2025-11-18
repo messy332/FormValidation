@@ -203,7 +203,7 @@ document.addEventListener("DOMContentLoaded", () => {
         getPasswordProblems: function (password) {
             const problems = [];
             if (!this.isValidLength(password)) problems.push('8-20 characters');
-            if (this.hasSpace(password)) problems.push('no spaces');
+            // if (this.hasSpace(password)) problems.push('remove spaces');
             if (!this.hasUpper(password)) problems.push('uppercase letter');
             if (!this.hasLower(password)) problems.push('lowercase letter');
             if (!this.hasDigit(password)) problems.push('digit');

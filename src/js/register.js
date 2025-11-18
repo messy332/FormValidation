@@ -424,20 +424,31 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each name must be capitalized.' },
+                    // {
+                    //     test: (val) => /^[\p{L}\s'-]+$/u.test(val),
+                    //     msg: (val) => {
+                    //         const specialChars = val.match(/[^\p{L}\s'-]/gu);
+                    //         if (specialChars && specialChars.length > 0) {
+                    //             const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                    //             return `Special character ${uniqueChars} not allowed.`;
+                    //         }
+                    //         return 'Special characters not allowed.';
+                    //     }
+                    // },
                     {
-                        test: (val) => /^[\p{L}\s'-]+$/u.test(val),
+                        test: (val) => /^[\p{L}\s]+$/u.test(val),
                         msg: (val) => {
-                            const specialChars = val.match(/[^\p{L}\s'-]/gu);
+                            const specialChars = val.match(/[^\p{L}\s]/gu);
                             if (specialChars && specialChars.length > 0) {
-                                const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                                const uniqueChars = [...new Set(specialChars)].join(', ');
                                 return `Special character ${uniqueChars} not allowed.`;
                             }
                             return 'Special characters not allowed.';
                         }
                     },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
-                    { test: (val) => !/--/.test(val), msg: 'Consecutive hyphens are not allowed.' },
-                    { test: (val) => !/''/.test(val), msg: 'Consecutive apostrophes are not allowed.' },
+                    // { test: (val) => !/--/.test(val), msg: 'Consecutive hyphens are not allowed.' },
+                    // { test: (val) => !/''/.test(val), msg: 'Consecutive apostrophes are not allowed.' },
 
                     // {
                     //     test: (val) => {
@@ -486,10 +497,10 @@ document.addEventListener("DOMContentLoaded", () => {
                             return 'Each word must not all uppercase.';
                         }
                     },
-                    { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
-                    { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
-                    { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
-                    { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
+                    // { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
+                    // { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
+                    // { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
+                    // { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
                     // { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => /^[A-Z][a-z]*(?:[-'][A-Z]?[a-z]+)*(?:\s+[A-Z][a-z]*(?:[-'][A-Z]?[a-z]+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
@@ -547,27 +558,37 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/^[a-z]/.test(val), msg: 'First letter must be capitalized.' },
                     { test: (val) => !start_with_lowercase.test(val), msg: 'First letter of each word must be capitalized.' },
                     // { test: (val) => /^[\p{L}\s'-]+$/u.test(val), msg: 'Special characters Not allowed.' },
+                    // {
+                    //     test: (val) => /^[\p{L}\s'-]+$/u.test(val),
+                    //     msg: (val) => {
+                    //         const specialChars = val.match(/[^\p{L}\s'-]/gu);
+                    //         if (specialChars && specialChars.length > 0) {
+                    //             const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                    //             return `Special character ${uniqueChars} not allowed.`;
+                    //         }
+                    //         return 'Special characters not allowed.';
+                    //     }
+                    // },
                     {
-                        test: (val) => /^[\p{L}\s'-]+$/u.test(val),
+                        test: (val) => /^[\p{L}\s]+$/u.test(val),
                         msg: (val) => {
-                            const specialChars = val.match(/[^\p{L}\s'-]/gu);
+                            const specialChars = val.match(/[^\p{L}\s]/gu);
                             if (specialChars && specialChars.length > 0) {
-                                const uniqueChars = [...new Set(specialChars)].map(c => `${c}`).join(', ');
+                                const uniqueChars = [...new Set(specialChars)].join(', ');
                                 return `Special character ${uniqueChars} not allowed.`;
                             }
                             return 'Special characters not allowed.';
                         }
                     },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
-                    {
-                        test: (val) => !/--/.test(val),
-                        msg: 'Consecutive hyphens are not allowed.'
-                    },
-                    {
-                        test: (val) => !/''/.test(val),
-                        msg: 'Consecutive apostrophes are not allowed.'
-                    },
-
+                    // {
+                    //     test: (val) => !/--/.test(val),
+                    //     msg: 'Consecutive hyphens are not allowed.'
+                    // },
+                    // {
+                    //     test: (val) => !/''/.test(val),
+                    //     msg: 'Consecutive apostrophes are not allowed.'
+                    // },
                     // {
                     //     test: (val) => {
                     //         const words = val.split(/\s+/); // Split by spaces
@@ -615,10 +636,10 @@ document.addEventListener("DOMContentLoaded", () => {
                             return 'Each word must not all uppercase.';
                         }
                     },
-                    { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
-                    { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
-                    { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
-                    { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
+                    // { test: (val) => !/^[-]/.test(val.trim()), msg: 'Must not start with hyphen.' },
+                    // { test: (val) => !/^[']/.test(val.trim()), msg: 'Must not start with apostrophe.' },
+                    // { test: (val) => !/[-]$/.test(val.trim()), msg: 'Must not end with hyphen.' },
+                    // { test: (val) => !/[']$/.test(val.trim()), msg: 'Must not end with apostrophe.' },
                     // { test: (val) => /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => /^[A-Z][a-z]*(?:[-'][A-Z]?[a-z]+)*(?:\s+[A-Z][a-z]*(?:[-'][A-Z]?[a-z]+)*)*$/.test(val), msg: 'Subsequent letters must be lowercase.' },
                     { test: (val) => val.trim().length <= 15, msg: 'Maximum 15 characters allowed.' },
@@ -745,7 +766,7 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: 'email', el: emailEl,
                 validations: [
-                    // 1. Basic required and whitespace checks
+                    // Basic required and whitespace checks
                     { test: (val) => val && val.length > 0, msg: 'Input field required.' },
                     { test: (val) => !spaces_only.test(val), msg: 'Cannot be whitespace.' },
                     { test: (val) => !lead_space.test(val), msg: 'Must not contain leading spaces.' },
@@ -760,12 +781,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !repeat_seq.test(val), msg: 'Must not be a repeated sequence.' },
                     { test: (val) => val.trim().length >= 2, msg: 'Minimum 2 characters required.' },
                     { test: (val) => val.trim().length <= 64, msg: 'Maximum 64 characters allowed.' },
-                    // 2. Basic structure checks
+                    // Basic structure checks
                     { test: (val) => !/^\./.test(val), msg: 'Cannot start with a dot.' },
                     { test: (val) => val.includes('@'), msg: 'Missing: @ symbol' },
                     { test: (val) => !email_double_at.test(val), msg: 'Only one @ symbol allowed.' },
 
-                    // 3. Length checks (before detailed format checks)
+                    // Length checks (before detailed format checks)
                     {
                         test: (val) => {
                             if (!val.includes('@')) return true;
@@ -785,11 +806,11 @@ document.addEventListener("DOMContentLoaded", () => {
                         msg: 'Must have at least 5 characters (after @).'
                     },
 
-                    // 4. Dot position checks
+                    // Dot position checks
                     { test: (val) => !/\.@/.test(val), msg: 'Cannot have dot directly before @.' },
                     { test: (val) => !/@\./.test(val), msg: 'Cannot have dot directly after @.' },
 
-                    // 5. Allowed characters check
+                    // Allowed characters check
                     {
                         test: (val) => /^[\p{L}\d.@_\-]+$/u.test(val),
                         msg: (val) => {
@@ -802,10 +823,10 @@ document.addEventListener("DOMContentLoaded", () => {
                         }
                     },
 
-                    // 6. Pattern checks
+                    // Pattern checks
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
 
-                    // 7. Email format structure validation
+                    // Email format structure validation
                     {
                         test: (val) => {
                             // First check if basic email format is valid
@@ -832,7 +853,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         msg: 'Invalid email format.'
                     },
 
-                    // 8. Domain validation (must be gmail.com or csucc.edu.ph)
+                    // Domain validation (must be gmail.com or csucc.edu.ph)
                     {
                         test: (val) => {
                             if (!val.includes('@')) return false;

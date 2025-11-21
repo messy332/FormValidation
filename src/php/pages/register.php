@@ -29,7 +29,7 @@ header('Expires: 0'); // Proxies
     <link rel="icon" href="../../images/logo/logo.png">
 
     <!-- Local Tailwind CSS -->
-    <link rel="stylesheet" href="../../../dist/main.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../../css/dist/main.css?v=<?php echo time(); ?>">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>">

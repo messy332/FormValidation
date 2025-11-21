@@ -1,9 +1,9 @@
 # Dependencies
-esbuilder/node_modules/
+src/esbuilder/node_modules/
 node_modules/
 
 # Build output
-dist/
+src/css/dist/
 
 # Logs
 *.log

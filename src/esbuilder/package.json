@@ -1,0 +1,11 @@
+﻿{
+  "name": "prem-fitness-gym",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "npx tailwindcss -i ../css/main.css -o ../css/dist/main.css --minify",
+    "watch": "npx tailwindcss -i ../css/main.css -o ../css/dist/main.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.3.0"
+  }
+}

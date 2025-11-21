@@ -32,7 +32,7 @@ header('Expires: 0');
     <link rel="icon" href="../../images/logo/logo.png">
     <title>Change Password</title>
     <!-- Local Tailwind CSS -->
-    <link rel="stylesheet" href="../../../dist/main.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../../css/dist/main.css?v=<?php echo time(); ?>">
     <!-- JavaScript files -->
     <script src="../../js/change_pass.js?v=<?php echo time(); ?>" defer></script>
     <!-- CSS -->

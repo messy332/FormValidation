@@ -21,8 +21,8 @@ $reg_data = $_SESSION['registration_data'] ?? [];
     <input type="hidden" name="age" value="<?php echo htmlspecialchars($reg_data['age'] ?? ''); ?>">
     <input type="hidden" name="email" value="<?php echo htmlspecialchars($reg_data['email'] ?? ''); ?>">
     <input type="hidden" name="username" value="<?php echo htmlspecialchars($reg_data['username'] ?? ''); ?>">
-    <input type="hidden" name="password" value="<?php echo htmlspecialchars($reg_data['password'] ?? ''); ?>">
-    <input type="hidden" name="re_password" value="<?php echo htmlspecialchars($reg_data['re_password'] ?? ''); ?>">
+    <input type="hidden" name="password" value="<?php echo $reg_data['password'] ?? ''; ?>">
+    <parameter name="re_password" value="<?php echo $reg_data['re_password'] ?? ''; ?>">
     <div>
         <p class="w-full font-bold mt-4 mb-1 text-base sm:text-lg text-left text-slate-900">Address Information</p>
     </div>

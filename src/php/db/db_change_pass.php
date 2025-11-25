@@ -32,13 +32,13 @@ try {
             ]);
             exit;
         }
-        $user_id = (int) $_SESSION['reset_user_id'];
+        $user_id = $_SESSION['reset_user_id'];
         // Sanitize input data
         $password = trim($_POST['password']);
         $re_password = trim($_POST['re-password']);
         // Prevent password reuse (security measure)
         $stmt = $pdo_conn->prepare("SELECT password FROM signup WHERE id = :id");
-        $stmt->bindValue(':id', $user_id, PDO::PARAM_INT);
+        $stmt->bindValue(':id', $user_id, PDO::PARAM_STR);
         $stmt->execute();
         $currentHash = $stmt->fetch(PDO::FETCH_COLUMN);
         if ($currentHash && password_verify($password, $currentHash)) {
@@ -50,7 +50,7 @@ try {
         $sql = "UPDATE `signup` SET `password` = :password WHERE `id` = :id";
         $stmt = $pdo_conn->prepare($sql);
         $stmt->bindValue(':password', $hpass, PDO::PARAM_STR);
-        $stmt->bindValue(':id', $user_id, PDO::PARAM_INT);
+        $stmt->bindValue(':id', $user_id, PDO::PARAM_STR);
         if ($stmt->execute() && $stmt->rowCount() > 0) {
             // Clear temporary session data after successful password change
             unset($_SESSION['reset_user_id']);

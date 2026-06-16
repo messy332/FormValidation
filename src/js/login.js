@@ -260,7 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     clearFormInputs();
                     // Then restore or hide back the forgot password
                     try { sessionStorage.removeItem('forgot_visible'); } catch (e) { }
-                    window.location.replace("../pages/home.php");
+                    window.location.replace("../pages/dashboard/dashboard.php");
                 }
             } catch (error) {
                 alert("Error: " + error.message);

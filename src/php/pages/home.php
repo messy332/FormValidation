@@ -1,9 +1,9 @@
 <?php
 session_start();
-if (!isset($_SESSION['username'])) {
-    header("Location:../pages/login.php");
-    exit;
-}
+// if (!isset($_SESSION['username'])) {
+//     header("Location:../pages/login.php");
+//     exit;
+// }
 // Prevent caching of protected page
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
@@ -53,10 +53,10 @@ header('Expires: 0');
             <p class="text-xl md:text-2xl text-gray-300 mb-3">Transform Your Body, Transform Your Life</p>
             <p class="text-lg text-gray-400 mb-8 max-w-2xl">Experience premium fitness training with state-of-the-art equipment and expert coaches</p>
             <div class="flex gap-4 flex-wrap justify-center">
-                <a href="#services" class="px-8 py-4 bg-red-600 hover:bg-red-700 text-white text-lg font-semibold rounded-md transition-all transform hover:scale-105">
+                <a href="../pages/register.php" class="px-8 py-4 bg-red-600 hover:bg-red-700 text-white text-lg font-semibold rounded-md transition-all transform hover:scale-105">
                     Start Your Journey →
                 </a>
-                <a href="#classes" class="px-8 py-4 bg-transparent border-2 border-white text-white text-lg font-semibold rounded-md hover:bg-white hover:text-black transition-all">
+                <a href="../pages/login.php" class="px-8 py-4 bg-transparent border-2 border-white text-white text-lg font-semibold rounded-md hover:bg-white hover:text-black transition-all">
                     View Classes
                 </a>
             </div>
@@ -209,9 +209,9 @@ header('Expires: 0');
                             Mobile app access
                         </li>
                     </ul>
-                    <button class="w-full py-3 border-2 border-red-600 text-red-600 rounded-lg font-semibold hover:bg-red-600 hover:text-white transition-all">
+                    <a href="../pages/login.php" class="block w-full py-3 text-center border-2 border-red-600 text-red-600 rounded-lg font-semibold hover:bg-red-600 hover:text-white transition-all">
                         Get Started
-                    </button>
+                    </a>
                 </div>
 
                 <div class="bg-gray-900 rounded-2xl p-8 border-2 border-red-600 relative transform scale-105 shadow-2xl shadow-red-600/20">
@@ -255,9 +255,9 @@ header('Expires: 0');
                             Priority booking
                         </li>
                     </ul>
-                    <button class="w-full py-3 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition-all">
+                    <a href="../pages/login.php" class="block w-full py-3 text-center bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition-all">
                         Get Started
-                    </button>
+                    </a>
                 </div>
 
                 <div class="bg-gray-900 rounded-2xl p-8 border-2 border-gray-800 hover:border-gray-700 transition-all">
@@ -304,9 +304,9 @@ header('Expires: 0');
                             Guest privileges
                         </li>
                     </ul>
-                    <button class="w-full py-3 border-2 border-red-600 text-red-600 rounded-lg font-semibold hover:bg-red-600 hover:text-white transition-all">
+                    <a href="../pages/login.php" class="block w-full py-3 text-center border-2 border-red-600 text-red-600 rounded-lg font-semibold hover:bg-red-600 hover:text-white transition-all">
                         Get Started
-                    </button>
+                    </a>
                 </div>
             </div>
         </div>

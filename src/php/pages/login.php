@@ -28,7 +28,7 @@ header('Expires: 0');                                         // Proxy servers
     <!-- Website icon (appears in browser tab) -->
     <link rel="icon" href="../../images/logo/logo.png">
     <!-- TailwindCSS framework for styling -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../../css/tailwind.min.css">
     <!-- Custom CSS files (with cache-busting timestamps) -->
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">      <!-- Media queries -->
     <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>">     <!-- Login-specific styles -->

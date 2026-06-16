@@ -31,7 +31,7 @@ header('Expires: 0');
     <link rel="icon" href="../../images/logo/logo.png">
     <title>Change Password</title>
     <!-- Tailwindcss -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../../css/tailwind.min.css">
     <!-- JavaScript files -->
     <script src="../../js/change_pass.js?v=<?php echo time(); ?>" defer></script>
     <!-- CSS -->

@@ -28,8 +28,8 @@ header('Expires: 0'); // Proxies
     <meta http-equiv="Expires" content="0">
     <link rel="icon" href="../../images/logo/logo.png">
 
-    <!-- CDN Tailwindcss -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwindcss -->
+    <link rel="stylesheet" href="../../css/tailwind.min.css">
     <!-- CSS External Link-->
     <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>"> <!-- RealTIme Data -->
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">

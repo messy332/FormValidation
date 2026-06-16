@@ -8,7 +8,7 @@
       <a href="#services" class="px-1 py-0 text-gray-100 hover:text-white hover:underline underline-offset-4 transition">OUR SERVICES</a>
       <a href="#team" class="px-1 py-0 text-gray-100 hover:text-white hover:underline underline-offset-4 transition">OUR TEAM</a>
       <a href="#contact" class="px-1 py-0 text-gray-100 hover:text-white hover:underline underline-offset-4 transition">CONTACT US</a>
-      <a href="../db/db_login.php?logout=1" class="px-1 py-0 text-gray-100 hover:text-white hover:underline underline-offset-4 transition">LOGOUT</a>
+      <a href="../db/db_login.php?logout=1" onclick="window.location.replace('../db/db_login.php?logout=1'); return false;" class="px-1 py-0 text-gray-100 hover:text-white hover:underline underline-offset-4 transition">LOGOUT</a>
     </div>
 
 

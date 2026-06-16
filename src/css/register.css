@@ -180,3 +180,11 @@ div#email-feedback.warning {
 .password-match.success {
   color: #198754 !important;
 }
+
+/* Background image - defined here to avoid Tailwind CLI scan issues with arbitrary values */
+body {
+  background-image: url("../images/bg/bcg.png") !important;
+  background-repeat: no-repeat !important;
+  background-position: top !important;
+  background-size: cover !important;
+}

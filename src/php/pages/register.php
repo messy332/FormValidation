@@ -39,7 +39,7 @@ header('Expires: 0'); // Proxies
     <title>Registration Form</title>
 </head>
 
-<body class="insert-0 bg-[url(../../images/bg/bcg.png)] bg-no-repeat bg-top bg-cover -z-10 ">
+<body class="insert-0 -z-10 ">
     <div class="relative min-h-screen ">
         <div class="fixed inset-0 bg-white/30 z-0 w-full h-full pointer-events-none"></div>
         <div class="relative z-10 md:pb-10">

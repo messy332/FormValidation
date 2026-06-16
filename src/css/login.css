@@ -253,3 +253,11 @@ button:disabled {
   filter: grayscale(10%) brightness(0.95) !important;
   transition: filter 0.3s ease-in-out !important;
 }
+
+/* Background image - defined here to avoid Tailwind CLI scan issues with arbitrary values */
+body {
+  background-image: url("../images/bg/bcg.png");
+  background-repeat: no-repeat;
+  background-position: top;
+  background-size: cover;
+}

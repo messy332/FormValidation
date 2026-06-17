@@ -11,17 +11,19 @@ header('Expires: 0');
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="../../../images/logo/logo.png">
-    
+
     <!-- Path Css -->
     <link rel="stylesheet" href="../../../css/tailwind.min.css?v=<?php echo time(); ?>">
-    <link rel="stylesheet" href="../../../css/user.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../../../css/dashboard.css?v=<?php echo time(); ?>">
     <title>User Management</title>
-    
+
 </head>
+
 <body>
 
     <div id="layout">
@@ -29,7 +31,7 @@ header('Expires: 0');
         <header id="topbar">
             <button onclick="toggleSidebar()" style="background:none;border:none;cursor:pointer;padding:4px;margin-right:12px;">
                 <svg width="22" height="22" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
             </button>
             <span style="color:#fff;font-weight:600;font-size:15px;">Prem Fitness Gym</span>
@@ -48,21 +50,14 @@ header('Expires: 0');
 
                 <!-- Footer -->
                 <?php require_once __DIR__ . '/../../components/footer/footer.php' ?>
-                
+
             </main>
         </div>
 
     </div>
-
-    <script>
-        let sidebarOpen = false;
-
-        function toggleSidebar() {
-            sidebarOpen = !sidebarOpen;
-            document.getElementById('sidebar').classList.toggle('open', sidebarOpen);
-            document.getElementById('main-content').classList.toggle('pushed', sidebarOpen);
-        }
-    </script>
+    <!-- Js Path -->
+    <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
 
 </body>
+
 </html>

@@ -1,4 +1,4 @@
-<div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-red-900 z-10 p-4 sm:p-3">
+<div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-red-900 z-5 p-10 sm:p-3">
   <nav class="name flex flex-col sm:flex-row sm:items-center ml-4 sm:ml-6 md:ml-4 w-full">
     <h2 class="logo-name ml-0 sm:ml-4 font-normal text-xl sm:text-2xl text-gray-200">Prem Fitness Gym</h2>
 

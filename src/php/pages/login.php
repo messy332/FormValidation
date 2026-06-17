@@ -1,12 +1,14 @@
 <?php
 // session to check if user is already logged in
 session_start();
+
 // If user is already logged in, redirect them to home page
 // This prevents logged-in users from seeing the login form again
 if (isset($_SESSION['username'])) {
-    header("Location: ../pages/home.php");  // Send them to home page
+    header("Location: ../pages/dashboard/dashboard.php");  // Send them to dashboard page
     exit;  // Stop executing this page
 }
+
 // prevent browsers from caching this page
 // This stops users from using "back" button to return to login after logout
 header('Cache-Control: no-cache, no-store, must-revalidate'); // Modern browsers
@@ -21,37 +23,45 @@ header('Expires: 0');                                         // Proxy servers
     <meta charset="UTF-8">                                    <!-- Character encoding for text -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">  <!-- Mobile responsiveness -->
     <meta http-equiv="X-UA-Compatible" content="IE=edge">     <!-- Internet Explorer compatibility -->
+    
     <!-- Additional cache prevention (backup to PHP headers) -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
+    
     <!-- Website icon (appears in browser tab) -->
     <link rel="icon" href="../../images/logo/logo.png">
+    
     <!-- TailwindCSS framework for styling -->
     <link rel="stylesheet" href="../../css/tailwind.min.css">
+    
     <!-- Custom CSS files (with cache-busting timestamps) -->
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">      <!-- Media queries -->
     <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>">     <!-- Login-specific styles -->
     <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">     <!-- General styles -->
+    
     <!-- Icon libraries for UI elements -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
     <link rel="stylesheet" href="https://unpkg.com/boxicons@latest/css/boxicons.min.css">
-        <!-- Page title (appears in browser tab) -->
+    
+    <!-- Page title (appears in browser tab) -->
     <title>Login Form</title>
 </head>
 <body class="insert-0 -z-10 overflow-hidden">
     <div id="lock-overlay" class="fixed inset-0 z-50 cursor-not-allowed" style="display:none;" aria-hidden="true"></div>
     <div class="absolute inset-0 bg-white/20 -z-10"></div>
     <div id="login-wrapper">
+
         <!-- navbar path -->
         <div class="z-40">
             <?php require_once '../components/navbar/nav_login.php' ?>
         </div>
+
         <!-- Left Side: Form -->
         <div class="left-text grid grid-cols-2 sm:grid-cols-2 gap-5 p-6">
             <div class="form-padding mx-auto mt-[80px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:p-10 rounded-lg shadow-md sm:w-[300px] 
             lg:w-[320px] min-h-[300px] max-h-[440px] h-auto flex flex-col">
-                <?php require_once __DIR__ . '/../components/form/form_login.php' ?>
+                <?php require_once __DIR__ . '/../components/form/form_login.php' ?> <!--Login Form Path-->
             </div>
 
             <!-- right side images -->
@@ -86,8 +96,10 @@ header('Expires: 0');                                         // Proxy servers
                 </div>
             </div>
         </div>
+
         <!-- Footer Path -->
         <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
+        
         <!-- Java Script Path -->
         <script src="../../js/login.js?v=<?php echo time(); ?>"></script>
 </body>

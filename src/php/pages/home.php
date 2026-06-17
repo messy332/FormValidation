@@ -1,9 +1,6 @@
 <?php
 session_start();
-// if (!isset($_SESSION['username'])) {
-//     header("Location:../pages/login.php");
-//     exit;
-// }
+
 // Prevent caching of protected page
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
@@ -34,8 +31,8 @@ header('Expires: 0');
 
 
 </head>
-
-<body class="bg-black">
+<body class="bg-white">
+    
     <!-- Navbar -->
     <?php require_once '../components/navbar/nav_home.php' ?>
 

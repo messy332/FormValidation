@@ -71,6 +71,24 @@ try {
         // Preserve lockout state before clearing user session
         $login_attempts = $_SESSION['login_attempts'] ?? 0;                     // Save current failed attempt count (or 0 if none)
         $lock_until = $_SESSION['lock_until'] ?? 0;                             // Save current lockout end time (or 0 if none)
+
+        // Log the logout before destroying the session
+        if (isset($_SESSION['user_id']) && isset($_SESSION['username'])) {
+            require_once __DIR__ . '/db_connection.php';
+            require_once __DIR__ . '/db_activity_log.php';
+            logActivity(
+                $pdo_conn,
+                $_SESSION['user_id'],
+                $_SESSION['username'],
+                $_SESSION['user_role'] ?? 'user',
+                'User Logout',
+                'Logged out',
+                'logout',
+                $_SESSION['username'] . ' logged out'
+            );
+            $pdo_conn = null;
+        }
+
         // Clear user session but preserve lockout state
         $_SESSION = [];                                                         // Wipe out ALL session data (logout the user)
         // Restore lockout state if it exists
@@ -128,7 +146,8 @@ try {
         $username = trim($_POST['username']);
         $password = trim($_POST['password']);
         // Query database for user credentials (secure prepared statement)
-        $sql = "SELECT `id`, `username`, `password` FROM `signup` WHERE username = :username LIMIT 1";
+        // role, status columns added — role for RBAC, status to block pending/rejected accounts
+        $sql = "SELECT `id`, `username`, `password`, `role`, `status` FROM `signup` WHERE username = :username LIMIT 1";
         $stmt = $pdo_conn->prepare($sql);
         $stmt->bindValue(':username', $username, PDO::PARAM_STR);
         $stmt->execute();
@@ -137,12 +156,41 @@ try {
         if ($stmt->rowCount() > 0) {
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             if (password_verify($password, $row['password'])) {
+                // Check account approval status before allowing login
+                if ($row['status'] === 'pending') {
+                    // Account registered but not yet approved by admin
+                    echo json_encode(['status' => 'pending', 'message' => 'Your account is pending approval.']);
+                    exit;
+                }
+                if ($row['status'] === 'rejected') {
+                    // Account was reviewed and denied by admin
+                    echo json_encode(['status' => 'rejected', 'message' => 'Your account has been rejected. Please contact support.']);
+                    exit;
+                }
+                if ($row['status'] === 'blocked') {
+                    // Account has been blocked by an administrator
+                    echo json_encode(['status' => 'rejected', 'message' => 'Your account has been blocked. Please contact support.']);
+                    exit;
+                }
                 // Valid credentials - create secure session
                 session_regenerate_id(true);
                 $_SESSION['user_id'] = $row['id'];
                 $_SESSION['username'] = $row['username'];
+                $_SESSION['user_role'] = $row['role'] ?? 'user'; // store role in session for RBAC checks across all pages
                 $_SESSION['login_attempts'] = 0;
                 $_SESSION['lock_until'] = 0;
+                // Log the successful login to activity_logs
+                require_once __DIR__ . '/db_activity_log.php';
+                logActivity(
+                    $pdo_conn,
+                    $row['id'],
+                    $row['username'],
+                    $row['role'] ?? 'user',
+                    'User Login',
+                    'Logged in successfully',
+                    'login',
+                    $row['username'] . ' logged in from ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown agent')
+                );
                 $response = ['status' => 'success', 'message' => 'Login successful', 'user_id' => $row['id']];
             } else {
                 // Invalid password - increment attempts and apply security measures

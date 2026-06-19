@@ -262,6 +262,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     try { sessionStorage.removeItem('forgot_visible'); } catch (e) { }
                     window.location.replace("../pages/dashboard/dashboard.php");
                 }
+
+                // Pending response — account awaiting admin approval
+                if (result.status === "pending") {
+                    showPendingModal();
+                    return;
+                }
+
+                // Rejected response — account was denied by admin
+                if (result.status === "rejected") {
+                    setFieldError('username', result.message);
+                    return;
+                }
             } catch (error) {
                 alert("Error: " + error.message);
             }
@@ -288,6 +300,72 @@ document.addEventListener("DOMContentLoaded", () => {
             if (e.persisted) window.location.reload(true);
         });
     }
+    // Shows the "Account Pending Approval" modal when login is blocked due to pending status
+    // Also called on page load when ?registered=1 is present (after successful registration)
+    function showPendingModal() {
+        // Create modal if it doesn't exist yet
+        let modal = document.getElementById('pendingModal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'pendingModal';
+            modal.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);';
+            modal.innerHTML = `
+                <div style="background:#fff;border-radius:16px;width:90%;max-width:420px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+                    <!-- Modal header — red to match existing modals -->
+                    <div style="background:#7f1d1d;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2"/>
+                            </svg>
+                            <span style="color:#fff;font-weight:700;font-size:15px;">Account Pending Approval</span>
+                        </div>
+                        <button onclick="document.getElementById('pendingModal').remove()" style="background:none;border:none;cursor:pointer;color:#fff;font-size:20px;line-height:1;">&times;</button>
+                    </div>
+                    <!-- Modal body -->
+                    <div style="padding:32px 24px;text-align:center;">
+                        <!-- Icon -->
+                        <div style="margin-bottom:20px;">
+                            <div style="width:72px;height:72px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;">
+                                <svg width="38" height="38" fill="none" stroke="#dc2626" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                                    <circle cx="17" cy="17" r="5" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+                                    <path d="M17 14.5v3l1.5 1.5" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 style="font-size:20px;font-weight:800;color:#111827;margin-bottom:10px;">Wait a moment!</h3>
+                        <p style="font-size:14px;color:#6b7280;margin-bottom:20px;line-height:1.6;">
+                            Thank you for registering with <strong>Prem Fitness Gym</strong>. Your account is currently
+                            <strong>pending for administration approval</strong>. This process usually takes 24–48 hours.
+                        </p>
+                        <!-- Info box -->
+                        <div style="background:#fee2e2;border-radius:8px;padding:12px 16px;display:flex;align-items:flex-start;gap:10px;text-align:left;margin-bottom:24px;">
+                            <svg width="18" height="18" fill="#dc2626" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;">
+                                <path d="M12 2a10 10 0 100 20A10 10 0 0012 2zm1 14h-2v-4h2v4zm0-6h-2V8h2v2z"/>
+                            </svg>
+                            <span style="font-size:13px;color:#991b1b;">You will receive a notification once your account has been reviewed and approved.</span>
+                        </div>
+                        <!-- Button -->
+                        <button onclick="document.getElementById('pendingModal').remove()"
+                            style="background:#7f1d1d;color:#fff;border:none;border-radius:8px;padding:12px 40px;font-size:15px;font-weight:700;cursor:pointer;width:100%;">
+                            I Understand
+                        </button>
+                    </div>
+                </div>`;
+            document.body.appendChild(modal);
+        }
+        modal.style.display = 'flex';
+    }
+
+    // Show pending modal immediately if redirected here after successful registration
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('registered') === '1') {
+        showPendingModal();
+        // Clean up the URL so refreshing doesn't re-show the modal
+        history.replaceState(null, '', window.location.pathname);
+    }
+
     // Apply back navigation prevention
     preventBackNavigation();
     window.addEventListener('pageshow', function (e) {

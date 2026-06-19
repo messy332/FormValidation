@@ -1,9 +1,7 @@
 <?php
 session_start();
-if (!isset($_SESSION['username'])) {
-    header("Location: ../../pages/login.php");
-    exit;
-}
+require_once __DIR__ . '/../../db/roles.php';
+requireMinRole('super_admin'); // restrict to super_admin only
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 header('Expires: 0');

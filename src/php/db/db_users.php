@@ -1,0 +1,285 @@
+<?php
+// Backend handler for the User Management page
+// Handles: fetch (paginated + filtered), get single user, edit, add, delete, block, unblock
+
+session_start();
+require_once __DIR__ . '/roles.php';
+requireMinRole('admin'); // admin and above only
+
+header('Content-Type: application/json');
+require_once __DIR__ . '/db_connection.php';
+
+try {
+
+    // ── GET: fetch single user by ID ──────────────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['get'])) {
+        $id = trim($_GET['id'] ?? '');
+        if (empty($id)) {
+            echo json_encode(['status' => 'error', 'message' => 'Missing ID.']);
+            exit;
+        }
+        $stmt = $pdo_conn->prepare(
+            "SELECT id, first_name, middle_initial, last_name, ex_name, sex, birthdate, age,
+                    purok, barangay, city, province, country, zip_code,
+                    email_address, username, role, status,
+                    reviewed_by, approved_by, created_time
+             FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
+        );
+        $stmt->bindValue(':id', $id);
+        $stmt->execute();
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$user) {
+            echo json_encode(['status' => 'error', 'message' => 'User not found.']);
+            exit;
+        }
+        echo json_encode(['status' => 'success', 'user' => $user]);
+        exit;
+    }
+
+    // ── GET: fetch paginated + filtered list ──────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['fetch'])) {
+        $page     = max(1, (int)($_GET['page'] ?? 1)); // current page
+        $per_page = max(1, min(100, (int)($_GET['limit'] ?? 5))); // rows per page, default 5, max 100
+        $offset   = ($page - 1) * $per_page;
+
+        // Filter parameters — sanitized with LIKE wildcards
+        $search    = '%' . trim($_GET['search'] ?? '') . '%';
+        $role      = trim($_GET['role']      ?? '');
+        $status    = trim($_GET['status']    ?? '');
+        $date_from = trim($_GET['date_from'] ?? '');
+        $date_to   = trim($_GET['date_to']   ?? '');
+
+        // Base WHERE — always exclude soft-deleted records
+        $where  = 'WHERE is_deleted = 0';
+        $params = [];
+
+        // Search across name, username, and email
+        if (trim($_GET['search'] ?? '') !== '') {
+            $where   .= ' AND (first_name LIKE :search OR last_name LIKE :search
+                           OR username LIKE :search OR email_address LIKE :search)';
+            $params[':search'] = $search;
+        }
+
+        // Role filter
+        if ($role !== '') {
+            $where .= ' AND role = :role';
+            $params[':role'] = $role;
+        }
+
+        // Status filter
+        if ($status !== '') {
+            $where .= ' AND status = :status';
+            $params[':status'] = $status;
+        }
+
+        // Date from filter — registered on or after this date
+        if ($date_from !== '') {
+            $where .= ' AND DATE(created_time) >= :date_from';
+            $params[':date_from'] = $date_from;
+        }
+
+        // Date to filter — registered on or before this date
+        if ($date_to !== '') {
+            $where .= ' AND DATE(created_time) <= :date_to';
+            $params[':date_to'] = $date_to;
+        }
+
+        // Count total matching records for pagination
+        $count_stmt = $pdo_conn->prepare("SELECT COUNT(*) FROM signup $where");
+        foreach ($params as $k => $v) $count_stmt->bindValue($k, $v);
+        $count_stmt->execute();
+        $total       = (int)$count_stmt->fetchColumn();
+        $total_pages = (int)ceil($total / $per_page);
+
+        // Fetch the current page of results
+        $stmt = $pdo_conn->prepare(
+            "SELECT id, first_name, middle_initial, last_name, sex, age,
+                    email_address, username, city, province, role, status, created_time
+             FROM signup $where
+             ORDER BY created_time DESC
+             LIMIT :limit OFFSET :offset"
+        );
+        foreach ($params as $k => $v) $stmt->bindValue($k, $v);
+        $stmt->bindValue(':limit',  $per_page, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset,   PDO::PARAM_INT);
+        $stmt->execute();
+        $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        echo json_encode([
+            'status'      => 'success',
+            'users'       => $users,
+            'total'       => $total,
+            'page'        => $page,
+            'total_pages' => $total_pages,
+        ]);
+        exit;
+    }
+
+    // ── POST actions ──────────────────────────────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $action  = trim($_POST['action']  ?? '');
+        $user_id = trim($_POST['user_id'] ?? '');
+
+        // ── Edit existing user ────────────────────────────────────────────
+        if ($action === 'edit') {
+            if (empty($user_id)) {
+                echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
+                exit;
+            }
+            // Only super_admin can edit full user information
+            if ($_SESSION['user_role'] !== 'super_admin') {
+                echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
+                exit;
+            }
+
+            $first_name     = htmlspecialchars(trim($_POST['first_name']     ?? ''));
+            $last_name      = htmlspecialchars(trim($_POST['last_name']      ?? ''));
+            $middle_initial = htmlspecialchars(trim($_POST['middle_initial'] ?? ''));
+            $ex_name        = htmlspecialchars(trim($_POST['ex_name']        ?? ''));
+            $sex            = htmlspecialchars(trim($_POST['sex']            ?? ''));
+            $birthdate      = trim($_POST['birthdate'] ?? '');
+            $age            = (int)($_POST['age'] ?? 0);
+            $purok          = htmlspecialchars(trim($_POST['purok']          ?? ''));
+            $barangay       = htmlspecialchars(trim($_POST['barangay']       ?? ''));
+            $city           = htmlspecialchars(trim($_POST['city']           ?? ''));
+            $province       = htmlspecialchars(trim($_POST['province']       ?? ''));
+            $country        = htmlspecialchars(trim($_POST['country']        ?? ''));
+            $zip_code       = htmlspecialchars(trim($_POST['zip_code']       ?? ''));
+            $email_address  = htmlspecialchars(trim($_POST['email_address']  ?? ''));
+            $username       = htmlspecialchars(trim($_POST['username']       ?? ''));
+            $role           = trim($_POST['role']   ?? 'user');
+            $status         = trim($_POST['status'] ?? 'pending');
+
+            // Validate role and status against allowed values
+            if (!in_array($role,   ['user', 'admin', 'super_admin']))              $role   = 'user';
+            if (!in_array($status, ['pending', 'approved', 'rejected', 'blocked'])) $status = 'pending';
+
+            $stmt = $pdo_conn->prepare(
+                "UPDATE signup SET
+                    first_name = :first_name, last_name = :last_name,
+                    middle_initial = :middle_initial, ex_name = :ex_name,
+                    sex = :sex, birthdate = :birthdate, age = :age,
+                    purok = :purok, barangay = :barangay, city = :city,
+                    province = :province, country = :country, zip_code = :zip_code,
+                    email_address = :email_address, username = :username,
+                    role = :role, status = :status
+                 WHERE id = :id AND is_deleted = 0"
+            );
+            $stmt->bindValue(':first_name',     $first_name);
+            $stmt->bindValue(':last_name',      $last_name);
+            $stmt->bindValue(':middle_initial', $middle_initial);
+            $stmt->bindValue(':ex_name',        $ex_name);
+            $stmt->bindValue(':sex',            $sex);
+            $stmt->bindValue(':birthdate',      $birthdate);
+            $stmt->bindValue(':age',            $age, PDO::PARAM_INT);
+            $stmt->bindValue(':purok',          $purok);
+            $stmt->bindValue(':barangay',       $barangay);
+            $stmt->bindValue(':city',           $city);
+            $stmt->bindValue(':province',       $province);
+            $stmt->bindValue(':country',        $country);
+            $stmt->bindValue(':zip_code',       $zip_code);
+            $stmt->bindValue(':email_address',  $email_address);
+            $stmt->bindValue(':username',       $username);
+            $stmt->bindValue(':role',           $role);
+            $stmt->bindValue(':status',         $status);
+            $stmt->bindValue(':id',             $user_id);
+            $stmt->execute();
+
+            // Log the edit action
+            require_once __DIR__ . '/db_activity_log.php';
+            logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+                $_SESSION['user_role'] ?? 'super_admin', 'User Updated', 'User profile edited',
+                'update', ($_SESSION['username'] ?? 'Admin') . ' updated user ID: ' . $user_id);
+
+            echo json_encode(['status' => 'success', 'message' => 'User updated.']);
+            exit;
+        }
+
+        // ── Soft delete user ──────────────────────────────────────────────
+        if ($action === 'delete') {
+            if (empty($user_id)) {
+                echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
+                exit;
+            }
+            // Soft delete — sets is_deleted flag and records timestamp, preserves the row
+            $stmt = $pdo_conn->prepare(
+                "UPDATE signup SET is_deleted = 1, deleted_time = :dt WHERE id = :id AND is_deleted = 0"
+            );
+            $stmt->bindValue(':dt', date('Y-m-d H:i:s'));
+            $stmt->bindValue(':id', $user_id);
+            $stmt->execute();
+
+            if ($stmt->rowCount() > 0) {
+                require_once __DIR__ . '/db_activity_log.php';
+                logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+                    $_SESSION['user_role'] ?? 'admin', 'User Deleted', 'User soft deleted',
+                    'delete', ($_SESSION['username'] ?? 'Admin') . ' deleted user ID: ' . $user_id);
+                echo json_encode(['status' => 'success', 'message' => 'User deleted.']);
+            } else {
+                echo json_encode(['status' => 'error', 'message' => 'User not found.']);
+            }
+            exit;
+        }
+
+        // ── Block user ────────────────────────────────────────────────────
+        if ($action === 'block') {
+            if (empty($user_id)) {
+                echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
+                exit;
+            }
+            $stmt = $pdo_conn->prepare(
+                "UPDATE signup SET status = 'blocked' WHERE id = :id AND is_deleted = 0 AND status != 'blocked'"
+            );
+            $stmt->bindValue(':id', $user_id);
+            $stmt->execute();
+
+            if ($stmt->rowCount() > 0) {
+                require_once __DIR__ . '/db_activity_log.php';
+                logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+                    $_SESSION['user_role'] ?? 'admin', 'User Blocked', 'User account suspended',
+                    'update', ($_SESSION['username'] ?? 'Admin') . ' blocked user ID: ' . $user_id);
+                echo json_encode(['status' => 'success', 'message' => 'User blocked.']);
+            } else {
+                echo json_encode(['status' => 'error', 'message' => 'User not found or already blocked.']);
+            }
+            exit;
+        }
+
+        // ── Unblock user ──────────────────────────────────────────────────
+        if ($action === 'unblock') {
+            if (empty($user_id)) {
+                echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
+                exit;
+            }
+            // Unblock restores the account to 'approved' status
+            $stmt = $pdo_conn->prepare(
+                "UPDATE signup SET status = 'approved' WHERE id = :id AND is_deleted = 0 AND status = 'blocked'"
+            );
+            $stmt->bindValue(':id', $user_id);
+            $stmt->execute();
+
+            if ($stmt->rowCount() > 0) {
+                require_once __DIR__ . '/db_activity_log.php';
+                logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+                    $_SESSION['user_role'] ?? 'admin', 'User Unblocked', 'User account restored',
+                    'update', ($_SESSION['username'] ?? 'Admin') . ' unblocked user ID: ' . $user_id);
+                echo json_encode(['status' => 'success', 'message' => 'User unblocked.']);
+            } else {
+                echo json_encode(['status' => 'error', 'message' => 'User not found or not blocked.']);
+            }
+            exit;
+        }
+
+        echo json_encode(['status' => 'error', 'message' => 'Unknown action.']);
+        exit;
+    }
+
+    echo json_encode(['status' => 'error', 'message' => 'Invalid request.']);
+
+} catch (PDOException $e) {
+    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+} finally {
+    $pdo_conn = null; // close the DB connection
+}
+?>

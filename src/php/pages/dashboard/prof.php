@@ -1,9 +1,7 @@
 <?php
 session_start();
-if (!isset($_SESSION['username'])) {
-    header("Location: ../../pages/login.php");
-    exit;
-}
+require_once __DIR__ . '/../../db/roles.php';
+requireLogin(); // all logged-in users
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 header('Expires: 0');

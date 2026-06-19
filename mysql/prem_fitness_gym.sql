@@ -47,7 +47,17 @@ CREATE TABLE `signup` (
   `password` varchar(255) NOT NULL,
   `auth1` varchar(255) NOT NULL,
   `auth2` varchar(255) NOT NULL,
-  `auth3` varchar(255) NOT NULL
+  `auth3` varchar(255) NOT NULL,
+  `role` enum('user','admin','super_admin') NOT NULL DEFAULT 'user',
+  `status` enum('pending','approved','rejected','blocked') NOT NULL DEFAULT 'pending',
+  `force_setup` tinyint(1) NOT NULL DEFAULT 0,
+  `reviewed_by` varchar(10) DEFAULT NULL,
+  `approved_by` varchar(10) DEFAULT NULL,
+  `reviewed_time` datetime DEFAULT NULL,
+  `approval_time` datetime DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `deleted_time` datetime DEFAULT NULL,
+  `created_time` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --

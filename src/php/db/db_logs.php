@@ -1,0 +1,118 @@
+<?php
+// Backend handler for the Activity Logs page
+// Handles: fetching paginated + filtered logs, and fetching a single log detail
+
+session_start();
+require_once __DIR__ . '/roles.php';
+requireMinRole('admin'); // admin and above only
+
+header('Content-Type: application/json');
+require_once __DIR__ . '/db_connection.php';
+
+try {
+
+    // ── GET single log detail ─────────────────────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['get'])) {
+        $id = (int)($_GET['id'] ?? 0);
+        if (!$id) {
+            echo json_encode(['status' => 'error', 'message' => 'Missing ID.']);
+            exit;
+        }
+        $stmt = $pdo_conn->prepare("SELECT * FROM activity_logs WHERE id = :id LIMIT 1");
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $log = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$log) {
+            echo json_encode(['status' => 'error', 'message' => 'Log not found.']);
+            exit;
+        }
+        echo json_encode(['status' => 'success', 'log' => $log]);
+        exit;
+    }
+
+    // ── GET paginated + filtered list ─────────────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['fetch'])) {
+        $page      = max(1, (int)($_GET['page'] ?? 1));
+        $per_page  = max(1, min(100, (int)($_GET['limit'] ?? 5))); // default 5, max 100
+        $offset    = ($page - 1) * $per_page;
+
+        $search      = '%' . trim($_GET['search']      ?? '') . '%';
+        $role        = trim($_GET['role']        ?? '');
+        $action_type = trim($_GET['action_type'] ?? '');
+        $date_from   = trim($_GET['date_from']   ?? '');
+        $date_to     = trim($_GET['date_to']     ?? '');
+
+        // Build WHERE clause dynamically
+        $where  = 'WHERE 1=1';
+        $params = [];
+
+        // Search across username and action fields
+        if (trim($_GET['search'] ?? '') !== '') {
+            $where .= ' AND (username LIKE :search OR action LIKE :search OR action_description LIKE :search)';
+            $params[':search'] = $search;
+        }
+
+        // Role filter
+        if ($role !== '') {
+            $where .= ' AND user_role = :role';
+            $params[':role'] = $role;
+        }
+
+        // Action type filter
+        if ($action_type !== '') {
+            $where .= ' AND action_type = :action_type';
+            $params[':action_type'] = $action_type;
+        }
+
+        // Date range filter on created_at
+        if ($date_from !== '') {
+            $where .= ' AND DATE(created_at) >= :date_from';
+            $params[':date_from'] = $date_from;
+        }
+        if ($date_to !== '') {
+            $where .= ' AND DATE(created_at) <= :date_to';
+            $params[':date_to'] = $date_to;
+        }
+
+        // Count total matching records
+        $count_stmt = $pdo_conn->prepare("SELECT COUNT(*) FROM activity_logs $where");
+        foreach ($params as $k => $v) $count_stmt->bindValue($k, $v);
+        $count_stmt->execute();
+        $total       = (int)$count_stmt->fetchColumn();
+        $total_pages = (int)ceil($total / $per_page);
+
+        // Fetch current page
+        $stmt = $pdo_conn->prepare(
+            "SELECT id, user_id, username, user_role, action, action_type,
+                    action_description, description, ip_address,
+                    browser, device, operating_system, created_at, logout_at
+             FROM activity_logs
+             $where
+             ORDER BY created_at DESC
+             LIMIT :limit OFFSET :offset"
+        );
+        foreach ($params as $k => $v) $stmt->bindValue($k, $v);
+        $stmt->bindValue(':limit',  $per_page, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset,   PDO::PARAM_INT);
+        $stmt->execute();
+        $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        echo json_encode([
+            'status'      => 'success',
+            'logs'        => $logs,
+            'total'       => $total,
+            'page'        => $page,
+            'total_pages' => $total_pages,
+        ]);
+        exit;
+    }
+
+    echo json_encode(['status' => 'error', 'message' => 'Invalid request.']);
+
+} catch (PDOException $e) {
+    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+} finally {
+    $pdo_conn = null;
+}
+?>

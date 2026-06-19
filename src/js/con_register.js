@@ -1038,14 +1038,14 @@ document.addEventListener("DOMContentLoaded", () => {
             } catch (e) {
                 throw new Error("Invalid JSON response: " + raw.slice(0, 300));
             }
-            // No error encounter redirect to the login.php page
+            // No error encounter — redirect to login with registered flag so the pending modal shows
             if (result.status === "success") {
-                // alert(result.message);
                 // Clear session data
                 const clearData = new FormData();
                 clearData.append('clear_session', '1');
                 await fetch("../db/db_register.php", { method: "POST", body: clearData });
-                window.location.replace("../pages/login.php");
+                // Pass registered=1 so login page can show the "Account Pending Approval" modal
+                window.location.replace("../pages/login.php?registered=1");
             } else {
                 alert("Registration failed: " + (result.message || JSON.stringify(result)));
             }

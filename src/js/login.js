@@ -300,7 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (e.persisted) window.location.reload(true);
         });
     }
-    // Shows the "Account Pending Approval" modal when login is blocked due to pending status
+    // Account Pending Approval modal when login is blocked due to pending status
     // Also called on page load when ?registered=1 is present (after successful registration)
     function showPendingModal() {
         // Create modal if it doesn't exist yet
@@ -417,7 +417,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Note: We don't block page refresh (F5) - only navigation to other pages
         // The immediate lockout check will restore the lockout state on refresh
-
         // Block all link clicks during lockout
         document.addEventListener('click', function (e) {
             const isLocked = sessionStorage.getItem('login_locked') === '1';

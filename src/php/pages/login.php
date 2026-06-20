@@ -2,7 +2,7 @@
 // session to check if user is already logged in
 session_start();
 
-// If user is already logged in, redirect them to home page
+// If user is already logged in, redirect them to dashboard page
 // This prevents logged-in users from seeing the login form again
 if (isset($_SESSION['username'])) {
     header("Location: ../pages/dashboard/dashboard.php");  // Send them to dashboard page
@@ -61,6 +61,8 @@ header('Expires: 0');                                         // Proxy servers
         <div class="left-text grid grid-cols-2 sm:grid-cols-2 gap-5 p-6">
             <div class="form-padding mx-auto mt-[80px] box-shadow bg-gray-100 shadow-lg border-red-950 border-2 box-shadow sm:p-10 rounded-lg shadow-md sm:w-[300px] 
             lg:w-[320px] min-h-[300px] max-h-[440px] h-auto flex flex-col">
+            
+            <!-- Path Login -->
                 <?php require_once __DIR__ . '/../components/form/form_login.php' ?> <!--Login Form Path-->
             </div>
 

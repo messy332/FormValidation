@@ -11,8 +11,10 @@ $stmt = $pdo_conn->query("
   FROM signup
   WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
 ");
+
 // only loooks at id to the current year
 $row = $stmt->fetch();
+
 // Contain new id
 $next_id = $row['next_id'] ?? '';
 ?>
@@ -26,25 +28,27 @@ $next_id = $row['next_id'] ?? '';
 
     <p class="w-full font-bold mt-2 text-base sm:text-lg text-left text-slate-900">Personal Details</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-[2px]">
-
         <div>
             <label for="id" class="block -mt-1 text-sm font-semibold text-slate-700">ID No.<span class="text-red-700 font-2xl">*</span></label>
             <!-- Using readonly to avoid user input the id_no manually -->
             <!-- Display the Auto Increment Id number through the php -->
             <input id="id" name="id" type="text" class="block border-2 border-gray-500 p-1 shadow-2xl rounded-lg bg-gray-200 text-gray-800 pointer-events-none 
             w-full select-none cursor-not-allowed" value="<?php echo htmlspecialchars($next_id); ?>" k
-            placeholder="xxxx-xxxx" readonly tabindex="-1" style="caret-color: transparent;">
+                placeholder="xxxx-xxxx" readonly tabindex="-1" style="caret-color: transparent;">
         </div>
+
         <div>
             <label for="first_name" class="block -mt-1 text-sm font-semibold text-slate-700">First Name<span class="text-red-700 font-2xl">*</span></label>
             <input id="first_name" name="first_name" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md
             shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Juan">
         </div>
+
         <div>
             <label for="middle_initial" class="block -mt-1 text-sm font-semibold text-slate-700">Middle Initial<span class="text-red-700">(Optional)</span></label>
             <input id="middle_initial" name="middle_initial" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md
             shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., X.">
         </div>
+
         <div>
             <label for="last_name" class="block -mt-1 text-sm font-semibold text-slate-700">Last Name<span class="text-red-700 font-2xl">*</span></label>
             <input id="last_name" name="last_name" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
@@ -58,6 +62,7 @@ $next_id = $row['next_id'] ?? '';
             <input id="extension_name" name="extension_name" type="text" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none 
             focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Jr., Sr., I-X">
         </div>
+
         <div>
             <label for="sex" class="block -mt-1 text-sm font-semibold text-slate-700">Sex<span class="text-red-700 font-2xl">*</span></label>
             <select id="sex" name="sex" class="label border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md shadow-black-500/50
@@ -67,17 +72,19 @@ $next_id = $row['next_id'] ?? '';
                 <option value="Female">Female</option>
             </select>
         </div>
+
         <div>
             <label for="birthdate" class="block -mt-1 text-sm font-semibold text-slate-700">Birthdate<span class="text-red-700 font-2xl">*</span></label>
             <!-- Using function to calculate the age -->
             <input id="birthdate" name="birthdate" type="date" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md 
             shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" onchange="calculateAge()">
         </div>
+
         <div>
             <label for="age" class="block -mt-1 text-sm font-semibold text-slate-700">Age<span class="text-red-700 font-2xl">*</span></label>
             <!-- Display-only field - completely blocked from user interaction, only shows calculated age -->
-            <input id="age" name="age" type="text" readonly tabindex="-1" class="block border-2 border-gray-500 p-1 shadow-2xl rounded-lg bg-gray-200 text-gray-800 pointer-events-none w-full select-none cursor-default" 
-            style="caret-color: transparent;">
+            <input id="age" name="age" type="text" readonly tabindex="-1" class="block border-2 border-gray-500 p-1 shadow-2xl rounded-lg bg-gray-200 text-gray-800 pointer-events-none w-full select-none cursor-default"
+                style="caret-color: transparent;">
         </div>
     </div>
 
@@ -91,11 +98,13 @@ $next_id = $row['next_id'] ?? '';
             focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., xxxxxxx@gmail.com">
             <div id="email-feedback" class="text-sm mt-1 font-medium"></div>
         </div>
+
         <div>
             <label for="username" class="block -mt-1 text-sm font-semibold text-slate-700">Username<span class="text-red-700 font-2xl">*</span></label>
             <input id="username" name="username" type="text" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none 
             focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Xxxxx">
         </div>
+
         <div>
             <!-- Eye Toggle Button -->
             <button type="button" id="togglePassword"

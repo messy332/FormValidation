@@ -439,20 +439,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     { test: (val) => !/--/.test(val), msg: 'Consecutive hyphens are not allowed.' },
                     { test: (val) => !/''/.test(val), msg: 'Consecutive apostrophes are not allowed.' },
 
-                    // {
-                    //     test: (val) => {
-                    //         const words = val.split(/\s+/); // Split by spaces
-                    //         return !words.some(word => {
-                    //             const parts = word.split(/[-']/); // Split by hyphens and apostrophes
-                    //             return parts.some(part => {
-                    //                 // Disallow any part that is all uppercase (letters or alphanumeric)
-                    //                 // Only ignore single-letter words (like "A")
-                    //                 return part.length > 1 && /^[A-Z0-9]+$/.test(part);
-                    //             });
-                    //         });
-                    //     },
-                    //     msg: 'Cannot all uppercase.'
-                    // },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
@@ -556,20 +542,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         msg: 'Consecutive apostrophes are not allowed.'
                     },
 
-                    // {
-                    //     test: (val) => {
-                    //         const words = val.split(/\s+/); // Split by spaces
-                    //         return !words.some(word => {
-                    //             const parts = word.split(/[-']/); // Split by hyphens and apostrophes
-                    //             return parts.some(part => {
-                    //                 // Disallow any part that is all uppercase (letters or alphanumeric)
-                    //                 // Only ignore single-letter words (like "A")
-                    //                 return part.length > 1 && /^[A-Z0-9]+$/.test(part);
-                    //             });
-                    //         });
-                    //     },
-                    //     msg: 'Cannot all uppercase.'
-                    // },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
@@ -942,16 +914,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         },
                         msg: 'Invalid alphanumeric format.'
                     },
-                    // {
-                    //     test: (val) => {
-                    //         const words = val.split(/\s+/); // Split by spaces
-                    //         return !words.some(word => {
-                    //             const lettersOnly = word.replace(/[_]/g, ''); // Remove only hyphens and apostrophes from each word
-                    //             return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
-                    //         });
-                    //     },
-                    //     msg: 'Cannot be all uppercase.'
-                    // },
+                  
                     {
                         test: (val) => {
                             const words = val.split(/\s+/); // Split by spaces
@@ -1166,20 +1129,24 @@ document.addEventListener("DOMContentLoaded", () => {
             return; // Stop form submission - don't continue
         }
 
-        // First page only - store in session and redirect to second page 
+        // First page only store in session and redirect to second page 
         const formData = new FormData(form); // Create form data object from all form inputs
         // Add store_session parameter to formData
         formData.append('store_session', '1'); // Tell PHP to store data in session (not database yet)
+        
         try {
             const response = await fetch("../db/db_register.php", { // Send data to PHP file
                 method: "POST", // Use POST method to send data
                 body: formData // Send the form data
             });
             const result = await response.json(); // Convert PHP response to JavaScript object
+            
             if (result.status === "success") { // If PHP says data was stored successfully
-                // Redirect to second page after store the data from the register first page
+                // Redirect to second 
                 window.location.href = "con_registration.php";
-            } else {
+            } 
+            
+            else {
                 alert("Error: " + (result.message || "Failed to store registration data"));
             }
         } catch (error) {

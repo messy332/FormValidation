@@ -116,9 +116,9 @@ function navLink($href, $label, $svgPath, $current, $active, $link, $icon) {
     </a>
 
     <!-- Logout Confirmation Modal -->
-    <div id="logoutModal" class="hidden fixed inset-0 bg-black/40 items-center justify-center" style="z-index:9999;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);">
+    <div id="logoutModal" class="hidden fixed inset-0 bg-black/70 items-center justify-center" style="z-index:9999;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);">
         <div class="bg-white rounded-2xl shadow-2xl transform transition-all text-center" style="width:320px;padding-top:36px;">
-            <div style="width:72px;height:72px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+            <div style="width:72px;height:72px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
                 <svg style="width:38px;height:38px;color:#dc2626;" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
                 </svg>

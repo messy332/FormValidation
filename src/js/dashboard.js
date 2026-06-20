@@ -42,3 +42,85 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('../../db/db_dashboard.php')
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (d.status !== 'success') return;
+
+            // Fill summary cards
+            document.getElementById('card-total').textContent     = d.cards.total_users;
+            document.getElementById('card-total-all').textContent = d.cards.total_all;
+            document.getElementById('card-pending').textContent   = d.cards.pending;
+            document.getElementById('card-suspended').textContent = d.cards.suspended;
+            document.getElementById('card-logins').textContent    = d.cards.logins_today;
+
+            // Line trend chart
+            new Chart(document.getElementById('trendChart'), {
+                type: 'line',
+                data: {
+                    labels: d.trend.labels,
+                    datasets: [{
+                        label: 'Registrations',
+                        data: d.trend.data,
+                        borderColor: '#7f1d1d',
+                        backgroundColor: 'rgba(127,29,29,0.08)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#7f1d1d',
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.4  // smooth curve
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, color: '#9ca3af', font: { size: 11 } },
+                            grid: { color: '#f3f4f6' }
+                        },
+                        x: {
+                            ticks: { color: '#9ca3af', font: { size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Donut chart
+            new Chart(document.getElementById('donutChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: d.donut.labels,
+                    datasets: [{
+                        data: d.donut.data,
+                        backgroundColor: d.donut.colors,
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '70%',
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Custom donut legend
+            var legend = document.getElementById('donut-legend');
+            var html = '';
+            for (var i = 0; i < d.donut.labels.length; i++) {
+                html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">'
+                      +   '<div style="display:flex;align-items:center;gap:6px;">'
+                      +     '<span style="width:10px;height:10px;border-radius:50%;background:' + d.donut.colors[i] + ';display:inline-block;"></span>'
+                      +     '<span style="font-size:12px;color:#6b7280;">' + d.donut.labels[i] + '</span>'
+                      +   '</div>'
+                      +   '<span style="font-size:12px;font-weight:700;color:#111827;">' + d.donut.data[i] + '</span>'
+                      + '</div>';
+            }
+            legend.innerHTML = html;
+        });
+});

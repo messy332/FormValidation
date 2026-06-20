@@ -41,62 +41,75 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
 
         <main id="main-content">
             <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">Dashboard</h2>
-            <p style="color:#9ca3af;margin-bottom:24px;">Welcome back, <strong><?php echo $username; ?></strong>.</p>
+            <p style="color:black;margin-bottom:24px;">Welcome back, <strong><?php echo $username; ?></strong>.</p>
 
             <?php if ($is_admin): ?>
 
             <!-- Summary Cards -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;margin-bottom:24px;">
 
-                <!-- Total Members -->
+                <!-- Approved -->
                 <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <div style="width:48px;height:48px;background:#dcfce7;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                         <svg width="22" height="22" fill="none" stroke="#16a34a" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
                     </div>
                     <div>
-                        <p style="font-size:12px;color:#6b7280;margin-bottom:2px;">Total Members</p>
+                        <p style="font-size:12px;color:black;margin-bottom:2px;">Approved</p>
                         <p id="card-total" style="font-size:24px;font-weight:800;color:#111827;">-</p>
                     </div>
                 </div>
 
                 <!-- Pending Approvals -->
                 <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <div style="width:48px;height:48px;background:#fef9c3;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                         <svg width="22" height="22" fill="none" stroke="#ca8a04" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
                     <div>
-                        <p style="font-size:12px;color:#6b7280;margin-bottom:2px;">Pending Approvals</p>
+                        <p style="font-size:12px;color:black;margin-bottom:2px;">Pending Approvals</p>
                         <p id="card-pending" style="font-size:24px;font-weight:800;color:#111827;">-</p>
                     </div>
                 </div>
 
                 <!-- Suspended -->
                 <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <div style="width:48px;height:48px;background:#fee2e2;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                         <svg width="22" height="22" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
                         </svg>
                     </div>
                     <div>
-                        <p style="font-size:12px;color:#6b7280;margin-bottom:2px;">Suspended</p>
+                        <p style="font-size:12px;color:black;margin-bottom:2px;">Suspended</p>
                         <p id="card-suspended" style="font-size:24px;font-weight:800;color:#111827;">-</p>
                     </div>
                 </div>
 
                 <!-- Logins Today -->
                 <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <div style="width:48px;height:48px;background:#dbeafe;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                         <svg width="22" height="22" fill="none" stroke="#1d4ed8" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
                         </svg>
                     </div>
                     <div>
-                        <p style="font-size:12px;color:#6b7280;margin-bottom:2px;">Logins Today</p>
+                        <p style="font-size:12px;color:black;margin-bottom:2px;">Logins Today</p>
                         <p id="card-logins" style="font-size:24px;font-weight:800;color:#111827;">-</p>
+                    </div>
+                </div>
+
+                <!-- Total Users -->
+                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                    <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <svg width="22" height="22" fill="none" stroke="#7f1d1d" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p style="font-size:12px;color:black;margin-bottom:2px;">Total Users</p>
+                        <p id="card-total-all" style="font-size:24px;font-weight:800;color:#111827;">-</p>
                     </div>
                 </div>
             </div>
@@ -149,6 +162,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Fill summary cards
             document.getElementById('card-total').textContent     = d.cards.total_users;
+            document.getElementById('card-total-all').textContent = d.cards.total_all;
             document.getElementById('card-pending').textContent   = d.cards.pending;
             document.getElementById('card-suspended').textContent = d.cards.suspended;
             document.getElementById('card-logins').textContent    = d.cards.logins_today;

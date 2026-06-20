@@ -15,6 +15,10 @@ try {
     $s = $pdo_conn->query("SELECT COUNT(*) FROM signup WHERE status='approved' AND is_deleted=0");
     $total_users = (int)$s->fetchColumn();
 
+    // Total all users (excluding deleted)
+    $s = $pdo_conn->query("SELECT COUNT(*) FROM signup WHERE is_deleted=0");
+    $total_all = (int)$s->fetchColumn();
+
     // Pending approvals
     $s = $pdo_conn->query("SELECT COUNT(*) FROM signup WHERE status='pending' AND is_deleted=0");
     $pending = (int)$s->fetchColumn();
@@ -79,6 +83,7 @@ try {
         'status'        => 'success',
         'cards'         => [
             'total_users'  => $total_users,
+            'total_all'    => $total_all,
             'pending'      => $pending,
             'suspended'    => $suspended,
             'logins_today' => $logins_today,

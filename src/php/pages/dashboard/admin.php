@@ -66,7 +66,7 @@ header('Expires: 0');
                     </svg>
                     <div>
                         <p style="font-size:12px;color:black;margin:0;">Privileges</p>
-                        <p style="font-size:24px;font-weight:800;color:#111827;margin:0;">9</p>
+                        <p style="font-size:24px;font-weight:800;color:#111827;margin:0;">8</p>
                     </div>
                 </div>
 
@@ -131,8 +131,7 @@ var PRIVILEGES = [
     { key:'can_manage_promotions',      label:'Promotion Requests'   },
     { key:'can_manage_deletions',       label:'Delete Requests'      },
     { key:'can_manage_database',        label:'Database Management'  },
-    { key:'can_manage_trash',           label:'Trash'                },
-    { key:'can_manage_settings',        label:'Settings'             }
+    { key:'can_manage_trash',           label:'Trash'                }
 ];
 
 var adminsData = [];

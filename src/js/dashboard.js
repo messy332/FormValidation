@@ -162,3 +162,93 @@ document.addEventListener('DOMContentLoaded', function() {
             legend.innerHTML = html;
         });
 });
+
+// ── Member dashboard charts & card ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function () {
+    // Only run if member canvas elements exist (non-admin view)
+    if (!document.getElementById('memberLineChart')) return;
+
+    fetch('../../db/db_dashboard.php')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            if (d.status !== 'success' || !d.member) return;
+            var m = d.member;
+
+            // Fill card stats
+            document.getElementById('member-total-logins').textContent = m.total_logins;
+            document.getElementById('member-logins-today').textContent = m.logins_today;
+            document.getElementById('member-status-badge').textContent = m.status
+                ? m.status.charAt(0).toUpperCase() + m.status.slice(1)
+                : '-';
+            document.getElementById('member-joined').textContent = m.joined
+                ? new Date(m.joined).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+                : '-';
+
+            // Line chart — personal login trend (last 7 days)
+            new Chart(document.getElementById('memberLineChart'), {
+                type: 'line',
+                data: {
+                    labels: m.login_trend.labels,
+                    datasets: [{
+                        label: 'Logins',
+                        data: m.login_trend.data,
+                        borderColor: '#b91c1c',
+                        backgroundColor: 'rgba(185,28,28,0.08)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#b91c1c',
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, color: '#9ca3af', font: { size: 11 } },
+                            grid: { color: '#f3f4f6' }
+                        },
+                        x: {
+                            ticks: { color: '#9ca3af', font: { size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Bar chart — activity type breakdown (last 30 days)
+            var barColors = ['#fca5a5','#f87171','#ef4444','#dc2626','#b91c1c','#991b1b','#7f1d1d'];
+            new Chart(document.getElementById('memberBarChart'), {
+                type: 'bar',
+                data: {
+                    labels: m.activity_bar.labels.length ? m.activity_bar.labels : ['No activity'],
+                    datasets: [{
+                        label: 'Count',
+                        data: m.activity_bar.data.length ? m.activity_bar.data : [0],
+                        backgroundColor: m.activity_bar.labels.map(function (_, i) {
+                            return barColors[i % barColors.length];
+                        }),
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, color: '#9ca3af', font: { size: 11 } },
+                            grid: { color: '#f3f4f6' }
+                        },
+                        x: {
+                            ticks: { color: '#9ca3af', font: { size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        });
+});

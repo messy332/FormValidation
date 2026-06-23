@@ -101,6 +101,70 @@ try {
         $donut_bg[]     = $donut_colors[$row['status']] ?? '#9ca3af';
     }
 
+    // ── Member-specific data ─────────────────────────────────────────────
+    $member_id = $_SESSION['user_id'] ?? null;
+
+    // Member login trend (last 7 days)
+    $m_trend_stmt = $pdo_conn->prepare(
+        "SELECT DATE(created_at) as day, COUNT(*) as count
+         FROM activity_logs
+         WHERE user_id = :uid AND action_type = 'login'
+           AND created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+         GROUP BY DATE(created_at)
+         ORDER BY day ASC"
+    );
+    $m_trend_stmt->execute([':uid' => $member_id]);
+    $m_trend_raw = $m_trend_stmt->fetchAll(PDO::FETCH_ASSOC);
+    $m_trend_map = [];
+    foreach ($m_trend_raw as $row) {
+        $m_trend_map[$row['day']] = (int)$row['count'];
+    }
+    $m_trend_labels = [];
+    $m_trend_data   = [];
+    for ($i = 6; $i >= 0; $i--) {
+        $day = date('Y-m-d', strtotime("-$i days"));
+        $m_trend_labels[] = date('M j', strtotime($day));
+        $m_trend_data[]   = $m_trend_map[$day] ?? 0;
+    }
+
+    // Member activity breakdown by type (last 30 days)
+    $m_bar_stmt = $pdo_conn->prepare(
+        "SELECT action_type, COUNT(*) as count
+         FROM activity_logs
+         WHERE user_id = :uid
+           AND created_at >= DATE_SUB(CURDATE(), INTERVAL 29 DAY)
+         GROUP BY action_type"
+    );
+    $m_bar_stmt->execute([':uid' => $member_id]);
+    $m_bar_raw    = $m_bar_stmt->fetchAll(PDO::FETCH_ASSOC);
+    $m_bar_labels = [];
+    $m_bar_data   = [];
+    foreach ($m_bar_raw as $row) {
+        $m_bar_labels[] = ucfirst($row['action_type']);
+        $m_bar_data[]   = (int)$row['count'];
+    }
+
+    // Member profile info (join date, status)
+    $m_prof_stmt = $pdo_conn->prepare(
+        "SELECT status, created_time FROM signup WHERE id = :uid AND is_deleted = 0 LIMIT 1"
+    );
+    $m_prof_stmt->execute([':uid' => $member_id]);
+    $m_prof = $m_prof_stmt->fetch(PDO::FETCH_ASSOC);
+
+    // Total logins by this member
+    $m_login_stmt = $pdo_conn->prepare(
+        "SELECT COUNT(*) FROM activity_logs WHERE user_id = :uid AND action_type = 'login'"
+    );
+    $m_login_stmt->execute([':uid' => $member_id]);
+    $m_total_logins = (int)$m_login_stmt->fetchColumn();
+
+    // Logins today by this member
+    $m_today_stmt = $pdo_conn->prepare(
+        "SELECT COUNT(*) FROM activity_logs WHERE user_id = :uid AND action_type = 'login' AND DATE(created_at) = CURDATE()"
+    );
+    $m_today_stmt->execute([':uid' => $member_id]);
+    $m_logins_today = (int)$m_today_stmt->fetchColumn();
+
     echo json_encode([
         'status'        => 'success',
         'cards'         => [
@@ -113,6 +177,14 @@ try {
         'trend'  => ['labels' => $trend_labels, 'data' => $trend_data],
         'bar'    => ['labels' => $bar_labels,   'data' => $bar_data],
         'donut'  => ['labels' => $donut_labels, 'data' => $donut_data, 'colors' => $donut_bg],
+        'member' => [
+            'login_trend'    => ['labels' => $m_trend_labels, 'data' => $m_trend_data],
+            'activity_bar'   => ['labels' => $m_bar_labels,   'data' => $m_bar_data],
+            'status'         => $m_prof['status'] ?? 'unknown',
+            'joined'         => $m_prof['created_time'] ?? null,
+            'total_logins'   => $m_total_logins,
+            'logins_today'   => $m_logins_today,
+        ],
     ]);
 
 } catch (PDOException $e) {

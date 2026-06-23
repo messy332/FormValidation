@@ -23,7 +23,7 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
     <link rel="stylesheet" href="../../../css/tailwind.min.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../../css/dashboard.css?v=<?php echo time(); ?>">
 
-    <!-- Chart.js for trend line and donut -->
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <title>Dashboard</title>
 </head>
@@ -158,16 +158,81 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                     </div>
 
                 <?php else: ?>
-                    <!-- Regular user view -->
-                    <div style="background:#fff;border-radius:12px;padding:32px;border:1px solid #e5e7eb;text-align:center;max-width:480px;margin:0 auto;">
-                        <div style="width:64px;height:64px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-                            <svg width="30" height="30" fill="none" stroke="#dc2626" stroke-width="1.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
-                            </svg>
+
+                    <!-- Member Stat Cards -->
+                    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:24px;">
+
+                        <!-- Total Logins -->
+                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                            <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <svg width="22" height="22" fill="none" stroke="#1d4ed8" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p style="font-size:12px;color:#6b7280;margin-bottom:2px;">Total Logins</p>
+                                <p id="member-total-logins" style="font-size:24px;font-weight:800;color:#111827;">-</p>
+                            </div>
                         </div>
-                        <h3 style="font-size:18px;font-weight:700;color:#111827;margin-bottom:8px;">Welcome, <?php echo $username; ?>!</h3>
-                        <p style="font-size:14px;color:#6b7280;">You are logged in as a <strong>Member</strong>. Use the navigation to manage your profile and settings.</p>
+
+                        <!-- Logins Today -->
+                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                            <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <svg width="22" height="22" fill="none" stroke="#7f1d1d" stroke-width="2" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p style="font-size:12px;color:#6b7280;margin-bottom:2px;">Logins Today</p>
+                                <p id="member-logins-today" style="font-size:24px;font-weight:800;color:#111827;">-</p>
+                            </div>
+                        </div>
+
+                        <!-- Account Status -->
+                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                            <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <svg width="22" height="22" fill="none" stroke="#16a34a" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p style="font-size:12px;color:#6b7280;margin-bottom:2px;">Account Status</p>
+                                <p id="member-status-badge" style="font-size:20px;font-weight:800;color:#111827;">-</p>
+                            </div>
+                        </div>
+
+                        <!-- Member Since -->
+                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                            <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <svg width="22" height="22" fill="none" stroke="#ca8a04" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p style="font-size:12px;color:#6b7280;margin-bottom:2px;">Member Since</p>
+                                <p id="member-joined" style="font-size:20px;font-weight:800;color:#111827;">-</p>
+                            </div>
+                        </div>
                     </div>
+
+                    <!-- Member Charts Row -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+
+                        <!-- Line chart: personal login trend -->
+                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
+                            <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">My Login Activity</p>
+                            <p style="font-size:12px;color:#9ca3af;margin-bottom:16px;">Last 7 days</p>
+                            <canvas id="memberLineChart" height="110"></canvas>
+                        </div>
+
+                        <!-- Bar chart: activity type breakdown -->
+                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
+                            <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">My Activity Breakdown</p>
+                            <p style="font-size:12px;color:#9ca3af;margin-bottom:16px;">Last 30 days</p>
+                            <canvas id="memberBarChart" height="110"></canvas>
+                        </div>
+                    </div>
+
                 <?php endif; ?>
 
                 <?php require_once __DIR__ . '/../../components/footer/footer.php' ?>
@@ -176,8 +241,6 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
     </div>
 
     <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
-    <?php if ($is_admin): ?>
-    <?php endif; ?>
 </body>
 
 </html>

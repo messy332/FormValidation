@@ -19,7 +19,6 @@ define('PRIVILEGE_MAP', [
     'can_manage_deletions'      => 'Delete Requests',
     'can_manage_database'       => 'Database Management',
     'can_manage_trash'          => 'Trash',
-    'can_manage_settings'       => 'Settings',
 ]);
 
 try {
@@ -35,7 +34,6 @@ try {
         `can_manage_deletions`        TINYINT(1) NOT NULL DEFAULT 0,
         `can_manage_database`         TINYINT(1) NOT NULL DEFAULT 0,
         `can_manage_trash`            TINYINT(1) NOT NULL DEFAULT 0,
-        `can_manage_settings`         TINYINT(1) NOT NULL DEFAULT 0,
         `updated_at`                  TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         `updated_by`                  VARCHAR(10) DEFAULT NULL,
         UNIQUE KEY `unique_admin` (`admin_id`)

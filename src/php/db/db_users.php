@@ -271,6 +271,65 @@ try {
             exit;
         }
 
+        // ── Fetch deleted users (for Archive page) ────────────────────────
+        if ($action === 'getDeleted') {
+            $page     = max(1, (int)($_POST['page'] ?? 1));
+            $per_page = max(1, min(100, (int)($_POST['limit'] ?? 5)));
+            $offset   = ($page - 1) * $per_page;
+
+            // Get total count of deleted users
+            $count_stmt = $pdo_conn->prepare(
+                "SELECT COUNT(*) as total FROM signup WHERE is_deleted = 1"
+            );
+            $count_stmt->execute();
+            $total = $count_stmt->fetch(PDO::FETCH_ASSOC)['total'] ?? 0;
+
+            // Fetch paginated deleted users
+            $stmt = $pdo_conn->prepare(
+                "SELECT id, first_name, last_name, email_address as email, username, role, deleted_time
+                 FROM signup WHERE is_deleted = 1
+                 ORDER BY deleted_time DESC
+                 LIMIT :offset, :limit"
+            );
+            $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+            $stmt->bindValue(':limit', $per_page, PDO::PARAM_INT);
+            $stmt->execute();
+            $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            echo json_encode([
+                'status' => 'success',
+                'users' => $users,
+                'total' => $total
+            ]);
+            exit;
+        }
+
+        // ── Restore deleted user ──────────────────────────────────────────
+        if ($action === 'restore') {
+            if (empty($user_id)) {
+                echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
+                exit;
+            }
+
+            // Restore by setting is_deleted = 0
+            $stmt = $pdo_conn->prepare(
+                "UPDATE signup SET is_deleted = 0, deleted_time = NULL WHERE id = :id AND is_deleted = 1"
+            );
+            $stmt->bindValue(':id', $user_id);
+            $stmt->execute();
+
+            if ($stmt->rowCount() > 0) {
+                require_once __DIR__ . '/db_activity_log.php';
+                logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+                    $_SESSION['user_role'] ?? 'admin', 'User Restored', 'User account restored from archive',
+                    'restore', ($_SESSION['username'] ?? 'Admin') . ' restored user ID: ' . $user_id);
+                echo json_encode(['status' => 'success', 'message' => 'User restored successfully.']);
+            } else {
+                echo json_encode(['status' => 'error', 'message' => 'User not found or not deleted.']);
+            }
+            exit;
+        }
+
         echo json_encode(['status' => 'error', 'message' => 'Unknown action.']);
         exit;
     }

@@ -56,6 +56,28 @@ try {
         $trend_data[]   = $trend_map[$day] ?? 0;
     }
 
+    // ── Bar chart: daily logins last 7 days ──────────────────────────────
+    $bar_stmt = $pdo_conn->query(
+        "SELECT DATE(created_at) as day, COUNT(*) as count
+         FROM activity_logs
+         WHERE action_type='login'
+           AND created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+         GROUP BY DATE(created_at)
+         ORDER BY day ASC"
+    );
+    $bar_raw = $bar_stmt->fetchAll(PDO::FETCH_ASSOC);
+    $bar_map = [];
+    foreach ($bar_raw as $row) {
+        $bar_map[$row['day']] = (int)$row['count'];
+    }
+    $bar_labels = [];
+    $bar_data   = [];
+    for ($i = 6; $i >= 0; $i--) {
+        $day = date('Y-m-d', strtotime("-$i days"));
+        $bar_labels[] = date('M j', strtotime($day));
+        $bar_data[]   = $bar_map[$day] ?? 0;
+    }
+
     // ── Donut chart: user status breakdown ───────────────────────────────
     $donut_stmt = $pdo_conn->query(
         "SELECT status, COUNT(*) as count
@@ -89,6 +111,7 @@ try {
             'logins_today' => $logins_today,
         ],
         'trend'  => ['labels' => $trend_labels, 'data' => $trend_data],
+        'bar'    => ['labels' => $bar_labels,   'data' => $bar_data],
         'donut'  => ['labels' => $donut_labels, 'data' => $donut_data, 'colors' => $donut_bg],
     ]);
 

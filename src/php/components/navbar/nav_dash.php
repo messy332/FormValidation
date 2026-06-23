@@ -90,7 +90,7 @@ function navLink($href, $label, $svgPath, $current, $active, $link, $icon) {
         'M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7M4 7c0-2 1-3 3-3h10c2 0 3 1 3 3M4 7h16M10 11h4',
         $current_page, $nav_active, $nav_link, $icon);
 
-    navLink('archieve.php', 'Trash',
+    navLink('archieve.php', 'Archive',
         'M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16',
         $current_page, $nav_active, $nav_link, $icon); ?>
     <?php endif; ?>

@@ -39,10 +39,10 @@ header('Expires: 0');
             <p style="color:#9ca3af;margin-bottom:24px;">Track all user actions and system events.</p>
 
             <!-- Filter Toolbar -->
-            <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:16px;">
+            <div style="display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin-bottom:16px;">
 
                 <!-- Search -->
-                <div style="position:relative;flex:1;min-width:180px;max-width:260px;">
+                <div style="position:relative;flex:1;min-width:0;">
                     <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#9ca3af;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                     </svg>
@@ -53,7 +53,7 @@ header('Expires: 0');
 
                 <!-- Role filter -->
                 <select id="filterRole" onchange="applyFilters()"
-                    style="padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                    style="padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;background:#fff;cursor:pointer;flex-shrink:0;">
                     <option value="">All Roles</option>
                     <option value="user">Member</option>
                     <option value="admin">Admin</option>
@@ -62,7 +62,7 @@ header('Expires: 0');
 
                 <!-- Action type filter -->
                 <select id="filterActionType" onchange="applyFilters()"
-                    style="padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                    style="padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;background:#fff;cursor:pointer;flex-shrink:0;">
                     <option value="">All Actions</option>
                     <option value="login">Login</option>
                     <option value="logout">Logout</option>
@@ -74,14 +74,14 @@ header('Expires: 0');
                 </select>
 
                 <!-- From date -->
-                <div style="display:flex;align-items:center;gap:6px;">
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                     <label style="font-size:12px;color:#6b7280;white-space:nowrap;">From:</label>
                     <input id="filterDateFrom" type="date" onchange="applyFilters()"
                         style="padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;">
                 </div>
 
                 <!-- To date -->
-                <div style="display:flex;align-items:center;gap:6px;">
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                     <label style="font-size:12px;color:#6b7280;white-space:nowrap;">To:</label>
                     <input id="filterDateTo" type="date" onchange="applyFilters()"
                         style="padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;">

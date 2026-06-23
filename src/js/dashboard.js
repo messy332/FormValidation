@@ -70,7 +70,45 @@ document.addEventListener('DOMContentLoaded', function() {
                         pointBackgroundColor: '#7f1d1d',
                         pointRadius: 4,
                         fill: true,
-                        tension: 0.4  // smooth curve
+                        tension: 0  // straight line
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, color: '#9ca3af', font: { size: 11 } },
+                            grid: { color: '#f3f4f6' }
+                        },
+                        x: {
+                            ticks: { color: '#9ca3af', font: { size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Bar chart — daily logins
+            new Chart(document.getElementById('barChart'), {
+                type: 'bar',
+                data: {
+                    labels: d.bar.labels,
+                    datasets: [{
+                        label: 'Logins',
+                        data: d.bar.data,
+                        backgroundColor: [
+                            'rgba(254,202,202,0.9)',
+                            'rgba(252,165,165,0.9)',
+                            'rgba(248,113,113,0.9)',
+                            'rgba(220,38,38,0.9)',
+                            'rgba(185,28,28,0.9)',
+                            'rgba(153,27,27,0.9)',
+                            'rgba(127,29,29,0.9)'
+                        ],
+                        borderRadius: 6,
+                        borderSkipped: false
                     }]
                 },
                 options: {

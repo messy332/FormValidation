@@ -39,10 +39,10 @@ header('Expires: 0');
             <p style="color:#9ca3af;margin-bottom:24px;">Review and approve or reject pending member registrations.</p>
 
             <!-- Toolbar: Filters -->
-            <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:16px;">
+            <div style="display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin-bottom:16px;">
 
                 <!-- Search -->
-                <div style="position:relative;flex:1;min-width:180px;max-width:280px;">
+                <div style="position:relative;flex:1;min-width:0;">
                     <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#9ca3af;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                     </svg>
@@ -53,21 +53,21 @@ header('Expires: 0');
 
                 <!-- Sex filter -->
                 <select id="filterSex" onchange="applyFilters()"
-                    style="padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                    style="padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;background:#fff;cursor:pointer;flex-shrink:0;">
                     <option value="">All Sex</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                 </select>
 
                 <!-- Date range: From -->
-                <div style="display:flex;align-items:center;gap:6px;">
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                     <label style="font-size:12px;color:#6b7280;white-space:nowrap;">From:</label>
                     <input id="filterDateFrom" type="date" onchange="applyFilters()"
                         style="padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;">
                 </div>
 
                 <!-- Date range: To -->
-                <div style="display:flex;align-items:center;gap:6px;">
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                     <label style="font-size:12px;color:#6b7280;white-space:nowrap;">To:</label>
                     <input id="filterDateTo" type="date" onchange="applyFilters()"
                         style="padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;">
@@ -196,7 +196,7 @@ function fetchPending(page) {
         .then(function(data) {
             if (data.status !== 'success') return;
             renderTable(data.users);
-            renderPagination(data.page, data.total_pages);
+            renderPagination(data.page, data.total_pages, data.total);
         })
         .catch(function() { showToast('Failed to load data.', 'error'); });
 }
@@ -239,10 +239,10 @@ function renderTable(users) {
 }
 
 // Build pagination controls
-function renderPagination(page, totalPages) {
+function renderPagination(page, totalPages, total) {
     var list = document.getElementById('pagination-list');
     var info = document.getElementById('pagination-info');
-    info.textContent = 'Page ' + page + ' of ' + (totalPages || 1);
+    info.textContent = 'Page ' + page + ' of ' + (totalPages || 1) + ' (' + (total || 0) + ' request' + (total !== 1 ? 's' : '') + ')';
 
     if (totalPages <= 1) { list.innerHTML = ''; return; }
 

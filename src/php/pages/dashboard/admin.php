@@ -35,7 +35,7 @@ header('Expires: 0');
             <p style="color:#9ca3af;margin-bottom:24px;">Manage what each administrator can access and control.</p>
 
             <!-- 5 Summary Cards -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:24px;">
+            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:24px;">
 
                 <!-- Total Admins -->
                 <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">

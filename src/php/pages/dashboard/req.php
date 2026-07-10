@@ -95,6 +95,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    if ($action === 'grant_feature_direct' && $is_super_admin) {
+        $target_user_id  = trim($_POST['target_user_id'] ?? '');
+        $feature         = trim($_POST['granted_feature'] ?? '');
+
+        if (empty($target_user_id) || !isset($featureMap[$feature])) {
+            $_SESSION['req_flash'] = ['type' => 'error', 'message' => 'Invalid user or feature.'];
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
+
+        // Insert as an already-approved access request
+        $u = $pdo_conn->prepare("SELECT username, first_name, last_name, role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+        $u->bindValue(':id', $target_user_id);
+        $u->execute();
+        $uRow = $u->fetch(PDO::FETCH_ASSOC);
+
+        if (!$uRow) {
+            $_SESSION['req_flash'] = ['type' => 'error', 'message' => 'User not found.'];
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
+
+        $stmt = $pdo_conn->prepare(
+            "INSERT INTO access_requests (user_id, username, full_name, role, requested_feature, message, status, reviewed_by, reviewed_at)
+             VALUES (:user_id, :username, :full_name, :role, :feature, :message, 'approved', :reviewed_by, :reviewed_at)"
+        );
+        $stmt->bindValue(':user_id',     $target_user_id);
+        $stmt->bindValue(':username',    $uRow['username']);
+        $stmt->bindValue(':full_name',   trim($uRow['first_name'] . ' ' . $uRow['last_name']));
+        $stmt->bindValue(':role',        $uRow['role']);
+        $stmt->bindValue(':feature',     $feature);
+        $stmt->bindValue(':message',     'Granted directly by super admin.');
+        $stmt->bindValue(':reviewed_by', (string)($_SESSION['username'] ?? 'super_admin'));
+        $stmt->bindValue(':reviewed_at', date('Y-m-d H:i:s'));
+        $stmt->execute();
+
+        $_SESSION['req_flash'] = ['type' => 'success', 'message' => 'Feature access granted successfully.'];
+        header('Location: ' . $_SERVER['PHP_SELF']);
+        exit;
+    }
+
     if ($action === 'review_request' && $is_super_admin) {
         $request_id = (int)($_POST['request_id'] ?? 0);
         $review_action = trim($_POST['review_action'] ?? '');
@@ -135,6 +176,11 @@ if ($is_super_admin) {
          ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, created_at DESC"
     );
     $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $users_stmt = $pdo_conn->query(
+        "SELECT id, first_name, last_name, username, role FROM signup WHERE is_deleted = 0 ORDER BY first_name, last_name"
+    );
+    $all_users = $users_stmt->fetchAll(PDO::FETCH_ASSOC);
 } else {
     $stmt = $pdo_conn->prepare(
         "SELECT id, requested_feature, message, status, reviewed_by, reviewed_at, created_at
@@ -205,6 +251,14 @@ function statusStyles($status) {
                 </div>
                 <?php endif; ?>
 
+                <?php if ($is_super_admin): ?>
+                <section style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:20px;margin-top:20px;box-shadow:0 10px 30px rgba(0,0,0,0.04);">
+                    <h3 style="font-size:16px;font-weight:700;color:#111827;margin:0 0 6px;">Grant Feature Access</h3>
+                    <p style="color:#6b7280;font-size:13px;margin:0 0 16px;">Select a user and grant access to a feature directly without waiting for a request.</p>
+                    <button onclick="openGrantModal()" style="padding:10px 16px;border:none;border-radius:10px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">+ Grant Feature Access</button>
+                </section>
+                <?php endif; ?>
+
                 <?php if (!$is_super_admin): ?>
                 <section style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:20px;margin-top:20px;box-shadow:0 10px 30px rgba(0,0,0,0.04);">
                     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start;">
@@ -214,27 +268,9 @@ function statusStyles($status) {
                         </div>
                         <div style="padding:10px 14px;border-radius:999px;background:#f9fafb;border:1px solid #e5e7eb;color:#6b7280;font-size:12px;font-weight:600;">Visible to members</div>
                     </div>
-
-                    <form method="post" style="margin-top:18px;display:grid;grid-template-columns:1fr;gap:14px;max-width:720px;">
-                        <input type="hidden" name="action" value="submit_request">
-
-                        <label style="display:grid;gap:6px;font-size:13px;color:#374151;font-weight:600;">
-                            Requested Feature
-                            <select name="requested_feature" style="padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;">
-                                <option value="">Select a feature</option>
-                                <?php foreach ($featureMap as $key => $label): ?>
-                                <option value="<?php echo esc($key); ?>"><?php echo esc($label); ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </label>
-
-                        <label style="display:grid;gap:6px;font-size:13px;color:#374151;font-weight:600;">
-                            Message
-                            <textarea name="message" rows="4" placeholder="Explain why you need this access..." style="padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;resize:vertical;"></textarea>
-                        </label>
-
-                        <button type="submit" style="justify-self:start;padding:11px 16px;border:none;border-radius:10px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Add Request</button>
-                    </form>
+                    <div style="margin-top:16px;">
+                        <button onclick="openRequestModal()" style="padding:10px 16px;border:none;border-radius:10px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">+ Add Request</button>
+                    </div>
                 </section>
                 <?php endif; ?>
 
@@ -302,14 +338,14 @@ function statusStyles($status) {
                                                     <input type="hidden" name="review_action" value="approved">
                                                     <button type="submit" style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Approve</button>
                                                 </form>
-                                                <form method="post" style="display:inline-block;">
+                                                <form method="post" style="display:inline-block;margin-right:6px;">
                                                     <input type="hidden" name="action" value="review_request">
                                                     <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
                                                     <input type="hidden" name="review_action" value="rejected">
                                                     <button type="submit" style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">Reject</button>
                                                 </form>
                                                 <?php else: ?>
-                                                <span style="color:#9ca3af;font-size:12px;">No actions</span>
+                                                <span style="color:#9ca3af;font-size:12px;margin-right:6px;">No actions</span>
                                                 <?php endif; ?>
                                             </td>
                                             <?php endif; ?>
@@ -329,9 +365,141 @@ function statusStyles($status) {
         </div>
 
     </div>
+    <!-- Grant Feature Modal (super admin only) -->
+    <?php if ($is_super_admin): ?>
+    <div id="grantModal" onclick="if(event.target===this)closeGrantModal()" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:16px;padding:28px;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+            <h3 style="font-size:18px;font-weight:700;color:#111827;margin:0 0 4px;">Grant Feature Access</h3>
+            <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Directly grant a user access to a feature.</p>
+            <form method="post">
+                <input type="hidden" name="action" value="grant_feature_direct">
+                <input type="hidden" name="target_user_id" id="modal-user-id">
+
+                <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">User</label>
+                <select id="modal-user-select" onchange="onUserSelect(this)" style="width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;font-size:13px;margin-bottom:16px;">
+                    <option value="">— Select a user —</option>
+                    <?php foreach ($all_users as $u):
+                        $uName = trim($u['first_name'] . ' ' . $u['last_name']) ?: $u['username'];
+                        $roleLabelsPhp = ['user' => 'Member', 'admin' => 'Admin', 'super_admin' => 'Super Admin'];
+                    ?>
+                    <option value="<?php echo esc($u['id']); ?>" data-name="<?php echo esc($uName); ?>" data-role="<?php echo esc($u['role']); ?>">
+                        <?php echo esc($uName); ?> (@<?php echo esc($u['username']); ?>) — <?php echo esc($roleLabelsPhp[$u['role']] ?? $u['role']); ?>
+                    </option>
+                    <?php endforeach; ?>
+                </select>
+
+                <!-- User info pill -->
+                <div id="modal-user-info" style="display:none;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;margin-bottom:16px;align-items:center;gap:12px;">
+                    <div id="modal-initials" style="width:40px;height:40px;border-radius:50%;background:#7f1d1d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;"></div>
+                    <div>
+                        <div id="modal-name" style="font-weight:700;color:#111827;font-size:14px;"></div>
+                        <div id="modal-user-role" style="font-size:12px;color:#6b7280;margin-top:2px;"></div>
+                    </div>
+                </div>
+
+                <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Feature to Grant</label>
+                <select name="granted_feature" id="modal-feature-select" style="width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;font-size:13px;margin-bottom:20px;">
+                    <option value="">— Select a feature —</option>
+                    <?php foreach ($featureMap as $key => $label): ?>
+                    <option value="<?php echo esc($key); ?>"><?php echo esc($label); ?></option>
+                    <?php endforeach; ?>
+                </select>
+
+                <div style="display:flex;gap:10px;justify-content:flex-end;">
+                    <button type="button" onclick="closeGrantModal()" style="padding:10px 18px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;color:#374151;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                    <button type="submit" id="modal-submit-btn" disabled style="padding:10px 18px;border:none;border-radius:10px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;opacity:0.5;">Grant Access</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
+
+    function openGrantModal(userId, fullName, userRole) {
+        var sel = document.getElementById('modal-user-select');
+        var btn = document.getElementById('modal-submit-btn');
+        sel.value = userId || '';
+        document.getElementById('modal-user-id').value = userId || '';
+        if (userId) {
+            updateModalInfo(fullName, userRole);
+            btn.disabled = false; btn.style.opacity = '1';
+        } else {
+            document.getElementById('modal-user-info').style.display = 'none';
+            btn.disabled = true; btn.style.opacity = '0.5';
+        }
+        document.getElementById('grantModal').style.display = 'flex';
+    }
+
+    function onUserSelect(sel) {
+        var opt = sel.options[sel.selectedIndex];
+        var btn = document.getElementById('modal-submit-btn');
+        document.getElementById('modal-user-id').value = opt.value;
+        if (opt.value) {
+            updateModalInfo(opt.dataset.name, opt.dataset.role);
+            btn.disabled = false; btn.style.opacity = '1';
+        } else {
+            document.getElementById('modal-user-info').style.display = 'none';
+            btn.disabled = true; btn.style.opacity = '0.5';
+        }
+    }
+
+    function updateModalInfo(name, role) {
+        var initials = (name || '?').split(' ').map(function(w){ return w.charAt(0); }).slice(0,2).join('').toUpperCase();
+        document.getElementById('modal-initials').textContent = initials;
+        document.getElementById('modal-name').textContent = name || '';
+        document.getElementById('modal-user-role').textContent = 'Role: ' + (roleLabels[role] || role);
+        document.getElementById('modal-user-info').style.display = 'flex';
+    }
+
+    function closeGrantModal() {
+        document.getElementById('grantModal').style.display = 'none';
+    }
+    </script>
+    <?php endif; ?>
+
+    <?php if (!$is_super_admin): ?>
+    <!-- Add Request Modal (member only) -->
+    <div id="requestModal" onclick="if(event.target===this)closeRequestModal()" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:16px;padding:28px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                <h3 style="font-size:18px;font-weight:700;color:#111827;margin:0;">Request Access to a Feature</h3>
+                <button onclick="closeRequestModal()" style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:20px;line-height:1;padding:0 4px;">&times;</button>
+            </div>
+            <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Choose the feature you need and add a short message. A Super Admin will review your request.</p>
+            <form method="post">
+                <input type="hidden" name="action" value="submit_request">
+
+                <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Requested Feature</label>
+                <select name="requested_feature" style="width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;font-size:13px;margin-bottom:16px;">
+                    <option value="">Select a feature</option>
+                    <?php foreach ($featureMap as $key => $label): ?>
+                    <option value="<?php echo esc($key); ?>"><?php echo esc($label); ?></option>
+                    <?php endforeach; ?>
+                </select>
+
+                <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Message</label>
+                <textarea name="message" rows="4" placeholder="Explain why you need this access..." style="width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;resize:vertical;font-size:13px;box-sizing:border-box;margin-bottom:20px;"></textarea>
+
+                <div style="display:flex;gap:10px;justify-content:flex-end;">
+                    <button type="button" onclick="closeRequestModal()" style="padding:10px 18px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;color:#374151;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                    <button type="submit" style="padding:10px 18px;border:none;border-radius:10px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Add Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+    function openRequestModal() {
+        document.getElementById('requestModal').style.display = 'flex';
+    }
+    function closeRequestModal() {
+        document.getElementById('requestModal').style.display = 'none';
+    }
+    </script>
+    <?php endif; ?>
+
     <!-- Js Path -->
     <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
-
 </body>
 
 </html>

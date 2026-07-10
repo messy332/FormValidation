@@ -41,8 +41,8 @@ header('Expires: 0');
 
                 <!-- Edit Profile Form -->
                 <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;">
-                    <div style="background:#7f1d1d;padding:14px 20px;">
-                        <span style="color:#fff;font-weight:600;font-size:14px;">Edit Profile</span>
+                    <div style="background:#f3f4f6;padding:14px 20px;border-bottom:1px solid #e5e7eb;">
+                        <span style="color:#111827;font-weight:600;font-size:14px;">Edit Profile</span>
                     </div>
                     <form id="profileForm" onsubmit="submitProfile(event)" style="padding:20px;">
 
@@ -124,7 +124,7 @@ header('Expires: 0');
                             <input id="s_email" type="email" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
                         </div>
 
-                        <button type="submit" style="width:100%;padding:11px;background:#7f1d1d;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">
+                        <button type="submit" style="width:100%;padding:11px;background:#e5e7eb;color:#111827;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">
                             Save Changes
                         </button>
                     </form>
@@ -132,8 +132,8 @@ header('Expires: 0');
 
                 <!-- Change Password Form -->
                 <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;">
-                    <div style="background:#7f1d1d;padding:14px 20px;">
-                        <span style="color:#fff;font-weight:600;font-size:14px;">Change Password</span>
+                    <div style="background:#f3f4f6;padding:14px 20px;border-bottom:1px solid #e5e7eb;">
+                        <span style="color:#111827;font-weight:600;font-size:14px;">Change Password</span>
                     </div>
                     <form id="passwordForm" onsubmit="submitPassword(event)" style="padding:20px;">
                         <div style="margin-bottom:12px;">
@@ -148,7 +148,7 @@ header('Expires: 0');
                             <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Confirm New Password</label>
                             <input id="pw_confirm" type="password" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
                         </div>
-                        <button type="submit" style="width:100%;padding:11px;background:#7f1d1d;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">
+                        <button type="submit" style="width:100%;padding:11px;background:#e5e7eb;color:#111827;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">
                             Change Password
                         </button>
                     </form>

@@ -169,7 +169,6 @@ function renderTable(admins) {
 
         headHtml += '<th style="padding:12px 16px;text-align:center;min-width:130px;">'
                   +   '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">'
-                  +     '<div style="width:36px;height:36px;border-radius:50%;background:#7f1d1d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">' + esc(initials) + '</div>'
                   +     '<span style="font-size:12px;font-weight:600;color:#111827;">' + esc(fullName) + '</span>'
                   +     '<span style="font-size:11px;color:#9ca3af;">@' + esc(a.username || '') + '</span>'
                   +     '<div style="display:flex;gap:4px;margin-top:4px;">'

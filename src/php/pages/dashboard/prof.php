@@ -39,12 +39,12 @@ header('Expires: 0');
 
                 <!-- Personal Information table -->
                 <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
-                    <div style="background:#7f1d1d;padding:14px 20px;display:flex;align-items:center;gap:14px;">
+                    <div style="padding:14px 20px;display:flex;align-items:center;gap:14px;background:#f3f4f6;border-bottom:1px solid #e5e7eb;">
                         <!-- Avatar initials in header -->
-                        <div id="prof-avatar" style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">-</div>
+                        <div id="prof-avatar" style="width:42px;height:42px;border-radius:50%;background:#7f1d1d;color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">-</div>
                         <div>
-                            <p id="prof-name"  style="color:#fff;font-weight:700;font-size:15px;margin:0 0 2px;">-</p>
-                            <p id="prof-uname" style="color:rgba(255,255,255,.7);font-size:12px;margin:0;display:inline;">-</p>
+                            <p id="prof-name"  style="color:#111827;font-weight:700;font-size:15px;margin:0 0 2px;">-</p>
+                            <p id="prof-uname" style="color:#6b7280;font-size:12px;margin:0;display:inline;">-</p>
                             &nbsp;
                             <span id="prof-role-badge" style="padding:1px 10px;border-radius:999px;font-size:10px;font-weight:700;display:inline-block;vertical-align:middle;">-</span>
                         </div>
@@ -79,8 +79,8 @@ header('Expires: 0');
 
                 <!-- Address table -->
                 <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;">
-                    <div style="background:#7f1d1d;padding:14px 20px;">
-                        <span style="color:#fff;font-weight:600;font-size:14px;">Address</span>
+                    <div style="background:#f3f4f6;padding:14px 20px;">
+                        <span style="color:#111827;font-weight:600;font-size:14px;">Address</span>
                     </div>
                     <table style="width:100%;border-collapse:collapse;font-size:13px;">
                         <tbody>

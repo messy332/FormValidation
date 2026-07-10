@@ -20,7 +20,9 @@ header('Expires: 0');                                         // Proxy servers
 <html lang="en">
 <head>
     <!-- Basic page settings -->
-    <meta charset="UTF-8">                                    <!-- Character encoding for text -->
+    <meta charset="UTF-8">    
+    <meta name="description" content="Gym Management System">
+    <meta property="oq:title" content="Prem Fitness Gym"><!-- Character encoding for text -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">  <!-- Mobile responsiveness -->
     <meta http-equiv="X-UA-Compatible" content="IE=edge">     <!-- Internet Explorer compatibility -->
     

@@ -1,3 +1,46 @@
+<style>
+/* ── Stepper (shared style reuse) ── */
+.fp-stepper { display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:1.2rem; }
+.fp-step { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.fp-step-circle {
+    width:38px; height:38px; border-radius:50%;
+    border:2px solid #d1d5db; background:#f3f4f6;
+    color:#9ca3af; font-weight:700; font-size:.95rem;
+    display:flex; align-items:center; justify-content:center;
+    transition: border-color .3s, color .3s, background .3s;
+}
+.fp-step.active .fp-step-circle { border-color:#991b1b; color:#fff; background:#7f1d1d; }
+.fp-step.done .fp-step-circle  { border-color:#991b1b; background:#991b1b; color:#fff; }
+.fp-step-label { font-size:.65rem; font-weight:700; letter-spacing:.07em; color:#9ca3af; text-transform:uppercase; }
+.fp-step.active .fp-step-label { color:#991b1b; }
+.fp-step.done  .fp-step-label  { color:#991b1b; }
+.fp-connector { width:48px; height:2px; background:#d1d5db; margin-bottom:18px; transition:background .3s; }
+.fp-connector.done { background:#991b1b; }
+</style>
+
+<!-- ───────── STEPPER (step 4 active) ───────── -->
+<div class="fp-stepper">
+    <div class="fp-step done">
+        <div class="fp-step-circle">1</div>
+        <div class="fp-step-label">Account</div>
+    </div>
+    <div class="fp-connector done"></div>
+    <div class="fp-step done">
+        <div class="fp-step-circle">2</div>
+        <div class="fp-step-label">OTP</div>
+    </div>
+    <div class="fp-connector done"></div>
+    <div class="fp-step done">
+        <div class="fp-step-circle">3</div>
+        <div class="fp-step-label">Security</div>
+    </div>
+    <div class="fp-connector done"></div>
+    <div class="fp-step active">
+        <div class="fp-step-circle">4</div>
+        <div class="fp-step-label">Reset</div>
+    </div>
+</div>
+
 <form action="../db/db_change_pass.php" method="POST" name="form-log" id="form-log" class="flex flex-col gap-4 items-center px-1 py-1">
     <div>
         <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950">Reset<span class="text-font text-red-900">Password</span></p>

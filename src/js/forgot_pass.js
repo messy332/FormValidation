@@ -1,243 +1,288 @@
-// Check if user is locked out - redirect to login if locked
-(async function checkLoginLockout() {
-    try {
-        // Check if lockout flag is set in session storage
-        const isLocked = sessionStorage.getItem('login_locked') === '1';
-        if (isLocked) {
-            // Redirect back to login page immediately
-            window.location.replace('../pages/login.php');
-            return;
-        }
-        
-        // Also check with server
-        const response = await fetch('../db/db_login.php?check_lockout=1');
-        const result = await response.json();
-        
-        if (result.status === 'locked') {
-            // Set lockout flag and redirect
-            sessionStorage.setItem('login_locked', '1');
-            window.location.replace('../pages/login.php');
-            return;
-        }
-    } catch (error) {
-        console.error('Error checking lockout status:', error);
-    }
+// Prevent back navigation
+(function preventBack() {
+    history.replaceState(null, '', window.location.href);
+    for (let i = 0; i < 5; i++) history.pushState(null, '', window.location.href);
+    window.addEventListener('popstate', () => history.pushState(null, '', window.location.href));
+    window.addEventListener('pageshow', e => { if (e.persisted) window.location.reload(true); });
 })();
 
-// Prevent Navigation Back
-function preventBackNavigation() {
-    history.replaceState(null, '', window.location.href);
-    for (let i = 0; i < 5; i++) {
-        history.pushState(null, '', window.location.href);
-    }
-    window.addEventListener('popstate', function () {
-        history.pushState(null, '', window.location.href);
+// ── Stepper state ────────────────────────────────────────────────────────────
+let currentStep = 1;
+const TOTAL_STEPS = 4;
+
+function goToStep(n) {
+    // Update panels
+    document.querySelectorAll('.fp-panel').forEach((p, i) => {
+        p.classList.toggle('active', i + 1 === n);
     });
-    document.addEventListener('keydown', function (e) {
-        if ((e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) ||
-            (e.key === 'Backspace' && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
+    // Update step indicators
+    for (let i = 1; i <= TOTAL_STEPS; i++) {
+        const ind = document.getElementById('step-ind-' + i);
+        if (!ind) continue;
+        ind.classList.remove('active', 'done');
+        if (i < n)  ind.classList.add('done');
+        if (i === n) ind.classList.add('active');
+    }
+    // Update connectors
+    for (let i = 1; i < TOTAL_STEPS; i++) {
+        const conn = document.getElementById('conn-' + i);
+        if (conn) conn.classList.toggle('done', i < n);
+    }
+    currentStep = n;
+}
+
+// ── Error helpers ────────────────────────────────────────────────────────────
+function setError(id, msg) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = msg || '';
+}
+function clearErrors(...ids) {
+    ids.forEach(id => setError(id, ''));
+}
+
+// ── OTP timer ────────────────────────────────────────────────────────────────
+let otpTimerInterval = null;
+
+function startOtpTimer(seconds) {
+    const timerEl   = document.getElementById('otp-timer');
+    const resendBtn = document.getElementById('otp-resend-btn');
+    if (resendBtn) resendBtn.style.display = 'none';
+    clearInterval(otpTimerInterval);
+    let remaining = seconds;
+    function tick() {
+        if (timerEl) timerEl.textContent = `Code expires in ${remaining}s`;
+        if (remaining <= 0) {
+            clearInterval(otpTimerInterval);
+            if (timerEl)   timerEl.textContent = 'Code expired.';
+            if (resendBtn) resendBtn.style.display = 'inline';
+        }
+        remaining--;
+    }
+    tick();
+    otpTimerInterval = setInterval(tick, 1000);
+}
+
+// ── OTP boxes: auto-advance & backspace ──────────────────────────────────────
+function setupOtpBoxes() {
+    const boxes = Array.from({ length: 6 }, (_, i) => document.getElementById('otp-' + i));
+    boxes.forEach((box, idx) => {
+        if (!box) return;
+        box.addEventListener('input', () => {
+            const val = box.value.replace(/\D/g, '');
+            box.value = val.slice(-1);
+            if (val && idx < 5) boxes[idx + 1].focus();
+        });
+        box.addEventListener('keydown', e => {
+            if (e.key === 'Backspace' && !box.value && idx > 0) {
+                boxes[idx - 1].focus();
+            }
+        });
+        box.addEventListener('paste', e => {
             e.preventDefault();
-            return false;
-        }
+            const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+            pasted.split('').forEach((ch, i) => { if (boxes[i]) boxes[i].value = ch; });
+            const last = Math.min(pasted.length, 5);
+            boxes[last].focus();
+        });
     });
-    window.addEventListener('pageshow', function (e) {
-        if (e.persisted) window.location.reload(true);
+}
+setupOtpBoxes();
+
+function getOtpValue() {
+    return Array.from({ length: 6 }, (_, i) => {
+        const b = document.getElementById('otp-' + i);
+        return b ? b.value : '';
+    }).join('');
+}
+
+function clearOtpBoxes() {
+    for (let i = 0; i < 6; i++) {
+        const b = document.getElementById('otp-' + i);
+        if (b) b.value = '';
+    }
+}
+
+// ── Password visibility toggles ──────────────────────────────────────────────
+document.querySelectorAll('.toggle-vis').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.dataset.target);
+        const eye = document.getElementById(btn.dataset.eye);
+        if (!inp) return;
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        if (eye) eye.src = show ? '../../images/icons/eye.png' : '../../images/icons/eye-slash.png';
     });
-}
-preventBackNavigation();
+});
 
-// Password visibility toggle setup
-function setupPasswordToggle(toggleButtonId, passwordFieldId, eyeIconId) {
-    const toggleButton = document.getElementById(toggleButtonId);
-    const passwordField = document.getElementById(passwordFieldId);
-    const eyeIcon = document.getElementById(eyeIconId);
-    
-    if (toggleButton && passwordField && eyeIcon) {
-        toggleButton.addEventListener("click", function () {
-            const isHidden = passwordField.type === "password";
-            passwordField.type = isHidden ? "text" : "password";
-            eyeIcon.src = isHidden
-                ? "../../images/icons/eye.png"
-                : "../../images/icons/eye-slash.png";
-        });
-    }
-}
-// Set up password toggles for security question fields
-setupPasswordToggle("togglePassword", "auth1", "eyeIcon");
-setupPasswordToggle("togglePassword1", "auth2", "eyeIcon1");
-setupPasswordToggle("togglePassword2", "auth3", "eyeIcon2");
+// ── STEP 1: Send OTP ─────────────────────────────────────────────────────────
+document.getElementById('btn-step1')?.addEventListener('click', async () => {
+    clearErrors('fp-id-feedback');
+    const idVal = document.getElementById('fp-id')?.value.trim() || '';
+    if (!idVal) { setError('fp-id-feedback', 'Input field is required.'); return; }
 
-// Create or get error display element for a field
-function getOrCreateErrorElement(inputElement, suffix = '-feedback') {
-    const id = inputElement.id + suffix;
-    let errorElement = document.getElementById(id);
-    if (!errorElement) {
-        errorElement = document.createElement('div');
-        errorElement.id = id;
-        errorElement.classList.add('field-error');
-        inputElement.insertAdjacentElement('afterend', errorElement);
-    }
-    return errorElement;
-}
+    const btn = document.getElementById('btn-step1');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
 
-// Display error message for a specific field
-function setFieldError(inputId, message, suffix = '-feedback') {
-    const input = document.getElementById(inputId);
-    if (!input) return;
-    const errorElement = getOrCreateErrorElement(input, suffix);
-    errorElement.textContent = message || '';
-}
+    try {
+        const fd = new FormData();
+        fd.append('action', 'send_otp');
+        fd.append('id', idVal);
+        const res    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: fd });
+        const result = await res.json();
 
-// Clear error message for a specific field
-function clearFieldError(inputId) {
-    setFieldError(inputId, '');
-}
-
-// Clear all error messages
-function clearAllFieldErrors() {
-    ['id', 'auth1', 'auth2', 'auth3'].forEach(clearFieldError);
-}
-
-// Focus on first field that has an error
-function focusFirstError() {
-    // for this id
-    const fieldIds = ['id', 'auth1', 'auth2', 'auth3'];
-    for (const fieldId of fieldIds) {
-        const errorElement = document.getElementById(fieldId + '-feedback');
-        if (errorElement && errorElement.textContent.trim() !== '') {
-            const input = document.getElementById(fieldId);
-            try {
-                if (input) input.focus({ preventScroll: false });
-            } catch (e) { /* Ignore focus errors */ }
-            
-            try {
-                errorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            } catch (e) { /* Ignore scroll errors */ }
-            break;
-        }
-    }
-}
-
-// Smart error renderer - handles different error formats from server
-function renderErrorsFlexible(err) {
-    let mapped = false;
-    const asArray = Array.isArray(err) ? err : (typeof err === 'string' ? [err] : err);
-    if (Array.isArray(asArray)) {
-        // Handle array of error messages - match to fields using patterns
-        asArray.forEach((msgRaw) => {
-            const msg = String(msgRaw || '');
-            // id field
-            if (/id\s*number|id\s*no|\bid\b/i.test(msg)) {
-                setFieldError('id', msg);
-                mapped = true;
-                return;
-            }
-            // auth1 
-            if (/question\s*1|auth1/i.test(msg)) {
-                setFieldError('auth1', msg);
-                mapped = true;
-                return;
-            }
-            // auth2
-            if (/question\s*2|auth2/i.test(msg)) {
-                setFieldError('auth2', msg);
-                mapped = true;
-                return;
-            }
-            // auth3
-            if (/question\s*3|auth3/i.test(msg)) {
-                setFieldError('auth3', msg);
-                mapped = true;
-                return;
-            }
-        });
-    } else if (asArray && typeof asArray === 'object') {
-        // Handle object with field keys and error messages
-        Object.keys(asArray).forEach((k) => {
-            const key = k.toLowerCase();
-            const msg = String(asArray[k] || '');
-                if (['id', 'idno', 'id_no', 'idnumber'].includes(key)) {
-                setFieldError('id', msg);
-                mapped = true;
-                return;
-            }
-            if (key.includes('auth1') || key.includes('q1')) {
-                setFieldError('auth1', msg);
-                mapped = true;
-                return;
-            }
-            if (key.includes('auth2') || key.includes('q2')) {
-                setFieldError('auth2', msg);
-                mapped = true;
-                return;
-            }
-            if (key.includes('auth3') || key.includes('q3')) {
-                setFieldError('auth3', msg);
-                mapped = true;
-                return;
-            }
-        });
-    }
-    if (!mapped) {
-        // Fallback: show generic error on all auth fields
-        const genericMsg = typeof err === 'string' ? err : 'Invalid authentication credentials.';
-        setFieldError('auth1', genericMsg);
-        setFieldError('auth2', genericMsg);
-        setFieldError('auth3', genericMsg);
-    }
-    focusFirstError();
-}
-
-// Form submission handler
-const form = document.getElementById("form-log");
-if (form) {
-    form.addEventListener("submit", async function (event) {
-        event.preventDefault();
-        clearAllFieldErrors();
-        const formData = new FormData(form);
-        const idVal = (formData.get('id') || '').toString().trim();
-        const a1 = (formData.get('auth1') || '').toString().trim();
-        const a2 = (formData.get('auth2') || '').toString().trim();
-        const a3 = (formData.get('auth3') || '').toString().trim();
-        // Client-side validation
-        let hasClientError = false;
-        if (!idVal) { setFieldError('id', 'Input field is required.'); hasClientError = true; }
-        if (!a1) { setFieldError('auth1', 'Input field is required.'); hasClientError = true; }
-        if (!a2) { setFieldError('auth2', 'Input field is required.'); hasClientError = true; }
-        if (!a3) { setFieldError('auth3', 'Input field is required.'); hasClientError = true; }
-        if (hasClientError) {
-            focusFirstError();
+        if (result.status === 'error') {
+            setError('fp-id-feedback', result.message);
             return;
         }
-        try {
-            const response = await fetch("../db/db_forgot_pass.php", {
-                method: "POST",
-                body: formData
-            });
-            if (!response.ok) {
-                const text = await response.text();
-                throw new Error(`HTTP ${response.status} ${response.statusText} - ${text.slice(0, 120)}`);
-            }
-            const result = await response.json();
-            if (result.status === "error") {
-                const payload = result.message !== undefined ? result.message : (result.errors || result);
-                renderErrorsFlexible(payload);
-                return;
-            }
-            if (result.status === "success") {
-                window.location.replace("../pages/change_pass.php");
-            }
-        } catch (error) {
-            setFieldError('id', 'Error: ' + error.message);
-        }
-    });
-}
-// Clear errors when user starts typing
-['id', 'auth1', 'auth2', 'auth3'].forEach(function (fieldId) {
-    const element = document.getElementById(fieldId);
-    if (element) {
-        element.addEventListener('input', function () {
-            clearFieldError(fieldId);
-        });
+        // Success — move to OTP step
+        const msg = document.getElementById('otp-sent-msg');
+        if (msg) msg.textContent = `A 6-digit code was sent to ${result.masked_email}`;
+        clearOtpBoxes();
+        setError('otp-feedback', '');
+        startOtpTimer(result.expires_in || 300);
+        goToStep(2);
+        setTimeout(() => document.getElementById('otp-0')?.focus(), 100);
+    } catch (e) {
+        setError('fp-id-feedback', 'Error: ' + e.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send OTP';
     }
+});
+
+// ── STEP 2: Verify OTP ───────────────────────────────────────────────────────
+document.getElementById('btn-step2')?.addEventListener('click', async () => {
+    setError('otp-feedback', '');
+    const otp = getOtpValue();
+    if (otp.length < 6) { setError('otp-feedback', 'Please enter the 6-digit code.'); return; }
+
+    const btn = document.getElementById('btn-step2');
+    btn.disabled = true;
+    btn.textContent = 'Verifying…';
+
+    try {
+        const fd = new FormData();
+        fd.append('action', 'verify_otp');
+        fd.append('otp', otp);
+        const res    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: fd });
+        const result = await res.json();
+
+        if (result.status === 'error') {
+            setError('otp-feedback', result.message);
+            clearOtpBoxes();
+            document.getElementById('otp-0')?.focus();
+            return;
+        }
+        // OTP verified — go to security questions
+        clearInterval(otpTimerInterval);
+        clearErrors('auth1-feedback', 'auth2-feedback', 'auth3-feedback', 'sec-general-feedback');
+
+        // Show user info box above security questions
+        const infoBox = document.getElementById('sec-user-info');
+        const dispId  = document.getElementById('sec-display-id');
+        const dispUn  = document.getElementById('sec-display-username');
+        if (infoBox && result.user_id) {
+            if (dispId) dispId.textContent = result.user_id;
+            if (dispUn) dispUn.textContent = result.username || '';
+            infoBox.style.display = 'block';
+        }
+
+        goToStep(3);
+    } catch (e) {
+        setError('otp-feedback', 'Error: ' + e.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify OTP';
+    }
+});
+
+// ── Back button (OTP → Account) ──────────────────────────────────────────────
+document.getElementById('btn-back-1')?.addEventListener('click', () => {
+    clearInterval(otpTimerInterval);
+    goToStep(1);
+});
+
+// ── Resend OTP ───────────────────────────────────────────────────────────────
+document.getElementById('otp-resend-btn')?.addEventListener('click', async () => {
+    setError('otp-feedback', '');
+    const idVal = document.getElementById('fp-id')?.value.trim() || '';
+    if (!idVal) { goToStep(1); return; }
+
+    const btn = document.getElementById('otp-resend-btn');
+    btn.style.display = 'none';
+
+    try {
+        const fd = new FormData();
+        fd.append('action', 'send_otp');
+        fd.append('id', idVal);
+        const res    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: fd });
+        const result = await res.json();
+
+        if (result.status === 'error') {
+            setError('otp-feedback', result.message);
+            btn.style.display = 'inline';
+            return;
+        }
+        clearOtpBoxes();
+        startOtpTimer(result.expires_in || 300);
+        document.getElementById('otp-0')?.focus();
+    } catch (e) {
+        setError('otp-feedback', 'Error: ' + e.message);
+        btn.style.display = 'inline';
+    }
+});
+
+// ── STEP 3: Verify Security Questions ────────────────────────────────────────
+document.getElementById('btn-step3')?.addEventListener('click', async () => {
+    clearErrors('auth1-feedback', 'auth2-feedback', 'auth3-feedback', 'sec-general-feedback');
+
+    const a1 = document.getElementById('auth1')?.value.trim() || '';
+    const a2 = document.getElementById('auth2')?.value.trim() || '';
+    const a3 = document.getElementById('auth3')?.value.trim() || '';
+
+    let hasErr = false;
+    if (!a1) { setError('auth1-feedback', 'Input field is required.'); hasErr = true; }
+    if (!a2) { setError('auth2-feedback', 'Input field is required.'); hasErr = true; }
+    if (!a3) { setError('auth3-feedback', 'Input field is required.'); hasErr = true; }
+    if (hasErr) return;
+
+    const btn = document.getElementById('btn-step3');
+    btn.disabled = true;
+    btn.textContent = 'Verifying…';
+
+    try {
+        const fd = new FormData();
+        fd.append('action', 'verify_security');
+        fd.append('auth1', a1);
+        fd.append('auth2', a2);
+        fd.append('auth3', a3);
+        const res    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: fd });
+        const result = await res.json();
+
+        if (result.status === 'error') {
+            if (result.errors) {
+                if (result.errors.auth1) setError('auth1-feedback', result.errors.auth1);
+                if (result.errors.auth2) setError('auth2-feedback', result.errors.auth2);
+                if (result.errors.auth3) setError('auth3-feedback', result.errors.auth3);
+            } else {
+                setError('sec-general-feedback', result.message || 'Verification failed.');
+            }
+            return;
+        }
+        // All verified — proceed to password reset (step 4 indicator, then redirect)
+        goToStep(4);
+        setTimeout(() => window.location.replace('../pages/change_pass.php'), 400);
+    } catch (e) {
+        setError('sec-general-feedback', 'Error: ' + e.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify Answers';
+    }
+});
+
+// ── Clear field errors on input ───────────────────────────────────────────────
+document.getElementById('fp-id')?.addEventListener('input', () => setError('fp-id-feedback', ''));
+['auth1', 'auth2', 'auth3'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', () => setError(id + '-feedback', ''));
 });

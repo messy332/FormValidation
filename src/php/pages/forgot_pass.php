@@ -36,7 +36,7 @@ header('Expires: 0');
         </div>
         <div class="flex items-center justify-center flex-1 p-6">
             <!-- Left Side: Form -->
-            <div class="mx-auto bg-gray-100 shadow-lg border-red-950 border-2 py-6 px-5 sm:py-10 sm:px-5 rounded-lg sm:w-[380px] lg:w-[450px] 
+            <div class="mx-auto bg-gray-100 shadow-lg border-red-950 border-2 py-6 px-5 sm:py-10 sm:px-5 rounded-lg sm:w-[400px] lg:w-[460px] 
             min-h-[400px] lg:min-h-[480px] mt-[-30px]">
                 <?php require_once __DIR__ . '/../components/form/form_forgot_pass.php' ?>
             </div>

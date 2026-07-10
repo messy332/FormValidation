@@ -1,50 +1,190 @@
-<form action="../db/db_forgot_pass.php" method="POST" name="form-log" id="form-log" class="flex flex-col gap-4 items-center px-1 py-1">
-    <div class="">
-        <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950 ">Security<span class="text-font text-red-900">Questions</span></p>
-    </div>
-    <div class="text-normal text-red-900 mt-[-20px] flex flex-none w-90 text-xs">
-        <p>Please verify your identity before resetting your password.</p>
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 gap-4 mt-1 ">
-        <div>
-            <label for="id" class="block -mt-1 text-sm font-semibold text-slate-700">ID No.<span class="text-red-700 font-2xl">*</span></label>
-            <input id="id" name="id" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="xxxx-xxxx">
-        </div>
-        <div>
-            <button type="button" id="togglePassword"
-                class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
-                <span><img class="h-[25px] w-[25px] ml-[135px] mt-[22px]" id="eyeIcon" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
-            </button>
+<style>
+/* ── Stepper ── */
+.fp-stepper { display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:1.5rem; }
+.fp-step { display:flex; flex-direction:column; align-items:center; gap:4px; position:relative; }
+.fp-step-circle {
+    width:38px; height:38px; border-radius:50%;
+    border:2px solid #d1d5db;
+    background:#f3f4f6;
+    color:#9ca3af; font-weight:700; font-size:.95rem;
+    display:flex; align-items:center; justify-content:center;
+    transition: border-color .3s, color .3s, background .3s, box-shadow .3s;
+}
+.fp-step.active .fp-step-circle {
+    border-color:#991b1b; color:#fff; background:#7f1d1d;
+}
+.fp-step.done .fp-step-circle { border-color:#991b1b; background:#991b1b; color:#fff; }
+.fp-step-label { font-size:.65rem; font-weight:700; letter-spacing:.07em; color:#9ca3af; text-transform:uppercase; }
+.fp-step.active .fp-step-label { color:#991b1b; }
+.fp-step.done .fp-step-label { color:#991b1b; }
+.fp-connector { width:48px; height:2px; background:#d1d5db; margin-bottom:18px; transition:background .3s; }
+.fp-connector.done { background:#991b1b; }
 
-            <label for="auth1" class="block -mt-1 text-sm font-semibold text-slate-700">Q1. What is the name of your companion?<span class="text-red-700 font-2xl">*</span></label>
-            <input id="auth1" name="auth1" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-blue-800 w-[350px]" placeholder="Re-enter answer">
-        </div>
-        <div> <button type="button" id="togglePassword1"
-                class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
-                <span><img class="h-[25px] w-[25px] ml-[135px] mt-[22px]" id="eyeIcon1" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
-            </button>
+/* ── Step panels ── */
+.fp-panel { display:none; }
+.fp-panel.active { display:block; }
 
-            <label for="auth2" class="block -mt-1 text-sm font-semibold text-slate-700">Q2. First school’s name?<span class="text-red-700 font-2xl">*</span></label>
-            <input id="auth2" name="auth2" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-blue-800 w-[350px]" placeholder="Re-enter answer">
-        </div>
-        <div>
-            <button type="button" id="togglePassword2"
-                class="absolute toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
-                <span><img class="h-[25px] w-[25px] ml-[135px] mt-[22px]" id="eyeIcon2" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
-            </button>
+/* ── OTP boxes ── */
+.otp-boxes { display:flex; gap:8px; justify-content:center; margin-top:6px; }
+.otp-box {
+    width:44px; height:50px; text-align:center; font-size:1.25rem; font-weight:700;
+    border:2px solid #7f1d1d; border-radius:8px;
+    background:#f3f4f6; color:#1e3a4a;
+    outline:none; transition:border-color .2s, box-shadow .2s;
+}
+.otp-box:focus { border-color:#991b1b; box-shadow:0 0 0 2px rgba(153,27,27,.25); }
 
-            <label for="auth3" class="block -mt-1 text-sm font-semibold text-slate-700">Q3. Favorite childhood book?<span class="text-red-700 font-2xl">*</span></label>
-            <input id="auth3" name="auth3" type="password" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none 
-            focus:outline-none focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-blue-800 w-[350px]" placeholder="Re-enter answer">
-        </div>
+/* ── Timer ── */
+#otp-timer { font-size:.8rem; color:#7f1d1d; margin-top:4px; min-height:1.2em; }
+#otp-resend-btn { font-size:.8rem; color:#991b1b; cursor:pointer; text-decoration:underline; display:none; }
+
+/* ── Error feedback ── */
+.field-error { color:#b91c1c; font-size:.75rem; margin-top:2px; min-height:1em; }
+</style>
+
+<!-- ───────── STEPPER ───────── -->
+<div class="fp-stepper" id="fp-stepper">
+    <div class="fp-step active" id="step-ind-1">
+        <div class="fp-step-circle">1</div>
+        <div class="fp-step-label">Account</div>
     </div>
-    <button type="submit"
-        class="w-[350px] bg-red-900 text-white py-2 rounded-lg hover:bg-red-950 focus:ring-2 focus:ring-red-900 transition">
-        <img src="../../images/icons/arrow-right.png" class="icon-login w-6 h-6 md:ml-[135px] absolute flex invert" alt="arrow icon">
-        <div class="login md:ml-[20px]">Reset</div>
-    </button>
-    <div>
-</form>
+    <div class="fp-connector" id="conn-1"></div>
+    <div class="fp-step" id="step-ind-2">
+        <div class="fp-step-circle">2</div>
+        <div class="fp-step-label">OTP</div>
+    </div>
+    <div class="fp-connector" id="conn-2"></div>
+    <div class="fp-step" id="step-ind-3">
+        <div class="fp-step-circle">3</div>
+        <div class="fp-step-label">Security</div>
+    </div>
+    <div class="fp-connector" id="conn-3"></div>
+    <div class="fp-step" id="step-ind-4">
+        <div class="fp-step-circle">4</div>
+        <div class="fp-step-label">Reset</div>
+    </div>
+</div>
+
+<!-- ───────── STEP 1: ACCOUNT (ID No.) ───────── -->
+<div class="fp-panel active" id="fp-step-1">
+    <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950 text-center">
+        Forgot <span class="text-font text-red-900">Password</span>
+    </p>
+    <p class="text-normal text-red-900 text-xs text-center mb-4">
+        Enter your ID number to receive an OTP on your registered email.
+    </p>
+    <div class="flex flex-col gap-3">
+        <div>
+            <label for="fp-id" class="block text-sm font-semibold text-slate-700">
+                ID No.<span class="text-red-700">*</span>
+            </label>
+            <input id="fp-id" name="fp-id" type="text"
+                class="border-2 border-red-950 p-1 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
+                placeholder="xxxx-xxxx">
+            <div class="field-error" id="fp-id-feedback"></div>
+        </div>
+        <button type="button" id="btn-step1"
+            class="w-full bg-red-900 text-white py-2 rounded-lg hover:bg-red-950 focus:ring-2 focus:ring-red-900 transition font-semibold">
+            Send OTP
+        </button>
+    </div>
+    <p class="text-xs text-center text-slate-500 mt-3">
+        Remember your password?
+        <a href="../pages/login.php" class="text-red-900 hover:underline font-semibold">Login</a>
+    </p>
+</div>
+
+<!-- ───────── STEP 2: OTP ───────── -->
+<div class="fp-panel" id="fp-step-2">
+    <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950 text-center">
+        OTP <span class="text-font text-red-900">Verification</span>
+    </p>
+    <p class="text-normal text-red-900 text-xs text-center mb-4" id="otp-sent-msg">
+        A 6-digit code was sent to your email.
+    </p>
+    <div class="flex flex-col gap-3 items-center">
+        <div class="otp-boxes">
+            <input class="otp-box" id="otp-0" maxlength="1" inputmode="numeric" autocomplete="one-time-code">
+            <input class="otp-box" id="otp-1" maxlength="1" inputmode="numeric">
+            <input class="otp-box" id="otp-2" maxlength="1" inputmode="numeric">
+            <input class="otp-box" id="otp-3" maxlength="1" inputmode="numeric">
+            <input class="otp-box" id="otp-4" maxlength="1" inputmode="numeric">
+            <input class="otp-box" id="otp-5" maxlength="1" inputmode="numeric">
+        </div>
+        <div id="otp-timer"></div>
+        <span id="otp-resend-btn">Resend OTP</span>
+        <div class="field-error text-center" id="otp-feedback"></div>
+        <button type="button" id="btn-step2"
+            class="w-full bg-red-900 text-white py-2 rounded-lg hover:bg-red-950 focus:ring-2 focus:ring-red-900 transition font-semibold mt-1">
+            Verify OTP
+        </button>
+
+    </div>
+</div>
+
+<!-- ───────── STEP 3: SECURITY QUESTIONS ───────── -->
+<div class="fp-panel" id="fp-step-3">
+    <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950 text-center">
+        Security <span class="text-font text-red-900">Questions</span>
+    </p>
+    <p class="text-normal text-red-900 text-xs text-center mb-3">
+        Answer your security questions to continue.
+    </p>
+    <!-- User info box (filled by JS after OTP verified) -->
+    <div class="bg-red-50 border border-red-900 rounded-lg px-4 py-3 w-full mb-3" id="sec-user-info" style="display:none;">
+        <p class="text-sm text-red-950 font-semibold">ID No: <span class="font-normal text-red-900" id="sec-display-id"></span></p>
+        <p class="text-sm text-red-950 font-semibold">Username: <span class="font-normal text-red-900" id="sec-display-username"></span></p>
+    </div>
+    <div class="flex flex-col gap-3">
+        <!-- Q1 -->
+        <div>
+            <label for="auth1" class="block text-sm font-semibold text-slate-700">
+                Q1. What is the name of your companion?<span class="text-red-700">*</span>
+            </label>
+            <div class="relative flex items-center">
+                <input id="auth1" name="auth1" type="password"
+                    class="border-2 border-red-950 py-2 pl-2 pr-10 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
+                    placeholder="Re-enter answer">
+                <button type="button" class="absolute right-2 toggle-vis" data-target="auth1" data-eye="eye1" tabindex="-1">
+                    <img id="eye1" src="../../images/icons/eye-slash.png" class="h-5 w-5" alt="toggle">
+                </button>
+            </div>
+            <div class="field-error" id="auth1-feedback"></div>
+        </div>
+        <!-- Q2 -->
+        <div>
+            <label for="auth2" class="block text-sm font-semibold text-slate-700">
+                Q2. First school's name?<span class="text-red-700">*</span>
+            </label>
+            <div class="relative flex items-center">
+                <input id="auth2" name="auth2" type="password"
+                    class="border-2 border-red-950 py-2 pl-2 pr-10 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
+                    placeholder="Re-enter answer">
+                <button type="button" class="absolute right-2 toggle-vis" data-target="auth2" data-eye="eye2" tabindex="-1">
+                    <img id="eye2" src="../../images/icons/eye-slash.png" class="h-5 w-5" alt="toggle">
+                </button>
+            </div>
+            <div class="field-error" id="auth2-feedback"></div>
+        </div>
+        <!-- Q3 -->
+        <div>
+            <label for="auth3" class="block text-sm font-semibold text-slate-700">
+                Q3. Favorite childhood book?<span class="text-red-700">*</span>
+            </label>
+            <div class="relative flex items-center">
+                <input id="auth3" name="auth3" type="password"
+                    class="border-2 border-red-950 py-2 pl-2 pr-10 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
+                    placeholder="Re-enter answer">
+                <button type="button" class="absolute right-2 toggle-vis" data-target="auth3" data-eye="eye3" tabindex="-1">
+                    <img id="eye3" src="../../images/icons/eye-slash.png" class="h-5 w-5" alt="toggle">
+                </button>
+            </div>
+            <div class="field-error" id="auth3-feedback"></div>
+        </div>
+        <div class="field-error text-center" id="sec-general-feedback"></div>
+        <button type="button" id="btn-step3"
+            class="w-full bg-red-900 text-white py-2 rounded-lg hover:bg-red-950 focus:ring-2 focus:ring-red-900 transition font-semibold">
+            Verify Answers
+        </button>
+    </div>
+</div>

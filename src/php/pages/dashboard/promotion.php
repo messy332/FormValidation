@@ -47,7 +47,7 @@ $roleOptions = [
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = trim($_POST['action'] ?? '');
 
-    if ($action === 'submit_request' && $role === 'user') {
+    if ($action === 'submit_request' && ($role === 'user' || $role === 'admin')) {
         $requested_role = trim($_POST['requested_role'] ?? '');
         $reason = trim($_POST['reason'] ?? '');
 
@@ -266,7 +266,7 @@ function statusStyles($status) {
                 </section>
                 <?php endif; ?>
 
-                <?php if ($role === 'user'): ?>
+                <?php if ($role === 'user' || $role === 'admin'): ?>
                 <section style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:20px;margin-top:20px;box-shadow:0 10px 30px rgba(0,0,0,0.04);">
                     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start;">
                         <div style="max-width:620px;">
@@ -481,7 +481,7 @@ function statusStyles($status) {
     </script>
     <?php endif; ?>
 
-    <?php if ($role === 'user'): ?>
+    <?php if ($role === 'user' || $role === 'admin'): ?>
     <!-- Submit Promotion Request Modal (member only) -->
     <div id="promoModal" onclick="if(event.target===this)closePromoModal()" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;">
         <div style="background:#fff;border-radius:16px;padding:28px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,0.2);">

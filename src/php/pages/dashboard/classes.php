@@ -1,0 +1,392 @@
+<?php
+session_start();
+require_once __DIR__ . '/../../db/roles.php';
+requireMinRole('admin');
+header('Cache-Control: no-cache, no-store, must-revalidate');
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../../../images/logo/logo.png">
+    <link rel="stylesheet" href="../../../css/tailwind.min.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../../../css/dashboard.css?v=<?php echo time(); ?>">
+    <title>Gym Classes</title>
+    <style>
+        .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:9998; align-items:center; justify-content:center; }
+        .modal-backdrop.open { display:flex; }
+        .modal-box { background:#fff; border-radius:14px; padding:28px; width:90%; max-width:480px; position:relative; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+        .form-label { font-size:12px; font-weight:600; color:#374151; margin-bottom:4px; display:block; }
+        .form-input { width:100%; padding:8px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; color:#111827; outline:none; box-sizing:border-box; }
+        .form-input:focus { border-color:#7f1d1d; box-shadow:0 0 0 2px rgba(127,29,29,.15); }
+        .btn-primary { padding:9px 20px; background:#7f1d1d; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
+        .btn-primary:hover { background:#991b1b; }
+        .btn-ghost { padding:9px 20px; background:#f3f4f6; color:#374151; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
+        .btn-ghost:hover { background:#e5e7eb; }
+        .badge-active { padding:3px 10px; background:#dcfce7; color:#15803d; border-radius:999px; font-size:11px; font-weight:600; }
+        .badge-inactive { padding:3px 10px; background:#fef2f2; color:#dc2626; border-radius:999px; font-size:11px; font-weight:600; }
+        .action-btn { padding:4px 10px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid; }
+    </style>
+</head>
+<body>
+<div id="layout">
+    <header id="topbar">
+        <button onclick="toggleSidebar()" style="background:none;border:none;cursor:pointer;padding:4px;margin-right:12px;">
+            <svg width="22" height="22" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+        <span style="color:#fff;font-weight:600;font-size:15px;">Prem Fitness Gym</span>
+    </header>
+    <div id="page-body">
+        <aside id="sidebar">
+            <?php require_once __DIR__ . '/../../components/navbar/nav_dash.php'; ?>
+        </aside>
+        <main id="main-content">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+                <div>
+                    <h2 style="font-size:24px;font-weight:700;margin-bottom:2px;">Gym Classes</h2>
+                    <p style="color:#6b7280;font-size:13px;">Manage all gym classes — add, edit, view, or remove.</p>
+                </div>
+                <button class="btn-primary" onclick="openAdd()">+ Add Class</button>
+            </div>
+
+            <!-- Summary -->
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+                <div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e5e7eb;">
+                    <p style="font-size:12px;color:#6b7280;margin:0;">Total Classes</p>
+                    <p id="stat-total" style="font-size:26px;font-weight:800;color:#111827;margin:0;">-</p>
+                </div>
+                <div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e5e7eb;">
+                    <p style="font-size:12px;color:#6b7280;margin:0;">Active</p>
+                    <p id="stat-active" style="font-size:26px;font-weight:800;color:#15803d;margin:0;">-</p>
+                </div>
+                <div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e5e7eb;">
+                    <p style="font-size:12px;color:#6b7280;margin:0;">Inactive</p>
+                    <p id="stat-inactive" style="font-size:26px;font-weight:800;color:#dc2626;margin:0;">-</p>
+                </div>
+                <div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e5e7eb;">
+                    <p style="font-size:12px;color:#6b7280;margin:0;">Total Enrolled</p>
+                    <p id="stat-enrolled" style="font-size:26px;font-weight:800;color:#1d4ed8;margin:0;">-</p>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;">
+                <div style="padding:14px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
+                    <span style="font-size:14px;font-weight:700;color:#111827;">All Classes</span>
+                    <input id="search" type="text" placeholder="Search..." oninput="filterTable()" style="padding:6px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;width:200px;">
+                </div>
+                <div style="overflow-x:auto;">
+                    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                        <thead>
+                            <tr style="background:#f9fafb;border-bottom:1px solid #e5e7eb;">
+                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">#</th>
+                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Class Name</th>
+                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Coach</th>
+                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Day</th>
+                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Time</th>
+                                <th style="padding:11px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Slots</th>
+                                <th style="padding:11px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Enrolled</th>
+                                <th style="padding:11px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Status</th>
+                                <th style="padding:11px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="classes-tbody">
+                            <tr><td colspan="9" style="padding:40px;text-align:center;color:#9ca3af;">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <?php require_once __DIR__ . '/../../components/footer/footer.php'; ?>
+        </main>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-backdrop" id="form-modal">
+    <div class="modal-box">
+        <button onclick="closeModal('form-modal')" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:#9ca3af;">&times;</button>
+        <h3 id="modal-title" style="font-size:17px;font-weight:700;color:#111827;margin-bottom:20px;"></h3>
+        <input type="hidden" id="f-id">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="grid-column:1/-1;">
+                <label class="form-label">Class Name</label>
+                <input class="form-input" id="f-name" placeholder="e.g. Morning Cardio">
+            </div>
+            <div>
+                <label class="form-label">Coach Name</label>
+                <input class="form-input" id="f-coach" placeholder="Coach name">
+            </div>
+            <div>
+                <label class="form-label">Day</label>
+                <select class="form-input" id="f-day">
+                    <?php foreach (['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as $d): ?>
+                    <option><?php echo $d; ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Start Time</label>
+                <input class="form-input" id="f-start" type="time">
+            </div>
+            <div>
+                <label class="form-label">End Time</label>
+                <input class="form-input" id="f-end" type="time">
+            </div>
+            <div>
+                <label class="form-label">Max Slots</label>
+                <input class="form-input" id="f-slots" type="number" min="1" placeholder="20">
+            </div>
+            <div>
+                <label class="form-label">Status</label>
+                <select class="form-input" id="f-active">
+                    <option value="1">Active</option>
+                    <option value="0">Inactive</option>
+                </select>
+            </div>
+            <div style="grid-column:1/-1;">
+                <label class="form-label">Description</label>
+                <textarea class="form-input" id="f-desc" rows="2" placeholder="Short description..."></textarea>
+            </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+            <button class="btn-ghost" onclick="closeModal('form-modal')">Cancel</button>
+            <button class="btn-primary" onclick="submitForm()">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-backdrop" id="view-modal">
+    <div class="modal-box">
+        <button onclick="closeModal('view-modal')" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:#9ca3af;">&times;</button>
+        <h3 id="view-name" style="font-size:20px;font-weight:700;color:#111827;margin-bottom:4px;"></h3>
+        <p id="view-status" style="margin-bottom:16px;"></p>
+        <div id="view-body" style="display:grid;gap:8px;font-size:13px;color:#374151;"></div>
+    </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-backdrop" id="del-modal">
+    <div class="modal-box" style="max-width:360px;text-align:center;">
+        <p style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Remove Class?</p>
+        <p id="del-msg" style="font-size:13px;color:#6b7280;margin-bottom:20px;"></p>
+        <div style="display:flex;gap:10px;justify-content:center;">
+            <button class="btn-ghost" onclick="closeModal('del-modal')">Cancel</button>
+            <button class="btn-primary" style="background:#dc2626;" onclick="confirmDelete()">Remove</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" style="display:none;position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;"></div>
+
+<script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
+<script>
+var allClasses = [];
+var deleteId   = null;
+var editMode   = false;
+
+function fmtTime(t) {
+    if (!t) return '';
+    var p = t.split(':'), h = parseInt(p[0]), m = p[1];
+    return (h % 12 || 12) + ':' + m + ' ' + (h >= 12 ? 'PM' : 'AM');
+}
+
+function load() {
+    fetch('../../db/db_classes.php?action=list')
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (d.status !== 'success') return;
+            allClasses = d.classes;
+            renderTable(allClasses);
+            updateStats(allClasses);
+        });
+}
+
+function updateStats(list) {
+    var active = 0, inactive = 0, enrolled = 0;
+    list.forEach(function(c) {
+        if (parseInt(c.is_active)) active++; else inactive++;
+        enrolled += parseInt(c.enrolled_count || 0);
+    });
+    document.getElementById('stat-total').textContent    = list.length;
+    document.getElementById('stat-active').textContent   = active;
+    document.getElementById('stat-inactive').textContent = inactive;
+    document.getElementById('stat-enrolled').textContent = enrolled;
+}
+
+function renderTable(list) {
+    var tbody = document.getElementById('classes-tbody');
+    if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="padding:40px;text-align:center;color:#9ca3af;">No classes found.</td></tr>';
+        return;
+    }
+    var html = '';
+    list.forEach(function(c, i) {
+        var isActive  = parseInt(c.is_active);
+        var slots     = parseInt(c.max_slots);
+        var enrolled  = parseInt(c.enrolled_count || 0);
+        var slotLeft  = slots - enrolled;
+        html +=
+            '<tr style="border-bottom:1px solid #f3f4f6;" onmouseover="this.style.background=\'#f9fafb\'" onmouseout="this.style.background=\'#fff\'">' +
+                '<td style="padding:12px 16px;color:#9ca3af;">' + (i+1) + '</td>' +
+                '<td style="padding:12px 16px;font-weight:600;color:#111827;">' + esc(c.class_name) + '</td>' +
+                '<td style="padding:12px 16px;color:#374151;">' + esc(c.coach_name) + '</td>' +
+                '<td style="padding:12px 16px;color:#374151;">' + esc(c.schedule_day) + '</td>' +
+                '<td style="padding:12px 16px;color:#374151;white-space:nowrap;">' + fmtTime(c.schedule_time) + ' – ' + fmtTime(c.schedule_end_time) + '</td>' +
+                '<td style="padding:12px 16px;text-align:center;color:#374151;">' + slots + '</td>' +
+                '<td style="padding:12px 16px;text-align:center;">' +
+                    '<span style="color:' + (slotLeft <= 3 ? '#dc2626' : '#374151') + '">' + enrolled + ' / ' + slots + '</span>' +
+                '</td>' +
+                '<td style="padding:12px 16px;text-align:center;">' +
+                    (isActive ? '<span class="badge-active">Active</span>' : '<span class="badge-inactive">Inactive</span>') +
+                '</td>' +
+                '<td style="padding:12px 16px;text-align:center;">' +
+                    '<div style="display:flex;gap:6px;justify-content:center;">' +
+                        '<button class="action-btn" style="color:#1d4ed8;border-color:#bfdbfe;background:#eff6ff;" onclick="viewClass(' + c.id + ')">View</button>' +
+                        '<button class="action-btn" style="color:#7f1d1d;border-color:#fecaca;background:#fef2f2;" onclick="editClass(' + c.id + ')">Edit</button>' +
+                        '<button class="action-btn" style="color:#dc2626;border-color:#fecaca;background:#fff5f5;" onclick="askDelete(' + c.id + ',\'' + esc(c.class_name) + '\')">Delete</button>' +
+                    '</div>' +
+                '</td>' +
+            '</tr>';
+    });
+    tbody.innerHTML = html;
+}
+
+function filterTable() {
+    var q = document.getElementById('search').value.toLowerCase();
+    var filtered = allClasses.filter(function(c) {
+        return (c.class_name + c.coach_name + c.schedule_day).toLowerCase().includes(q);
+    });
+    renderTable(filtered);
+}
+
+/* ---- ADD ---- */
+function openAdd() {
+    editMode = false;
+    document.getElementById('modal-title').textContent = 'Add New Class';
+    document.getElementById('f-id').value    = '';
+    document.getElementById('f-name').value  = '';
+    document.getElementById('f-coach').value = '';
+    document.getElementById('f-day').value   = 'Monday';
+    document.getElementById('f-start').value = '06:00';
+    document.getElementById('f-end').value   = '07:00';
+    document.getElementById('f-slots').value = '20';
+    document.getElementById('f-active').value = '1';
+    document.getElementById('f-desc').value  = '';
+    openModal('form-modal');
+}
+
+/* ---- EDIT ---- */
+function editClass(id) {
+    fetch('../../db/db_classes.php?action=get&id=' + id)
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (d.status !== 'success') return;
+            var c = d.class;
+            editMode = true;
+            document.getElementById('modal-title').textContent = 'Edit Class';
+            document.getElementById('f-id').value     = c.id;
+            document.getElementById('f-name').value   = c.class_name;
+            document.getElementById('f-coach').value  = c.coach_name;
+            document.getElementById('f-day').value    = c.schedule_day;
+            document.getElementById('f-start').value  = (c.schedule_time || '').substring(0,5);
+            document.getElementById('f-end').value    = (c.schedule_end_time || '').substring(0,5);
+            document.getElementById('f-slots').value  = c.max_slots;
+            document.getElementById('f-active').value = c.is_active;
+            document.getElementById('f-desc').value   = c.description || '';
+            openModal('form-modal');
+        });
+}
+
+function submitForm() {
+    var payload = {
+        id:               document.getElementById('f-id').value,
+        class_name:       document.getElementById('f-name').value.trim(),
+        coach_name:       document.getElementById('f-coach').value.trim(),
+        schedule_day:     document.getElementById('f-day').value,
+        schedule_time:    document.getElementById('f-start').value + ':00',
+        schedule_end_time:document.getElementById('f-end').value + ':00',
+        max_slots:        parseInt(document.getElementById('f-slots').value) || 20,
+        is_active:        parseInt(document.getElementById('f-active').value),
+        description:      document.getElementById('f-desc').value.trim(),
+    };
+    if (!payload.class_name) { showToast('Class name is required.', 'error'); return; }
+    var url = editMode ? '../../db/db_classes.php?action=edit' : '../../db/db_classes.php?action=add';
+    fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            showToast(d.message, d.status === 'success' ? 'success' : 'error');
+            if (d.status === 'success') { closeModal('form-modal'); load(); }
+        });
+}
+
+/* ---- VIEW ---- */
+function viewClass(id) {
+    fetch('../../db/db_classes.php?action=get&id=' + id)
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (d.status !== 'success') return;
+            var c = d.class;
+            document.getElementById('view-name').textContent = c.class_name;
+            document.getElementById('view-status').innerHTML =
+                parseInt(c.is_active) ? '<span class="badge-active">Active</span>' : '<span class="badge-inactive">Inactive</span>';
+            document.getElementById('view-body').innerHTML =
+                row('Coach', c.coach_name) +
+                row('Day', c.schedule_day) +
+                row('Time', fmtTime(c.schedule_time) + ' – ' + fmtTime(c.schedule_end_time)) +
+                row('Max Slots', c.max_slots) +
+                row('Description', c.description || '—');
+            openModal('view-modal');
+        });
+}
+
+function row(label, val) {
+    return '<div style="display:flex;gap:8px;padding:8px 0;border-bottom:1px solid #f3f4f6;">' +
+        '<span style="font-weight:600;min-width:100px;color:#6b7280;">' + label + '</span>' +
+        '<span>' + esc(String(val)) + '</span></div>';
+}
+
+/* ---- DELETE ---- */
+function askDelete(id, name) {
+    deleteId = id;
+    document.getElementById('del-msg').textContent = 'Move "' + name + '" to archive? You can restore it later.';
+    openModal('del-modal');
+}
+
+function confirmDelete() {
+    if (!deleteId) return;
+    fetch('../../db/db_classes.php?action=delete', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: deleteId})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+        showToast(d.message, d.status === 'success' ? 'success' : 'error');
+        if (d.status === 'success') { closeModal('del-modal'); load(); }
+    });
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg, type) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = type === 'error' ? '#dc2626' : '#15803d';
+    t.style.display = 'block';
+    setTimeout(function() { t.style.display = 'none'; }, 3000);
+}
+
+function esc(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+load();
+</script>
+</body>
+</html>

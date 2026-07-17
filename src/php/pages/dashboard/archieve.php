@@ -46,8 +46,13 @@ header('Expires: 0');
                 <h2 style="font-size:24px;font-weight:700;margin-bottom:6px;">Archive</h2>
                 <p style="color:#9ca3af;margin-bottom:24px;">View and restore recently deleted items.</p>
 
-                <!-- Table card -->
-                <div style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+                <!-- Tabs -->
+                <div style="display:flex;gap:8px;margin-bottom:20px;border-bottom:2px solid #e5e7eb;">
+                    <button id="tab-users" onclick="switchTab('users')" style="padding:10px 20px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:#7f1d1d;border-bottom:2px solid #7f1d1d;margin-bottom:-2px;">Deleted Users</button>
+                    <button id="tab-classes" onclick="switchTab('classes')" style="padding:10px 20px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:#6b7280;border-bottom:2px solid transparent;margin-bottom:-2px;">Archived Classes</button>
+                </div>
+                <!-- Users Section -->
+                <div id="section-users" style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
 
                     <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
                         <span style="color:#111827;font-weight:600;font-size:14px;">Deleted Users</span>
@@ -89,6 +94,43 @@ header('Expires: 0');
                         <nav aria-label="Archive pagination">
                             <ul id="pagination-list" class="flex -space-x-px text-sm"></ul>
                         </nav>
+                    </div>
+                </div>
+
+                <!-- Classes Section -->
+                <div id="section-classes" style="display:none;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+                    <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;">
+                        <span style="color:#111827;font-weight:600;font-size:14px;">Archived Gym Classes</span>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                            <thead>
+                                <tr style="background:#f9fafb;color:#6b7280;text-transform:uppercase;font-size:11px;letter-spacing:.05em;">
+                                    <th style="padding:12px 16px;text-align:left;">Class Name</th>
+                                    <th style="padding:12px 16px;text-align:left;">Coach</th>
+                                    <th style="padding:12px 16px;text-align:left;">Day</th>
+                                    <th style="padding:12px 16px;text-align:left;">Time</th>
+                                    <th style="padding:12px 16px;text-align:left;">Max Slots</th>
+                                    <th style="padding:12px 16px;text-align:left;">Deleted On</th>
+                                    <th style="padding:12px 16px;text-align:center;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="classes-tbody">
+                                <tr><td colspan="7" style="padding:40px;text-align:center;color:#6b7280;">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Restore Class Modal -->
+                <div id="restoreClassModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+                    <div style="background:#fff;border-radius:12px;padding:24px;max-width:400px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+                        <h3 style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Restore Class?</h3>
+                        <p id="restoreClassMsg" style="font-size:13px;color:#6b7280;margin-bottom:24px;"></p>
+                        <div style="display:flex;gap:12px;justify-content:center;">
+                            <button onclick="closeClassModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                            <button id="restoreClassBtn" style="flex:1;padding:10px;background:#059669;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Yes, Restore</button>
+                        </div>
                     </div>
                 </div>
 
@@ -281,6 +323,78 @@ header('Expires: 0');
         window.addEventListener('DOMContentLoaded', function() {
             fetchDeletedUsers();
         });
+
+        /* -------- TABS -------- */
+        function switchTab(tab) {
+            var isUsers = tab === 'users';
+            document.getElementById('section-users').style.display   = isUsers ? 'block' : 'none';
+            document.getElementById('section-classes').style.display = isUsers ? 'none' : 'block';
+            document.getElementById('tab-users').style.color         = isUsers ? '#7f1d1d' : '#6b7280';
+            document.getElementById('tab-users').style.borderBottomColor   = isUsers ? '#7f1d1d' : 'transparent';
+            document.getElementById('tab-classes').style.color       = isUsers ? '#6b7280' : '#7f1d1d';
+            document.getElementById('tab-classes').style.borderBottomColor = isUsers ? 'transparent' : '#7f1d1d';
+            if (!isUsers) fetchDeletedClasses();
+        }
+
+        /* -------- ARCHIVED CLASSES -------- */
+        function fetchDeletedClasses() {
+            fetch('../../db/db_classes.php?action=deleted')
+                .then(function(r){ return r.json(); })
+                .then(function(d){
+                    var tbody = document.getElementById('classes-tbody');
+                    if (!d.classes || !d.classes.length) {
+                        tbody.innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:#6b7280;">No archived classes.</td></tr>';
+                        return;
+                    }
+                    var html = '';
+                    d.classes.forEach(function(c){
+                        var del = c.deleted_at ? new Date(c.deleted_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
+                        var start = fmtT(c.schedule_time), end = fmtT(c.schedule_end_time);
+                        html += '<tr style="border-bottom:1px solid #e5e7eb;">' +
+                            '<td style="padding:12px 16px;font-weight:600;color:#111827;">' + escHtml(c.class_name) + '</td>' +
+                            '<td style="padding:12px 16px;">' + escHtml(c.coach_name) + '</td>' +
+                            '<td style="padding:12px 16px;">' + escHtml(c.schedule_day) + '</td>' +
+                            '<td style="padding:12px 16px;white-space:nowrap;">' + start + ' – ' + end + '</td>' +
+                            '<td style="padding:12px 16px;">' + c.max_slots + '</td>' +
+                            '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
+                            '<td style="padding:12px 16px;text-align:center;">' +
+                                '<button onclick="openClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Restore</button>' +
+                            '</td></tr>';
+                    });
+                    tbody.innerHTML = html;
+                });
+        }
+
+        var pendingClassId = null;
+        function openClassModal(id, name) {
+            pendingClassId = id;
+            document.getElementById('restoreClassMsg').textContent = 'Restore "' + name + '" as an active class?';
+            document.getElementById('restoreClassBtn').onclick = executeClassRestore;
+            document.getElementById('restoreClassModal').style.display = 'flex';
+        }
+        function closeClassModal() {
+            document.getElementById('restoreClassModal').style.display = 'none';
+            pendingClassId = null;
+        }
+        function executeClassRestore() {
+            if (!pendingClassId) return;
+            fetch('../../db/db_classes.php?action=restore', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: pendingClassId })
+            })
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                showToast(d.message, d.status === 'success' ? 'success' : 'error');
+                if (d.status === 'success') { closeClassModal(); fetchDeletedClasses(); }
+            });
+        }
+
+        function fmtT(t) {
+            if (!t) return '-';
+            var p = t.split(':'), h = parseInt(p[0]), m = p[1];
+            return (h % 12 || 12) + ':' + m + ' ' + (h >= 12 ? 'PM' : 'AM');
+        }
     </script>
 
 </body>

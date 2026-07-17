@@ -32,11 +32,6 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">Payment Status</h2>
             <p style="color:#6b7280;margin-bottom:24px;">Your current membership payment status.</p>
 
-            <!-- Status Card -->
-            <div id="payment-card" style="background:#fff;border-radius:12px;padding:24px;border:1px solid #e5e7eb;margin-bottom:24px;max-width:480px;">
-                <p style="color:#9ca3af;font-size:13px;">Loading...</p>
-            </div>
-
             <!-- Payment History -->
             <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
                 <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:16px;">Payment History</p>
@@ -59,47 +54,8 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
         .then(function (r) { return r.json(); })
         .then(function (d) {
             if (d.status !== 'success') return;
-            renderCard(d.payment);
             renderHistory(d.all_payments);
         });
-
-    function renderCard(p) {
-        var el = document.getElementById('payment-card');
-        if (!p) {
-            el.innerHTML =
-                '<div style="text-align:center;padding:20px 0;">' +
-                    '<p style="font-size:32px;margin-bottom:8px;">💳</p>' +
-                    '<p style="font-size:15px;font-weight:700;color:#111827;margin-bottom:4px;">No payment record</p>' +
-                    '<p style="font-size:13px;color:#9ca3af;">Your coach hasn\'t added a payment record yet.</p>' +
-                '</div>';
-            return;
-        }
-        var colors = { paid: { bg: '#dcfce7', text: '#15803d' }, unpaid: { bg: '#fef9c3', text: '#a16207' }, overdue: { bg: '#fef2f2', text: '#dc2626' } };
-        var c = colors[p.status] || colors.unpaid;
-        var icon = p.status === 'paid' ? '✅' : (p.status === 'overdue' ? '⚠️' : '🕐');
-        el.innerHTML =
-            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">' +
-                '<p style="font-size:16px;font-weight:700;color:#111827;">' + (p.plan_name || 'Membership') + '</p>' +
-                '<span style="padding:5px 14px;background:' + c.bg + ';color:' + c.text + ';border-radius:999px;font-size:13px;font-weight:700;">' +
-                    icon + ' ' + p.status.charAt(0).toUpperCase() + p.status.slice(1) +
-                '</span>' +
-            '</div>' +
-            '<div style="display:flex;flex-direction:column;gap:10px;">' +
-                '<div style="display:flex;justify-content:space-between;font-size:13px;">' +
-                    '<span style="color:#6b7280;">Amount</span>' +
-                    '<span style="font-weight:600;color:#111827;">₱' + parseFloat(p.amount).toFixed(2) + '</span>' +
-                '</div>' +
-                '<div style="display:flex;justify-content:space-between;font-size:13px;">' +
-                    '<span style="color:#6b7280;">Due Date</span>' +
-                    '<span style="font-weight:600;color:' + (p.status === 'overdue' ? '#dc2626' : '#111827') + ';">' + formatDate(p.due_date) + '</span>' +
-                '</div>' +
-                (p.paid_at ?
-                '<div style="display:flex;justify-content:space-between;font-size:13px;">' +
-                    '<span style="color:#6b7280;">Paid On</span>' +
-                    '<span style="font-weight:600;color:#15803d;">' + formatDate(p.paid_at) + '</span>' +
-                '</div>' : '') +
-            '</div>';
-    }
 
     function renderHistory(list) {
         var el = document.getElementById('payment-history');

@@ -257,35 +257,20 @@ function renderPage() {
 
 function renderPagination(pages) {
     var btns = document.getElementById('page-btns');
-    btns.innerHTML = '';
-    var btnStyle = 'padding:5px 11px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #d1d5db;background:#fff;color:#374151;';
-    var activeStyle = 'padding:5px 11px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #7f1d1d;background:#7f1d1d;color:#fff;';
-
-    // Prev
-    var prev = document.createElement('button');
-    prev.textContent = '‹';
-    prev.style.cssText = btnStyle;
-    prev.disabled = currentPage === 1;
-    prev.onclick = function() { if (currentPage > 1) { currentPage--; renderPage(); } };
-    btns.appendChild(prev);
-
+    var base   = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;border-radius:0;';
+    var active = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;border-radius:0;';
+    var svgL   = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>';
+    var svgR   = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>';
+    var html = '<ul style="display:flex;list-style:none;margin:0;padding:0;">';
+    var prevDis = currentPage === 1 ? 'pointer-events:none;opacity:.4;' : '';
+    html += '<li><a href="#" onclick="currentPage--;renderPage();return false;" style="' + base + 'border-radius:6px 0 0 6px;' + prevDis + '">' + svgL + '</a></li>';
     for (var i = 1; i <= pages; i++) {
-        (function(p) {
-            var b = document.createElement('button');
-            b.textContent = p;
-            b.style.cssText = p === currentPage ? activeStyle : btnStyle;
-            b.onclick = function() { currentPage = p; renderPage(); };
-            btns.appendChild(b);
-        })(i);
+        html += '<li><a href="#" onclick="currentPage=' + i + ';renderPage();return false;" style="' + (i === currentPage ? active : base) + '"' + (i === currentPage ? ' aria-current="page"' : '') + '>' + i + '</a></li>';
     }
-
-    // Next
-    var next = document.createElement('button');
-    next.textContent = '›';
-    next.style.cssText = btnStyle;
-    next.disabled = currentPage === pages;
-    next.onclick = function() { if (currentPage < pages) { currentPage++; renderPage(); } };
-    btns.appendChild(next);
+    var nextDis = currentPage === pages ? 'pointer-events:none;opacity:.4;' : '';
+    html += '<li><a href="#" onclick="currentPage++;renderPage();return false;" style="' + base + 'border-radius:0 6px 6px 0;' + nextDis + '">' + svgR + '</a></li>';
+    html += '</ul>';
+    btns.innerHTML = html;
 }
 
 function renderTable(list, offset) {

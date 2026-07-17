@@ -264,16 +264,19 @@ function renderPayPagination(total, totalPages) {
     var end   = Math.min(payPage * payLimit, total);
     info.textContent = total ? (start + '–' + end + ' of ' + total + ' record' + (total !== 1 ? 's' : '')) : '0 records';
 
-    var html = '';
-    if (payPage > 1) html += '<li><button onclick="goPayPage(' + (payPage-1) + ')" style="padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;">←</button></li>';
-    for (var i = Math.max(1, payPage-2); i <= Math.min(totalPages, payPage+2); i++) {
-        if (i === payPage) {
-            html += '<li><span style="padding:5px 10px;background:#7f1d1d;color:#fff;border-radius:6px;font-size:12px;font-weight:600;">' + i + '</span></li>';
-        } else {
-            html += '<li><button onclick="goPayPage(' + i + ')" style="padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;">' + i + '</button></li>';
-        }
+    var base   = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;border-radius:0;';
+    var active = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;border-radius:0;';
+    var svgL   = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>';
+    var svgR   = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>';
+    var html = '<ul style="display:flex;list-style:none;margin:0;padding:0;">';
+    var prevDis = payPage === 1 ? 'pointer-events:none;opacity:.4;' : '';
+    html += '<li><a href="#" onclick="goPayPage(' + (payPage-1) + ');return false;" style="' + base + 'border-radius:6px 0 0 6px;' + prevDis + '">' + svgL + '</a></li>';
+    for (var i = 1; i <= totalPages; i++) {
+        html += '<li><a href="#" onclick="goPayPage(' + i + ');return false;" style="' + (i === payPage ? active : base) + '"' + (i === payPage ? ' aria-current="page"' : '') + '>' + i + '</a></li>';
     }
-    if (payPage < totalPages) html += '<li><button onclick="goPayPage(' + (payPage+1) + ')" style="padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;">→</button></li>';
+    var nextDis = payPage >= totalPages ? 'pointer-events:none;opacity:.4;' : '';
+    html += '<li><a href="#" onclick="goPayPage(' + (payPage+1) + ');return false;" style="' + base + 'border-radius:0 6px 6px 0;' + nextDis + '">' + svgR + '</a></li>';
+    html += '</ul>';
     list.innerHTML = html;
 }
 

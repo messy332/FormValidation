@@ -52,9 +52,9 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                     <svg style="position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;" width="16" height="16" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/>
                     </svg>
-                    <input id="dashSearch" type="text" placeholder="Search..."
-                        style="width:100%;padding:9px 12px 9px 36px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;color:#111827;outline:none;background:#fff;"
-                        onfocus="this.style.borderColor='#7f1d1d'" onblur="this.style.borderColor='#e5e7eb'">
+                    <input id="dashSearch" type="text" placeholder="Search cards, stats..."
+                        oninput="dashboardSearch(this.value)"
+                        style="width:100%;padding:9px 12px 9px 36px;border:1px solid #000;border-radius:8px;font-size:13px;color:#111827;outline:none;background:#fff;">
                 </div>
 
                 <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">Dashboard</h2>
@@ -241,6 +241,21 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
     </div>
 
     <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
+    <script>
+    // Highlight stat card labels matching the search term
+    function dashboardSearch(q) {
+        q = q.trim().toLowerCase();
+        document.querySelectorAll('#main-content p[style*="font-size:12px"]').forEach(function(lbl) {
+            var wrapper = lbl.closest('div[style*="background:#fff"]');
+            if (!wrapper) return;
+            if (!q || lbl.textContent.toLowerCase().includes(q)) {
+                wrapper.style.opacity = '1';
+            } else {
+                wrapper.style.opacity = '0.35';
+            }
+        });
+    }
+    </script>
 </body>
 
 </html>

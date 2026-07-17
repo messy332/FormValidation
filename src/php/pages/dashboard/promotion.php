@@ -283,7 +283,7 @@ function statusStyles($status) {
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
                             </svg>
                             <input id="promo-search" type="text" placeholder="Search..." oninput="filterPromos()"
-                                style="padding:7px 10px 7px 28px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;width:100%;">
+                                style="padding:7px 10px 7px 28px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;width:100%;">
                         </div>
                         <?php if ($is_privileged): ?>
                         <select id="promo-filter-status" onchange="filterPromos()" style="padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;">
@@ -568,7 +568,8 @@ function statusStyles($status) {
         var q    = (document.getElementById('promo-search') ? document.getElementById('promo-search').value.toLowerCase() : '');
         var st   = (document.getElementById('promo-filter-status') ? document.getElementById('promo-filter-status').value : '');
         var rl   = (document.getElementById('promo-filter-role') ? document.getElementById('promo-filter-role').value.toLowerCase() : '');
-        var rpp  = parseInt((document.getElementById('promo-rows-per-page') ? document.getElementById('promo-rows-per-page').value : '5'));
+        var rppEl = document.getElementById('promo-rows-per-page');
+        var rpp  = rppEl ? parseInt(rppEl.value) : 5;
         var rows = Array.from(document.querySelectorAll('.promo-row'));
 
         var matched = rows.filter(function(row) {
@@ -616,7 +617,8 @@ function statusStyles($status) {
     }
 
     function promoGoPage(p) {
-        var rpp = parseInt(document.getElementById('promo-rows-per-page').value);
+        var rppEl = document.getElementById('promo-rows-per-page');
+        var rpp = rppEl ? parseInt(rppEl.value) : 5;
         var q   = document.getElementById('promo-search') ? document.getElementById('promo-search').value.toLowerCase() : '';
         var st  = document.getElementById('promo-filter-status') ? document.getElementById('promo-filter-status').value : '';
         var rl  = document.getElementById('promo-filter-role') ? document.getElementById('promo-filter-role').value.toLowerCase() : '';

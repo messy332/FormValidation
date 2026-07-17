@@ -48,7 +48,7 @@ header('Expires: 0');
                     </svg>
                     <input id="filterSearch" type="text" placeholder="Search name, username, email..."
                         oninput="applyFilters()"
-                        style="width:100%;padding:9px 10px 9px 32px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;box-sizing:border-box;">
+                        style="width:100%;padding:9px 10px 9px 32px;border:1px solid #000;border-radius:8px;font-size:13px;color:#374151;box-sizing:border-box;">
                 </div>
 
                 <!-- Sex filter -->

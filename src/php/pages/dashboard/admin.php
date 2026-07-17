@@ -42,7 +42,7 @@ header('Expires: 0');
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
                     </svg>
                     <input id="admin-search" type="text" placeholder="Search admin..." oninput="filterAdmins()"
-                        style="padding:9px 10px 9px 32px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;width:100%;">
+                        style="padding:9px 10px 9px 32px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;width:100%;">
                 </div>
                 <!-- Access filter -->
                 <div style="position:relative;flex-shrink:0;">
@@ -138,8 +138,8 @@ function loadAdmins() {
         .then(function(data) {
             if (data.status !== 'success') { showToast('Failed to load.', 'error'); return; }
             adminsData = data.admins;
-            renderTable(data.admins);
-            updateStats(data.admins);
+            // Re-apply any active search/filter instead of rendering the raw list
+            filterAdmins();
         })
         .catch(function() { showToast('Failed to load.', 'error'); });
 }
@@ -150,7 +150,12 @@ function renderTable(admins) {
     var tbody = document.getElementById('priv-tbody');
 
     if (!admins || admins.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" style="padding:48px;text-align:center;color:#9ca3af;">No admin accounts found.</td></tr>';
+        var emptyMsg = adminsData.length > 0
+            ? 'No admins match your search or filter.'
+            : 'No admin accounts found.';
+        tbody.innerHTML = '<tr><td colspan="10" style="padding:48px;text-align:center;color:#9ca3af;">' + emptyMsg + '</td></tr>';
+        // Reset header to just the Privilege column when no results
+        document.getElementById('table-head').innerHTML = '<th style="padding:12px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Privilege</th>';
         return;
     }
 

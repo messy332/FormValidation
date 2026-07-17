@@ -54,9 +54,11 @@ header('Expires: 0');
                 <!-- Users Section -->
                 <div id="section-users" style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
 
-                    <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
+                    <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                         <span style="color:#111827;font-weight:600;font-size:14px;">Deleted Users</span>
-                        <span style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
+                        </div>
                     </div>
 
                     <div style="overflow-x:auto;">
@@ -91,7 +93,7 @@ header('Expires: 0');
 
                 <!-- Classes Section -->
                 <div id="section-classes" style="display:none;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
-                    <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;">
+                    <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                         <span style="color:#111827;font-weight:600;font-size:14px;">Archived Gym Classes</span>
                     </div>
                     <div style="overflow-x:auto;">
@@ -164,11 +166,17 @@ header('Expires: 0');
                 .then(function(r) { return r.json(); })
                 .then(function(data) {
                     if (data.status === 'success') {
-                        renderDeletedUsers(data.users || []);
+                        allDeletedUsers = data.users || [];
+                        applyArchiveSearch();
+                        // total for pagination is full count before client filter
                         updatePagination(data.total || 0);
                     }
                 })
                 .catch(function(e) { console.error('Fetch error:', e); });
+        }
+
+        function applyArchiveSearch() {
+            renderDeletedUsers(allDeletedUsers);
         }
 
         // Render deleted users in table
@@ -320,33 +328,41 @@ header('Expires: 0');
             if (!isUsers) fetchDeletedClasses();
         }
 
+        var allArchivedClasses = [];
+
         /* -------- ARCHIVED CLASSES -------- */
         function fetchDeletedClasses() {
             fetch('../../db/db_classes.php?action=deleted')
                 .then(function(r){ return r.json(); })
                 .then(function(d){
-                    var tbody = document.getElementById('classes-tbody');
-                    if (!d.classes || !d.classes.length) {
-                        tbody.innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:#6b7280;">No archived classes.</td></tr>';
-                        return;
-                    }
-                    var html = '';
-                    d.classes.forEach(function(c){
-                        var del = c.deleted_at ? new Date(c.deleted_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
-                        var start = fmtT(c.schedule_time), end = fmtT(c.schedule_end_time);
-                        html += '<tr style="border-bottom:1px solid #e5e7eb;">' +
-                            '<td style="padding:12px 16px;font-weight:600;color:#111827;">' + escHtml(c.class_name) + '</td>' +
-                            '<td style="padding:12px 16px;">' + escHtml(c.coach_name) + '</td>' +
-                            '<td style="padding:12px 16px;">' + escHtml(c.schedule_day) + '</td>' +
-                            '<td style="padding:12px 16px;white-space:nowrap;">' + start + ' – ' + end + '</td>' +
-                            '<td style="padding:12px 16px;">' + c.max_slots + '</td>' +
-                            '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
-                            '<td style="padding:12px 16px;text-align:center;">' +
-                                '<button onclick="openClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Restore</button>' +
-                            '</td></tr>';
-                    });
-                    tbody.innerHTML = html;
+                    allArchivedClasses = d.classes || [];
+                    applyClassSearch();
                 });
+        }
+
+        function applyClassSearch() {
+            var filtered = allArchivedClasses;
+            var tbody = document.getElementById('classes-tbody');
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:#6b7280;">No archived classes.</td></tr>';
+                return;
+            }
+            var html = '';
+            filtered.forEach(function(c){
+                var del = c.deleted_at ? new Date(c.deleted_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
+                var start = fmtT(c.schedule_time), end = fmtT(c.schedule_end_time);
+                html += '<tr style="border-bottom:1px solid #e5e7eb;">' +
+                    '<td style="padding:12px 16px;font-weight:600;color:#111827;">' + escHtml(c.class_name) + '</td>' +
+                    '<td style="padding:12px 16px;">' + escHtml(c.coach_name) + '</td>' +
+                    '<td style="padding:12px 16px;">' + escHtml(c.schedule_day) + '</td>' +
+                    '<td style="padding:12px 16px;white-space:nowrap;">' + start + ' – ' + end + '</td>' +
+                    '<td style="padding:12px 16px;">' + c.max_slots + '</td>' +
+                    '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
+                    '<td style="padding:12px 16px;text-align:center;">' +
+                        '<button onclick="openClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Restore</button>' +
+                    '</td></tr>';
+            });
+            tbody.innerHTML = html;
         }
 
         var pendingClassId = null;

@@ -212,9 +212,17 @@ function load() {
     fetch('../../db/db_classes.php?action=list')
         .then(function(r) { return r.json(); })
         .then(function(d) {
-            if (d.status !== 'success') return;
+            if (d.status !== 'success') {
+                document.getElementById('classes-tbody').innerHTML =
+                    '<tr><td colspan="9" style="padding:40px;text-align:center;color:#dc2626;">Error: ' + esc(d.message || 'Failed to load classes.') + '</td></tr>';
+                return;
+            }
             allClasses = d.classes;
             applyFilters();
+        })
+        .catch(function(e) {
+            document.getElementById('classes-tbody').innerHTML =
+                '<tr><td colspan="9" style="padding:40px;text-align:center;color:#dc2626;">Network error loading classes.</td></tr>';
         });
 }
 
@@ -301,7 +309,7 @@ function renderTable(list, offset) {
                 '<td style="padding:12px 16px;color:#374151;white-space:nowrap;">' + fmtTime(c.schedule_time) + ' – ' + fmtTime(c.schedule_end_time) + '</td>' +
                 '<td style="padding:12px 16px;text-align:center;color:#374151;">' + slots + '</td>' +
                 '<td style="padding:12px 16px;text-align:center;">' +
-                    '<span style="color:' + (slotLeft <= 3 ? '#dc2626' : '#374151') + '">' + enrolled + ' / ' + slots + '</span>' +
+                    '<button onclick="showEnrollees(' + c.id + ', event)" style="background:none;border:none;cursor:pointer;font-weight:600;color:' + (slotLeft <= 3 ? '#dc2626' : '#1d4ed8') + ';text-decoration:underline;font-size:13px;">' + enrolled + ' / ' + slots + '</button>' +
                 '</td>' +
                 '<td style="padding:12px 16px;text-align:center;">' +
                     (isActive ? '<span class="badge-active">Active</span>' : '<span class="badge-inactive">Inactive</span>') +
@@ -434,13 +442,37 @@ function viewClass(id) {
             document.getElementById('view-name').textContent = c.class_name;
             document.getElementById('view-status').innerHTML =
                 parseInt(c.is_active) ? '<span class="badge-active">Active</span>' : '<span class="badge-inactive">Inactive</span>';
-            document.getElementById('view-body').innerHTML =
-                row('Coach', c.coach_name) +
-                row('Day', c.schedule_day) +
-                row('Time', fmtTime(c.schedule_time) + ' – ' + fmtTime(c.schedule_end_time)) +
-                row('Max Slots', c.max_slots) +
-                row('Description', c.description || '—');
-            openModal('view-modal');
+
+            fetch('../../db/db_classes.php?action=enrollees&id=' + id)
+                .then(function(r) { return r.json(); })
+                .then(function(ed) {
+                    var enrolleeHtml = '';
+                    if (ed.enrollees && ed.enrollees.length) {
+                        var names = ed.enrollees.map(function(u) {
+                            return '<div style="padding:5px 0;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;gap:8px;">' +
+                                '<span style="width:28px;height:28px;border-radius:50%;background:#7f1d1d;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">' +
+                                    esc((u.first_name.charAt(0) + u.last_name.charAt(0)).toUpperCase()) +
+                                '</span>' +
+                                '<span style="color:#111827;font-weight:600;">' + esc(u.first_name + ' ' + u.last_name) + '</span>' +
+                                '<span style="color:#9ca3af;font-size:12px;">@' + esc(u.username) + '</span>' +
+                            '</div>';
+                        }).join('');
+                        enrolleeHtml = '<div style="padding:8px 0;">' +
+                            '<div style="font-weight:600;color:#6b7280;min-width:100px;margin-bottom:6px;">Enrolled (' + ed.enrollees.length + ')</div>' +
+                            '<div style="max-height:160px;overflow-y:auto;">' + names + '</div>' +
+                        '</div>';
+                    } else {
+                        enrolleeHtml = row('Enrolled', 'No clients enrolled yet.');
+                    }
+                    document.getElementById('view-body').innerHTML =
+                        row('Coach', c.coach_name) +
+                        row('Day', c.schedule_day) +
+                        row('Time', fmtTime(c.schedule_time) + ' – ' + fmtTime(c.schedule_end_time)) +
+                        row('Max Slots', c.max_slots) +
+                        row('Description', c.description || '—') +
+                        enrolleeHtml;
+                    openModal('view-modal');
+                });
         });
 }
 
@@ -484,6 +516,48 @@ function esc(s) {
     return String(s == null ? '' : s)
         .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
         .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ---- ENROLLEES POPOVER ---- */
+function showEnrollees(classId, event) {
+    var existing = document.getElementById('enrollee-popover');
+    if (existing) existing.remove();
+
+    var pop = document.createElement('div');
+    pop.id = 'enrollee-popover';
+    pop.style.cssText = 'position:fixed;z-index:9997;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.15);padding:14px 16px;min-width:220px;max-width:300px;max-height:260px;overflow-y:auto;font-size:13px;';
+    pop.innerHTML = '<div style="color:#6b7280;font-size:12px;">Loading...</div>';
+
+    var x = event.clientX, y = event.clientY;
+    pop.style.left = (x + 10) + 'px';
+    pop.style.top  = (y + 10) + 'px';
+    document.body.appendChild(pop);
+
+    setTimeout(function() {
+        document.addEventListener('click', function handler(e) {
+            if (!pop.contains(e.target)) { pop.remove(); document.removeEventListener('click', handler); }
+        });
+    }, 0);
+
+    fetch('../../db/db_classes.php?action=enrollees&id=' + classId)
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.enrollees || !d.enrollees.length) {
+                pop.innerHTML = '<div style="color:#9ca3af;font-size:13px;">No clients enrolled yet.</div>';
+                return;
+            }
+            var html = '<div style="font-weight:700;color:#111827;margin-bottom:8px;">Enrolled Clients (' + d.enrollees.length + ')</div>';
+            d.enrollees.forEach(function(u) {
+                html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #f3f4f6;">' +
+                    '<span style="width:26px;height:26px;border-radius:50%;background:#7f1d1d;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;">' +
+                        esc((u.first_name.charAt(0) + u.last_name.charAt(0)).toUpperCase()) +
+                    '</span>' +
+                    '<div><div style="font-weight:600;color:#111827;line-height:1.3;">' + esc(u.first_name + ' ' + u.last_name) + '</div>' +
+                    '<div style="color:#9ca3af;font-size:11px;">@' + esc(u.username) + '</div></div>' +
+                '</div>';
+            });
+            pop.innerHTML = html;
+        });
 }
 
 load();

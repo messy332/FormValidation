@@ -41,47 +41,32 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             <?php require_once __DIR__ . '/../../components/navbar/nav_dash.php'; ?>
         </aside>
         <main id="main-content">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
-                <div>
+            <!-- Header + Filters + Add Button -->
+            <div style="margin-bottom:20px;">
+                <div style="margin-bottom:12px;">
                     <h2 style="font-size:24px;font-weight:700;margin-bottom:2px;">Payment Management</h2>
                     <p style="color:#6b7280;font-size:13px;">Add and manage member payment records.</p>
                 </div>
-                <button class="btn-primary" onclick="openAdd()">+ Add Payment</button>
-            </div>
-
-            <!-- Summary -->
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
-                <div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e5e7eb;">
-                    <p style="font-size:12px;color:#6b7280;margin:0;">Total Records</p>
-                    <p id="stat-total" style="font-size:26px;font-weight:800;color:#111827;margin:0;">-</p>
-                </div>
-                <div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e5e7eb;">
-                    <p style="font-size:12px;color:#6b7280;margin:0;">Paid</p>
-                    <p id="stat-paid" style="font-size:26px;font-weight:800;color:#15803d;margin:0;">-</p>
-                </div>
-                <div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e5e7eb;">
-                    <p style="font-size:12px;color:#6b7280;margin:0;">Unpaid</p>
-                    <p id="stat-unpaid" style="font-size:26px;font-weight:800;color:#a16207;margin:0;">-</p>
-                </div>
-                <div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e5e7eb;">
-                    <p style="font-size:12px;color:#6b7280;margin:0;">Overdue</p>
-                    <p id="stat-overdue" style="font-size:26px;font-weight:800;color:#dc2626;margin:0;">-</p>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
+                    <button class="btn-primary" onclick="openAdd()" style="white-space:nowrap;">+ Add Payment</button>
+                    <input id="search" type="text" placeholder="Search member..." oninput="applyFilters()" style="padding:6px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;flex:1;min-width:0;">
+                    <select id="filter-status" onchange="applyFilters()" style="padding:6px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;white-space:nowrap;">
+                        <option value="">All Status</option>
+                        <option value="paid">Paid</option>
+                        <option value="unpaid">Unpaid</option>
+                        <option value="overdue">Overdue</option>
+                    </select>
+                    <select id="filter-plan" onchange="applyFilters()" style="padding:6px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;white-space:nowrap;">
+                        <option value="">All Plans</option>
+                    </select>
                 </div>
             </div>
 
             <!-- Table -->
             <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;">
-                <div style="padding:14px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <div style="padding:14px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
                     <span style="font-size:14px;font-weight:700;color:#111827;">All Payment Records</span>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        <select id="filter-status" onchange="applyFilters()" style="padding:6px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;">
-                            <option value="">All Status</option>
-                            <option value="paid">Paid</option>
-                            <option value="unpaid">Unpaid</option>
-                            <option value="overdue">Overdue</option>
-                        </select>
-                        <input id="search" type="text" placeholder="Search member..." oninput="applyFilters()" style="padding:6px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;width:180px;">
-                    </div>
+                    <span style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
                 </div>
                 <div style="overflow-x:auto;">
                     <table style="width:100%;border-collapse:collapse;font-size:13px;">
@@ -101,6 +86,13 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                             <tr><td colspan="8" style="padding:40px;text-align:center;color:#9ca3af;">Loading...</td></tr>
                         </tbody>
                     </table>
+                </div>
+                <!-- Pagination -->
+                <div style="padding:14px 20px;border-top:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                    <span id="pay-page-info" style="color:#6b7280;font-size:12px;"></span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <nav><ul id="pay-page-list" style="display:flex;gap:4px;list-style:none;margin:0;padding:0;"></ul></nav>
+                    </div>
                 </div>
             </div>
 
@@ -181,6 +173,9 @@ var allPayments = [];
 var deleteId    = null;
 var editMode    = false;
 var members     = [];
+var payPage     = 1;
+var payLimit    = 5;
+var filteredPayments = [];
 
 var STATUS_COLORS = {
     paid:    { bg:'#dcfce7', text:'#15803d' },
@@ -197,9 +192,21 @@ function load() {
         .then(function(d){
             if (d.status !== 'success') return;
             allPayments = d.payments;
+            populatePlanFilter(allPayments);
             applyFilters();
             updateStats(allPayments);
         });
+}
+
+function populatePlanFilter(list) {
+    var plans = [];
+    list.forEach(function(p){ if (p.plan_name && plans.indexOf(p.plan_name) === -1) plans.push(p.plan_name); });
+    plans.sort();
+    var sel = document.getElementById('filter-plan');
+    var current = sel.value;
+    sel.innerHTML = '<option value="">All Plans</option>' +
+        plans.map(function(pl){ return '<option value="' + esc(pl) + '">' + esc(pl) + '</option>'; }).join('');
+    if (current) sel.value = current;
 }
 
 function loadMembers(cb) {
@@ -229,15 +236,50 @@ function updateStats(list) {
 function applyFilters() {
     var q  = document.getElementById('search').value.toLowerCase();
     var st = document.getElementById('filter-status').value;
-    var filtered = allPayments.filter(function(p){
+    var pl = document.getElementById('filter-plan').value;
+    filteredPayments = allPayments.filter(function(p){
         var matchQ  = (p.full_name + p.username + p.plan_name).toLowerCase().includes(q);
         var matchSt = !st || p.status === st;
-        return matchQ && matchSt;
+        var matchPl = !pl || p.plan_name === pl;
+        return matchQ && matchSt && matchPl;
     });
-    renderTable(filtered);
+    payPage = 1;
+    renderPage();
 }
 
-function renderTable(list) {
+function renderPage() {
+    var total = filteredPayments.length;
+    var totalPages = Math.max(1, Math.ceil(total / payLimit));
+    if (payPage > totalPages) payPage = totalPages;
+    var start = (payPage - 1) * payLimit;
+    var slice = filteredPayments.slice(start, start + payLimit);
+    renderTable(slice, start);
+    renderPayPagination(total, totalPages);
+}
+
+function renderPayPagination(total, totalPages) {
+    var info = document.getElementById('pay-page-info');
+    var list = document.getElementById('pay-page-list');
+    var start = (payPage - 1) * payLimit + 1;
+    var end   = Math.min(payPage * payLimit, total);
+    info.textContent = total ? (start + '–' + end + ' of ' + total + ' record' + (total !== 1 ? 's' : '')) : '0 records';
+
+    var html = '';
+    if (payPage > 1) html += '<li><button onclick="goPayPage(' + (payPage-1) + ')" style="padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;">←</button></li>';
+    for (var i = Math.max(1, payPage-2); i <= Math.min(totalPages, payPage+2); i++) {
+        if (i === payPage) {
+            html += '<li><span style="padding:5px 10px;background:#7f1d1d;color:#fff;border-radius:6px;font-size:12px;font-weight:600;">' + i + '</span></li>';
+        } else {
+            html += '<li><button onclick="goPayPage(' + i + ')" style="padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;">' + i + '</button></li>';
+        }
+    }
+    if (payPage < totalPages) html += '<li><button onclick="goPayPage(' + (payPage+1) + ')" style="padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;">→</button></li>';
+    list.innerHTML = html;
+}
+
+function goPayPage(p) { payPage = p; renderPage(); }
+
+function renderTable(list, offset) {
     var tbody = document.getElementById('pay-tbody');
     if (!list.length) {
         tbody.innerHTML = '<tr><td colspan="8" style="padding:40px;text-align:center;color:#9ca3af;">No records found.</td></tr>';
@@ -249,7 +291,7 @@ function renderTable(list) {
         var name = (p.full_name || '').trim() || p.username;
         html +=
             '<tr style="border-bottom:1px solid #f3f4f6;" onmouseover="this.style.background=\'#f9fafb\'" onmouseout="this.style.background=\'#fff\'">' +
-                '<td style="padding:12px 16px;color:#9ca3af;">' + (i+1) + '</td>' +
+                '<td style="padding:12px 16px;color:#9ca3af;">' + (offset + i + 1) + '</td>' +
                 '<td style="padding:12px 16px;font-weight:600;color:#111827;">' + esc(name) + '<br><span style="font-size:11px;color:#9ca3af;">@' + esc(p.username) + '</span></td>' +
                 '<td style="padding:12px 16px;color:#374151;">' + esc(p.plan_name) + '</td>' +
                 '<td style="padding:12px 16px;color:#111827;font-weight:600;">₱' + parseFloat(p.amount).toFixed(2) + '</td>' +
@@ -262,9 +304,9 @@ function renderTable(list) {
                 '</td>' +
                 '<td style="padding:12px 16px;text-align:center;">' +
                     '<div style="display:flex;gap:6px;justify-content:center;">' +
-                        '<button class="action-btn" style="color:#1d4ed8;border-color:#bfdbfe;background:#eff6ff;" onclick="viewPayment(' + p.id + ')">View</button>' +
-                        '<button class="action-btn" style="color:#7f1d1d;border-color:#fecaca;background:#fef2f2;" onclick="editPayment(' + p.id + ')">Edit</button>' +
-                        '<button class="action-btn" style="color:#dc2626;border-color:#fecaca;background:#fff5f5;" onclick="askDelete(' + p.id + ',\'' + esc(name) + '\')">Delete</button>' +
+                        '<button class="action-btn" style="color:#fff;border-color:#1d4ed8;background:#1d4ed8;" onclick="viewPayment(' + p.id + ')">View</button>' +
+                        '<button class="action-btn" style="color:#fff;border-color:#15803d;background:#15803d;" onclick="editPayment(' + p.id + ')">Edit</button>' +
+                        '<button class="action-btn" style="color:#fff;border-color:#dc2626;background:#dc2626;" onclick="askDelete(' + p.id + ',\'' + esc(name) + '\')">Delete</button>' +
                     '</div>' +
                 '</td>' +
             '</tr>';

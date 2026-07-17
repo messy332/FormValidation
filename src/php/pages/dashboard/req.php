@@ -251,36 +251,38 @@ function statusStyles($status) {
                 </div>
                 <?php endif; ?>
 
-                <?php if ($is_super_admin): ?>
-                <section style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:20px;margin-top:20px;box-shadow:0 10px 30px rgba(0,0,0,0.04);">
-                    <h3 style="font-size:16px;font-weight:700;color:#111827;margin:0 0 6px;">Grant Feature Access</h3>
-                    <p style="color:#6b7280;font-size:13px;margin:0 0 16px;">Select a user and grant access to a feature directly without waiting for a request.</p>
-                    <button onclick="openGrantModal()" style="padding:10px 16px;border:none;border-radius:10px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">+ Grant Feature Access</button>
-                </section>
-                <?php endif; ?>
-
-                <?php if (!$is_super_admin): ?>
-                <section style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:20px;margin-top:20px;box-shadow:0 10px 30px rgba(0,0,0,0.04);">
-                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start;">
-                        <div style="max-width:620px;">
-                            <h3 style="font-size:18px;font-weight:700;color:#111827;margin-bottom:8px;">Request access to a feature</h3>
-                            <p style="color:#6b7280;font-size:13px;line-height:1.6;">Choose the feature you need and add a short message. A Super Admin can approve or reject it from this same page.</p>
-                        </div>
-                        <div style="padding:10px 14px;border-radius:999px;background:#f9fafb;border:1px solid #e5e7eb;color:#6b7280;font-size:12px;font-weight:600;">Visible to members</div>
-                    </div>
-                    <div style="margin-top:16px;">
-                        <button onclick="openRequestModal()" style="padding:10px 16px;border:none;border-radius:10px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">+ Add Request</button>
-                    </div>
-                </section>
-                <?php endif; ?>
-
                 <section style="margin-top:22px;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
-                        <h3 style="font-size:16px;font-weight:700;color:#111827;"><?php echo $is_super_admin ? 'Pending Requests' : 'My Requests'; ?></h3>
-                        <span style="font-size:12px;color:#6b7280;"><?php echo count($requests); ?> record<?php echo count($requests) === 1 ? '' : 's'; ?></span>
+                    <!-- Toolbar: + button, search, filter — all inline grouped -->
+                    <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;">
+                        <?php if ($is_super_admin): ?>
+                        <button onclick="openGrantModal()" style="padding:7px 14px;border:none;border-radius:8px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">+ Grant Feature Access</button>
+                        <?php else: ?>
+                        <button onclick="openRequestModal()" style="padding:7px 14px;border:none;border-radius:8px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">+ Add Request</button>
+                        <?php endif; ?>
+                        <div style="position:relative;">
+                            <svg style="position:absolute;left:9px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:#9ca3af;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                            </svg>
+                            <input id="req-search" type="text" placeholder="Search..." oninput="filterRequests()"
+                                style="padding:7px 10px 7px 28px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;width:160px;">
+                        </div>
+                        <?php if ($is_super_admin): ?>
+                        <select id="req-filter-status" onchange="filterRequests()" style="padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <?php endif; ?>
+                        <span id="req-count" style="display:none;"></span>
                     </div>
 
                     <div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+                        <!-- Table header bar: title left, rows per page static text right -->
+                        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #e5e7eb;">
+                            <span style="font-size:13px;font-weight:700;color:#111827;"><?php echo $is_super_admin ? 'Pending Requests' : 'My Requests'; ?></span>
+                            <span id="req-rpp-label" style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
+                        </div>
                         <div style="overflow-x:auto;">
                             <table style="width:100%;border-collapse:collapse;font-size:13px;">
                                 <thead>
@@ -305,7 +307,10 @@ function statusStyles($status) {
                                     <?php else: ?>
                                         <?php foreach ($requests as $request): ?>
                                         <?php $style = statusStyles($request['status'] ?? 'pending'); ?>
-                                        <tr style="border-top:1px solid #e5e7eb;">
+                                        <tr class="req-row"
+                                            data-status="<?php echo esc($request['status'] ?? 'pending'); ?>"
+                                            data-text="<?php echo esc(strtolower(($request['full_name'] ?? '') . ' ' . ($request['username'] ?? '') . ' ' . ($featureMap[$request['requested_feature']] ?? $request['requested_feature']))); ?>"
+                                            style="border-top:1px solid #e5e7eb;">
                                             <?php if ($is_super_admin): ?>
                                             <td style="padding:14px 16px;color:#111827;">
                                                 <div style="font-weight:700;"><?php echo esc($request['full_name'] ?: $request['username']); ?></div>
@@ -355,6 +360,18 @@ function statusStyles($status) {
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                    <div id="req-pager" style="margin-top:0;padding:10px 16px;background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 14px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6b7280;">
+                            Rows per page:
+                            <select id="req-rows-per-page" onchange="filterRequests()" style="padding:4px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;outline:none;">
+                                <option value="5" selected>5</option>
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="0">All</option>
+                            </select>
+                        </div>
+                        <div id="req-pager-btns" style="display:flex;align-items:center;gap:6px;"></div>
                     </div>
                 </section>
 
@@ -500,6 +517,72 @@ function statusStyles($status) {
 
     <!-- Js Path -->
     <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
+    <script>
+    var reqCurrentPage = 1;
+
+    function filterRequests() {
+        reqCurrentPage = 1;
+        renderRequests();
+    }
+
+    function renderRequests() {
+        var q   = (document.getElementById('req-search') ? document.getElementById('req-search').value.toLowerCase() : '');
+        var st  = (document.getElementById('req-filter-status') ? document.getElementById('req-filter-status').value : '');
+        var rpp = parseInt((document.getElementById('req-rows-per-page') ? document.getElementById('req-rows-per-page').value : '5'));
+        var rows = Array.from(document.querySelectorAll('.req-row'));
+
+        var matched = rows.filter(function(row) {
+            var matchQ  = !q  || row.dataset.text.includes(q);
+            var matchSt = !st || row.dataset.status === st;
+            return matchQ && matchSt;
+        });
+
+        var total = matched.length;
+        var totalPages = (rpp === 0) ? 1 : Math.max(1, Math.ceil(total / rpp));
+        if (reqCurrentPage > totalPages) reqCurrentPage = totalPages;
+
+        rows.forEach(function(row) { row.style.display = 'none'; });
+        matched.forEach(function(row, i) {
+            if (rpp === 0 || (i >= (reqCurrentPage - 1) * rpp && i < reqCurrentPage * rpp)) {
+                row.style.display = '';
+            }
+        });
+
+        var countEl = document.getElementById('req-count');
+        if (countEl) countEl.textContent = total + ' record' + (total !== 1 ? 's' : '');
+
+        // Update the top label
+        var lbl = document.getElementById('req-rpp-label');
+        if (lbl) lbl.textContent = 'Rows per page: ' + (rpp === 0 ? 'All' : rpp);
+
+        // Pagination controls
+        var pagerBtns = document.getElementById('req-pager-btns');
+        if (!pagerBtns) return;
+        if (rpp === 0 || totalPages <= 1) { pagerBtns.innerHTML = ''; return; }
+
+        var html = '';
+        html += '<button onclick="reqGoPage(' + (reqCurrentPage - 1) + ')" ' + (reqCurrentPage === 1 ? 'disabled' : '') + ' style="padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer;font-size:12px;">&laquo;</button>';
+        for (var p = 1; p <= totalPages; p++) {
+            html += '<button onclick="reqGoPage(' + p + ')" style="padding:5px 10px;border:1px solid ' + (p === reqCurrentPage ? '#7f1d1d' : '#d1d5db') + ';border-radius:6px;background:' + (p === reqCurrentPage ? '#7f1d1d' : '#fff') + ';color:' + (p === reqCurrentPage ? '#fff' : '#374151') + ';cursor:pointer;font-size:12px;">' + p + '</button>';
+        }
+        html += '<button onclick="reqGoPage(' + (reqCurrentPage + 1) + ')" ' + (reqCurrentPage === totalPages ? 'disabled' : '') + ' style="padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer;font-size:12px;">&raquo;</button>';
+        pagerBtns.innerHTML = html;
+    }
+
+    function reqGoPage(p) {
+        var rpp = parseInt(document.getElementById('req-rows-per-page').value);
+        var q   = document.getElementById('req-search') ? document.getElementById('req-search').value.toLowerCase() : '';
+        var st  = document.getElementById('req-filter-status') ? document.getElementById('req-filter-status').value : '';
+        var matched = Array.from(document.querySelectorAll('.req-row')).filter(function(row) {
+            return (!q || row.dataset.text.includes(q)) && (!st || row.dataset.status === st);
+        });
+        var totalPages = Math.max(1, Math.ceil(matched.length / rpp));
+        reqCurrentPage = Math.min(Math.max(1, p), totalPages);
+        renderRequests();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() { renderRequests(); });
+    </script>
 </body>
 
 </html>

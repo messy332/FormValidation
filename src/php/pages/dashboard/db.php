@@ -76,72 +76,19 @@ $total_size = formatBytes($total_size_bytes);
             <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">Database Management</h2>
             <p style="color:#9ca3af;margin-bottom:24px;">View database statistics and table information.</p>
 
-            <!-- Summary Cards -->
-            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:24px;">
-
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <svg width="22" height="22" fill="none" stroke="#06b6d4" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7M4 7c0-2 1-3 3-3h10c2 0 3 1 3 3M4 7h16M10 11h4"/>
-                    </svg>
-                    <div>
-                        <p style="font-size:12px;color:black;margin-bottom:2px;">Total Tables</p>
-                        <p style="font-size:24px;font-weight:800;color:#111827;margin:0;"><?php echo $table_count; ?></p>
-                    </div>
-                </div>
-
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <svg width="22" height="22" fill="none" stroke="#16a34a" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    </svg>
-                    <div>
-                        <p style="font-size:12px;color:black;margin-bottom:2px;">User Records</p>
-                        <p style="font-size:24px;font-weight:800;color:#111827;margin:0;"><?php echo $total_users; ?></p>
-                    </div>
-                </div>
-
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <svg width="22" height="22" fill="none" stroke="#8b5cf6" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <div>
-                        <p style="font-size:12px;color:black;margin-bottom:2px;">Activity Logs</p>
-                        <p style="font-size:24px;font-weight:800;color:#111827;margin:0;"><?php echo $total_logs; ?></p>
-                    </div>
-                </div>
-
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <svg width="22" height="22" fill="none" stroke="#f59e0b" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"/>
-                    </svg>
-                    <div>
-                        <p style="font-size:12px;color:black;margin-bottom:2px;">Engine</p>
-                        <p style="font-size:24px;font-weight:800;color:#111827;margin:0;">MySQL</p>
-                    </div>
-                </div>
-
-                <!-- 5th card: Total DB Size -->
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <svg width="22" height="22" fill="none" stroke="#ec4899" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                    </svg>
-                    <div>
-                        <p style="font-size:12px;color:black;margin-bottom:2px;">DB Size</p>
-                        <p style="font-size:24px;font-weight:800;color:#111827;margin:0;"><?php echo htmlspecialchars($total_size); ?></p>
-                    </div>
-                </div>
-            </div>
-
             <!-- Tables list -->
             <div style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;margin-bottom:20px;">
-                <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
+                <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                     <span style="color:#111827;font-weight:600;font-size:14px;">Tables in <code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:12px;"><?php echo htmlspecialchars($db_name); ?></code></span>
-                    <a href="http://localhost/phpmyadmin" target="_blank"
-                       style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#7f1d1d;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;">
-                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                        </svg>
-                        Open phpMyAdmin
-                    </a>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <a href="http://localhost/phpmyadmin" target="_blank"
+                           style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#7f1d1d;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;">
+                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                            Open phpMyAdmin
+                        </a>
+                    </div>
                 </div>
                 <div style="overflow-x:auto;">
                     <table style="width:100%;border-collapse:collapse;font-size:13px;">
@@ -185,5 +132,6 @@ $total_size = formatBytes($total_size_bytes);
     </div>
 </div>
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
+
 </body>
 </html>

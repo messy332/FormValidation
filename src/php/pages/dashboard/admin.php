@@ -34,62 +34,31 @@ header('Expires: 0');
             <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">Admin Privileges</h2>
             <p style="color:#9ca3af;margin-bottom:24px;">Manage what each administrator can access and control.</p>
 
-            <!-- 5 Summary Cards -->
-            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:24px;">
-
-                <!-- Total Admins -->
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <svg width="24" height="24" fill="none" stroke="#7f1d1d" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z"/>
+            <!-- Search + Filter -->
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;flex-wrap:nowrap;">
+                <!-- Search box -->
+                <div style="position:relative;flex:1;min-width:0;">
+                    <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#9ca3af;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
                     </svg>
-                    <div>
-                        <p style="font-size:12px;color:black;margin:0;">Total Admins</p>
-                        <p id="stat-admins" style="font-size:24px;font-weight:800;color:#111827;margin:0;">-</p>
-                    </div>
+                    <input id="admin-search" type="text" placeholder="Search admin..." oninput="filterAdmins()"
+                        style="padding:9px 10px 9px 32px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;width:100%;">
                 </div>
-
-                <!-- Active Grants -->
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <svg width="24" height="24" fill="none" stroke="#059669" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <!-- Access filter -->
+                <div style="position:relative;flex-shrink:0;">
+                    <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#9ca3af;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
                     </svg>
-                    <div>
-                        <p style="font-size:12px;color:black;margin:0;">Active Grants</p>
-                        <p id="stat-grants" style="font-size:24px;font-weight:800;color:#111827;margin:0;">-</p>
-                    </div>
-                </div>
-
-                <!-- Available Privileges -->
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <svg width="24" height="24" fill="none" stroke="#1d4ed8" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                    <select id="admin-filter" onchange="filterAdmins()"
+                        style="padding:9px 32px 9px 32px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;background:#fff;cursor:pointer;appearance:none;white-space:nowrap;">
+                        <option value="all">All Admins</option>
+                        <option value="full">Full Access</option>
+                        <option value="partial">Partial Access</option>
+                        <option value="none">No Access</option>
+                    </select>
+                    <svg style="position:absolute;right:10px;top:50%;transform:translateY(-50%);width:12px;height:12px;color:#9ca3af;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
-                    <div>
-                        <p style="font-size:12px;color:black;margin:0;">Privileges</p>
-                        <p style="font-size:24px;font-weight:800;color:#111827;margin:0;">8</p>
-                    </div>
-                </div>
-
-                <!-- Fully Granted -->
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <svg width="24" height="24" fill="none" stroke="#f59e0b" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
-                    </svg>
-                    <div>
-                        <p style="font-size:12px;color:black;margin:0;">Full Access</p>
-                        <p id="stat-full" style="font-size:24px;font-weight:800;color:#111827;margin:0;">-</p>
-                    </div>
-                </div>
-
-                <!-- Restricted -->
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
-                    <svg width="24" height="24" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                    </svg>
-                    <div>
-                        <p style="font-size:12px;color:black;margin:0;">Restricted</p>
-                        <p id="stat-restricted" style="font-size:24px;font-weight:800;color:#111827;margin:0;">-</p>
-                    </div>
                 </div>
             </div>
 
@@ -135,6 +104,31 @@ var PRIVILEGES = [
 ];
 
 var adminsData = [];
+
+function filterAdmins() {
+    var q      = document.getElementById('admin-search').value.toLowerCase();
+    var access = document.getElementById('admin-filter').value;
+
+    var filtered = adminsData.filter(function(a) {
+        // Search match
+        var name = ((a.first_name || '') + ' ' + (a.last_name || '')).trim().toLowerCase();
+        var user = (a.username || '').toLowerCase();
+        if (q && !name.includes(q) && !user.includes(q)) return false;
+
+        // Access filter
+        if (access !== 'all') {
+            var privs  = a.privileges || {};
+            var total  = PRIVILEGES.length;
+            var active = PRIVILEGES.filter(function(p) { return privs[p.key] == 1; }).length;
+            if (access === 'full'    && active !== total) return false;
+            if (access === 'none'    && active !== 0)     return false;
+            if (access === 'partial' && (active === 0 || active === total)) return false;
+        }
+        return true;
+    });
+    renderTable(filtered);
+    updateStats(filtered);
+}
 
 document.addEventListener('DOMContentLoaded', function() { loadAdmins(); });
 
@@ -273,24 +267,7 @@ function updateSlider(adminId, priv, enabled) {
 
 // Recalculate and display summary stats from live checkbox states
 function updateStats(admins) {
-    var totalGrants  = document.querySelectorAll('#priv-tbody input[type="checkbox"]:checked').length;
-    var fullCount    = 0;
-    var restrictedCount = 0;
-    var maxGrants    = PRIVILEGES.length;
-
-    if (admins) {
-        for (var i = 0; i < admins.length; i++) {
-            var adminChecked = document.querySelectorAll('input[data-admin="' + admins[i].id + '"]:checked').length;
-            if (adminChecked === maxGrants) fullCount++;
-            else if (adminChecked < maxGrants) restrictedCount++;
-        }
-    }
-
-    var el;
-    el = document.getElementById('stat-admins');   if (el && admins) el.textContent = admins.length;
-    el = document.getElementById('stat-grants');   if (el) el.textContent = totalGrants;
-    el = document.getElementById('stat-full');     if (el) el.textContent = fullCount;
-    el = document.getElementById('stat-restricted'); if (el) el.textContent = restrictedCount;
+    // stats panel removed; no-op kept for compatibility
 }
 
 function showSave(adminId) {

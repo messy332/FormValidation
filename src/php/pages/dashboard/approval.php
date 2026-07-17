@@ -79,15 +79,7 @@ header('Expires: 0');
 
                 <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
                     <span style="color:#111827;font-weight:600;font-size:14px;">Pending Registrations</span>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <label style="font-size:12px;color:#6b7280;">Rows per page:</label>
-                        <select id="pageLimitSelect" onchange="changePageLimit()" style="padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
-                            <option value="5" selected>5</option>
-                            <option value="10">10</option>
-                            <option value="25">25</option>
-                            <option value="50">50</option>
-                        </select>
-                    </div>
+                    <span style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
                 </div>
 
                 <div style="overflow-x:auto;">
@@ -173,12 +165,6 @@ function applyFilters() {
     currentFilters.sex       = document.getElementById('filterSex').value;
     currentFilters.date_from = document.getElementById('filterDateFrom').value;
     currentFilters.date_to   = document.getElementById('filterDateTo').value;
-    fetchPending(1);
-}
-
-// Change rows per page and reset to page 1
-function changePageLimit() {
-    currentLimit = parseInt(document.getElementById('pageLimitSelect').value, 10);
     fetchPending(1);
 }
 

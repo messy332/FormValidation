@@ -49,34 +49,31 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                     <h2 style="font-size:24px;font-weight:700;margin-bottom:2px;">Gym Classes</h2>
                     <p style="color:#6b7280;font-size:13px;">Manage all gym classes — add, edit, view, or remove.</p>
                 </div>
-                <button class="btn-primary" onclick="openAdd()">+ Add Class</button>
             </div>
 
-            <!-- Summary -->
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
-                <div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e5e7eb;">
-                    <p style="font-size:12px;color:#6b7280;margin:0;">Total Classes</p>
-                    <p id="stat-total" style="font-size:26px;font-weight:800;color:#111827;margin:0;">-</p>
-                </div>
-                <div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e5e7eb;">
-                    <p style="font-size:12px;color:#6b7280;margin:0;">Active</p>
-                    <p id="stat-active" style="font-size:26px;font-weight:800;color:#15803d;margin:0;">-</p>
-                </div>
-                <div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e5e7eb;">
-                    <p style="font-size:12px;color:#6b7280;margin:0;">Inactive</p>
-                    <p id="stat-inactive" style="font-size:26px;font-weight:800;color:#dc2626;margin:0;">-</p>
-                </div>
-                <div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e5e7eb;">
-                    <p style="font-size:12px;color:#6b7280;margin:0;">Total Enrolled</p>
-                    <p id="stat-enrolled" style="font-size:26px;font-weight:800;color:#1d4ed8;margin:0;">-</p>
-                </div>
+            <!-- Filter Bar -->
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;flex-wrap:wrap;">
+                <button class="btn-primary" onclick="openAdd()">+ Add Class</button>
+                <input id="search" type="text" placeholder="Search class or coach..." oninput="applyFilters()" style="padding:7px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;flex:1;min-width:160px;">
+                <select id="filter-status" onchange="applyFilters()" style="padding:7px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;color:#374151;">
+                    <option value="">All Status</option>
+                    <option value="1">Active</option>
+                    <option value="0">Inactive</option>
+                </select>
+                <select id="filter-day" onchange="applyFilters()" style="padding:7px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;color:#374151;">
+                    <option value="">All Days</option>
+                    <?php foreach (['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as $d): ?>
+                    <option><?php echo $d; ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
 
             <!-- Table -->
             <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;">
                 <div style="padding:14px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
                     <span style="font-size:14px;font-weight:700;color:#111827;">All Classes</span>
-                    <input id="search" type="text" placeholder="Search..." oninput="filterTable()" style="padding:6px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;width:200px;">
+                    <span style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
+                    <span id="result-count" style="display:none;"></span>
                 </div>
                 <div style="overflow-x:auto;">
                     <table style="width:100%;border-collapse:collapse;font-size:13px;">
@@ -98,6 +95,12 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                         </tbody>
                     </table>
                 </div>
+            </div>
+
+            <!-- Pagination -->
+            <div id="pagination" style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px;">
+                <span id="page-info" style="font-size:13px;color:#6b7280;"></span>
+                <div id="page-btns" style="display:flex;gap:6px;"></div>
             </div>
 
             <?php require_once __DIR__ . '/../../components/footer/footer.php'; ?>
@@ -151,6 +154,13 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                 <label class="form-label">Description</label>
                 <textarea class="form-input" id="f-desc" rows="2" placeholder="Short description..."></textarea>
             </div>
+            <!-- Enroll a client (Add only) -->
+            <div style="grid-column:1/-1;" id="enroll-section">
+                <label class="form-label">Enroll a Client <span style="color:#9ca3af;font-weight:400;">(optional)</span></label>
+                <select class="form-input" id="f-client-id">
+                    <option value="">-- Select a member --</option>
+                </select>
+            </div>
         </div>
         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
             <button class="btn-ghost" onclick="closeModal('form-modal')">Cancel</button>
@@ -186,8 +196,11 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
 <script>
 var allClasses = [];
+var filtered   = [];
 var deleteId   = null;
 var editMode   = false;
+var currentPage = 1;
+var perPage     = 5;
 
 function fmtTime(t) {
     if (!t) return '';
@@ -201,24 +214,73 @@ function load() {
         .then(function(d) {
             if (d.status !== 'success') return;
             allClasses = d.classes;
-            renderTable(allClasses);
-            updateStats(allClasses);
+            applyFilters();
         });
 }
 
-function updateStats(list) {
-    var active = 0, inactive = 0, enrolled = 0;
-    list.forEach(function(c) {
-        if (parseInt(c.is_active)) active++; else inactive++;
-        enrolled += parseInt(c.enrolled_count || 0);
+function applyFilters() {
+    var q      = document.getElementById('search').value.toLowerCase();
+    var status = document.getElementById('filter-status').value;
+    var day    = document.getElementById('filter-day').value;
+    filtered = allClasses.filter(function(c) {
+        var matchQ      = (c.class_name + c.coach_name + c.schedule_day).toLowerCase().includes(q);
+        var matchStatus = status === '' || String(c.is_active) === status;
+        var matchDay    = day === '' || c.schedule_day === day;
+        return matchQ && matchStatus && matchDay;
     });
-    document.getElementById('stat-total').textContent    = list.length;
-    document.getElementById('stat-active').textContent   = active;
-    document.getElementById('stat-inactive').textContent = inactive;
-    document.getElementById('stat-enrolled').textContent = enrolled;
+    currentPage = 1;
+    renderPage();
 }
 
-function renderTable(list) {
+function renderPage() {
+    var total = filtered.length;
+    var pages = Math.ceil(total / perPage) || 1;
+    if (currentPage > pages) currentPage = pages;
+    var start = (currentPage - 1) * perPage;
+    var slice = filtered.slice(start, start + perPage);
+
+    document.getElementById('result-count').textContent = total + ' result' + (total !== 1 ? 's' : '');
+    document.getElementById('page-info').textContent =
+        'Showing ' + (total ? start + 1 : 0) + '–' + Math.min(start + perPage, total) + ' of ' + total;
+
+    renderTable(slice, start);
+    renderPagination(pages);
+}
+
+function renderPagination(pages) {
+    var btns = document.getElementById('page-btns');
+    btns.innerHTML = '';
+    var btnStyle = 'padding:5px 11px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #d1d5db;background:#fff;color:#374151;';
+    var activeStyle = 'padding:5px 11px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #7f1d1d;background:#7f1d1d;color:#fff;';
+
+    // Prev
+    var prev = document.createElement('button');
+    prev.textContent = '‹';
+    prev.style.cssText = btnStyle;
+    prev.disabled = currentPage === 1;
+    prev.onclick = function() { if (currentPage > 1) { currentPage--; renderPage(); } };
+    btns.appendChild(prev);
+
+    for (var i = 1; i <= pages; i++) {
+        (function(p) {
+            var b = document.createElement('button');
+            b.textContent = p;
+            b.style.cssText = p === currentPage ? activeStyle : btnStyle;
+            b.onclick = function() { currentPage = p; renderPage(); };
+            btns.appendChild(b);
+        })(i);
+    }
+
+    // Next
+    var next = document.createElement('button');
+    next.textContent = '›';
+    next.style.cssText = btnStyle;
+    next.disabled = currentPage === pages;
+    next.onclick = function() { if (currentPage < pages) { currentPage++; renderPage(); } };
+    btns.appendChild(next);
+}
+
+function renderTable(list, offset) {
     var tbody = document.getElementById('classes-tbody');
     if (!list.length) {
         tbody.innerHTML = '<tr><td colspan="9" style="padding:40px;text-align:center;color:#9ca3af;">No classes found.</td></tr>';
@@ -232,7 +294,7 @@ function renderTable(list) {
         var slotLeft  = slots - enrolled;
         html +=
             '<tr style="border-bottom:1px solid #f3f4f6;" onmouseover="this.style.background=\'#f9fafb\'" onmouseout="this.style.background=\'#fff\'">' +
-                '<td style="padding:12px 16px;color:#9ca3af;">' + (i+1) + '</td>' +
+                '<td style="padding:12px 16px;color:#9ca3af;">' + (offset + i + 1) + '</td>' +
                 '<td style="padding:12px 16px;font-weight:600;color:#111827;">' + esc(c.class_name) + '</td>' +
                 '<td style="padding:12px 16px;color:#374151;">' + esc(c.coach_name) + '</td>' +
                 '<td style="padding:12px 16px;color:#374151;">' + esc(c.schedule_day) + '</td>' +
@@ -246,22 +308,14 @@ function renderTable(list) {
                 '</td>' +
                 '<td style="padding:12px 16px;text-align:center;">' +
                     '<div style="display:flex;gap:6px;justify-content:center;">' +
-                        '<button class="action-btn" style="color:#1d4ed8;border-color:#bfdbfe;background:#eff6ff;" onclick="viewClass(' + c.id + ')">View</button>' +
-                        '<button class="action-btn" style="color:#7f1d1d;border-color:#fecaca;background:#fef2f2;" onclick="editClass(' + c.id + ')">Edit</button>' +
-                        '<button class="action-btn" style="color:#dc2626;border-color:#fecaca;background:#fff5f5;" onclick="askDelete(' + c.id + ',\'' + esc(c.class_name) + '\')">Delete</button>' +
+                        '<button onclick="viewClass(' + c.id + ')" style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">View</button>' +
+                        '<button onclick="editClass(' + c.id + ')" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Edit</button>' +
+                        '<button onclick="askDelete(' + c.id + ',\'' + esc(c.class_name) + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Delete</button>' +
                     '</div>' +
                 '</td>' +
             '</tr>';
     });
     tbody.innerHTML = html;
-}
-
-function filterTable() {
-    var q = document.getElementById('search').value.toLowerCase();
-    var filtered = allClasses.filter(function(c) {
-        return (c.class_name + c.coach_name + c.schedule_day).toLowerCase().includes(q);
-    });
-    renderTable(filtered);
 }
 
 /* ---- ADD ---- */
@@ -277,7 +331,26 @@ function openAdd() {
     document.getElementById('f-slots').value = '20';
     document.getElementById('f-active').value = '1';
     document.getElementById('f-desc').value  = '';
+    document.getElementById('f-client-id').value = '';
+    document.getElementById('enroll-section').style.display = '';
+    loadMemberOptions();
     openModal('form-modal');
+}
+
+function loadMemberOptions() {
+    var sel = document.getElementById('f-client-id');
+    sel.innerHTML = '<option value="">-- Select a member --</option>';
+    fetch('../../db/db_classes.php?action=search_users&q=')
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.users) return;
+            d.users.forEach(function(u) {
+                var opt = document.createElement('option');
+                opt.value = u.id;
+                opt.textContent = u.first_name + ' ' + u.last_name + ' (' + u.username + ')';
+                sel.appendChild(opt);
+            });
+        });
 }
 
 /* ---- EDIT ---- */
@@ -298,6 +371,7 @@ function editClass(id) {
             document.getElementById('f-slots').value  = c.max_slots;
             document.getElementById('f-active').value = c.is_active;
             document.getElementById('f-desc').value   = c.description || '';
+            document.getElementById('enroll-section').style.display = 'none';
             openModal('form-modal');
         });
 }
@@ -320,9 +394,35 @@ function submitForm() {
         .then(function(r) { return r.json(); })
         .then(function(d) {
             showToast(d.message, d.status === 'success' ? 'success' : 'error');
-            if (d.status === 'success') { closeModal('form-modal'); load(); }
+            if (d.status === 'success') {
+                closeModal('form-modal');
+                // If adding and a client was selected, enroll them
+                if (!editMode) {
+                    var clientId = document.getElementById('f-client-id').value;
+                    if (clientId) {
+                        // Re-fetch list to get the new class id, then enroll
+                        fetch('../../db/db_classes.php?action=list')
+                            .then(function(r) { return r.json(); })
+                            .then(function(ld) {
+                                if (ld.status !== 'success') { load(); return; }
+                                var newest = ld.classes.reduce(function(a, b) { return a.id > b.id ? a : b; });
+                                fetch('../../db/db_classes.php?action=enroll', {
+                                    method:'POST', headers:{'Content-Type':'application/json'},
+                                    body: JSON.stringify({ class_id: newest.id, user_id: parseInt(clientId) })
+                                })
+                                .then(function(r) { return r.json(); })
+                                .then(function(ed) { showToast(ed.message, ed.status === 'success' ? 'success' : 'error'); load(); });
+                            });
+                        return;
+                    }
+                }
+                load();
+            }
         });
 }
+
+
+
 
 /* ---- VIEW ---- */
 function viewClass(id) {

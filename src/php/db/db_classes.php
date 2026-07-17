@@ -34,7 +34,52 @@ try {
         exit;
     }
 
-    // ── ADD class ────────────────────────────────────────────────────────
+    // ── SEARCH users (for enroll dropdown) ──────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'search_users') {
+        $q = '%' . trim($_GET['q'] ?? '') . '%';
+        $stmt = $pdo_conn->prepare(
+            "SELECT id, username, first_name, last_name FROM signup
+             WHERE is_deleted = 0 AND status = 'approved'
+             AND (username LIKE :q1 OR first_name LIKE :q2 OR last_name LIKE :q3)
+             ORDER BY first_name ASC"
+        );
+        $stmt->execute([':q1' => $q, ':q2' => $q, ':q3' => $q]);
+        echo json_encode(['status' => 'success', 'users' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
+        exit;
+    }
+
+    // ── ENROLL user into class ───────────────────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'enroll') {
+        $d        = json_decode(file_get_contents('php://input'), true);
+        $class_id = (int)($d['class_id'] ?? 0);
+        $user_id  = (int)($d['user_id']  ?? 0);
+        if (!$class_id || !$user_id) {
+            echo json_encode(['status' => 'error', 'message' => 'Invalid class or user.']); exit;
+        }
+        // Check already enrolled
+        $chk = $pdo_conn->prepare("SELECT id FROM class_enrollments WHERE user_id=:uid AND class_id=:cid AND status='active' LIMIT 1");
+        $chk->execute([':uid' => $user_id, ':cid' => $class_id]);
+        if ($chk->fetch()) {
+            echo json_encode(['status' => 'error', 'message' => 'User already enrolled in this class.']); exit;
+        }
+        // Check slots
+        $slot = $pdo_conn->prepare(
+            "SELECT gc.max_slots, COUNT(ce.id) as taken FROM gym_classes gc
+             LEFT JOIN class_enrollments ce ON ce.class_id = gc.id AND ce.status='active'
+             WHERE gc.id = :cid GROUP BY gc.id"
+        );
+        $slot->execute([':cid' => $class_id]);
+        $row = $slot->fetch(PDO::FETCH_ASSOC);
+        if ($row && (int)$row['taken'] >= (int)$row['max_slots']) {
+            echo json_encode(['status' => 'error', 'message' => 'Class is full.']); exit;
+        }
+        $ins = $pdo_conn->prepare("INSERT INTO class_enrollments (user_id, class_id) VALUES (:uid, :cid)");
+        $ins->execute([':uid' => $user_id, ':cid' => $class_id]);
+        echo json_encode(['status' => 'success', 'message' => 'Client enrolled successfully.']);
+        exit;
+    }
+
+
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'add') {
         $d = json_decode(file_get_contents('php://input'), true);
         $stmt = $pdo_conn->prepare(

@@ -44,6 +44,9 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Only run dashboard widgets if the summary cards exist on this page
+    if (!document.getElementById('card-total')) return;
+
     fetch('../../db/db_dashboard.php')
         .then(function(r) { return r.json(); })
         .then(function(d) {

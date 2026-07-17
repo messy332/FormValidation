@@ -14,14 +14,14 @@ if (!defined('ROLE_USER')) {
 }
 
 $current_page = basename($_SERVER['PHP_SELF']);
-$nav_link   = 'display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:#d1d5db;text-decoration:none;transition:background 0.2s;';
-$nav_active = 'display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:#fff;background:#7f1d1d;text-decoration:none;font-weight:500;';
-$section_label = 'font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#6b7280;padding:14px 10px 4px;';
+$nav_link   = 'display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:#000000ff;text-decoration:none;transition:background 0.2s;';
+$nav_active = 'display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:#fff;background:#450a0a;text-decoration:none;font-weight:500;';
+$section_label = 'font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#000000ff;padding:14px 10px 4px;';
 $icon = 'width:16px;height:16px;flex-shrink:0;';
 
 function navLink($href, $label, $svgPath, $current, $active, $link, $icon) {
     $style = ($current == $href) ? $active : $link;
-    $hover = ($current == $href) ? '' : ' onmouseover="this.style.background=\'#1f2937\';this.style.color=\'#fff\'" onmouseout="this.style.background=\'\';this.style.color=\'#d1d5db\'"';
+    $hover = ($current == $href) ? '' : ' onmouseover="this.style.background=\'#820000ff\';this.style.color=\'#fff\'" onmouseout="this.style.background=\'\';this.style.color=\'#000000ff\'"';
     echo "<a href=\"{$href}\" style=\"{$style}\"{$hover}>";
     echo "<svg style=\"{$icon}\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\">";
     echo "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"{$svgPath}\" />";
@@ -30,14 +30,14 @@ function navLink($href, $label, $svgPath, $current, $active, $link, $icon) {
 ?>
 
 <!-- Profile -->
-<div style="display:flex;flex-direction:column;align-items:center;padding:16px 0;border-bottom:1px solid #374151;">
-    <div style="width:48px;height:48px;border-radius:50%;border:2px solid #f87171;background:#374151;display:flex;align-items:center;justify-content:center;margin-bottom:8px;">
-        <svg style="width:30px;height:30px;color:#d1d5db;" fill="currentColor" viewBox="0 0 24 24">
+<div style="display:flex;flex-direction:column;align-items:center;padding:16px 0;border-bottom:1px solid #7f1d1d">
+    <div style="width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:#111827;display:flex;align-items:center;justify-content:center;margin-bottom:8px;">
+        <svg style="width:30px;height:30px;color:#fff;" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
         </svg>
     </div>
     <p style="color:#fff;font-weight:600;font-size:13px;"><?php echo $user; ?></p>
-    <p style="color:#f87171;font-size:11px;margin-top:4px;"><?php echo $roleLabel; ?></p>
+    <p style="color:#fff;font-size:11px;margin-top:4px;"><?php echo $roleLabel; ?></p>
 </div>
 
 <!-- Nav -->
@@ -148,8 +148,8 @@ function navLink($href, $label, $svgPath, $current, $active, $link, $icon) {
         $current_page, $nav_active, $nav_link, $icon); ?>
 
     <a href="#" style="<?php echo $nav_link; ?>" id="logoutBtn"
-       onmouseover="this.style.background='#1f2937';this.style.color='#fff'"
-       onmouseout="this.style.background='';this.style.color='#d1d5db'">
+       onmouseover="this.style.background='#991b1b';this.style.color='#fff'"
+       onmouseout="this.style.background='';this.style.color='#000000ff'">
         <svg style="<?php echo $icon; ?>" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
         </svg>

@@ -54,7 +54,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             <!-- Filter Bar -->
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;flex-wrap:wrap;">
                 <button class="btn-primary" onclick="openAdd()">+ Add Class</button>
-                <input id="search" type="text" placeholder="Search class or coach..." oninput="applyFilters()" style="padding:7px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;flex:1;min-width:160px;">
+                <input id="search" type="text" placeholder="Search class or coach..." oninput="applyFilters()" style="padding:7px 12px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;flex:1;min-width:160px;">
                 <select id="filter-status" onchange="applyFilters()" style="padding:7px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;color:#374151;">
                     <option value="">All Status</option>
                     <option value="1">Active</option>

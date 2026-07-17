@@ -264,7 +264,7 @@ function statusStyles($status) {
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
                             </svg>
                             <input id="req-search" type="text" placeholder="Search..." oninput="filterRequests()"
-                                style="padding:7px 10px 7px 28px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;width:100%;">
+                                style="padding:7px 10px 7px 28px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;width:100%;">
                         </div>
                         <?php if ($is_super_admin): ?>
                         <select id="req-filter-status" onchange="filterRequests()" style="padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;">

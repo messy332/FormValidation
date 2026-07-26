@@ -267,7 +267,7 @@ function statusStyles($status) {
                                 style="padding:7px 10px 7px 28px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;width:100%;">
                         </div>
                         <?php if ($is_super_admin): ?>
-                        <select id="req-filter-status" onchange="filterRequests()" style="padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;">
+                        <select id="req-filter-status" onchange="filterRequests()" style="padding:7px 10px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;">
                             <option value="">All Status</option>
                             <option value="pending">Pending</option>
                             <option value="approved">Approved</option>

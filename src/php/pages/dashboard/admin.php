@@ -50,7 +50,7 @@ header('Expires: 0');
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
                     </svg>
                     <select id="admin-filter" onchange="filterAdmins()"
-                        style="padding:9px 32px 9px 32px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;background:#fff;cursor:pointer;appearance:none;white-space:nowrap;">
+                        style="padding:9px 32px 9px 32px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;background:#fff;cursor:pointer;appearance:none;white-space:nowrap;">
                         <option value="all">All Admins</option>
                         <option value="full">Full Access</option>
                         <option value="partial">Partial Access</option>

@@ -50,13 +50,13 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
                     <button class="btn-primary" onclick="openAdd()" style="white-space:nowrap;">+ Add Payment</button>
                     <input id="search" type="text" placeholder="Search member..." oninput="applyFilters()" style="padding:6px 12px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;flex:1;min-width:0;">
-                    <select id="filter-status" onchange="applyFilters()" style="padding:6px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;white-space:nowrap;">
+                    <select id="filter-status" onchange="applyFilters()" style="padding:6px 10px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;white-space:nowrap;">
                         <option value="">All Status</option>
                         <option value="paid">Paid</option>
                         <option value="unpaid">Unpaid</option>
                         <option value="overdue">Overdue</option>
                     </select>
-                    <select id="filter-plan" onchange="applyFilters()" style="padding:6px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;white-space:nowrap;">
+                    <select id="filter-plan" onchange="applyFilters()" style="padding:6px 10px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;white-space:nowrap;">
                         <option value="">All Plans</option>
                     </select>
                 </div>

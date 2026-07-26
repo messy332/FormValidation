@@ -53,7 +53,7 @@ header('Expires: 0');
 
                 <!-- Sex filter -->
                 <select id="filterSex" onchange="applyFilters()"
-                    style="padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;background:#fff;cursor:pointer;flex-shrink:0;">
+                    style="padding:9px 12px;border:1px solid #000;border-radius:8px;font-size:13px;color:#374151;background:#fff;cursor:pointer;flex-shrink:0;">
                     <option value="">All Sex</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -63,14 +63,14 @@ header('Expires: 0');
                 <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                     <label style="font-size:12px;color:#6b7280;white-space:nowrap;">From:</label>
                     <input id="filterDateFrom" type="date" onchange="applyFilters()"
-                        style="padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;">
+                        style="padding:9px 10px;border:1px solid #000;border-radius:8px;font-size:13px;color:#374151;">
                 </div>
 
                 <!-- Date range: To -->
                 <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                     <label style="font-size:12px;color:#6b7280;white-space:nowrap;">To:</label>
                     <input id="filterDateTo" type="date" onchange="applyFilters()"
-                        style="padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#374151;">
+                        style="padding:9px 10px;border:1px solid #000;border-radius:8px;font-size:13px;color:#374151;">
                 </div>
             </div>
 

@@ -75,39 +75,15 @@ $total_size = formatBytes($total_size_bytes);
         <main id="main-content">
             <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">Database Management</h2>
             <p style="color:#9ca3af;margin-bottom:12px;">View database statistics and table information.</p>
-            <div style="margin-bottom:24px;">
-                <a href="http://localhost/phpmyadmin" target="_blank"
-                   style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#7f1d1d;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;">
-                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                    </svg>
-                    Open phpMyAdmin
-                </a>
-            </div>
+
+            <!-- Controls: Button, Search, Filter -->
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;width:100%;"><a href="http://localhost/phpmyadmin" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#7f1d1d;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>Open phpMyAdmin</a><div style="position:relative;display:inline-flex;align-items:center;flex:1;"><svg width="14" height="14" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24" style="position:absolute;left:9px;pointer-events:none;"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg><input id="tableSearch" type="text" placeholder="Search tables..." style="padding:7px 10px 7px 30px;border:1px solid #111827;border-radius:8px;font-size:12px;color:#374151;outline:none;width:100%;" oninput="filterTable()"/></div><select id="tableFilter" onchange="filterTable()" style="padding:7px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;color:#374151;outline:none;cursor:pointer;background:#fff;"><option value="">All Tables</option><option value="small">Small (&lt; 10 rows)</option><option value="medium">Medium (10–100 rows)</option><option value="large">Large (&gt; 100 rows)</option></select></div>
 
             <!-- Tables list -->
             <div style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;margin-bottom:20px;">
-                <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
                     <span style="color:#111827;font-weight:600;font-size:14px;">Tables in <code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:12px;"><?php echo htmlspecialchars($db_name); ?></code></span>
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <!-- Search bar -->
-                        <div style="position:relative;display:flex;align-items:center;">
-                            <svg width="14" height="14" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24" style="position:absolute;left:9px;pointer-events:none;">
-                                <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
-                            </svg>
-                            <input id="tableSearch" type="text" placeholder="Search tables..."
-                                   style="padding:7px 10px 7px 30px;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;color:#374151;outline:none;width:190px;"
-                                   oninput="filterTable()" />
-                        </div>
-                        <!-- Filter dropdown -->
-                        <select id="tableFilter" onchange="filterTable()"
-                                style="padding:7px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;color:#374151;outline:none;cursor:pointer;background:#fff;">
-                            <option value="">All Tables</option>
-                            <option value="small">Small (&lt; 10 rows)</option>
-                            <option value="medium">Medium (10–100 rows)</option>
-                            <option value="large">Large (&gt; 100 rows)</option>
-                        </select>
-                    </div>
+                    <span style="font-size:12px;color:#6b7280;white-space:nowrap;">Rows per page: <strong style="color:#374151;">5</strong></span>
                 </div>
                 <div style="overflow-x:auto;">
                     <table style="width:100%;border-collapse:collapse;font-size:13px;">
@@ -148,16 +124,16 @@ $total_size = formatBytes($total_size_bytes);
                 <div style="padding:12px 20px;border-top:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                     <span id="pageInfo" style="font-size:12px;color:#6b7280;"></span>
                     <div style="display:flex;align-items:center;gap:4px;">
-                        <button id="btnPrev" onclick="goToPage(currentPage - 1)" title="Previous"
-                                style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:6px;font-size:12px;background:#fff;color:#374151;cursor:pointer;">
-                            ‹
-                        </button>
-                        <span id="pageButtons" style="display:flex;gap:4px;"></span>
-                        <button id="btnNext" onclick="goToPage(currentPage + 1)" title="Next"
-                                style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:6px;font-size:12px;background:#fff;color:#374151;cursor:pointer;">
-                            ›
-                        </button>
-                    </div>
+                            <button id="btnPrev" onclick="goToPage(currentPage - 1)" title="Previous"
+                                    style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:6px;font-size:12px;background:#fff;color:#374151;cursor:pointer;">
+                                ‹
+                            </button>
+                            <span id="pageButtons" style="display:flex;gap:4px;"></span>
+                            <button id="btnNext" onclick="goToPage(currentPage + 1)" title="Next"
+                                    style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:6px;font-size:12px;background:#fff;color:#374151;cursor:pointer;">
+                                ›
+                            </button>
+                        </div>
                 </div>
             </div>
 

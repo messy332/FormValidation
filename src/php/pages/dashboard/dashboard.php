@@ -66,7 +66,7 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                     <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;margin-bottom:24px;">
 
                         <!-- Approved -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                        <div class="dash-card" data-search="approved members" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
                             <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                 <svg width="22" height="22" fill="none" stroke="#16a34a" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -79,7 +79,7 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                         </div>
 
                         <!-- Pending Approvals -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                        <div class="dash-card" data-search="pending approvals" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
                             <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                 <svg width="22" height="22" fill="none" stroke="#ca8a04" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -92,7 +92,7 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                         </div>
 
                         <!-- Suspended -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                        <div class="dash-card" data-search="suspended blocked" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
                             <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                 <svg width="22" height="22" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
@@ -105,7 +105,7 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                         </div>
 
                         <!-- Logins Today -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                        <div class="dash-card" data-search="logins today login" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
                             <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                 <svg width="22" height="22" fill="none" stroke="#1d4ed8" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
@@ -118,7 +118,7 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                         </div>
 
                         <!-- Total Users -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                        <div class="dash-card" data-search="total users all" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
                             <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                 <svg width="22" height="22" fill="none" stroke="#7f1d1d" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197" />
@@ -132,7 +132,7 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                     </div>
 
                     <!-- Line chart (full width) -->
-                    <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;margin-bottom:16px;">
+                    <div class="dash-card" data-search="new registrations trend chart" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;margin-bottom:16px;">
                         <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">New Registrations</p>
                         <p style="font-size:12px;color:#9ca3af;margin-bottom:16px;">Last 7 days</p>
                         <canvas id="trendChart" height="80"></canvas>
@@ -142,14 +142,14 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                     <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px;">
 
                         <!-- Bar chart -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
+                        <div class="dash-card" data-search="daily logins login chart bar" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
                             <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">Daily Logins</p>
                             <p style="font-size:12px;color:#9ca3af;margin-bottom:16px;">Last 7 days</p>
                             <canvas id="barChart" height="80"></canvas>
                         </div>
 
                         <!-- Donut chart -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;flex-direction:column;align-items:center;">
+                        <div class="dash-card" data-search="user status breakdown donut chart" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;flex-direction:column;align-items:center;">
                             <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;align-self:flex-start;">User Status</p>
                             <p style="font-size:12px;color:#9ca3af;margin-bottom:16px;align-self:flex-start;">Breakdown</p>
                             <canvas id="donutChart" style="max-width:180px;max-height:180px;"></canvas>
@@ -163,7 +163,7 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:24px;">
 
                         <!-- Total Logins -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                        <div class="dash-card" data-search="total logins login count" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
                             <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                 <svg width="22" height="22" fill="none" stroke="#1d4ed8" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
@@ -176,7 +176,7 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                         </div>
 
                         <!-- Logins Today -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                        <div class="dash-card" data-search="logins today login" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
                             <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                 <svg width="22" height="22" fill="none" stroke="#7f1d1d" stroke-width="2" viewBox="0 0 24 24">
                                     <circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2" />
@@ -189,7 +189,7 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                         </div>
 
                         <!-- Account Status -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                        <div class="dash-card" data-search="account status approved pending suspended" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
                             <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                 <svg width="22" height="22" fill="none" stroke="#16a34a" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -202,7 +202,7 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                         </div>
 
                         <!-- Member Since -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
+                        <div class="dash-card" data-search="member since joined date" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:16px;">
                             <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                 <svg width="22" height="22" fill="none" stroke="#ca8a04" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -219,14 +219,14 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
 
                         <!-- Line chart: personal login trend -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
+                        <div class="dash-card" data-search="my login activity trend chart" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
                             <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">My Login Activity</p>
                             <p style="font-size:12px;color:#9ca3af;margin-bottom:16px;">Last 7 days</p>
                             <canvas id="memberLineChart" height="110"></canvas>
                         </div>
 
                         <!-- Bar chart: activity type breakdown -->
-                        <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
+                        <div class="dash-card" data-search="my activity breakdown bar chart" style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
                             <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">My Activity Breakdown</p>
                             <p style="font-size:12px;color:#9ca3af;margin-bottom:16px;">Last 30 days</p>
                             <canvas id="memberBarChart" height="110"></canvas>
@@ -242,17 +242,19 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
 
     <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
     <script>
-    // Highlight stat card labels matching the search term
     function dashboardSearch(q) {
         q = q.trim().toLowerCase();
-        document.querySelectorAll('#main-content p[style*="font-size:12px"]').forEach(function(lbl) {
-            var wrapper = lbl.closest('div[style*="background:#fff"]');
-            if (!wrapper) return;
-            if (!q || lbl.textContent.toLowerCase().includes(q)) {
-                wrapper.style.opacity = '1';
-            } else {
-                wrapper.style.opacity = '0.35';
+        document.querySelectorAll('.dash-card').forEach(function(card) {
+            if (!q) {
+                card.style.opacity = '1';
+                card.style.transition = 'opacity 0.2s';
+                return;
             }
+            // Match against data-search keywords and all text inside the card
+            var searchable = (card.dataset.search || '') + ' ' + card.textContent;
+            var matches = searchable.toLowerCase().includes(q);
+            card.style.opacity = matches ? '1' : '0.25';
+            card.style.transition = 'opacity 0.2s';
         });
     }
     </script>

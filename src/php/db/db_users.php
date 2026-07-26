@@ -56,9 +56,12 @@ try {
 
         // Search across name, username, and email
         if (trim($_GET['search'] ?? '') !== '') {
-            $where   .= ' AND (first_name LIKE :search OR last_name LIKE :search
-                           OR username LIKE :search OR email_address LIKE :search)';
-            $params[':search'] = $search;
+            $where .= ' AND (first_name LIKE :search1 OR last_name LIKE :search2
+                           OR username LIKE :search3 OR email_address LIKE :search4)';
+            $params[':search1'] = $search;
+            $params[':search2'] = $search;
+            $params[':search3'] = $search;
+            $params[':search4'] = $search;
         }
 
         // Role filter

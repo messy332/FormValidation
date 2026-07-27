@@ -1,4 +1,4 @@
-w<?php
+<?php
 session_start();
 
 // Prevent caching of protected page

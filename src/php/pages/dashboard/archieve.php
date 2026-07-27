@@ -118,24 +118,46 @@ header('Expires: 0');
 
                 <!-- Restore Class Modal -->
                 <div id="restoreClassModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
-                    <div style="background:#fff;border-radius:12px;padding:24px;max-width:400px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.2);">
-                        <h3 style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Restore Class?</h3>
-                        <p id="restoreClassMsg" style="font-size:13px;color:#6b7280;margin-bottom:24px;"></p>
-                        <div style="display:flex;gap:12px;justify-content:center;">
-                            <button onclick="closeClassModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
-                            <button id="restoreClassBtn" style="flex:1;padding:10px;background:#059669;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Yes, Restore</button>
+                    <div style="background:#e5e7eb;border-radius:12px;width:90%;max-width:380px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+                        <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+                            <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Restore Class</span>
+                            <button onclick="closeClassModal()" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
+                        </div>
+                        <div style="padding:24px 20px;text-align:center;">
+                            <div style="width:60px;height:60px;border-radius:50%;background:#d1fae5;border:2px solid #059669;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                                <svg width="28" height="28" fill="none" stroke="#059669" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                            </div>
+                            <h3 style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Restore Class?</h3>
+                            <p id="restoreClassMsg" style="font-size:13px;color:#6b7280;margin-bottom:24px;"></p>
+                            <div style="display:flex;gap:12px;">
+                                <button onclick="closeClassModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                                <button id="restoreClassBtn" style="flex:1;padding:10px;background:#059669;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Yes, Restore</button>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Restore Confirm Modal -->
                 <div id="restoreModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
-                    <div style="background:#fff;border-radius:12px;padding:24px;max-width:400px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.2);">
-                        <h3 style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Restore User?</h3>
-                        <p id="restoreMsg" style="font-size:13px;color:#6b7280;margin-bottom:24px;"></p>
-                        <div style="display:flex;gap:12px;justify-content:center;">
-                            <button onclick="closeRestoreModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
-                            <button id="restoreConfirmBtn" style="flex:1;padding:10px;background:#059669;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Yes, Restore</button>
+                    <div style="background:#e5e7eb;border-radius:12px;width:90%;max-width:380px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+                        <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+                            <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Restore User</span>
+                            <button onclick="closeRestoreModal()" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
+                        </div>
+                        <div style="padding:24px 20px;text-align:center;">
+                            <div style="width:60px;height:60px;border-radius:50%;background:#d1fae5;border:2px solid #059669;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                                <svg width="28" height="28" fill="none" stroke="#059669" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                            </div>
+                            <h3 style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Restore User?</h3>
+                            <p id="restoreMsg" style="font-size:13px;color:#6b7280;margin-bottom:24px;"></p>
+                            <div style="display:flex;gap:12px;">
+                                <button onclick="closeRestoreModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                                <button id="restoreConfirmBtn" style="flex:1;padding:10px;background:#059669;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Yes, Restore</button>
+                            </div>
                         </div>
                     </div>
                 </div>

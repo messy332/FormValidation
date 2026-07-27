@@ -625,7 +625,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // Keeps password + repassword fields (edit requires re-setting password)
 function efGetChecks() {
     var checks = afGetChecks();
-    return checks.map(function(rule) {
+    var mapped = checks.map(function(rule) {
         return {
             id:          rule.id.replace(/^af_/, 'ef_'),
             errId:       rule.errId.replace(/^af_err_/, 'ef_err_'),
@@ -635,6 +635,20 @@ function efGetChecks() {
     }).filter(function(rule) {
         return rule.id !== 'ef_auth1' && rule.id !== 'ef_auth2' && rule.id !== 'ef_auth3';
     });
+
+    // Fix: override ef_repassword to compare against ef_password (not af_password)
+    var repassRule = mapped.find(function(r) { return r.id === 'ef_repassword'; });
+    if (repassRule) {
+        repassRule.validations = [
+            { test: function(v) { return v.length > 0; }, msg: 'Input field required.' },
+            { test: function(v) {
+                var pw = document.getElementById('ef_password').value;
+                return v === pw;
+            }, msg: 'Passwords do not match.' }
+        ];
+    }
+
+    return mapped;
 }
 
 // Password strength + match for edit modal
@@ -667,10 +681,25 @@ function efCheckPassMatch() {
     var pw = document.getElementById('ef_password').value;
     var re = document.getElementById('ef_repassword').value;
     var el = document.getElementById('ef_pass_match');
-    if (!pw || !re) { el.textContent = ''; return; }
-    if (pw === re) { el.textContent = 'Passwords match.'; el.style.color = '#059669'; }
-    else           { el.textContent = 'Passwords do not match!'; el.style.color = '#dc2626'; }
-    el.style.fontSize = '11px'; el.style.fontWeight = '600';
+    
+    // Always clear first
+    el.textContent = '';
+    el.style.color = '';
+    
+    if (!pw || !re) { 
+        return; 
+    }
+    
+    if (pw === re) { 
+        el.textContent = 'Passwords match.'; 
+        el.style.color = '#059669'; 
+    } else { 
+        el.textContent = 'Passwords do not match!'; 
+        el.style.color = '#dc2626'; 
+    }
+    
+    el.style.fontSize = '11px'; 
+    el.style.fontWeight = '600';
 }
 
 // Age auto-calc for edit modal

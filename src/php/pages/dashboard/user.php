@@ -166,6 +166,13 @@ header('Expires: 0');
 .af-err.visible { display:block; }
 #af_pass_strength { font-size:11px;font-weight:600;margin-top:3px; }
 #af_pass_match { font-size:11px;font-weight:600;margin-top:3px; }
+#ef_pass_strength { font-size:11px;font-weight:600;margin-top:3px; }
+#ef_pass_match { font-size:11px;font-weight:600;margin-top:3px; }
+/* Hide browser native password reveal button */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-strong-password-auto-fill-button { display:none !important; }
 </style>
 
 <div id="addModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 0;">
@@ -462,8 +469,8 @@ header('Expires: 0');
 
                 <!-- Credentials -->
                 <p class="af-section">Credentials</p>
-                <!-- Row: Email | Username | Password | Re-enter Password -->
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
+                <!-- Row 1: Email | Username -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
                     <div>
                         <label class="af-label">Email Address<span class="af-required">*</span></label>
                         <input id="ef_email" class="af-input" type="text" placeholder="ex., x@gmail.com">
@@ -474,10 +481,13 @@ header('Expires: 0');
                         <input id="ef_username" class="af-input" type="text" placeholder="ex., Xxxxx_1">
                         <div id="ef_err_username" class="af-err"></div>
                     </div>
+                </div>
+                <!-- Row 2: Password | Retype Password -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
                     <div>
                         <label class="af-label">Password<span class="af-required">*</span></label>
                         <div class="af-eye-wrap">
-                            <input id="ef_password" class="af-input" type="password" style="padding-right:30px;" oninput="efCheckPass()">
+                            <input id="ef_password" class="af-input" type="password" style="padding-right:30px;" placeholder="Enter password" oninput="efCheckPass()">
                             <button type="button" class="af-eye-btn" id="ef_tog_pass">
                                 <img id="ef_eye_pass" src="../../../images/icons/eye-slash.png" style="width:18px;height:18px;" alt="toggle">
                             </button>
@@ -486,9 +496,9 @@ header('Expires: 0');
                         <div id="ef_err_password" class="af-err"></div>
                     </div>
                     <div>
-                        <label class="af-label">Re-enter Password<span class="af-required">*</span></label>
+                        <label class="af-label">Retype Password<span class="af-required">*</span></label>
                         <div class="af-eye-wrap">
-                            <input id="ef_repassword" class="af-input" type="password" style="padding-right:30px;" oninput="efCheckPassMatch()">
+                            <input id="ef_repassword" class="af-input" type="password" style="padding-right:30px;" placeholder="Retype password" oninput="efCheckPassMatch()">
                             <button type="button" class="af-eye-btn" id="ef_tog_repass">
                                 <img id="ef_eye_repass" src="../../../images/icons/eye-slash.png" style="width:18px;height:18px;" alt="toggle">
                             </button>

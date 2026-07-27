@@ -118,27 +118,29 @@ header('Expires: 0');
 
 <!-- Confirmation Modal -->
 <div id="confirmModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
-    <div style="background:#fff;border-radius:16px;width:90%;max-width:420px;padding:28px 24px;text-align:center;border:1px solid #e5e7eb;box-shadow:0 20px 60px rgba(0,0,0,0.15);">
-        <div id="confirmIcon" style="width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"></div>
-        <h3 id="confirmTitle" style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;"></h3>
-        <p id="confirmMessage" style="font-size:13px;color:#6b7280;margin-bottom:16px;"></p>
-
-        <!-- Optional message field — only shown when action is approve -->
-        <div id="adminMessageWrap" style="display:none;margin-bottom:18px;text-align:left;">
-            <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:6px;">
-                Personal message to user <span style="color:#9ca3af;">(optional)</span>
-            </label>
-            <textarea id="adminMessage" rows="3" placeholder="Write a short message to include in the approval email..."
-                style="width:100%;background:#f9fafb;color:#374151;border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
+    <div style="background:#e5e7eb;border-radius:12px;width:90%;max-width:420px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+        <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+            <span id="confirmHeaderTitle" style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Confirm Action</span>
+            <button onclick="closeConfirmModal()" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
         </div>
+        <div style="padding:24px 20px;text-align:center;">
+            <div id="confirmIcon" style="width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"></div>
+            <h3 id="confirmTitle" style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;"></h3>
+            <p id="confirmMessage" style="font-size:13px;color:#6b7280;margin-bottom:16px;"></p>
 
-        <div style="display:flex;gap:12px;">
-            <button onclick="closeConfirmModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
-                Cancel
-            </button>
-            <button id="confirmActionBtn" style="flex:1;padding:10px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:#fff;">
-                Confirm
-            </button>
+            <!-- Optional message field — only shown when action is approve -->
+            <div id="adminMessageWrap" style="display:none;margin-bottom:18px;text-align:left;">
+                <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:6px;">
+                    Personal message to user <span style="color:#9ca3af;">(optional)</span>
+                </label>
+                <textarea id="adminMessage" rows="3" placeholder="Write a short message to include in the approval email..."
+                    style="width:100%;background:#f9fafb;color:#374151;border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
+            </div>
+
+            <div style="display:flex;gap:12px;">
+                <button onclick="closeConfirmModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                <button id="confirmActionBtn" style="flex:1;padding:10px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:#fff;">Confirm</button>
+            </div>
         </div>
     </div>
 </div>

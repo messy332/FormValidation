@@ -109,10 +109,13 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
 </div>
 
 <!-- Add/Edit Modal -->
-<div class="modal-backdrop" id="form-modal">
-    <div class="modal-box">
-        <button onclick="closeModal('form-modal')" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:#9ca3af;">&times;</button>
-        <h3 id="modal-title" style="font-size:17px;font-weight:700;color:#111827;margin-bottom:20px;"></h3>
+<div id="form-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+    <div style="background:#e5e7eb;border-radius:12px;width:90%;max-width:500px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+        <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+            <span id="modal-title" style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;"></span>
+            <button onclick="closeModal('form-modal')" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
+        </div>
+        <div style="padding:20px;">
         <input type="hidden" id="f-id">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             <div style="grid-column:1/-1;">
@@ -162,31 +165,47 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                 </select>
             </div>
         </div>
-        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
-            <button class="btn-ghost" onclick="closeModal('form-modal')">Cancel</button>
-            <button class="btn-primary" onclick="submitForm()">Save</button>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button onclick="closeModal('form-modal')" style="padding:10px 16px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+            <button onclick="submitForm()" style="padding:10px 16px;background:#7f1d1d;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Save</button>
+        </div>
         </div>
     </div>
 </div>
 
 <!-- View Modal -->
-<div class="modal-backdrop" id="view-modal">
-    <div class="modal-box">
-        <button onclick="closeModal('view-modal')" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:#9ca3af;">&times;</button>
-        <h3 id="view-name" style="font-size:20px;font-weight:700;color:#111827;margin-bottom:4px;"></h3>
-        <p id="view-status" style="margin-bottom:16px;"></p>
-        <div id="view-body" style="display:grid;gap:8px;font-size:13px;color:#374151;"></div>
+<div id="view-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+    <div style="background:#e5e7eb;border-radius:12px;width:90%;max-width:500px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+        <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+            <span id="view-name" style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;"></span>
+            <button onclick="closeModal('view-modal')" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
+        </div>
+        <div style="padding:20px;">
+            <p id="view-status" style="margin-bottom:16px;font-size:14px;"></p>
+            <div id="view-body" style="display:grid;gap:8px;font-size:13px;color:#374151;"></div>
+        </div>
     </div>
 </div>
 
 <!-- Delete Confirm Modal -->
-<div class="modal-backdrop" id="del-modal">
-    <div class="modal-box" style="max-width:360px;text-align:center;">
-        <p style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Remove Class?</p>
-        <p id="del-msg" style="font-size:13px;color:#6b7280;margin-bottom:20px;"></p>
-        <div style="display:flex;gap:10px;justify-content:center;">
-            <button class="btn-ghost" onclick="closeModal('del-modal')">Cancel</button>
-            <button class="btn-primary" style="background:#dc2626;" onclick="confirmDelete()">Remove</button>
+<div id="del-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+    <div style="background:#e5e7eb;border-radius:12px;width:90%;max-width:380px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+        <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+            <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Remove Class</span>
+            <button onclick="closeModal('del-modal')" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
+        </div>
+        <div style="padding:24px 20px;text-align:center;">
+            <div style="width:60px;height:60px;border-radius:50%;background:#fee2e2;border:2px solid #dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                <svg width="28" height="28" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+            </div>
+            <h3 style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Remove Class?</h3>
+            <p id="del-msg" style="font-size:13px;color:#6b7280;margin-bottom:24px;"></p>
+            <div style="display:flex;gap:12px;">
+                <button onclick="closeModal('del-modal')" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                <button onclick="confirmDelete()" style="flex:1;padding:10px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Yes, Remove</button>
+            </div>
         </div>
     </div>
 </div>
@@ -486,8 +505,8 @@ function confirmDelete() {
     });
 }
 
-function openModal(id)  { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModal(id)  { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
 function showToast(msg, type) {
     var t = document.getElementById('toast');

@@ -73,7 +73,9 @@ function preventBackNavigation() {
     });
 }
 // Apply back navigation prevention
-preventBackNavigation();
+if (document.getElementById('form-reg')) {
+    preventBackNavigation();
+}
 
 document.addEventListener("DOMContentLoaded", () => {
     // Check if returning from second page with session data
@@ -99,7 +101,10 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.addEventListener('click', () => {
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
-            if (icon) icon.src = show ? "../../images/icons/eye.png" : "../../images/icons/eye-slash.png";
+            if (icon) {
+                const pathPrefix = window.location.pathname.includes('/dashboard/') ? '../../../' : '../../';
+                icon.src = show ? pathPrefix + "images/icons/eye.png" : pathPrefix + "images/icons/eye-slash.png";
+            }
         });
     };
     if (toggleButtons.length > 0) {
@@ -387,8 +392,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Form submission for first page - validate and store in session
     const form = document.getElementById("form-reg");
-    if (!form) return;
-    form.addEventListener("submit", async function (event) {
+    if (form) {
+        form.addEventListener("submit", async function (event) {
         event.preventDefault(); // Stop page reload without checking the submission form
 
         // Clear previous inline errors and styles
@@ -1153,6 +1158,7 @@ document.addEventListener("DOMContentLoaded", () => {
             alert("Error: " + error.message);
         }
     });
+    }
 
     // Utility function to handle existence check using the same error system as form validation
     function checkExistence(fieldName, value, checkParam, existsMessage, flagName, onExists = null) {
@@ -1173,7 +1179,8 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append(fieldName, value); // Add the field value (email/username/password)
         formData.append(checkParam, '1'); // Add check parameter (check_email, check_username, etc.)
 
-        fetch('../db/db_register.php', { // Send request to PHP file
+        const pathPrefix = window.location.pathname.includes('/dashboard/') ? '../../' : '../';
+        fetch(pathPrefix + 'db/db_register.php', { // Send request to PHP file
             method: 'POST', // Use POST method
             body: formData // Send the form data
         })

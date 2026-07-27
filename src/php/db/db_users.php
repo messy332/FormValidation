@@ -11,6 +11,19 @@ require_once __DIR__ . '/db_connection.php';
 
 try {
 
+    // ── GET: fetch next auto-generated user ID ────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['next_id'])) {
+        $stmt = $pdo_conn->query("
+            SELECT CONCAT(YEAR(CURDATE()), '-',
+                   LPAD(IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) + 1, 4, '0')) AS next_id
+            FROM signup
+            WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+        ");
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        echo json_encode(['status' => 'success', 'next_id' => $row['next_id'] ?? '']);
+        exit;
+    }
+
     // ── GET: fetch single user by ID ──────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['get'])) {
         $id = trim($_GET['id'] ?? '');
@@ -123,6 +136,92 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $action  = trim($_POST['action']  ?? '');
         $user_id = trim($_POST['user_id'] ?? '');
+
+        // ── Add new user (delegates to same insert logic as registration) ──
+        if ($action === 'add') {
+            // Require at least admin role to add users
+            $id             = htmlspecialchars(trim($_POST['id']             ?? ''));
+            $first_name     = htmlspecialchars(trim($_POST['first_name']     ?? ''));
+            $middle_initial = htmlspecialchars(trim($_POST['middle_initial'] ?? ''));
+            $last_name      = htmlspecialchars(trim($_POST['last_name']      ?? ''));
+            $ex_name        = htmlspecialchars(trim($_POST['extension_name'] ?? ''));
+            $sex            = htmlspecialchars(trim($_POST['sex']            ?? ''));
+            $birthdate      = htmlspecialchars(trim($_POST['birthdate']      ?? ''));
+            $age            = htmlspecialchars(trim($_POST['age']            ?? ''));
+            $purok          = htmlspecialchars(trim($_POST['purok']          ?? ''));
+            $barangay       = htmlspecialchars(trim($_POST['barangay']       ?? ''));
+            $city           = htmlspecialchars(trim($_POST['city']           ?? ''));
+            $province       = htmlspecialchars(trim($_POST['province']       ?? ''));
+            $country        = htmlspecialchars(trim($_POST['country']        ?? ''));
+            $zipcode        = htmlspecialchars(trim($_POST['zipcode']        ?? ''));
+            $email          = htmlspecialchars(trim($_POST['email']          ?? ''));
+            $username       = htmlspecialchars(trim($_POST['username']       ?? ''));
+            $password       = trim($_POST['password']  ?? '');
+            $re_password    = trim($_POST['re_password'] ?? '');
+            $auth1          = trim($_POST['auth1'] ?? '');
+            $auth2          = trim($_POST['auth2'] ?? '');
+            $auth3          = trim($_POST['auth3'] ?? '');
+
+            if (empty($id) || empty($first_name) || empty($last_name) || empty($email) || empty($username) || empty($password)) {
+                echo json_encode(['status' => 'error', 'message' => 'Required fields are missing.']);
+                exit;
+            }
+            if ($password !== $re_password) {
+                echo json_encode(['status' => 'error', 'message' => 'Passwords do not match.']);
+                exit;
+            }
+
+            // Check for duplicate email or username
+            $chk = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email OR BINARY username = :username");
+            $chk->execute([':email' => $email, ':username' => $username]);
+            if ($chk->fetchColumn() > 0) {
+                echo json_encode(['status' => 'error', 'message' => 'Email or username already exists.']);
+                exit;
+            }
+
+            $hpass  = password_hash($password, PASSWORD_DEFAULT);
+            $hauth1 = password_hash($auth1,    PASSWORD_DEFAULT);
+            $hauth2 = password_hash($auth2,    PASSWORD_DEFAULT);
+            $hauth3 = password_hash($auth3,    PASSWORD_DEFAULT);
+
+            $stmt = $pdo_conn->prepare(
+                "INSERT INTO `signup`(`id`,`first_name`,`middle_initial`,`last_name`,`ex_name`,`sex`,
+                 `birthdate`,`age`,`purok`,`barangay`,`city`,`province`,`country`,`zip_code`,`email_address`,
+                 `username`,`password`,`auth1`,`auth2`,`auth3`)
+                 VALUES (:id,:first_name,:middle_initial,:last_name,:ex_name,:sex,
+                 :birthdate,:age,:purok,:barangay,:city,:province,:country,:zip_code,:email_address,
+                 :username,:password,:auth1,:auth2,:auth3)"
+            );
+            $stmt->bindValue(':id',             $id);
+            $stmt->bindValue(':first_name',     $first_name);
+            $stmt->bindValue(':middle_initial', $middle_initial);
+            $stmt->bindValue(':last_name',      $last_name);
+            $stmt->bindValue(':ex_name',        $ex_name);
+            $stmt->bindValue(':sex',            $sex);
+            $stmt->bindValue(':birthdate',      $birthdate);
+            $stmt->bindValue(':age',            $age);
+            $stmt->bindValue(':purok',          $purok);
+            $stmt->bindValue(':barangay',       $barangay);
+            $stmt->bindValue(':city',           $city);
+            $stmt->bindValue(':province',       $province);
+            $stmt->bindValue(':country',        $country);
+            $stmt->bindValue(':zip_code',       $zipcode);
+            $stmt->bindValue(':email_address',  $email);
+            $stmt->bindValue(':username',       $username);
+            $stmt->bindValue(':password',       $hpass);
+            $stmt->bindValue(':auth1',          $hauth1);
+            $stmt->bindValue(':auth2',          $hauth2);
+            $stmt->bindValue(':auth3',          $hauth3);
+            $stmt->execute();
+
+            require_once __DIR__ . '/db_activity_log.php';
+            logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+                $_SESSION['user_role'] ?? 'admin', 'User Added', 'New user registered by admin',
+                'insert', ($_SESSION['username'] ?? 'Admin') . ' added new user: ' . $username);
+
+            echo json_encode(['status' => 'success', 'message' => 'User registered successfully.']);
+            exit;
+        }
 
         // ── Edit existing user ────────────────────────────────────────────
         if ($action === 'edit') {

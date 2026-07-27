@@ -41,7 +41,7 @@ header('Expires: 0'); // Proxies
     <link rel="stylesheet" href="../../css/tailwind.min.css">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>"> // Fetch Layout Real Time
+    <link rel="stylesheet" href="../../css/register.css?v=<?php echo time(); ?>"> 
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">
 

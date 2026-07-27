@@ -241,23 +241,6 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
     </div>
 
     <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
-    <script>
-    function dashboardSearch(q) {
-        q = q.trim().toLowerCase();
-        document.querySelectorAll('.dash-card').forEach(function(card) {
-            if (!q) {
-                card.style.opacity = '1';
-                card.style.transition = 'opacity 0.2s';
-                return;
-            }
-            // Match against data-search keywords and all text inside the card
-            var searchable = (card.dataset.search || '') + ' ' + card.textContent;
-            var matches = searchable.toLowerCase().includes(q);
-            card.style.opacity = matches ? '1' : '0.25';
-            card.style.transition = 'opacity 0.2s';
-        });
-    }
-    </script>
 </body>
 
 </html>

@@ -50,6 +50,7 @@ header('Expires: 0');
                 <div style="display:flex;gap:8px;margin-bottom:20px;border-bottom:2px solid #e5e7eb;">
                     <button id="tab-users" onclick="switchTab('users')" style="padding:10px 20px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:#7f1d1d;border-bottom:2px solid #7f1d1d;margin-bottom:-2px;">Deleted Users</button>
                     <button id="tab-classes" onclick="switchTab('classes')" style="padding:10px 20px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:#6b7280;border-bottom:2px solid transparent;margin-bottom:-2px;">Archived Classes</button>
+                    <button id="tab-payments" onclick="switchTab('payments')" style="padding:10px 20px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:#6b7280;border-bottom:2px solid transparent;margin-bottom:-2px;">Archived Payments</button>
                 </div>
                 <!-- Users Section -->
                 <div id="section-users" style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
@@ -116,6 +117,32 @@ header('Expires: 0');
                     </div>
                 </div>
 
+                <!-- Payments Section -->
+                <div id="section-payments" style="display:none;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+                    <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                        <span style="color:#111827;font-weight:600;font-size:14px;">Archived Payments</span>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                            <thead>
+                                <tr style="background:#f9fafb;color:#6b7280;text-transform:uppercase;font-size:11px;letter-spacing:.05em;">
+                                    <th style="padding:12px 16px;text-align:left;">Member</th>
+                                    <th style="padding:12px 16px;text-align:left;">Plan</th>
+                                    <th style="padding:12px 16px;text-align:left;">Amount</th>
+                                    <th style="padding:12px 16px;text-align:left;">Due Date</th>
+                                    <th style="padding:12px 16px;text-align:left;">Paid On</th>
+                                    <th style="padding:12px 16px;text-align:center;">Status</th>
+                                    <th style="padding:12px 16px;text-align:left;">Deleted On</th>
+                                    <th style="padding:12px 16px;text-align:center;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payments-tbody">
+                                <tr><td colspan="8" style="padding:40px;text-align:center;color:#6b7280;">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <!-- Restore Class Modal -->
                 <div id="restoreClassModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
                     <div style="background:#e5e7eb;border-radius:12px;width:90%;max-width:380px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
@@ -134,6 +161,29 @@ header('Expires: 0');
                             <div style="display:flex;gap:12px;">
                                 <button onclick="closeClassModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
                                 <button id="restoreClassBtn" style="flex:1;padding:10px;background:#059669;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Yes, Restore</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Restore Payment Modal -->
+                <div id="restorePaymentModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+                    <div style="background:#e5e7eb;border-radius:12px;width:90%;max-width:380px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+                        <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+                            <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Restore Payment</span>
+                            <button onclick="closePaymentModal()" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
+                        </div>
+                        <div style="padding:24px 20px;text-align:center;">
+                            <div style="width:60px;height:60px;border-radius:50%;background:#d1fae5;border:2px solid #059669;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                                <svg width="28" height="28" fill="none" stroke="#059669" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                            </div>
+                            <h3 style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Restore Payment?</h3>
+                            <p id="restorePaymentMsg" style="font-size:13px;color:#6b7280;margin-bottom:24px;"></p>
+                            <div style="display:flex;gap:12px;">
+                                <button onclick="closePaymentModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                                <button id="restorePaymentConfirmBtn" style="flex:1;padding:10px;background:#059669;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Yes, Restore</button>
                             </div>
                         </div>
                     </div>
@@ -341,13 +391,100 @@ header('Expires: 0');
         /* -------- TABS -------- */
         function switchTab(tab) {
             var isUsers = tab === 'users';
+            var isClasses = tab === 'classes';
+            var isPayments = tab === 'payments';
+
             document.getElementById('section-users').style.display   = isUsers ? 'block' : 'none';
-            document.getElementById('section-classes').style.display = isUsers ? 'none' : 'block';
+            document.getElementById('section-classes').style.display = isClasses ? 'block' : 'none';
+            document.getElementById('section-payments').style.display = isPayments ? 'block' : 'none';
+
             document.getElementById('tab-users').style.color         = isUsers ? '#7f1d1d' : '#6b7280';
             document.getElementById('tab-users').style.borderBottomColor   = isUsers ? '#7f1d1d' : 'transparent';
-            document.getElementById('tab-classes').style.color       = isUsers ? '#6b7280' : '#7f1d1d';
-            document.getElementById('tab-classes').style.borderBottomColor = isUsers ? 'transparent' : '#7f1d1d';
-            if (!isUsers) fetchDeletedClasses();
+
+            document.getElementById('tab-classes').style.color       = isClasses ? '#7f1d1d' : '#6b7280';
+            document.getElementById('tab-classes').style.borderBottomColor = isClasses ? '#7f1d1d' : 'transparent';
+
+            document.getElementById('tab-payments').style.color       = isPayments ? '#7f1d1d' : '#6b7280';
+            document.getElementById('tab-payments').style.borderBottomColor = isPayments ? '#7f1d1d' : 'transparent';
+
+            if (isClasses) fetchDeletedClasses();
+            if (isPayments) fetchDeletedPayments();
+        }
+
+        var allArchivedPayments = [];
+
+        /* -------- ARCHIVED PAYMENTS -------- */
+        function fetchDeletedPayments() {
+            fetch('../../db/db_payments.php?action=deleted')
+                .then(function(r){ return r.json(); })
+                .then(function(d){
+                    allArchivedPayments = d.payments || [];
+                    applyPaymentSearch();
+                });
+        }
+
+        function applyPaymentSearch() {
+            var filtered = allArchivedPayments;
+            var tbody = document.getElementById('payments-tbody');
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="8" style="padding:40px;text-align:center;color:#6b7280;">No archived payments.</td></tr>';
+                return;
+            }
+            var colors = {
+                paid:    { bg:'#dcfce7', text:'#15803d' },
+                unpaid:  { bg:'#fef9c3', text:'#a16207' },
+                overdue: { bg:'#fef2f2', text:'#dc2626' }
+            };
+            var html = '';
+            filtered.forEach(function(p){
+                var del = p.deleted_at ? new Date(p.deleted_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
+                var due = p.due_date ? new Date(p.due_date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
+                var paid = p.paid_at ? new Date(p.paid_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
+                var name = (p.full_name || '').trim() || p.username;
+                var c = colors[p.status] || colors.unpaid;
+
+                html += '<tr style="border-bottom:1px solid #e5e7eb;">' +
+                    '<td style="padding:12px 16px;font-weight:600;color:#111827;">' + escHtml(name) + '<br><span style="font-size:11px;color:#9ca3af;">@' + escHtml(p.username) + '</span></td>' +
+                    '<td style="padding:12px 16px;">' + escHtml(p.plan_name) + '</td>' +
+                    '<td style="padding:12px 16px;font-weight:600;color:#111827;">₱' + parseFloat(p.amount).toFixed(2) + '</td>' +
+                    '<td style="padding:12px 16px;">' + due + '</td>' +
+                    '<td style="padding:12px 16px;">' + paid + '</td>' +
+                    '<td style="padding:12px 16px;text-align:center;">' +
+                        '<span style="padding:3px 10px;background:' + c.bg + ';color:' + c.text + ';border-radius:999px;font-size:11px;font-weight:600;">' +
+                            p.status.charAt(0).toUpperCase() + p.status.slice(1) +
+                        '</span>' +
+                    '</td>' +
+                    '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
+                    '<td style="padding:12px 16px;text-align:center;">' +
+                        '<button onclick="openPaymentModal(' + p.id + ',\'' + escAttr(name + ' - ' + p.plan_name) + '\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Restore</button>' +
+                    '</td></tr>';
+            });
+            tbody.innerHTML = html;
+        }
+
+        var pendingPaymentId = null;
+        function openPaymentModal(id, desc) {
+            pendingPaymentId = id;
+            document.getElementById('restorePaymentMsg').textContent = 'Restore payment record for "' + desc + '"?';
+            document.getElementById('restorePaymentConfirmBtn').onclick = executePaymentRestore;
+            document.getElementById('restorePaymentModal').style.display = 'flex';
+        }
+        function closePaymentModal() {
+            document.getElementById('restorePaymentModal').style.display = 'none';
+            pendingPaymentId = null;
+        }
+        function executePaymentRestore() {
+            if (!pendingPaymentId) return;
+            fetch('../../db/db_payments.php?action=restore', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: pendingPaymentId })
+            })
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                showToast(d.message, d.status === 'success' ? 'success' : 'error');
+                if (d.status === 'success') { closePaymentModal(); fetchDeletedPayments(); }
+            });
         }
 
         var allArchivedClasses = [];

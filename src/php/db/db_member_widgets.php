@@ -152,7 +152,7 @@ try {
     // Latest payment record
     $pay_stmt = $pdo_conn->prepare(
         "SELECT amount, status, paid_at, due_date, plan_name
-         FROM payments WHERE user_id = :uid ORDER BY due_date DESC LIMIT 1"
+         FROM payments WHERE user_id = :uid AND is_deleted = 0 ORDER BY due_date DESC LIMIT 1"
     );
     $pay_stmt->execute([':uid' => $uid]);
     $payment = $pay_stmt->fetch(PDO::FETCH_ASSOC);
@@ -160,7 +160,7 @@ try {
     // All payment history
     $all_pay_stmt = $pdo_conn->prepare(
         "SELECT plan_name, amount, status, paid_at, due_date
-         FROM payments WHERE user_id = :uid ORDER BY due_date DESC"
+         FROM payments WHERE user_id = :uid AND is_deleted = 0 ORDER BY due_date DESC"
     );
     $all_pay_stmt->execute([':uid' => $uid]);
     $all_payments = $all_pay_stmt->fetchAll(PDO::FETCH_ASSOC);

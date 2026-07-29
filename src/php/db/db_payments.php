@@ -16,6 +16,7 @@ try {
                     s.username
              FROM payments p
              JOIN signup s ON s.id = p.user_id
+             WHERE p.is_deleted = 0
              ORDER BY p.due_date DESC"
         );
         echo json_encode(['status' => 'success', 'payments' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
@@ -94,8 +95,35 @@ try {
         $d  = json_decode(file_get_contents('php://input'), true);
         $id = (int)($d['id'] ?? 0);
         if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
-        $pdo_conn->prepare("DELETE FROM payments WHERE id=:id")->execute([':id' => $id]);
-        echo json_encode(['status' => 'success', 'message' => 'Payment record deleted.']);
+        $stmt = $pdo_conn->prepare("UPDATE payments SET is_deleted=1, deleted_at=NOW() WHERE id=:id");
+        $stmt->execute([':id' => $id]);
+        echo json_encode(['status' => 'success', 'message' => 'Payment record moved to archive.']);
+        exit;
+    }
+
+    // ── LIST deleted payments ────────────────────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'deleted') {
+        $stmt = $pdo_conn->query(
+            "SELECT p.id, p.user_id, p.plan_name, p.amount, p.status, p.paid_at, p.due_date, p.deleted_at,
+                    CONCAT(COALESCE(s.first_name,''), ' ', COALESCE(s.last_name,'')) AS full_name,
+                    s.username
+             FROM payments p
+             JOIN signup s ON s.id = p.user_id
+             WHERE p.is_deleted = 1
+             ORDER BY p.deleted_at DESC"
+        );
+        echo json_encode(['status' => 'success', 'payments' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
+        exit;
+    }
+
+    // ── RESTORE payment ──────────────────────────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'restore') {
+        $d  = json_decode(file_get_contents('php://input'), true);
+        $id = (int)($d['id'] ?? 0);
+        if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
+        $stmt = $pdo_conn->prepare("UPDATE payments SET is_deleted=0, deleted_at=NULL WHERE id=:id");
+        $stmt->execute([':id' => $id]);
+        echo json_encode(['status' => 'success', 'message' => 'Payment record restored.']);
         exit;
     }
 

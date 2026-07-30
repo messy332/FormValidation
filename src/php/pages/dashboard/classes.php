@@ -13,6 +13,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
     <link rel="stylesheet" href="../../../css/tailwind.min.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../../css/dashboard.css?v=<?php echo time(); ?>">
     <title>Gym Classes</title>
+    <script src="../../../js/validation/validation.js?v=<?php echo time(); ?>"></script>
 </head>
 <body>
 <div id="layout">
@@ -106,10 +107,12 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             <div style="grid-column:1/-1;">
                 <label class="form-label">Class Name<span class="af-required">*</span></label>
                 <input class="form-input" id="f-name" placeholder="e.g. Morning Cardio">
+                <div id="f-err-name" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Coach Name<span class="af-required">*</span></label>
                 <input class="form-input" id="f-coach" placeholder="Coach name">
+                <div id="f-err-coach" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Day<span class="af-required">*</span></label>
@@ -118,18 +121,22 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                     <option><?php echo $d; ?></option>
                     <?php endforeach; ?>
                 </select>
+                <div id="f-err-day" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Start Time<span class="af-required">*</span></label>
                 <input class="form-input" id="f-start" type="time">
+                <div id="f-err-start" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">End Time<span class="af-required">*</span></label>
                 <input class="form-input" id="f-end" type="time">
+                <div id="f-err-end" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Max Slots<span class="af-required">*</span></label>
                 <input class="form-input" id="f-slots" type="number" min="1" placeholder="20">
+                <div id="f-err-slots" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Status<span class="af-required">*</span></label>
@@ -137,10 +144,12 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                     <option value="1">Active</option>
                     <option value="0">Inactive</option>
                 </select>
+                <div id="f-err-active" class="af-err"></div>
             </div>
             <div style="grid-column:1/-1;">
                 <label class="form-label">Description<span class="af-required">(Optional)</span></label>
                 <textarea class="form-input" id="f-desc" rows="2" placeholder="Short description..."></textarea>
+                <div id="f-err-desc" class="af-err"></div>
             </div>
             <!-- Enroll a client (Add only) -->
             <div style="grid-column:1/-1;" id="enroll-section">
@@ -148,6 +157,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                 <select class="form-input" id="f-client-id">
                     <option value="">-- Select a member --</option>
                 </select>
+                <div id="f-err-client-id" class="af-err"></div>
             </div>
         </div>
         <div style="display:flex;gap:10px;justify-content:flex-end;">

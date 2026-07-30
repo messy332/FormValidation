@@ -114,9 +114,36 @@ function renderTable(list, offset) {
     tbody.innerHTML = html;
 }
 
+function clearFormErrors() {
+    document.querySelectorAll('#form-modal .af-err').forEach(function(el) {
+        el.textContent = ''; el.classList.remove('visible');
+    });
+    document.querySelectorAll('#form-modal .form-input').forEach(function(el) {
+        el.classList.remove('form-error');
+    });
+}
+
+function showInputError(inputId, errId, msg) {
+    var inp = document.getElementById(inputId);
+    var err = document.getElementById(errId);
+    if (inp) inp.classList.add('form-error');
+    if (err) { err.textContent = msg; err.classList.add('visible'); }
+    if (inp) {
+        var onInputHandler = function() {
+            inp.classList.remove('form-error');
+            if (err) { err.textContent = ''; err.classList.remove('visible'); }
+            inp.removeEventListener('input', onInputHandler);
+            inp.removeEventListener('change', onInputHandler);
+        };
+        inp.addEventListener('input', onInputHandler);
+        inp.addEventListener('change', onInputHandler);
+    }
+}
+
 /* ---- ADD ---- */
 function openAdd() {
     editMode = false;
+    clearFormErrors();
     document.getElementById('modal-title').textContent = 'Add New Class';
     document.getElementById('f-id').value    = '';
     document.getElementById('f-name').value  = '';
@@ -157,6 +184,7 @@ function editClass(id) {
             if (d.status !== 'success') return;
             var c = d.class;
             editMode = true;
+            clearFormErrors();
             document.getElementById('modal-title').textContent = 'Edit Class';
             document.getElementById('f-id').value     = c.id;
             document.getElementById('f-name').value   = c.class_name;
@@ -173,18 +201,130 @@ function editClass(id) {
 }
 
 function submitForm() {
+    var V = window.Validation || {};
+    var spaces_only          = V.spaces_only          || /^\s+$/;
+    var repeat_seq           = V.repeat_seq           || /(.)\1{3,}/;
+    var lead_space           = V.lead_space           || /^\s/;
+    var trailing_space       = V.trailing_space       || /\s$/;
+    var double_space         = V.double_space         || /  /;
+    var cons_spaces          = V.cons_spaces          || /\s{2,}/;
+    var digit                = V.digit                || /\d/;
+    var consecutive_letters  = V.consecutive_letters  || /(.)\1\1/;
+    var start_with_lowercase = V.start_with_lowercase || /(?<=[A-Z][a-z]* )[a-z]/;
+    var consecutive_hyphens  = V.consecutive_hyphens  || /--/;
+
+    clearFormErrors();
+
+    var nameVal   = document.getElementById('f-name').value;
+    var coachVal  = document.getElementById('f-coach').value;
+    var dayVal    = document.getElementById('f-day').value;
+    var startVal  = document.getElementById('f-start').value;
+    var endVal    = document.getElementById('f-end').value;
+    var slotsVal  = document.getElementById('f-slots').value;
+    var activeVal = document.getElementById('f-active').value;
+    var descVal   = document.getElementById('f-desc').value;
+
+    var checks = [
+        // Class Name
+        { id: 'f-name', errId: 'f-err-name', validations: [
+            { test: function(v) { return v.length > 0; },                                    msg: 'Input field required.' },
+            { test: function(v) { return !spaces_only.test(v); },                            msg: 'Cannot be whitespace.' },
+            { test: function(v) { return !lead_space.test(v); },                             msg: 'Must not contain leading spaces.' },
+            { test: function(v) { return !trailing_space.test(v); },                         msg: 'Must not contain trailing spaces.' },
+            { test: function(v) { return !double_space.test(v) && !cons_spaces.test(v); },  msg: 'Must not contain double/consecutive spaces.' },
+            { test: function(v) { return !repeat_seq.test(v); },                             msg: 'Must not be a repeated sequence.' },
+            { test: function(v) { return !consecutive_letters.test(v); },                   msg: 'Cannot contain repeated letters.' },
+            { test: function(v) { return !consecutive_hyphens.test(v); },                   msg: 'Consecutive hyphens are not allowed.' },
+            { test: function(v) { return /^[\p{L}\s\d'-]+$/u.test(v); },                     msg: 'Special characters not allowed.' },
+            { test: function(v) { return v.trim().length >= 3; },                            msg: 'Minimum 3 characters required.' },
+            { test: function(v) { return v.trim().length <= 30; },                            msg: 'Maximum 30 characters allowed.' }
+        ]},
+        // Coach Name
+        { id: 'f-coach', errId: 'f-err-coach', validations: [
+            { test: function(v) { return v.length > 0; },                                    msg: 'Input field required.' },
+            { test: function(v) { return !spaces_only.test(v); },                            msg: 'Cannot be whitespace.' },
+            { test: function(v) { return !lead_space.test(v); },                             msg: 'Must not contain leading spaces.' },
+            { test: function(v) { return !trailing_space.test(v); },                         msg: 'Must not contain trailing spaces.' },
+            { test: function(v) { return !double_space.test(v) && !cons_spaces.test(v); },  msg: 'Must not contain double/consecutive spaces.' },
+            { test: function(v) { return !repeat_seq.test(v); },                             msg: 'Must not be a repeated sequence.' },
+            { test: function(v) { return !consecutive_letters.test(v); },                   msg: 'Cannot contain repeated letters.' },
+            { test: function(v) { return !digit.test(v); },                                  msg: 'Numbers not allowed.' },
+            { test: function(v) { return !consecutive_hyphens.test(v); },                   msg: 'Consecutive hyphens are not allowed.' },
+            { test: function(v) { return /^[\p{L}\s'-]+$/u.test(v); },                      msg: 'Special characters not allowed.' },
+            { test: function(v) { return /^[A-Z]/.test(v); },                               msg: 'First letter must be capitalized.' },
+            { test: function(v) { return !start_with_lowercase.test(v); },                  msg: 'First letter of each word must be capitalized.' },
+            { test: function(v) { return v.trim().length >= 2; },                            msg: 'Minimum 2 characters required.' },
+            { test: function(v) { return v.trim().length <= 30; },                            msg: 'Maximum 30 characters allowed.' }
+        ]},
+        // Day
+        { id: 'f-day', errId: 'f-err-day', validations: [
+            { test: function(v) { return v.length > 0; },                                    msg: 'Input field required.' }
+        ]},
+        // Start Time
+        { id: 'f-start', errId: 'f-err-start', validations: [
+            { test: function(v) { return v.length > 0; },                                    msg: 'Input field required.' }
+        ]},
+        // End Time
+        { id: 'f-end', errId: 'f-err-end', validations: [
+            { test: function(v) { return v.length > 0; },                                    msg: 'Input field required.' },
+            { test: function(v) {
+                var startVal = document.getElementById('f-start').value;
+                if (!startVal || !v) return true;
+                var startMins = parseInt(startVal.split(':')[0]) * 60 + parseInt(startVal.split(':')[1]);
+                var endMins = parseInt(v.split(':')[0]) * 60 + parseInt(v.split(':')[1]);
+                return endMins > startMins;
+            }, msg: 'End time must be after start time.' }
+        ]},
+        // Max Slots
+        { id: 'f-slots', errId: 'f-err-slots', validations: [
+            { test: function(v) { return v.length > 0; },                                    msg: 'Input field required.' },
+            { test: function(v) { var n = parseInt(v); return !isNaN(n) && n > 0; },         msg: 'Must be a positive number.' },
+            { test: function(v) { var n = parseInt(v); return !isNaN(n) && n <= 100; },      msg: 'Maximum 100 slots allowed.' }
+        ]},
+        // Description (Optional)
+        { id: 'f-desc', errId: 'f-err-desc', validations: [
+            { test: function(v) { if (!v) return true; return !spaces_only.test(v); },       msg: 'Cannot be whitespace only.' },
+            { test: function(v) { if (!v) return true; return !lead_space.test(v); },        msg: 'Must not contain leading spaces.' },
+            { test: function(v) { if (!v) return true; return !trailing_space.test(v); },    msg: 'Must not contain trailing spaces.' },
+            { test: function(v) { if (!v) return true; return !double_space.test(v) && !cons_spaces.test(v); }, msg: 'Must not contain double/consecutive spaces.' },
+            { test: function(v) { if (!v) return true; return v.trim().length <= 200; },      msg: 'Maximum 200 characters allowed.' }
+        ]}
+    ];
+
+    var errors = [];
+    for (var i = 0; i < checks.length; i++) {
+        var rule = checks[i];
+        var inp = document.getElementById(rule.id);
+        if (!inp) continue;
+        var val = inp.value || '';
+        for (var j = 0; j < rule.validations.length; j++) {
+            var validation = rule.validations[j];
+            if (!validation.test(val)) {
+                errors.push({ id: rule.id, errId: rule.errId, msg: validation.msg });
+                break;
+            }
+        }
+    }
+
+    if (errors.length > 0) {
+        errors.forEach(function(err) {
+            showInputError(err.id, err.errId, err.msg);
+        });
+        return;
+    }
+
     var payload = {
         id:               document.getElementById('f-id').value,
-        class_name:       document.getElementById('f-name').value.trim(),
-        coach_name:       document.getElementById('f-coach').value.trim(),
-        schedule_day:     document.getElementById('f-day').value,
-        schedule_time:    document.getElementById('f-start').value + ':00',
-        schedule_end_time:document.getElementById('f-end').value + ':00',
-        max_slots:        parseInt(document.getElementById('f-slots').value) || 20,
-        is_active:        parseInt(document.getElementById('f-active').value),
-        description:      document.getElementById('f-desc').value.trim(),
+        class_name:       nameVal.trim(),
+        coach_name:       coachVal.trim(),
+        schedule_day:     dayVal,
+        schedule_time:    startVal + ':00',
+        schedule_end_time:endVal + ':00',
+        max_slots:        slotsNum,
+        is_active:        parseInt(activeVal),
+        description:      descVal.trim(),
     };
-    if (!payload.class_name) { showToast('Class name is required.', 'error'); return; }
+
     var url = editMode ? '../../db/db_classes.php?action=edit' : '../../db/db_classes.php?action=add';
     fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })
         .then(function(r) { return r.json(); })

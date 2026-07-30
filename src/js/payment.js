@@ -151,8 +151,35 @@ function togglePaidAt() {
         document.getElementById('f-status').value === 'paid' ? 'block' : 'none';
 }
 
+function clearFormErrors() {
+    document.querySelectorAll('#form-modal .af-err').forEach(function(el) {
+        el.textContent = ''; el.classList.remove('visible');
+    });
+    document.querySelectorAll('#form-modal .form-input').forEach(function(el) {
+        el.classList.remove('form-error');
+    });
+}
+
+function showInputError(inputId, errId, msg) {
+    var inp = document.getElementById(inputId);
+    var err = document.getElementById(errId);
+    if (inp) inp.classList.add('form-error');
+    if (err) { err.textContent = msg; err.classList.add('visible'); }
+    if (inp) {
+        var onInputHandler = function() {
+            inp.classList.remove('form-error');
+            if (err) { err.textContent = ''; err.classList.remove('visible'); }
+            inp.removeEventListener('input', onInputHandler);
+            inp.removeEventListener('change', onInputHandler);
+        };
+        inp.addEventListener('input', onInputHandler);
+        inp.addEventListener('change', onInputHandler);
+    }
+}
+
 function openAdd() {
     editMode = false;
+    clearFormErrors();
     loadMembers(function(){
         document.getElementById('modal-title').textContent = 'Add Payment Record';
         document.getElementById('f-id').value = '';
@@ -172,6 +199,7 @@ function editPayment(id) {
         .then(function(d){
             if (d.status !== 'success') return;
             var p = d.payment;
+            clearFormErrors();
             loadMembers(function(){
                 editMode = true;
                 document.getElementById('modal-title').textContent = 'Edit Payment Record';
@@ -189,20 +217,100 @@ function editPayment(id) {
 }
 
 function submitForm() {
-    var status  = document.getElementById('f-status').value;
-    var paidAt  = status === 'paid' ? document.getElementById('f-paid-at').value : null;
+    var V = window.Validation || {};
+    var spaces_only          = V.spaces_only          || /^\s+$/;
+    var repeat_seq           = V.repeat_seq           || /(.)\1{3,}/;
+    var lead_space           = V.lead_space           || /^\s/;
+    var trailing_space       = V.trailing_space       || /\s$/;
+    var double_space         = V.double_space         || /  /;
+    var cons_spaces          = V.cons_spaces          || /\s{2,}/;
+    var consecutive_letters  = V.consecutive_letters  || /(.)\1\1/;
+    var consecutive_hyphens  = V.consecutive_hyphens  || /--/;
+
+    clearFormErrors();
+
+    var memberVal = document.getElementById('f-member').value;
+    var planVal   = document.getElementById('f-plan').value;
+    var amountVal = document.getElementById('f-amount').value;
+    var dueVal    = document.getElementById('f-due').value;
+    var statusVal = document.getElementById('f-status').value;
+    var paidAtVal = statusVal === 'paid' ? document.getElementById('f-paid-at').value : null;
+
+    var errors = [];
+
+    // Member Validation
+    if (!memberVal) {
+        errors.push({ id: 'f-member', errId: 'f-err-member', msg: 'Please select a member.' });
+    }
+
+    // Plan Name Validation
+    if (!planVal) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Input field required.' });
+    } else if (spaces_only.test(planVal)) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Cannot be whitespace.' });
+    } else if (lead_space.test(planVal)) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Must not contain leading spaces.' });
+    } else if (trailing_space.test(planVal)) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Must not contain trailing spaces.' });
+    } else if (double_space.test(planVal) || cons_spaces.test(planVal)) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Must not contain double/consecutive spaces.' });
+    } else if (repeat_seq.test(planVal)) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Must not be a repeated sequence.' });
+    } else if (consecutive_letters.test(planVal)) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Cannot contain repeated letters.' });
+    } else if (consecutive_hyphens.test(planVal)) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Consecutive hyphens are not allowed.' });
+    } else if (!/^[\p{L}\s\d'-]+$/u.test(planVal)) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Special characters not allowed.' });
+    } else if (planVal.trim().length < 3) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Minimum 3 characters required.' });
+    } else if (planVal.trim().length > 30) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Maximum 30 characters allowed.' });
+    }
+
+    // Amount Validation
+    var amountNum = parseFloat(amountVal);
+    if (!amountVal) {
+        errors.push({ id: 'f-amount', errId: 'f-err-amount', msg: 'Input field required.' });
+    } else if (isNaN(amountNum) || amountNum <= 0) {
+        errors.push({ id: 'f-amount', errId: 'f-err-amount', msg: 'Must be a positive number.' });
+    } else if (amountNum > 100000) {
+        errors.push({ id: 'f-amount', errId: 'f-err-amount', msg: 'Maximum ₱100,000 allowed.' });
+    }
+
+    // Due Date Validation
+    if (!dueVal) {
+        errors.push({ id: 'f-due', errId: 'f-err-due', msg: 'Input field required.' });
+    } else if (isNaN(new Date(dueVal).getTime())) {
+        errors.push({ id: 'f-due', errId: 'f-err-due', msg: 'Please enter a valid date.' });
+    }
+
+    // Paid On Validation (Required if status is paid)
+    if (statusVal === 'paid') {
+        if (!paidAtVal) {
+            errors.push({ id: 'f-paid-at', errId: 'f-err-paid-at', msg: 'Input field required when status is Paid.' });
+        } else if (isNaN(new Date(paidAtVal).getTime())) {
+            errors.push({ id: 'f-paid-at', errId: 'f-err-paid-at', msg: 'Please enter a valid date and time.' });
+        }
+    }
+
+    if (errors.length > 0) {
+        errors.forEach(function(err) {
+            showInputError(err.id, err.errId, err.msg);
+        });
+        return;
+    }
+
     var payload = {
         id:        document.getElementById('f-id').value,
-        user_id:   document.getElementById('f-member').value,
-        plan_name: document.getElementById('f-plan').value.trim(),
-        amount:    document.getElementById('f-amount').value,
-        due_date:  document.getElementById('f-due').value,
-        status:    status,
-        paid_at:   paidAt,
+        user_id:   memberVal,
+        plan_name: planVal.trim(),
+        amount:    amountNum,
+        due_date:  dueVal,
+        status:    statusVal,
+        paid_at:   paidAtVal,
     };
-    if (!payload.user_id || !payload.plan_name || !payload.due_date) {
-        showToast('Member, plan, and due date are required.', 'error'); return;
-    }
+
     var url = editMode ? '../../db/db_payments.php?action=edit' : '../../db/db_payments.php?action=add';
     fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })
         .then(function(r){ return r.json(); })

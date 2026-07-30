@@ -12,7 +12,7 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
             document.getElementById('modal-user-info').style.display = 'none';
             btn.disabled = true; btn.style.opacity = '0.5';
         }
-        document.getElementById('grantModal').style.display = 'flex';
+        document.getElementById('grantModal').classList.add('open');
     }
 
     function onUserSelect(sel) {
@@ -37,15 +37,20 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
     }
 
     function closeGrantModal() {
-        document.getElementById('grantModal').style.display = 'none';
+        document.getElementById('grantModal').classList.remove('open');
     }
 
     function openRequestModal() {
-        document.getElementById('requestModal').style.display = 'flex';
+        document.getElementById('requestModal').classList.add('open');
     }
     function closeRequestModal() {
-        document.getElementById('requestModal').style.display = 'none';
+        document.getElementById('requestModal').classList.remove('open');
     }
+
+    window.openGrantModal = openGrantModal;
+    window.openRequestModal = openRequestModal;
+    window.closeGrantModal = closeGrantModal;
+    window.closeRequestModal = closeRequestModal;
    
     var reqCurrentPage = 1;
 
@@ -57,7 +62,7 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
     function renderRequests() {
         var q   = (document.getElementById('req-search') ? document.getElementById('req-search').value.toLowerCase() : '');
         var st  = (document.getElementById('req-filter-status') ? document.getElementById('req-filter-status').value : '');
-        var rpp = parseInt((document.getElementById('req-rows-per-page') ? document.getElementById('req-rows-per-page').value : '5'));
+        var rpp = 5;
         var rows = Array.from(document.querySelectorAll('.req-row'));
 
         var matched = rows.filter(function(row) {
@@ -84,10 +89,6 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
         var info = document.getElementById('req-page-info');
         if (info) info.textContent = 'Page ' + reqCurrentPage + ' of ' + totalPages + ' (' + total + ' request' + (total !== 1 ? 's' : '') + ')';
 
-        // Update the top label
-        var lbl = document.getElementById('req-rpp-label');
-        if (lbl) lbl.textContent = 'Rows per page: ' + (rpp === 0 ? 'All' : rpp);
-
         // Pagination controls
         var pagerBtns = document.getElementById('req-pager-btns');
         if (!pagerBtns) return;
@@ -109,7 +110,7 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
     }
 
     function reqGoPage(p) {
-        var rpp = parseInt(document.getElementById('req-rows-per-page').value);
+        var rpp = 5;
         var q   = document.getElementById('req-search') ? document.getElementById('req-search').value.toLowerCase() : '';
         var st  = document.getElementById('req-filter-status') ? document.getElementById('req-filter-status').value : '';
         var matched = Array.from(document.querySelectorAll('.req-row')).filter(function(row) {

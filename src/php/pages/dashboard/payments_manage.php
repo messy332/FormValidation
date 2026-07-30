@@ -13,6 +13,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
     <link rel="stylesheet" href="../../../css/tailwind.min.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../../css/dashboard.css?v=<?php echo time(); ?>">
     <title>Payment Management</title>
+    <script src="../../../js/validation/validation.js?v=<?php echo time(); ?>"></script>
 </head>
 <body>
 <div id="layout">
@@ -102,18 +103,22 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             <div style="grid-column:1/-1;">
                 <label class="form-label">Member<span class="af-required">*</span></label>
                 <select class="form-input" id="f-member"></select>
+                <div id="f-err-member" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Plan Name<span class="af-required">*</span></label>
                 <input class="form-input" id="f-plan" placeholder="e.g. Monthly, Annual">
+                <div id="f-err-plan" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Amount (₱)<span class="af-required">*</span></label>
                 <input class="form-input" id="f-amount" type="number" min="0" step="0.01" placeholder="0.00">
+                <div id="f-err-amount" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Due Date<span class="af-required">*</span></label>
                 <input class="form-input" id="f-due" type="date">
+                <div id="f-err-due" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Status<span class="af-required">*</span></label>
@@ -122,10 +127,12 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                     <option value="paid">Paid</option>
                     <option value="overdue">Overdue</option>
                 </select>
+                <div id="f-err-status" class="af-err"></div>
             </div>
             <div id="paid-at-row" style="grid-column:1/-1;display:none;">
                 <label class="form-label">Paid On<span class="af-required">*</span></label>
                 <input class="form-input" id="f-paid-at" type="datetime-local">
+                <div id="f-err-paid-at" class="af-err"></div>
             </div>
         </div>
         <div style="display:flex;gap:10px;justify-content:flex-end;">

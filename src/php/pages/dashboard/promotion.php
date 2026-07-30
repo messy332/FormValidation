@@ -8,12 +8,13 @@ header('Pragma: no-cache');
 header('Expires: 0');
 
 $role = $_SESSION['user_role'] ?? 'user';
-$is_super_admin = hasRole('super_admin');
-$is_admin       = hasRole('admin');
-$is_privileged  = $is_super_admin || $is_admin; // admin or super_admin can see all requests
+$is_super_admin = ($role === 'super_admin' || $role === 'admin');
+$is_admin       = ($role === 'admin');
+$is_privileged  = ($role === 'admin' || $role === 'super_admin');
 $current_role_level = getRoleLevel($role);
 $flash = $_SESSION['promo_flash'] ?? null;
 unset($_SESSION['promo_flash']);
+$all_users = [];
 
 try {
     $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `promotion_requests` (
@@ -84,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $full_name = trim((string)($_SESSION['first_name'] ?? '') . ' ' . (string)($_SESSION['last_name'] ?? ''));
 
         $stmt = $pdo_conn->prepare(
-            "INSERT INTO promotion_requests (user_id, username, full_name, current_role, requested_role, reason, status)
+            "INSERT INTO `promotion_requests` (`user_id`, `username`, `full_name`, `current_role`, `requested_role`, `reason`, `status`)
              VALUES (:user_id, :username, :full_name, :current_role, :requested_role, :reason, 'pending')"
         );
         $stmt->bindValue(':user_id', $user_id);
@@ -94,6 +95,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bindValue(':requested_role', $requested_role);
         $stmt->bindValue(':reason', $reason !== '' ? $reason : null);
         $stmt->execute();
+
+        if ($stmt->rowCount() > 0) {
+            require_once __DIR__ . '/../../db/db_activity_log.php';
+            logActivity(
+                $pdo_conn,
+                $user_id,
+                $username,
+                $role,
+                'Promotion Request Submit',
+                'Submitted a promotion request to ' . $requested_role,
+                'register',
+                'User ' . $username . ' requested a promotion from ' . $role . ' to ' . $requested_role . '. Reason: ' . $reason
+            );
+        }
 
         $_SESSION['promo_flash'] = ['type' => 'success', 'message' => 'Your promotion request has been submitted.'];
         header('Location: ' . $_SERVER['PHP_SELF']);
@@ -115,6 +130,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bindValue(':id', $target_user_id);
         $stmt->execute();
 
+        if ($stmt->rowCount() > 0) {
+            $u_stmt = $pdo_conn->prepare("SELECT username FROM signup WHERE id = :id");
+            $u_stmt->execute([':id' => $target_user_id]);
+            $t_user = $u_stmt->fetchColumn() ?: 'unknown';
+
+            require_once __DIR__ . '/../../db/db_activity_log.php';
+            logActivity(
+                $pdo_conn,
+                $_SESSION['user_id'] ?? 0,
+                $_SESSION['username'] ?? 'system',
+                $_SESSION['user_role'] ?? 'user',
+                'Role Change Direct',
+                'Directly changed user ' . $t_user . ' role to ' . $new_role,
+                'update',
+                'Super Admin changed user ID ' . $target_user_id . ' (' . $t_user . ') role to ' . $new_role
+            );
+        }
+
         $_SESSION['promo_flash'] = [
             'type'    => $stmt->rowCount() > 0 ? 'success' : 'error',
             'message' => $stmt->rowCount() > 0 ? 'Role changed successfully.' : 'User not found.',
@@ -133,6 +166,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+        // Fetch details before update to log them correctly
+        $req_stmt = $pdo_conn->prepare("SELECT user_id, username, current_role, requested_role FROM promotion_requests WHERE id = :id");
+        $req_stmt->bindValue(':id', $request_id, PDO::PARAM_INT);
+        $req_stmt->execute();
+        $req_data = $req_stmt->fetch(PDO::FETCH_ASSOC);
+
         $stmt = $pdo_conn->prepare(
             "UPDATE promotion_requests
              SET status = :status,
@@ -146,17 +185,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bindValue(':id', $request_id, PDO::PARAM_INT);
         $stmt->execute();
 
-        if ($stmt->rowCount() > 0 && $review_action === 'approved') {
-            $req_stmt = $pdo_conn->prepare("SELECT requested_role FROM promotion_requests WHERE id = :id");
-            $req_stmt->bindValue(':id', $request_id, PDO::PARAM_INT);
-            $req_stmt->execute();
-            $req_data = $req_stmt->fetch(PDO::FETCH_ASSOC);
-
-            if ($req_data) {
+        if ($stmt->rowCount() > 0) {
+            if ($review_action === 'approved' && $req_data) {
                 $update_user = $pdo_conn->prepare("UPDATE signup SET role = :role WHERE id = :user_id");
                 $update_user->bindValue(':role', $req_data['requested_role']);
                 $update_user->bindValue(':user_id', (string)($_POST['user_id'] ?? ''));
                 $update_user->execute();
+            }
+
+            if ($req_data) {
+                require_once __DIR__ . '/../../db/db_activity_log.php';
+                $act_label = $review_action === 'approved' ? 'Promotion Request Approval' : 'Promotion Request Rejection';
+                $act_desc = $review_action === 'approved' ? 'Approved promotion of ' . $req_data['username'] . ' to ' . $req_data['requested_role'] : 'Rejected promotion of ' . $req_data['username'] . ' to ' . $req_data['requested_role'];
+                logActivity(
+                    $pdo_conn,
+                    $_SESSION['user_id'] ?? 0,
+                    $_SESSION['username'] ?? 'system',
+                    $_SESSION['user_role'] ?? 'user',
+                    $act_label,
+                    $act_desc,
+                    $review_action === 'approved' ? 'approve' : 'reject',
+                    'Reviewed promotion request ID ' . $request_id . ' for user ' . $req_data['username'] . ' (' . $req_data['user_id'] . '). Action: ' . $review_action
+                );
             }
         }
 
@@ -187,7 +237,7 @@ if ($is_privileged) {
     }
 } else {
     $stmt = $pdo_conn->prepare(
-        "SELECT id, current_role, requested_role, reason, status, reviewed_by, reviewed_at, created_at
+        "SELECT id, user_id, username, full_name, current_role, requested_role, reason, status, reviewed_by, reviewed_at, created_at
          FROM promotion_requests
          WHERE user_id = :user_id
          ORDER BY created_at DESC"
@@ -222,7 +272,7 @@ function statusStyles($status) {
     <link rel="stylesheet" href="../../../css/tailwind.min.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../../css/dashboard.css?v=<?php echo time(); ?>">
     <title>Promotion Requests</title>
-
+    <script src="../../../js/validation/validation.js?v=<?php echo time(); ?>"></script>
 </head>
 
 <body>
@@ -250,34 +300,49 @@ function statusStyles($status) {
                 <p style="color:#9ca3af;">Request a role upgrade or review promotion workflow.</p>
 
                 <?php if ($flash): ?>
-                <div style="margin:16px 0;padding:12px 14px;border-radius:10px;font-size:13px;font-weight:600;color:<?php echo $flash['type'] === 'success' ? '#166534' : '#991b1b'; ?>;background:<?php echo $flash['type'] === 'success' ? '#dcfce7' : '#fee2e2'; ?>;border:1px solid <?php echo $flash['type'] === 'success' ? '#86efac' : '#fecaca'; ?>;">
-                    <?php echo esc($flash['message']); ?>
-                </div>
-                <?php endif; ?>
-
-
-
-                <?php if ($role === 'user' || $role === 'admin'): ?>
-                <section style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:20px;margin-top:20px;box-shadow:0 10px 30px rgba(0,0,0,0.04);">
-                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start;">
-                        <div style="max-width:620px;">
-                            <h3 style="font-size:18px;font-weight:700;color:#111827;margin-bottom:8px;">Request a role upgrade</h3>
-                            <p style="color:#6b7280;font-size:13px;line-height:1.6;">Choose the role you wish to be promoted to and explain your reasons. A Super Admin will review and approve or reject your request.</p>
+                <div id="flashModal" class="modal-backdrop">
+                    <div class="modal-box">
+                        <button type="button" onclick="closeFlashModal()" style="position:absolute;top:14px;right:14px;width:36px;height:36px;border:none;border-radius:50%;background:#f3f4f6;color:#111827;font-size:18px;cursor:pointer;">&times;</button>
+                        <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;">
+                            <div style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:<?php echo $flash['type'] === 'success' ? '#dcfce7' : '#fee2e2'; ?>;color:<?php echo $flash['type'] === 'success' ? '#166534' : '#991b1b'; ?>;font-weight:700;font-size:18px;">
+                                <?php echo $flash['type'] === 'success' ? '&#10003;' : '&#10005;'; ?>
+                            </div>
+                            <div>
+                                <div style="font-size:16px;font-weight:700;color:#111827;margin-bottom:6px;">
+                                    <?php echo $flash['type'] === 'success' ? 'Success' : 'Attention'; ?>
+                                </div>
+                                <p style="margin:0;color:#4b5563;font-size:14px;line-height:1.7;">
+                                    <?php echo esc($flash['message']); ?>
+                                </p>
+                            </div>
                         </div>
-                        <div style="padding:10px 14px;border-radius:999px;background:#f9fafb;border:1px solid #e5e7eb;color:#6b7280;font-size:12px;font-weight:600;">Your current role: <?php echo esc($roleOptions[$role] ?? $role); ?></div>
+                        <div style="text-align:right;">
+                            <button type="button" onclick="closeFlashModal()" class="btn-primary">OK</button>
+                        </div>
                     </div>
-                    <div style="margin-top:16px;">
-                        <button onclick="openPromoModal()" style="padding:10px 16px;border:none;border-radius:10px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">+ Submit Request</button>
-                    </div>
-                </section>
+                </div>
+                <script>
+                    function closeFlashModal() {
+                        var modal = document.getElementById('flashModal');
+                        if (modal) modal.classList.remove('open');
+                    }
+                    document.addEventListener('DOMContentLoaded', function() {
+                        var modal = document.getElementById('flashModal');
+                        if (modal) modal.classList.add('open');
+                    });
+                </script>
                 <?php endif; ?>
 
-                <section style="margin-top:22px;">
+                <section style="margin-top:20px;">
                     <!-- Toolbar: filters + search — all inline grouped -->
-                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:nowrap;width:100%;">
-                        <?php if ($is_super_admin): ?>
-                        <button onclick="openRoleModal(null,null,null)" style="padding:7px 14px;border:none;border-radius:8px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">+ Change User Role</button>
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;width:100%;">
+                                <?php if ($role === 'user' || $role === 'admin'): ?>
+                        <button type="button" onclick="openPromoModal()" class="btn-primary">+ Submit Request</button>
                         <?php endif; ?>
+                        <?php if ($is_super_admin): ?>
+                        <button type="button" onclick="openRoleModal(null,null,null)" class="btn-primary">+ Change User Role</button>
+                        <?php endif; ?>
+                        
                         <div style="position:relative;flex:1;min-width:120px;">
                             <svg style="position:absolute;left:9px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:#9ca3af;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
@@ -285,53 +350,46 @@ function statusStyles($status) {
                             <input id="promo-search" type="text" placeholder="Search..." oninput="filterPromos()"
                                 style="padding:7px 10px 7px 28px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;width:100%;">
                         </div>
-                        <?php if ($is_privileged): ?>
+                        
                         <select id="promo-filter-status" onchange="filterPromos()" style="padding:7px 10px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;">
                             <option value="">All Status</option>
                             <option value="pending">Pending</option>
                             <option value="approved">Approved</option>
                             <option value="rejected">Rejected</option>
                         </select>
+                        
                         <select id="promo-filter-role" onchange="filterPromos()" style="padding:7px 10px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;">
                             <option value="">All Roles</option>
-                            <option value="member">Member</option>
+                            <option value="user">Member</option>
                             <option value="admin">Admin</option>
                             <option value="super_admin">Super Admin</option>
                         </select>
-                        <?php endif; ?>
-                        <?php if ($role === 'user' || $role === 'admin'): ?>
-                        <button onclick="openPromoModal()" title="Submit Request" style="padding:7px 12px;border:none;border-radius:8px;background:#7f1d1d;color:#fff;font-size:15px;font-weight:700;cursor:pointer;line-height:1;">+</button>
-                        <?php endif; ?>
-                        <span id="promo-count" style="display:none;"></span>
+                        
                     </div>
 
                     <div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
                         <!-- Table header bar: title left, rows per page static text right -->
                         <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #e5e7eb;">
                             <span style="font-size:13px;font-weight:700;color:#111827;"><?php echo $is_privileged ? 'Promotion Requests' : 'My Promotion Requests'; ?></span>
-                            <span id="promo-rpp-label" style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
+                            <span style="font-size:12px;color:#6b7280;white-space:nowrap;">Rows per page: 5</span>
                         </div>
                         <div style="overflow-x:auto;">
                             <table style="width:100%;border-collapse:collapse;font-size:13px;">
                                 <thead>
                                     <tr style="background:#f9fafb;color:#6b7280;text-transform:uppercase;font-size:11px;letter-spacing:.05em;">
-                                        <?php if ($is_privileged): ?>
                                         <th style="padding:12px 16px;text-align:left;">User</th>
-                                        <?php endif; ?>
                                         <th style="padding:12px 16px;text-align:left;">Current Role</th>
                                         <th style="padding:12px 16px;text-align:left;">Requested Role</th>
                                         <th style="padding:12px 16px;text-align:left;">Reason</th>
                                         <th style="padding:12px 16px;text-align:left;">Status</th>
                                         <th style="padding:12px 16px;text-align:left;">Created</th>
-                                        <?php if ($is_super_admin): ?>
                                         <th style="padding:12px 16px;text-align:center;">Actions</th>
-                                        <?php endif; ?>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php if (empty($requests)): ?>
                                     <tr>
-                                        <td colspan="<?php echo $is_super_admin ? '7' : ($is_admin ? '6' : '5'); ?>" style="padding:38px;text-align:center;color:#6b7280;">No requests found.</td>
+                                        <td colspan="7" style="padding:38px;text-align:center;color:#6b7280;">No requests found.</td>
                                     </tr>
                                     <?php else: ?>
                                         <?php foreach ($requests as $request): ?>
@@ -341,12 +399,10 @@ function statusStyles($status) {
                                             data-requested="<?php echo esc(strtolower($request['requested_role'] ?? '')); ?>"
                                             data-text="<?php echo esc(strtolower(($request['full_name'] ?? '') . ' ' . ($request['username'] ?? '') . ' ' . ($request['current_role'] ?? '') . ' ' . ($request['requested_role'] ?? ''))); ?>"
                                             style="border-top:1px solid #e5e7eb;">
-                                            <?php if ($is_privileged): ?>
                                             <td style="padding:14px 16px;color:#111827;">
                                                 <div style="font-weight:700;"><?php echo esc($request['full_name'] ?: $request['username']); ?></div>
                                                 <div style="font-size:12px;color:#6b7280;">@<?php echo esc($request['username']); ?></div>
                                             </td>
-                                            <?php endif; ?>
                                             <td style="padding:14px 16px;color:#111827;font-weight:600;">
                                                 <?php echo esc($roleOptions[$request['current_role']] ?? $request['current_role']); ?>
                                             </td>
@@ -367,34 +423,35 @@ function statusStyles($status) {
                                             <td style="padding:14px 16px;color:#6b7280;white-space:nowrap;">
                                                 <?php echo esc(date('M d, Y h:i A', strtotime($request['created_at']))); ?>
                                             </td>
-                                            <?php if ($is_super_admin): ?>
                                             <td style="padding:14px 16px;text-align:center;white-space:nowrap;">
-                                                <?php if (($request['status'] ?? 'pending') === 'pending'): ?>
-                                                <form method="post" style="display:inline-block;margin-right:6px;">
-                                                    <input type="hidden" name="action" value="review_request">
-                                                    <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
-                                                    <input type="hidden" name="user_id" value="<?php echo esc($request['user_id']); ?>">
-                                                    <input type="hidden" name="review_action" value="approved">
-                                                    <button type="submit" style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Approve</button>
-                                                </form>
-                                                <form method="post" style="display:inline-block;margin-right:6px;">
-                                                    <input type="hidden" name="action" value="review_request">
-                                                    <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
-                                                    <input type="hidden" name="user_id" value="<?php echo esc($request['user_id']); ?>">
-                                                    <input type="hidden" name="review_action" value="rejected">
-                                                    <button type="submit" style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">Reject</button>
-                                                </form>
+                                                <?php if ($is_super_admin): ?>
+                                                    <?php if (($request['status'] ?? 'pending') === 'pending'): ?>
+                                                    <form method="post" style="display:inline-block;margin-right:6px;">
+                                                        <input type="hidden" name="action" value="review_request">
+                                                        <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
+                                                        <input type="hidden" name="user_id" value="<?php echo esc($request['user_id']); ?>">
+                                                        <input type="hidden" name="review_action" value="approved">
+                                                        <button type="submit" style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Approve</button>
+                                                    </form>
+                                                    <form method="post" style="display:inline-block;margin-right:6px;">
+                                                        <input type="hidden" name="action" value="review_request">
+                                                        <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
+                                                        <input type="hidden" name="user_id" value="<?php echo esc($request['user_id']); ?>">
+                                                        <input type="hidden" name="review_action" value="rejected">
+                                                        <button type="submit" style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">Reject</button>
+                                                    </form>
+                                                    <?php else: ?>
+                                                    <span style="color:#9ca3af;font-size:12px;margin-right:6px;">No actions</span>
+                                                    <?php endif; ?>
+                                                    <button
+                                                        onclick="openRoleModal('<?php echo esc($request['user_id']); ?>','<?php echo esc($request['full_name'] ?: $request['username']); ?>','<?php echo esc($request['current_role']); ?>')"
+                                                        style="padding:8px 12px;border:1px solid #dbeafe;border-radius:8px;background:#fff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">
+                                                        Change Role
+                                                    </button>
                                                 <?php else: ?>
-                                                <span style="color:#9ca3af;font-size:12px;margin-right:6px;">No actions</span>
+                                                    <span style="color:#9ca3af;font-size:12px;margin-right:6px;">No actions</span>
                                                 <?php endif; ?>
-                                                <!-- Change Role button always visible for super admin -->
-                                                <button
-                                                    onclick="openRoleModal('<?php echo esc($request['user_id']); ?>','<?php echo esc($request['full_name'] ?: $request['username']); ?>','<?php echo esc($request['current_role']); ?>')"
-                                                    style="padding:8px 12px;border:1px solid #dbeafe;border-radius:8px;background:#fff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">
-                                                    Change Role
-                                                </button>
                                             </td>
-                                            <?php endif; ?>
                                         </tr>
                                         <?php endforeach; ?>
                                     <?php endif; ?>
@@ -417,17 +474,20 @@ function statusStyles($status) {
     </div>
     <!-- Change Role Modal (super admin only) -->
     <?php if ($is_super_admin): ?>
-    <div id="roleModal" onclick="if(event.target===this)closeRoleModal()" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;">
-        <div style="background:#fff;border-radius:16px;padding:28px;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
-            <h3 style="font-size:18px;font-weight:700;color:#111827;margin:0 0 4px;">Change User Role</h3>
+    <div id="roleModal" class="modal-backdrop" onclick="if(event.target===this)closeRoleModal()">
+        <div class="modal-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <h3 style="font-size:18px;font-weight:700;color:#111827;margin:0;">Change User Role</h3>
+                <button type="button" onclick="closeRoleModal()" style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:24px;line-height:1;padding:0 4px;">&times;</button>
+            </div>
             <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Directly assign a new role to a user.</p>
 
             <form method="post">
                 <input type="hidden" name="action" value="change_role_direct">
                 <input type="hidden" name="target_user_id" id="modal-user-id">
 
-                <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">User</label>
-                <select id="modal-user-select" onchange="onUserSelect(this)" style="width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;font-size:13px;margin-bottom:16px;">
+                <label class="form-label" for="modal-user-select">User</label>
+                <select id="modal-user-select" onchange="onUserSelect(this)" class="form-input" style="margin-bottom:16px;">
                     <option value="">— Select a user —</option>
                     <?php foreach ($all_users as $u):
                         $uName = trim($u['first_name'] . ' ' . $u['last_name']) ?: $u['username'];
@@ -449,16 +509,16 @@ function statusStyles($status) {
                     </div>
                 </div>
 
-                <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">New Role</label>
-                <select name="new_role" id="modal-role-select" style="width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;font-size:13px;margin-bottom:20px;">
+                <label class="form-label" for="modal-role-select">New Role</label>
+                <select name="new_role" id="modal-role-select" class="form-input" style="margin-bottom:20px;">
                     <?php foreach ($roleOptions as $key => $label): ?>
                     <option value="<?php echo esc($key); ?>"><?php echo esc($label); ?></option>
                     <?php endforeach; ?>
                 </select>
 
-                <div style="display:flex;gap:10px;justify-content:flex-end;">
-                    <button type="button" onclick="closeRoleModal()" style="padding:10px 18px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;color:#374151;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
-                    <button type="submit" id="modal-submit-btn" disabled style="padding:10px 18px;border:none;border-radius:10px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;opacity:0.5;">Save Role</button>
+                <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                    <button type="button" onclick="closeRoleModal()" class="btn-ghost">Cancel</button>
+                    <button type="submit" id="modal-submit-btn" class="btn-primary" disabled style="opacity:0.5;">Save Role</button>
                 </div>
             </form>
         </div>
@@ -514,18 +574,18 @@ function statusStyles($status) {
 
     <?php if ($role === 'user' || $role === 'admin'): ?>
     <!-- Submit Promotion Request Modal (member only) -->
-    <div id="promoModal" onclick="if(event.target===this)closePromoModal()" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;">
-        <div style="background:#fff;border-radius:16px;padding:28px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+    <div id="promoModal" class="modal-backdrop" onclick="if(event.target===this)closePromoModal()">
+        <div class="modal-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
                 <h3 style="font-size:18px;font-weight:700;color:#111827;margin:0;">Request a Role Upgrade</h3>
-                <button onclick="closePromoModal()" style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:20px;line-height:1;padding:0 4px;">&times;</button>
+                <button type="button" onclick="closePromoModal()" style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:24px;line-height:1;padding:0 4px;">&times;</button>
             </div>
             <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Choose the role you wish to be promoted to and explain your reasons. A Super Admin will review your request.</p>
-            <form method="post">
+            <form method="post" id="promoForm" onsubmit="return validatePromoForm(event)" novalidate>
                 <input type="hidden" name="action" value="submit_request">
 
-                <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Requested Role</label>
-                <select name="requested_role" style="width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;font-size:13px;margin-bottom:16px;">
+                <label class="form-label" for="promo-role">Requested Role</label>
+                <select name="requested_role" id="promo-role" class="form-input" style="margin-bottom:16px;">
                     <option value="">Select a role</option>
                     <?php foreach ($roleOptions as $key => $label): ?>
                         <?php if (getRoleLevel($key) > $current_role_level): ?>
@@ -533,23 +593,108 @@ function statusStyles($status) {
                         <?php endif; ?>
                     <?php endforeach; ?>
                 </select>
+                <div id="promo-err-role" class="af-err" style="margin-top:-12px;margin-bottom:12px;"></div>
 
-                <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Reason for Promotion</label>
-                <textarea name="reason" rows="4" placeholder="Explain why you deserve this promotion..." style="width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;resize:vertical;font-size:13px;box-sizing:border-box;margin-bottom:20px;"></textarea>
+                <label class="form-label" for="promo-reason">Reason for Promotion</label>
+                <textarea name="reason" id="promo-reason" rows="4" placeholder="Explain why you deserve this promotion..." class="form-input" style="resize:vertical;margin-bottom:20px;"></textarea>
+                <div id="promo-err-reason" class="af-err" style="margin-top:-16px;margin-bottom:16px;"></div>
 
-                <div style="display:flex;gap:10px;justify-content:flex-end;">
-                    <button type="button" onclick="closePromoModal()" style="padding:10px 18px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;color:#374151;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
-                    <button type="submit" style="padding:10px 18px;border:none;border-radius:10px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Submit Request</button>
+                <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                    <button type="button" onclick="closePromoModal()" class="btn-ghost">Cancel</button>
+                    <button type="submit" class="btn-primary">Submit Request</button>
                 </div>
             </form>
         </div>
     </div>
     <script>
     function openPromoModal() {
+        // Reset form and clear error markers
+        document.getElementById('promoForm').reset();
+        document.querySelectorAll('#promoForm .af-err').forEach(function(el) {
+            el.textContent = ''; el.classList.remove('visible');
+        });
+        document.querySelectorAll('#promoForm select, #promoForm textarea').forEach(function(el) {
+            el.classList.remove('form-error');
+        });
         document.getElementById('promoModal').style.display = 'flex';
     }
     function closePromoModal() {
         document.getElementById('promoModal').style.display = 'none';
+    }
+
+    function promoShowErr(inputId, errId, msg) {
+        var inp = document.getElementById(inputId);
+        var err = document.getElementById(errId);
+        if (inp) inp.classList.add('form-error');
+        if (err) { err.textContent = msg; err.classList.add('visible'); }
+        if (inp) {
+            var onInputHandler = function() {
+                inp.classList.remove('form-error');
+                if (err) { err.textContent = ''; err.classList.remove('visible'); }
+                inp.removeEventListener('input', onInputHandler);
+                inp.removeEventListener('change', onInputHandler);
+            };
+            inp.addEventListener('input', onInputHandler);
+            inp.addEventListener('change', onInputHandler);
+        }
+    }
+
+    function validatePromoForm(event) {
+        var V = window.Validation || {};
+        var spaces_only = V.spaces_only || /^\s+$/;
+        var repeat_seq  = V.repeat_seq  || /(.)\1{3,}/;
+        var lead_space  = V.lead_space  || /^\s/;
+        var trailing_space = V.trailing_space || /\s$/;
+        var double_space = V.double_space || /  /;
+        var cons_spaces  = V.cons_spaces || /\s{2,}/;
+        var consecutive_letters = V.consecutive_letters || /(.)\1\1/;
+
+        // Clear previous errors
+        document.querySelectorAll('#promoForm .af-err').forEach(function(el) {
+            el.textContent = ''; el.classList.remove('visible');
+        });
+        document.querySelectorAll('#promoForm select, #promoForm textarea').forEach(function(el) {
+            el.classList.remove('form-error');
+        });
+
+        var roleVal = document.getElementById('promo-role').value;
+        var reasonVal = document.getElementById('promo-reason').value;
+        var errors = [];
+
+        // Validate role
+        if (!roleVal) {
+            errors.push({ id: 'promo-role', errId: 'promo-err-role', msg: 'Please select a role.' });
+        }
+
+        // Validate reason
+        if (!reasonVal) {
+            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Input field required.' });
+        } else if (spaces_only.test(reasonVal)) {
+            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Cannot be whitespace.' });
+        } else if (lead_space.test(reasonVal)) {
+            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Must not contain leading spaces.' });
+        } else if (trailing_space.test(reasonVal)) {
+            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Must not contain trailing spaces.' });
+        } else if (double_space.test(reasonVal) || cons_spaces.test(reasonVal)) {
+            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Must not contain double or multiple consecutive spaces.' });
+        } else if (repeat_seq.test(reasonVal)) {
+            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Must not contain a repeated sequence.' });
+        } else if (consecutive_letters.test(reasonVal)) {
+            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Cannot contain repeated letters.' });
+        } else if (reasonVal.trim().length < 10) {
+            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Please explain your reason with at least 10 characters.' });
+        } else if (reasonVal.trim().length > 300) {
+            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Maximum 300 characters allowed.' });
+        }
+
+        if (errors.length > 0) {
+            event.preventDefault();
+            errors.forEach(function(err) {
+                promoShowErr(err.id, err.errId, err.msg);
+            });
+            return false;
+        }
+        return true;
     }
     </script>
     <?php endif; ?>
@@ -568,8 +713,7 @@ function statusStyles($status) {
         var q    = (document.getElementById('promo-search') ? document.getElementById('promo-search').value.toLowerCase() : '');
         var st   = (document.getElementById('promo-filter-status') ? document.getElementById('promo-filter-status').value : '');
         var rl   = (document.getElementById('promo-filter-role') ? document.getElementById('promo-filter-role').value.toLowerCase() : '');
-        var rppEl = document.getElementById('promo-rows-per-page');
-        var rpp  = rppEl ? parseInt(rppEl.value) : 5;
+        var rpp  = 5;
         var rows = Array.from(document.querySelectorAll('.promo-row'));
 
         var matched = rows.filter(function(row) {
@@ -589,9 +733,6 @@ function statusStyles($status) {
                 row.style.display = '';
             }
         });
-
-        var lbl = document.getElementById('promo-rpp-label');
-        if (lbl) lbl.textContent = 'Rows per page: ' + (rpp === 0 ? 'All' : rpp);
 
         // Update page info
         var info = document.getElementById('promo-page-info');
@@ -617,8 +758,7 @@ function statusStyles($status) {
     }
 
     function promoGoPage(p) {
-        var rppEl = document.getElementById('promo-rows-per-page');
-        var rpp = rppEl ? parseInt(rppEl.value) : 5;
+        var rpp = 5;
         var q   = document.getElementById('promo-search') ? document.getElementById('promo-search').value.toLowerCase() : '';
         var st  = document.getElementById('promo-filter-status') ? document.getElementById('promo-filter-status').value : '';
         var rl  = document.getElementById('promo-filter-role') ? document.getElementById('promo-filter-role').value.toLowerCase() : '';

@@ -158,7 +158,7 @@ function navLink($href, $label, $svgPath, $current, $active, $link, $icon) {
 
     <!-- Logout Confirmation Modal -->
     <div id="logoutModal" class="hidden fixed inset-0 bg-black/70 items-center justify-center" style="z-index:9999;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);">
-        <div class="background:#e5e7eb rounded-2xl shadow-2xl transform transition-all text-center" style="width:320px;padding-top:36px;background:#fff;opacity:1;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+        <div class="modal-box" style="width:340px;max-width:90%;border:2px solid #7f1d1d;">
             <div style="width:72px;height:72px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
                 <svg style="width:38px;height:38px;color:#dc2626;" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
@@ -166,9 +166,9 @@ function navLink($href, $label, $svgPath, $current, $active, $link, $icon) {
             </div>
             <h3 style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Confirm Logout</h3>
             <p style="font-size:13px;color:#6b7280;padding:0 24px 24px;">Are you sure you want to logout from your account?</p>
-            <div class="flex gap-4" style="padding:0 24px 28px;">
-                <button id="cancelLogout" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition text-sm font-medium">Cancel</button>
-                <button id="confirmLogout" class="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg transition text-sm font-medium">Yes, Logout</button>
+            <div style="display:flex;gap:12px;padding:0 24px 28px;flex-wrap:wrap;">
+                <button id="cancelLogout" type="button" class="btn-ghost" style="flex:1;">Cancel</button>
+                <button id="confirmLogout" type="button" class="btn-primary" style="flex:1;background:#dc2626;">Yes, Logout</button>
             </div>
         </div>
     </div>

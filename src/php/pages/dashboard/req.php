@@ -405,7 +405,6 @@ function statusStyles($status) {
                 <button type="button" onclick="closeGrantModal()" class="modal-close">&times;</button>
             </div>
             <div class="modal-body">
-                <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Directly grant a user access to a feature.</p>
                 <form method="post">
                 <input type="hidden" name="action" value="grant_feature_direct">
                 <input type="hidden" name="target_user_id" id="modal-user-id">
@@ -461,7 +460,6 @@ function statusStyles($status) {
                 <button type="button" onclick="closeRequestModal()" class="modal-close">&times;</button>
             </div>
             <div class="modal-body">
-                <p style="font-size:13px;color:#6b7280;margin:0 0 22px;">Choose the feature you need and add a short message. A Super Admin will review your request.</p>
                 <form method="post">
                 <input type="hidden" name="action" value="submit_request">
 

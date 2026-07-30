@@ -292,7 +292,6 @@ function statusStyles($status)
                     <button type="button" onclick="closePromoModal()" class="modal-close">&times;</button>
                 </div>
                 <div class="modal-body">
-                    <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Choose the role you wish to be promoted to and explain your reasons. A Super Admin will review your request.</p>
                     <form method="post" id="promoForm" onsubmit="return validatePromoForm(event)" novalidate>
                         <input type="hidden" name="action" value="submit_request">
 

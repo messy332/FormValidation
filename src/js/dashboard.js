@@ -278,3 +278,59 @@ document.addEventListener('DOMContentLoaded', function () {
             card.style.transition = 'opacity 0.2s';
         });
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+    fetch('../../db/db_profile.php?get=1')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.status !== 'success') return;
+            var u = data.user;
+
+            // Avatar initials
+            var initials = ((u.first_name || '?').charAt(0) + (u.last_name || '?').charAt(0)).toUpperCase();
+            document.getElementById('prof-avatar').textContent = initials;
+
+            // Full name
+            var fullName = [u.first_name, u.middle_initial ? u.middle_initial + '.' : '', u.last_name, u.ex_name]
+                .filter(Boolean).join(' ');
+            document.getElementById('prof-name').textContent  = fullName || '-';
+            document.getElementById('prof-uname').textContent = '@' + (u.username || '-');
+
+            // Role badge
+            var badge   = document.getElementById('prof-role-badge');
+            var roleMap = {
+                super_admin: { label:'Super Admin', style:'background:#fef3c7;color:#92400e;' },
+                admin:       { label:'Admin',       style:'background:#dbeafe;color:#1e40af;' },
+                user:        { label:'Member',      style:'background:#f3f4f6;color:#374151;' }
+            };
+            var rm = roleMap[u.role] || roleMap.user;
+            badge.textContent = rm.label;
+            badge.style.cssText += rm.style;
+
+            // Summary sidebar
+            document.getElementById('prof-email').textContent  = u.email_address || '-';
+            document.getElementById('prof-joined').textContent = u.created_time
+                ? 'Joined ' + new Date(u.created_time).toLocaleDateString('en-PH', {year:'numeric',month:'long',day:'numeric'})
+                : '-';
+            var statusLabel = u.status === 'blocked' ? 'Suspended' : (u.status ? u.status.charAt(0).toUpperCase() + u.status.slice(1) : '-');
+            document.getElementById('prof-status').textContent = statusLabel;
+
+            // Personal info fields
+            document.getElementById('prof-id').textContent        = u.id || '-';
+            document.getElementById('prof-firstname').textContent = u.first_name || '-';
+            document.getElementById('prof-middle').textContent    = u.middle_initial || '-';
+            document.getElementById('prof-lastname').textContent  = u.last_name || '-';
+            document.getElementById('prof-ext').textContent       = u.ex_name || '-';
+            document.getElementById('prof-sex').textContent       = u.sex || '-';
+            document.getElementById('prof-birthdate').textContent = u.birthdate || '-';
+            document.getElementById('prof-age').textContent       = u.age || '-';
+
+            // Address fields
+            document.getElementById('prof-purok').textContent    = u.purok    || '-';
+            document.getElementById('prof-barangay').textContent = u.barangay || '-';
+            document.getElementById('prof-city').textContent     = u.city     || '-';
+            document.getElementById('prof-province').textContent = u.province || '-';
+            document.getElementById('prof-country').textContent  = u.country  || '-';
+            document.getElementById('prof-zip').textContent      = u.zip_code || '-';
+        });
+});

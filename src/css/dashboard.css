@@ -415,7 +415,7 @@ input[type="password"]::-webkit-strong-password-auto-fill-button {
         .modal-body { padding:24px 22px 20px; background:transparent; color:#374151; text-align:left; }
         .modal-body p { margin:0; font-size:14px; line-height:1.7; text-align:center; }
         .modal-body input, .modal-body select, .modal-body textarea { text-align:left; }
-        .modal-icon { width:72px; height:72px; border-radius:50%; background:#fde68a; color:#b45309; display:flex; align-items:center; justify-content:center; margin:0 auto 18px; font-size:28px; }
+        .modal-icon { width:72px; height:72px; border-radius:50%; background:transparent; color:#b45309; display:flex; align-items:center; justify-content:center; margin:0 auto 18px; font-size:28px; }
         .modal-footer { padding:0 22px 22px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; background:transparent; }
         .modal-footer .btn-primary, .modal-footer .btn-ghost { min-width:120px; }
         .form-label { font-size:12px; font-weight:600; color:#374151; margin-bottom:4px; display:block; }

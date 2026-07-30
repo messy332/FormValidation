@@ -125,12 +125,14 @@ $total_size = formatBytes($total_size_bytes);
                     <span id="pageInfo" style="font-size:12px;color:#6b7280;"></span>
                     <div style="display:flex;align-items:center;gap:4px;">
                             <button id="btnPrev" onclick="goToPage(currentPage - 1)" title="Previous"
-                                    style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:6px;font-size:12px;background:#fff;color:#374151;cursor:pointer;">
+                                    type="button"
+                                    style="width:40px;height:40px;border:1px solid #e5e7eb;border-radius:10px;font-size:16px;background:#fff;color:#374151;cursor:pointer;display:flex;align-items:center;justify-content:center;">
                                 ‹
                             </button>
                             <span id="pageButtons" style="display:flex;gap:4px;"></span>
                             <button id="btnNext" onclick="goToPage(currentPage + 1)" title="Next"
-                                    style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:6px;font-size:12px;background:#fff;color:#374151;cursor:pointer;">
+                                    type="button"
+                                    style="width:40px;height:40px;border:1px solid #e5e7eb;border-radius:10px;font-size:16px;background:#fff;color:#374151;cursor:pointer;display:flex;align-items:center;justify-content:center;">
                                 ›
                             </button>
                         </div>
@@ -195,17 +197,20 @@ function renderPage() {
     // Numbered page buttons with ellipsis for large page counts
     const btnWrap = document.getElementById('pageButtons');
     btnWrap.innerHTML = '';
+    const baseStyle = 'width:40px;height:40px;border:1px solid #e5e7eb;border-radius:10px;font-size:14px;cursor:pointer;background:#fff;color:#374151;font-weight:500;display:flex;align-items:center;justify-content:center;';
+    const activeStyle = 'width:40px;height:40px;border:1px solid #7f1d1d;border-radius:10px;font-size:14px;cursor:pointer;background:#fff;color:#7f1d1d;font-weight:700;display:flex;align-items:center;justify-content:center;';
     const addButton = (p) => {
         const btn = document.createElement('button');
         btn.textContent = p;
+        btn.type = 'button';
         btn.onclick = () => goToPage(p);
-        btn.style.cssText = `padding:5px 10px;border:1px solid ${p === currentPage ? '#7f1d1d' : '#e5e7eb'};border-radius:6px;font-size:12px;cursor:pointer;background:${p === currentPage ? '#7f1d1d' : '#fff'};color:${p === currentPage ? '#fff' : '#374151'};font-weight:${p === currentPage ? '600' : '400'};`;
+        btn.style.cssText = p === currentPage ? activeStyle : baseStyle;
         btnWrap.appendChild(btn);
     };
     const addEllipsis = () => {
         const dot = document.createElement('span');
         dot.textContent = '...';
-        dot.style.cssText = 'padding:5px 10px;color:#6b7280;font-size:12px;display:inline-flex;align-items:center;justify-content:center;';
+        dot.style.cssText = 'width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:#6b7280;font-size:14px;';
         btnWrap.appendChild(dot);
     };
 

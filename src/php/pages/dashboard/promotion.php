@@ -1,251 +1,5 @@
 <?php
-session_start();
-require_once __DIR__ . '/../../db/roles.php';
-requireLogin();
-require_once __DIR__ . '/../../db/db_connection.php';
-header('Cache-Control: no-cache, no-store, must-revalidate');
-header('Pragma: no-cache');
-header('Expires: 0');
-
-$role = $_SESSION['user_role'] ?? 'user';
-$is_super_admin = ($role === 'super_admin' || $role === 'admin');
-$is_admin       = ($role === 'admin');
-$is_privileged  = ($role === 'admin' || $role === 'super_admin');
-$current_role_level = getRoleLevel($role);
-$flash = $_SESSION['promo_flash'] ?? null;
-unset($_SESSION['promo_flash']);
-$all_users = [];
-
-try {
-    $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `promotion_requests` (
-        `id` INT AUTO_INCREMENT PRIMARY KEY,
-        `user_id` VARCHAR(10) NOT NULL,
-        `username` VARCHAR(100) NOT NULL,
-        `full_name` VARCHAR(200) DEFAULT NULL,
-        `current_role` VARCHAR(20) NOT NULL DEFAULT 'user',
-        `requested_role` VARCHAR(20) NOT NULL,
-        `reason` TEXT DEFAULT NULL,
-        `status` VARCHAR(20) NOT NULL DEFAULT 'pending',
-        `reviewed_by` VARCHAR(100) DEFAULT NULL,
-        `reviewed_at` DATETIME DEFAULT NULL,
-        `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        INDEX `idx_promotion_requests_status` (`status`),
-        INDEX `idx_promotion_requests_user_id` (`user_id`)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-} catch (Throwable $e) {
-    http_response_code(500);
-    echo 'Failed to prepare promotion request storage.';
-    exit;
-}
-
-$roleOptions = [
-    'user'       => 'Member',
-    'admin'      => 'Admin',
-    'super_admin' => 'Super Admin',
-];
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = trim($_POST['action'] ?? '');
-
-    if ($action === 'submit_request' && ($role === 'user' || $role === 'admin')) {
-        $requested_role = trim($_POST['requested_role'] ?? '');
-        $reason = trim($_POST['reason'] ?? '');
-
-        if ($requested_role === '' || !isset($roleOptions[$requested_role])) {
-            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'Please choose a valid role to request.'];
-            header('Location: ' . $_SERVER['PHP_SELF']);
-            exit;
-        }
-
-        $requested_level = getRoleLevel($requested_role);
-        if ($requested_level <= $current_role_level) {
-            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'You can only request a higher role level.'];
-            header('Location: ' . $_SERVER['PHP_SELF']);
-            exit;
-        }
-
-        $check = $pdo_conn->prepare(
-            "SELECT id FROM promotion_requests
-             WHERE user_id = :user_id AND requested_role = :role AND status = 'pending'
-             LIMIT 1"
-        );
-        $check->bindValue(':user_id', (string)($_SESSION['user_id'] ?? ''));
-        $check->bindValue(':role', $requested_role);
-        $check->execute();
-
-        if ($check->fetchColumn()) {
-            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'You already have a pending promotion request for this role.'];
-            header('Location: ' . $_SERVER['PHP_SELF']);
-            exit;
-        }
-
-        $user_id = (string)($_SESSION['user_id'] ?? '');
-        $username = (string)($_SESSION['username'] ?? '');
-        $full_name = trim((string)($_SESSION['first_name'] ?? '') . ' ' . (string)($_SESSION['last_name'] ?? ''));
-
-        $stmt = $pdo_conn->prepare(
-            "INSERT INTO `promotion_requests` (`user_id`, `username`, `full_name`, `current_role`, `requested_role`, `reason`, `status`)
-             VALUES (:user_id, :username, :full_name, :current_role, :requested_role, :reason, 'pending')"
-        );
-        $stmt->bindValue(':user_id', $user_id);
-        $stmt->bindValue(':username', $username);
-        $stmt->bindValue(':full_name', $full_name !== '' ? $full_name : null);
-        $stmt->bindValue(':current_role', $role);
-        $stmt->bindValue(':requested_role', $requested_role);
-        $stmt->bindValue(':reason', $reason !== '' ? $reason : null);
-        $stmt->execute();
-
-        if ($stmt->rowCount() > 0) {
-            require_once __DIR__ . '/../../db/db_activity_log.php';
-            logActivity(
-                $pdo_conn,
-                $user_id,
-                $username,
-                $role,
-                'Promotion Request Submit',
-                'Submitted a promotion request to ' . $requested_role,
-                'register',
-                'User ' . $username . ' requested a promotion from ' . $role . ' to ' . $requested_role . '. Reason: ' . $reason
-            );
-        }
-
-        $_SESSION['promo_flash'] = ['type' => 'success', 'message' => 'Your promotion request has been submitted.'];
-        header('Location: ' . $_SERVER['PHP_SELF']);
-        exit;
-    }
-
-    if ($action === 'change_role_direct' && $is_super_admin) {
-        $target_user_id  = trim($_POST['target_user_id'] ?? '');
-        $new_role        = trim($_POST['new_role'] ?? '');
-
-        if (empty($target_user_id) || !isset($roleOptions[$new_role])) {
-            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'Invalid user or role.'];
-            header('Location: ' . $_SERVER['PHP_SELF']);
-            exit;
-        }
-
-        $stmt = $pdo_conn->prepare("UPDATE signup SET role = :role WHERE id = :id AND is_deleted = 0");
-        $stmt->bindValue(':role', $new_role);
-        $stmt->bindValue(':id', $target_user_id);
-        $stmt->execute();
-
-        if ($stmt->rowCount() > 0) {
-            $u_stmt = $pdo_conn->prepare("SELECT username FROM signup WHERE id = :id");
-            $u_stmt->execute([':id' => $target_user_id]);
-            $t_user = $u_stmt->fetchColumn() ?: 'unknown';
-
-            require_once __DIR__ . '/../../db/db_activity_log.php';
-            logActivity(
-                $pdo_conn,
-                $_SESSION['user_id'] ?? 0,
-                $_SESSION['username'] ?? 'system',
-                $_SESSION['user_role'] ?? 'user',
-                'Role Change Direct',
-                'Directly changed user ' . $t_user . ' role to ' . $new_role,
-                'update',
-                'Super Admin changed user ID ' . $target_user_id . ' (' . $t_user . ') role to ' . $new_role
-            );
-        }
-
-        $_SESSION['promo_flash'] = [
-            'type'    => $stmt->rowCount() > 0 ? 'success' : 'error',
-            'message' => $stmt->rowCount() > 0 ? 'Role changed successfully.' : 'User not found.',
-        ];
-        header('Location: ' . $_SERVER['PHP_SELF']);
-        exit;
-    }
-
-    if ($action === 'review_request' && $is_super_admin) {
-        $request_id = (int)($_POST['request_id'] ?? 0);
-        $review_action = trim($_POST['review_action'] ?? '');
-
-        if ($request_id <= 0 || !in_array($review_action, ['approved', 'rejected'], true)) {
-            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'Invalid review action.'];
-            header('Location: ' . $_SERVER['PHP_SELF']);
-            exit;
-        }
-
-        // Fetch details before update to log them correctly
-        $req_stmt = $pdo_conn->prepare("SELECT user_id, username, current_role, requested_role FROM promotion_requests WHERE id = :id");
-        $req_stmt->bindValue(':id', $request_id, PDO::PARAM_INT);
-        $req_stmt->execute();
-        $req_data = $req_stmt->fetch(PDO::FETCH_ASSOC);
-
-        $stmt = $pdo_conn->prepare(
-            "UPDATE promotion_requests
-             SET status = :status,
-                 reviewed_by = :reviewed_by,
-                 reviewed_at = :reviewed_at
-             WHERE id = :id AND status = 'pending'"
-        );
-        $stmt->bindValue(':status', $review_action);
-        $stmt->bindValue(':reviewed_by', (string)($_SESSION['username'] ?? 'super_admin'));
-        $stmt->bindValue(':reviewed_at', date('Y-m-d H:i:s'));
-        $stmt->bindValue(':id', $request_id, PDO::PARAM_INT);
-        $stmt->execute();
-
-        if ($stmt->rowCount() > 0) {
-            if ($review_action === 'approved' && $req_data) {
-                $update_user = $pdo_conn->prepare("UPDATE signup SET role = :role WHERE id = :user_id");
-                $update_user->bindValue(':role', $req_data['requested_role']);
-                $update_user->bindValue(':user_id', (string)($_POST['user_id'] ?? ''));
-                $update_user->execute();
-            }
-
-            if ($req_data) {
-                require_once __DIR__ . '/../../db/db_activity_log.php';
-                $act_label = $review_action === 'approved' ? 'Promotion Request Approval' : 'Promotion Request Rejection';
-                $act_desc = $review_action === 'approved' ? 'Approved promotion of ' . $req_data['username'] . ' to ' . $req_data['requested_role'] : 'Rejected promotion of ' . $req_data['username'] . ' to ' . $req_data['requested_role'];
-                logActivity(
-                    $pdo_conn,
-                    $_SESSION['user_id'] ?? 0,
-                    $_SESSION['username'] ?? 'system',
-                    $_SESSION['user_role'] ?? 'user',
-                    $act_label,
-                    $act_desc,
-                    $review_action === 'approved' ? 'approve' : 'reject',
-                    'Reviewed promotion request ID ' . $request_id . ' for user ' . $req_data['username'] . ' (' . $req_data['user_id'] . '). Action: ' . $review_action
-                );
-            }
-        }
-
-        $_SESSION['promo_flash'] = [
-            'type' => $stmt->rowCount() > 0 ? 'success' : 'error',
-            'message' => $stmt->rowCount() > 0 ? 'Promotion request processed successfully.' : 'Request was already handled or no longer pending.'
-        ];
-        header('Location: ' . $_SERVER['PHP_SELF']);
-        exit;
-    }
-}
-
-$requests = [];
-if ($is_privileged) {
-    $stmt = $pdo_conn->query(
-        "SELECT id, user_id, username, full_name, current_role, requested_role, reason, status, reviewed_by, reviewed_at, created_at
-         FROM promotion_requests
-         ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, created_at DESC"
-    );
-    $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    if ($is_super_admin) {
-        // Only super admin needs the user list for direct role change
-        $users_stmt = $pdo_conn->query(
-            "SELECT id, first_name, last_name, username, role FROM signup WHERE is_deleted = 0 ORDER BY first_name, last_name"
-        );
-        $all_users = $users_stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-} else {
-    $stmt = $pdo_conn->prepare(
-        "SELECT id, user_id, username, full_name, current_role, requested_role, reason, status, reviewed_by, reviewed_at, created_at
-         FROM promotion_requests
-         WHERE user_id = :user_id
-         ORDER BY created_at DESC"
-    );
-    $stmt->bindValue(':user_id', (string)($_SESSION['user_id'] ?? ''));
-    $stmt->execute();
-    $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
+require_once __DIR__ . '/../../db/db_promotion.php';
 
 function esc($value) {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
@@ -315,16 +69,6 @@ function statusStyles($status) {
                         </div>
                     </div>
                 </div>
-                <script>
-                    function closeFlashModal() {
-                        var modal = document.getElementById('flashModal');
-                        if (modal) modal.classList.remove('open');
-                    }
-                    document.addEventListener('DOMContentLoaded', function() {
-                        var modal = document.getElementById('flashModal');
-                        if (modal) modal.classList.add('open');
-                    });
-                </script>
                 <?php endif; ?>
 
                 <section style="margin-top:20px;">
@@ -520,52 +264,6 @@ function statusStyles($status) {
         </div>
     </div>
 
-    <script>
-    var roleLabels = <?php echo json_encode($roleOptions); ?>;
-
-    function openRoleModal(userId, fullName, currentRole) {
-        var sel = document.getElementById('modal-user-select');
-        var btn = document.getElementById('modal-submit-btn');
-        sel.value = userId || '';
-        document.getElementById('modal-user-id').value = userId || '';
-        if (userId) {
-            updateModalInfo(fullName, currentRole);
-            btn.disabled = false; btn.style.opacity = '1';
-        } else {
-            document.getElementById('modal-user-info').style.display = 'none';
-            btn.disabled = true; btn.style.opacity = '0.5';
-        }
-        if (currentRole) document.getElementById('modal-role-select').value = currentRole;
-        document.getElementById('roleModal').style.display = 'flex';
-    }
-
-    function onUserSelect(sel) {
-        var opt = sel.options[sel.selectedIndex];
-        var btn = document.getElementById('modal-submit-btn');
-        document.getElementById('modal-user-id').value = opt.value;
-        if (opt.value) {
-            updateModalInfo(opt.dataset.name, opt.dataset.role);
-            document.getElementById('modal-role-select').value = opt.dataset.role;
-            btn.disabled = false; btn.style.opacity = '1';
-        } else {
-            document.getElementById('modal-user-info').style.display = 'none';
-            btn.disabled = true; btn.style.opacity = '0.5';
-        }
-    }
-
-    function updateModalInfo(name, role) {
-        var initials = (name || '?').split(' ').map(function(w){ return w.charAt(0); }).slice(0,2).join('').toUpperCase();
-        document.getElementById('modal-initials').textContent = initials;
-        document.getElementById('modal-name').textContent = name || '';
-        document.getElementById('modal-current-role').textContent = 'Current role: ' + (roleLabels[role] || role);
-        var info = document.getElementById('modal-user-info');
-        info.style.display = 'flex';
-    }
-
-    function closeRoleModal() {
-        document.getElementById('roleModal').style.display = 'none';
-    }
-    </script>
     <?php endif; ?>
 
     <?php if ($role === 'user' || $role === 'admin'): ?>
@@ -604,172 +302,105 @@ function statusStyles($status) {
             </div>
         </div>
     </div>
-    <script>
-    function openPromoModal() {
-        // Reset form and clear error markers
-        document.getElementById('promoForm').reset();
-        document.querySelectorAll('#promoForm .af-err').forEach(function(el) {
-            el.textContent = ''; el.classList.remove('visible');
-        });
-        document.querySelectorAll('#promoForm select, #promoForm textarea').forEach(function(el) {
-            el.classList.remove('form-error');
-        });
-        document.getElementById('promoModal').style.display = 'flex';
-    }
-    function closePromoModal() {
-        document.getElementById('promoModal').style.display = 'none';
-    }
+    <!-- <script> -->
+    // function openPromoModal() {
+    //     // Reset form and clear error markers
+    //     document.getElementById('promoForm').reset();
+    //     document.querySelectorAll('#promoForm .af-err').forEach(function(el) {
+    //         el.textContent = ''; el.classList.remove('visible');
+    //     });
+    //     document.querySelectorAll('#promoForm select, #promoForm textarea').forEach(function(el) {
+    //         el.classList.remove('form-error');
+    //     });
+    //     document.getElementById('promoModal').style.display = 'flex';
+    // }
+    // function closePromoModal() {
+    //     document.getElementById('promoModal').style.display = 'none';
+    // }
 
-    function promoShowErr(inputId, errId, msg) {
-        var inp = document.getElementById(inputId);
-        var err = document.getElementById(errId);
-        if (inp) inp.classList.add('form-error');
-        if (err) { err.textContent = msg; err.classList.add('visible'); }
-        if (inp) {
-            var onInputHandler = function() {
-                inp.classList.remove('form-error');
-                if (err) { err.textContent = ''; err.classList.remove('visible'); }
-                inp.removeEventListener('input', onInputHandler);
-                inp.removeEventListener('change', onInputHandler);
-            };
-            inp.addEventListener('input', onInputHandler);
-            inp.addEventListener('change', onInputHandler);
-        }
-    }
+    // function promoShowErr(inputId, errId, msg) {
+    //     var inp = document.getElementById(inputId);
+    //     var err = document.getElementById(errId);
+    //     if (inp) inp.classList.add('form-error');
+    //     if (err) { err.textContent = msg; err.classList.add('visible'); }
+    //     if (inp) {
+    //         var onInputHandler = function() {
+    //             inp.classList.remove('form-error');
+    //             if (err) { err.textContent = ''; err.classList.remove('visible'); }
+    //             inp.removeEventListener('input', onInputHandler);
+    //             inp.removeEventListener('change', onInputHandler);
+    //         };
+    //         inp.addEventListener('input', onInputHandler);
+    //         inp.addEventListener('change', onInputHandler);
+    //     }
+    // }
 
-    function validatePromoForm(event) {
-        var V = window.Validation || {};
-        var spaces_only = V.spaces_only || /^\s+$/;
-        var repeat_seq  = V.repeat_seq  || /(.)\1{3,}/;
-        var lead_space  = V.lead_space  || /^\s/;
-        var trailing_space = V.trailing_space || /\s$/;
-        var double_space = V.double_space || /  /;
-        var cons_spaces  = V.cons_spaces || /\s{2,}/;
-        var consecutive_letters = V.consecutive_letters || /(.)\1\1/;
+    // function validatePromoForm(event) {
+    //     var V = window.Validation || {};
+    //     var spaces_only = V.spaces_only || /^\s+$/;
+    //     var repeat_seq  = V.repeat_seq  || /(.)\1{3,}/;
+    //     var lead_space  = V.lead_space  || /^\s/;
+    //     var trailing_space = V.trailing_space || /\s$/;
+    //     var double_space = V.double_space || /  /;
+    //     var cons_spaces  = V.cons_spaces || /\s{2,}/;
+    //     var consecutive_letters = V.consecutive_letters || /(.)\1\1/;
 
-        // Clear previous errors
-        document.querySelectorAll('#promoForm .af-err').forEach(function(el) {
-            el.textContent = ''; el.classList.remove('visible');
-        });
-        document.querySelectorAll('#promoForm select, #promoForm textarea').forEach(function(el) {
-            el.classList.remove('form-error');
-        });
+    //     // Clear previous errors
+    //     document.querySelectorAll('#promoForm .af-err').forEach(function(el) {
+    //         el.textContent = ''; el.classList.remove('visible');
+    //     });
+    //     document.querySelectorAll('#promoForm select, #promoForm textarea').forEach(function(el) {
+    //         el.classList.remove('form-error');
+    //     });
 
-        var roleVal = document.getElementById('promo-role').value;
-        var reasonVal = document.getElementById('promo-reason').value;
-        var errors = [];
+    //     var roleVal = document.getElementById('promo-role').value;
+    //     var reasonVal = document.getElementById('promo-reason').value;
+    //     var errors = [];
 
-        // Validate role
-        if (!roleVal) {
-            errors.push({ id: 'promo-role', errId: 'promo-err-role', msg: 'Please select a role.' });
-        }
+    //     // Validate role
+    //     if (!roleVal) {
+    //         errors.push({ id: 'promo-role', errId: 'promo-err-role', msg: 'Please select a role.' });
+    //     }
 
-        // Validate reason
-        if (!reasonVal) {
-            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Input field required.' });
-        } else if (spaces_only.test(reasonVal)) {
-            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Cannot be whitespace.' });
-        } else if (lead_space.test(reasonVal)) {
-            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Must not contain leading spaces.' });
-        } else if (trailing_space.test(reasonVal)) {
-            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Must not contain trailing spaces.' });
-        } else if (double_space.test(reasonVal) || cons_spaces.test(reasonVal)) {
-            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Must not contain double or multiple consecutive spaces.' });
-        } else if (repeat_seq.test(reasonVal)) {
-            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Must not contain a repeated sequence.' });
-        } else if (consecutive_letters.test(reasonVal)) {
-            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Cannot contain repeated letters.' });
-        } else if (reasonVal.trim().length < 10) {
-            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Please explain your reason with at least 10 characters.' });
-        } else if (reasonVal.trim().length > 300) {
-            errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Maximum 300 characters allowed.' });
-        }
+    //     // Validate reason
+    //     if (!reasonVal) {
+    //         errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Input field required.' });
+    //     } else if (spaces_only.test(reasonVal)) {
+    //         errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Cannot be whitespace.' });
+    //     } else if (lead_space.test(reasonVal)) {
+    //         errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Must not contain leading spaces.' });
+    //     } else if (trailing_space.test(reasonVal)) {
+    //         errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Must not contain trailing spaces.' });
+    //     } else if (double_space.test(reasonVal) || cons_spaces.test(reasonVal)) {
+    //         errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Must not contain double or multiple consecutive spaces.' });
+    //     } else if (repeat_seq.test(reasonVal)) {
+    //         errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Must not contain a repeated sequence.' });
+    //     } else if (consecutive_letters.test(reasonVal)) {
+    //         errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Cannot contain repeated letters.' });
+    //     } else if (reasonVal.trim().length < 10) {
+    //         errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Please explain your reason with at least 10 characters.' });
+    //     } else if (reasonVal.trim().length > 300) {
+    //         errors.push({ id: 'promo-reason', errId: 'promo-err-reason', msg: 'Maximum 300 characters allowed.' });
+    //     }
 
-        if (errors.length > 0) {
-            event.preventDefault();
-            errors.forEach(function(err) {
-                promoShowErr(err.id, err.errId, err.msg);
-            });
-            return false;
-        }
-        return true;
-    }
-    </script>
+    //     if (errors.length > 0) {
+    //         event.preventDefault();
+    //         errors.forEach(function(err) {
+    //             promoShowErr(err.id, err.errId, err.msg);
+    //         });
+    //         return false;
+    //     }
+    //     return true;
+    // }
+    // </script>
     <?php endif; ?>
+    <script id="promo-page-data" type="application/json">
+        <?php echo json_encode(['roleLabels' => $roleOptions]); ?>
+    </script>
 
     <!-- Js Path -->
     <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
-    <script>
-    var promoCurrentPage = 1;
-
-    function filterPromos() {
-        promoCurrentPage = 1;
-        renderPromos();
-    }
-
-    function renderPromos() {
-        var q    = (document.getElementById('promo-search') ? document.getElementById('promo-search').value.toLowerCase() : '');
-        var st   = (document.getElementById('promo-filter-status') ? document.getElementById('promo-filter-status').value : '');
-        var rl   = (document.getElementById('promo-filter-role') ? document.getElementById('promo-filter-role').value.toLowerCase() : '');
-        var rpp  = 5;
-        var rows = Array.from(document.querySelectorAll('.promo-row'));
-
-        var matched = rows.filter(function(row) {
-            var matchQ  = !q  || row.dataset.text.includes(q);
-            var matchSt = !st || row.dataset.status === st;
-            var matchRl = !rl || row.dataset.requested === rl;
-            return matchQ && matchSt && matchRl;
-        });
-
-        var total = matched.length;
-        var totalPages = (rpp === 0) ? 1 : Math.max(1, Math.ceil(total / rpp));
-        if (promoCurrentPage > totalPages) promoCurrentPage = totalPages;
-
-        rows.forEach(function(row) { row.style.display = 'none'; });
-        matched.forEach(function(row, i) {
-            if (rpp === 0 || (i >= (promoCurrentPage - 1) * rpp && i < promoCurrentPage * rpp)) {
-                row.style.display = '';
-            }
-        });
-
-        // Update page info
-        var info = document.getElementById('promo-page-info');
-        if (info) info.textContent = 'Page ' + promoCurrentPage + ' of ' + totalPages + ' (' + total + ' request' + (total !== 1 ? 's' : '') + ')';
-
-        var pagerBtns = document.getElementById('promo-pager-btns');
-        if (!pagerBtns) return;
-        if (rpp === 0 || totalPages <= 1) { pagerBtns.innerHTML = ''; return; }
-
-        var base   = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;';
-        var active = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;';
-        var svgL   = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>';
-        var svgR   = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>';
-        var html = '';
-        var prevDis = promoCurrentPage === 1 ? 'pointer-events:none;opacity:.4;' : '';
-        html += '<a href="#" onclick="promoGoPage(' + (promoCurrentPage-1) + ');return false;" style="' + base + 'border-radius:6px 0 0 6px;' + prevDis + '">' + svgL + '</a>';
-        for (var p = 1; p <= totalPages; p++) {
-            html += '<a href="#" onclick="promoGoPage(' + p + ');return false;" style="' + (p === promoCurrentPage ? active : base) + '"' + (p === promoCurrentPage ? ' aria-current="page"' : '') + '>' + p + '</a>';
-        }
-        var nextDis = promoCurrentPage === totalPages ? 'pointer-events:none;opacity:.4;' : '';
-        html += '<a href="#" onclick="promoGoPage(' + (promoCurrentPage+1) + ');return false;" style="' + base + 'border-radius:0 6px 6px 0;' + nextDis + '">' + svgR + '</a>';
-        pagerBtns.innerHTML = html;
-    }
-
-    function promoGoPage(p) {
-        var rpp = 5;
-        var q   = document.getElementById('promo-search') ? document.getElementById('promo-search').value.toLowerCase() : '';
-        var st  = document.getElementById('promo-filter-status') ? document.getElementById('promo-filter-status').value : '';
-        var rl  = document.getElementById('promo-filter-role') ? document.getElementById('promo-filter-role').value.toLowerCase() : '';
-        var matched = Array.from(document.querySelectorAll('.promo-row')).filter(function(row) {
-            return (!q || row.dataset.text.includes(q)) && (!st || row.dataset.status === st) && (!rl || row.dataset.requested === rl);
-        });
-        var totalPages = Math.max(1, Math.ceil(matched.length / rpp));
-        promoCurrentPage = Math.min(Math.max(1, p), totalPages);
-        renderPromos();
-    }
-
-    document.addEventListener('DOMContentLoaded', function() { renderPromos(); });
-    </script>
+    <script src="../../../js/promotion.js?v=<?php echo time(); ?>"></script>
 
 </body>
 

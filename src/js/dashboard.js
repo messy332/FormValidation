@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Logout Modal Logic
     const logoutBtn = document.getElementById('logoutBtn');
     const logoutModal = document.getElementById('logoutModal');
+    const logoutClose = document.getElementById('logoutClose');
     const cancelLogout = document.getElementById('cancelLogout');
     const confirmLogout = document.getElementById('confirmLogout');
 
@@ -27,6 +28,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (cancelLogout && logoutModal) {
         cancelLogout.addEventListener('click', function() {
+            logoutModal.classList.add('hidden');
+            logoutModal.classList.remove('flex');
+        });
+    }
+
+    if (logoutClose && logoutModal) {
+        logoutClose.addEventListener('click', function() {
             logoutModal.classList.add('hidden');
             logoutModal.classList.remove('flex');
         });

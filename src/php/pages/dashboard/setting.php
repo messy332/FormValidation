@@ -49,7 +49,7 @@ header('Expires: 0');
                         <form id="profileForm" novalidate onsubmit="submitProfile(event)" style="padding:20px;">
 
                             <p style="font-size:11px;font-weight:700;color:#7f1d1d;text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;">Personal Information</p>
-                            <div style="display:grid;grid-template-columns:1fr 1fr 60px;gap:10px;align-items:start;margin-bottom:10px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:start;margin-bottom:10px;">
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">First Name<span class="af-required">*</span></label>
                                     <input id="s_first" type="text" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
@@ -66,7 +66,7 @@ header('Expires: 0');
                                     <div id="s_err_middle" class="af-err"></div>
                                 </div>
                             </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:10px;">
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start;margin-bottom:10px;">
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Extension<span class="af-required">(Optional)</span></label>
                                     <input id="s_ext" type="text" placeholder="Jr., Sr...." style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
@@ -81,22 +81,28 @@ header('Expires: 0');
                                     </select>
                                     <div id="s_err_sex" class="af-err"></div>
                                 </div>
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:16px;">
-                                <div>
+                                  <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Birthdate<span class="af-required">*</span></label>
                                     <input id="s_birthdate" type="date" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
                                     <div id="s_err_birthdate" class="af-err"></div>
                                 </div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:16px;">
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Age<span class="af-required">*</span></label>
                                     <input id="s_age" type="number" min="1" max="120" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
                                     <div id="s_err_age" class="af-err"></div>
                                 </div>
+
+                                <div style="margin-bottom:20px;">
+                                    <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Email<span class="af-required">*</span></label>
+                                    <input id="s_email" type="text" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
+                                    <div id="s_err_email" class="af-err"></div>
+                                </div>
                             </div>
 
                             <p style="font-size:11px;font-weight:700;color:#7f1d1d;text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;">Address</p>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:10px;">
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start;margin-bottom:10px;">
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Purok<span class="af-required">*</span></label>
                                     <input id="s_purok" type="text" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
@@ -107,20 +113,20 @@ header('Expires: 0');
                                     <input id="s_barangay" type="text" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
                                     <div id="s_err_barangay" class="af-err"></div>
                                 </div>
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:10px;">
+
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">City<span class="af-required">*</span></label>
                                     <input id="s_city" type="text" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
                                     <div id="s_err_city" class="af-err"></div>
                                 </div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start;margin-bottom:16px;">
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Province<span class="af-required">*</span></label>
                                     <input id="s_province" type="text" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
                                     <div id="s_err_province" class="af-err"></div>
                                 </div>
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:16px;">
+
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Country<span class="af-required">*</span></label>
                                     <input id="s_country" type="text" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
@@ -133,12 +139,6 @@ header('Expires: 0');
                                 </div>
                             </div>
 
-                            <p style="font-size:11px;font-weight:700;color:#7f1d1d;text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;">Contact</p>
-                            <div style="margin-bottom:20px;">
-                                <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Email<span class="af-required">*</span></label>
-                                <input id="s_email" type="text" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
-                                <div id="s_err_email" class="af-err"></div>
-                            </div>
 
                             <button type="submit" style="width:100%;padding:11px;background:#e5e7eb;color:#111827;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">
                                 Save Changes
@@ -152,45 +152,31 @@ header('Expires: 0');
                             <span style="color:#111827;font-weight:600;font-size:14px;">Change Password</span>
                         </div>
                         <form id="passwordForm" novalidate onsubmit="submitPassword(event)" style="padding:20px;">
-                            <div style="margin-bottom:12px;">
-                                <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">
-                                    Current Password<span class="af-required">*</span>
-                                </label>
-
-                                <input id="pw_current" type="password"
-                                    style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
-
-                                <div id="pw_err_current" class="af-err"></div>
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;">
+                                <div>
+                                    <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">
+                                        Current Password<span class="af-required">*</span>
+                                    </label>
+                                    <input id="pw_current" type="password" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
+                                    <div id="pw_err_current" class="af-err"></div>
+                                </div>
+                                <div>
+                                    <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">
+                                        New Password<span class="af-required">*</span>
+                                    </label>
+                                    <input id="pw_new" type="password" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
+                                    <div id="pw_err_new" class="af-err"></div>
+                                    <div id="pw_pass_strength" style="font-size:11px;font-weight:600;"></div>
+                                </div>
+                                <div>
+                                    <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">
+                                        Confirm New Password<span class="af-required">*</span>
+                                    </label>
+                                    <input id="pw_confirm" type="password" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
+                                    <div id="pw_err_confirm" class="af-err"></div>
+                                    <div id="pw_pass_match" style="font-size:11px;font-weight:600;"></div>
+                                </div>
                             </div>
-
-                            <div style="margin-bottom:12px;">
-                                <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">
-                                    New Password<span class="af-required">*</span>
-                                </label>
-
-                                <input id="pw_new" type="password"
-                                    style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
-
-                                <div id="pw_err_new" class="af-err"></div>
-
-                                <!-- Optional: Password strength -->
-                                <div id="pw_pass_strength" style="font-size:11px;font-weight:600;"></div>
-                            </div>
-
-                            <div style="margin-bottom:20px;">
-                                <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">
-                                    Confirm New Password<span class="af-required">*</span>
-                                </label>
-
-                                <input id="pw_confirm" type="password"
-                                    style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
-
-                                <div id="pw_err_confirm" class="af-err"></div>
-
-                                <!-- Optional: Password match -->
-                                <div id="pw_pass_match" style="font-size:11px;font-weight:600;"></div>
-                            </div>
-
                             <button type="submit" style="width:100%;padding:11px;background:#e5e7eb;color:#111827;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">
                                 Change Password
                             </button>

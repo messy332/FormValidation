@@ -47,10 +47,71 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
         document.getElementById('requestModal').classList.remove('open');
     }
 
+    function reqShowErr(inputId, errId, msg) {
+        var inp = document.getElementById(inputId);
+        var err = document.getElementById(errId);
+        if (!err) {
+            err = document.createElement('div');
+            err.id = errId;
+            err.className = 'af-err';
+            if (inp && inp.parentNode) inp.parentNode.insertBefore(err, inp.nextSibling);
+        }
+        if (inp) inp.classList.add('form-error');
+        err.textContent = msg;
+        if (inp) {
+            var handler = function() {
+                inp.classList.remove('form-error');
+                err.textContent = '';
+                inp.removeEventListener('input', handler);
+                inp.removeEventListener('change', handler);
+            };
+            inp.addEventListener('input', handler);
+            inp.addEventListener('change', handler);
+        }
+    }
+
+    function validateRequestForm(event) {
+        var form = event && event.target ? event.target : document.querySelector('#requestModal form');
+        if (!form) return true;
+        var requested = document.getElementById('requested_feature');
+        var message = document.getElementById('message');
+        var errors = [];
+
+        var val_requested = requested ? requested.value.trim() : '';
+        var val_message = message ? message.value : '';
+
+        var spaces_only = /^\s+$/;
+        var lead_space = /^\s/;
+        var trailing_space = /\s$/;
+
+        if (!val_requested) {
+            errors.push({ id: 'requested_feature', errId: 'req-err-feature', msg: 'Please select a feature.' });
+        }
+        if (!val_message || val_message.trim() === '') {
+            errors.push({ id: 'message', errId: 'req-err-message', msg: 'Input field required.' });
+        } else if (spaces_only.test(val_message)) {
+            errors.push({ id: 'message', errId: 'req-err-message', msg: 'Cannot be whitespace.' });
+        } else if (lead_space.test(val_message)) {
+            errors.push({ id: 'message', errId: 'req-err-message', msg: 'Must not contain leading spaces.' });
+        } else if (trailing_space.test(val_message)) {
+            errors.push({ id: 'message', errId: 'req-err-message', msg: 'Must not contain trailing spaces.' });
+        } else if (val_message.trim().length < 10) {
+            errors.push({ id: 'message', errId: 'req-err-message', msg: 'Please explain your reason with at least 10 characters.' });
+        }
+
+        if (errors.length > 0) {
+            if (event) event.preventDefault();
+            errors.forEach(function(err) { reqShowErr(err.id, err.errId, err.msg); });
+            return false;
+        }
+        return true;
+    }
+
     window.openGrantModal = openGrantModal;
     window.openRequestModal = openRequestModal;
     window.closeGrantModal = closeGrantModal;
     window.closeRequestModal = closeRequestModal;
+    window.validateRequestForm = validateRequestForm;
    
     var reqCurrentPage = 1;
 

@@ -460,7 +460,7 @@ function statusStyles($status) {
                 <button type="button" onclick="closeRequestModal()" class="modal-close">&times;</button>
             </div>
             <div class="modal-body">
-                <form method="post">
+                <form method="post" onsubmit="return validateRequestForm(event)">
                 <input type="hidden" name="action" value="submit_request">
 
                 <label class="form-label" for="requested_feature">Requested Feature <span class="required">*</span></label>

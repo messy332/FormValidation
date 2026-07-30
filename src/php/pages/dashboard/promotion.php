@@ -77,15 +77,21 @@ function statusStyles($status)
                 <?php endif; ?>
 
                 <section style="margin-top:20px;">
+
                     <!-- Toolbar: filters + search — all inline grouped -->
                     <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;width:100%;">
+
+                        <!-- Submit Request button for regular users and admins -->
                         <?php if ($role === 'user' || $role === 'admin'): ?>
                             <button type="button" onclick="openPromoModal()" class="btn-primary">+ Submit Request</button>
                         <?php endif; ?>
+
+                        <!-- role based super admin only and the admin has the permission -->
                         <?php if ($is_super_admin): ?>
                             <button type="button" onclick="openRoleModal(null,null,null)" class="btn-primary">+ Change User Role</button>
                         <?php endif; ?>
 
+                        <!-- search bar -->
                         <div style="position:relative;flex:1;min-width:120px;">
                             <svg style="position:absolute;left:9px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:#9ca3af;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
@@ -94,6 +100,7 @@ function statusStyles($status)
                                 style="padding:7px 10px 7px 28px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;width:100%;">
                         </div>
 
+                        <!-- Status filter -->
                         <select id="promo-filter-status" onchange="filterPromos()" style="padding:7px 10px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;">
                             <option value="">All Status</option>
                             <option value="pending">Pending</option>
@@ -101,6 +108,7 @@ function statusStyles($status)
                             <option value="rejected">Rejected</option>
                         </select>
 
+                        <!-- Role filter -->
                         <select id="promo-filter-role" onchange="filterPromos()" style="padding:7px 10px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;">
                             <option value="">All Roles</option>
                             <option value="user">Member</option>
@@ -109,8 +117,9 @@ function statusStyles($status)
                         </select>
 
                     </div>
-
+                    <!-- Submit Request button -->
                     <div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+
                         <!-- Table header bar: title left, rows per page static text right -->
                         <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #e5e7eb;">
                             <span style="font-size:13px;font-weight:700;color:#111827;"><?php echo $is_privileged ? 'Promotion Requests' : 'My Promotion Requests'; ?></span>
@@ -169,6 +178,8 @@ function statusStyles($status)
                                                 <td style="padding:14px 16px;text-align:center;white-space:nowrap;">
                                                     <?php if ($is_super_admin): ?>
                                                         <?php if (($request['status'] ?? 'pending') === 'pending'): ?>
+
+                                                            <!-- Approve form -->
                                                             <form method="post" style="display:inline-block;margin-right:6px;">
                                                                 <input type="hidden" name="action" value="review_request">
                                                                 <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
@@ -176,6 +187,8 @@ function statusStyles($status)
                                                                 <input type="hidden" name="review_action" value="approved">
                                                                 <button type="submit" style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Approve</button>
                                                             </form>
+
+                                                            <!-- Reject form -->
                                                             <form method="post" style="display:inline-block;margin-right:6px;">
                                                                 <input type="hidden" name="action" value="review_request">
                                                                 <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
@@ -183,9 +196,10 @@ function statusStyles($status)
                                                                 <input type="hidden" name="review_action" value="rejected">
                                                                 <button type="submit" style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">Reject</button>
                                                             </form>
-                                                        <?php else: ?>
-                                                            <span style="color:#9ca3af;font-size:12px;margin-right:6px;">No actions</span>
+                                                            <!-- Change Role button -->
                                                         <?php endif; ?>
+
+                                                        <!-- Change Button -->
                                                         <button
                                                             onclick="openRoleModal('<?php echo esc($request['user_id']); ?>','<?php echo esc($request['full_name'] ?: $request['username']); ?>','<?php echo esc($request['current_role']); ?>')"
                                                             style="padding:8px 12px;border:1px solid #dbeafe;border-radius:8px;background:#fff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">
@@ -224,8 +238,6 @@ function statusStyles($status)
                     <button type="button" onclick="closeRoleModal()" class="modal-close">&times;</button>
                 </div>
                 <div class="modal-body">
-                    <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Directly assign a new role to a user.</p>
-
                     <form method="post">
                         <input type="hidden" name="action" value="change_role_direct">
                         <input type="hidden" name="target_user_id" id="modal-user-id">

@@ -248,22 +248,16 @@ function statusStyles($status) {
 
                 <?php if ($flash): ?>
                 <div id="flashModal" class="modal-backdrop" onclick="if (event.target === this) closeFlashModal()">
-                    <div class="modal-box">
-                        <button type="button" onclick="closeFlashModal()" style="position:absolute;top:14px;right:14px;width:36px;height:36px;border:none;border-radius:50%;background:#f3f4f6;color:#111827;font-size:18px;cursor:pointer;">&times;</button>
-                        <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;">
-                            <div style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:<?php echo $flash['type'] === 'success' ? '#dcfce7' : '#fee2e2'; ?>;color:<?php echo $flash['type'] === 'success' ? '#166534' : '#991b1b'; ?>;font-weight:700;font-size:18px;">
-                                <?php echo $flash['type'] === 'success' ? '&#10003;' : '&#10005;'; ?>
-                            </div>
-                            <div>
-                                <div style="font-size:16px;font-weight:700;color:#111827;margin-bottom:6px;">
-                                    <?php echo $flash['type'] === 'success' ? 'Success' : 'Attention'; ?>
-                                </div>
-                                <p style="margin:0;color:#4b5563;font-size:14px;line-height:1.7;">
-                                    <?php echo esc($flash['message']); ?>
-                                </p>
-                            </div>
+                    <div class="modal-box" style="border-radius:18px;overflow:hidden;">
+                        <div class="modal-header">
+                            <h3 class="modal-title"><?php echo $flash['type'] === 'success' ? 'Success' : 'Attention'; ?></h3>
+                            <button type="button" onclick="closeFlashModal()" class="modal-close">&times;</button>
                         </div>
-                        <div style="text-align:right;">
+                        <div class="modal-body">
+                            <div class="modal-icon" style="background:<?php echo $flash['type'] === 'success' ? '#dcfce7' : '#fee2e2'; ?>;color:<?php echo $flash['type'] === 'success' ? '#166534' : '#991b1b'; ?>;"><?php echo $flash['type'] === 'success' ? '&#10003;' : '&#10005;'; ?></div>
+                            <p style="text-align:center;"><?php echo esc($flash['message']); ?></p>
+                        </div>
+                        <div class="modal-footer">
                             <button type="button" onclick="closeFlashModal()" class="btn-primary">OK</button>
                         </div>
                     </div>
@@ -405,17 +399,18 @@ function statusStyles($status) {
     <!-- Grant Feature Modal (super admin only) -->
     <?php if ($is_super_admin): ?>
     <div id="grantModal" class="modal-backdrop" onclick="if (event.target === this) closeGrantModal()">
-        <div class="modal-box">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                <h3 style="font-size:18px;font-weight:700;color:#111827;margin:0;">Grant Feature Access</h3>
-                <button type="button" onclick="closeGrantModal()" style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:24px;line-height:1;padding:0 4px;">&times;</button>
+        <div class="modal-box" style="border-radius:18px;overflow:hidden;">
+            <div class="modal-header">
+                <h3 class="modal-title">Grant Feature Access</h3>
+                <button type="button" onclick="closeGrantModal()" class="modal-close">&times;</button>
             </div>
-            <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Directly grant a user access to a feature.</p>
-            <form method="post">
+            <div class="modal-body">
+                <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Directly grant a user access to a feature.</p>
+                <form method="post">
                 <input type="hidden" name="action" value="grant_feature_direct">
                 <input type="hidden" name="target_user_id" id="modal-user-id">
 
-                <label class="form-label" for="modal-user-select">User</label>
+                <label class="form-label" for="modal-user-select">User <span class="required">*</span></label>
                 <select id="modal-user-select" onchange="onUserSelect(this)" class="form-input" style="margin-bottom:16px;">
                     <option value="">— Select a user —</option>
                     <?php foreach ($all_users as $u):
@@ -437,7 +432,7 @@ function statusStyles($status) {
                     </div>
                 </div>
 
-                <label class="form-label" for="modal-feature-select">Feature to Grant</label>
+                <label class="form-label" for="modal-feature-select">Feature to Grant <span class="required">*</span></label>
                 <select name="granted_feature" id="modal-feature-select" class="form-input" style="margin-bottom:20px;">
                     <option value="">— Select a feature —</option>
                     <?php foreach ($featureMap as $key => $label): ?>
@@ -445,11 +440,12 @@ function statusStyles($status) {
                     <?php endforeach; ?>
                 </select>
 
-                <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                <div class="modal-footer">
                     <button type="button" onclick="closeGrantModal()" class="btn-ghost">Cancel</button>
                     <button type="submit" id="modal-submit-btn" class="btn-primary" disabled style="opacity:0.5;">Grant Access</button>
                 </div>
             </form>
+            </div>
         </div>
     </div>
     <?php endif; ?>
@@ -459,16 +455,17 @@ function statusStyles($status) {
     <?php if (!$is_super_admin): ?>
     <!-- Add Request Modal (member only) -->
     <div id="requestModal" class="modal-backdrop" onclick="if (event.target === this) closeRequestModal()">
-        <div class="modal-box">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                <h3 style="font-size:18px;font-weight:700;color:#111827;margin:0;">Request Access</h3>
-                <button type="button" onclick="closeRequestModal()" style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:24px;line-height:1;padding:0 4px;">&times;</button>
+        <div class="modal-box" style="border-radius:18px;overflow:hidden;">
+            <div class="modal-header">
+                <h3 class="modal-title">Request Access</h3>
+                <button type="button" onclick="closeRequestModal()" class="modal-close">&times;</button>
             </div>
-            <p style="font-size:13px;color:#6b7280;margin:0 0 22px;">Choose the feature you need and add a short message. A Super Admin will review your request.</p>
-            <form method="post">
+            <div class="modal-body">
+                <p style="font-size:13px;color:#6b7280;margin:0 0 22px;">Choose the feature you need and add a short message. A Super Admin will review your request.</p>
+                <form method="post">
                 <input type="hidden" name="action" value="submit_request">
 
-                <label class="form-label" for="requested_feature">Requested Feature</label>
+                <label class="form-label" for="requested_feature">Requested Feature <span class="required">*</span></label>
                 <select id="requested_feature" name="requested_feature" class="form-input" style="margin-bottom:16px;">
                     <option value="">Select a feature</option>
                     <?php foreach ($featureMap as $key => $label): ?>
@@ -476,14 +473,15 @@ function statusStyles($status) {
                     <?php endforeach; ?>
                 </select>
 
-                <label class="form-label" for="message">Reason</label>
+                <label class="form-label" for="message">Reason <span class="required">*</span></label>
                 <textarea id="message" name="message" rows="4" class="form-input" placeholder="Explain why you need this access..." style="resize:vertical;margin-bottom:20px;"></textarea>
 
-                <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                <div class="modal-footer">
                     <button type="button" onclick="closeRequestModal()" class="btn-ghost">Cancel</button>
                     <button type="submit" class="btn-primary">Add Request</button>
                 </div>
             </form>
+            </div>
         </div>
     </div>
     <?php endif; ?>

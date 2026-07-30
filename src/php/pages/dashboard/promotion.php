@@ -301,22 +301,16 @@ function statusStyles($status) {
 
                 <?php if ($flash): ?>
                 <div id="flashModal" class="modal-backdrop">
-                    <div class="modal-box">
-                        <button type="button" onclick="closeFlashModal()" style="position:absolute;top:14px;right:14px;width:36px;height:36px;border:none;border-radius:50%;background:#f3f4f6;color:#111827;font-size:18px;cursor:pointer;">&times;</button>
-                        <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;">
-                            <div style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:<?php echo $flash['type'] === 'success' ? '#dcfce7' : '#fee2e2'; ?>;color:<?php echo $flash['type'] === 'success' ? '#166534' : '#991b1b'; ?>;font-weight:700;font-size:18px;">
-                                <?php echo $flash['type'] === 'success' ? '&#10003;' : '&#10005;'; ?>
-                            </div>
-                            <div>
-                                <div style="font-size:16px;font-weight:700;color:#111827;margin-bottom:6px;">
-                                    <?php echo $flash['type'] === 'success' ? 'Success' : 'Attention'; ?>
-                                </div>
-                                <p style="margin:0;color:#4b5563;font-size:14px;line-height:1.7;">
-                                    <?php echo esc($flash['message']); ?>
-                                </p>
-                            </div>
+                    <div class="modal-box" style="border-radius:18px;overflow:hidden;">
+                        <div class="modal-header">
+                            <h3 class="modal-title"><?php echo $flash['type'] === 'success' ? 'Success' : 'Attention'; ?></h3>
+                            <button type="button" onclick="closeFlashModal()" class="modal-close">&times;</button>
                         </div>
-                        <div style="text-align:right;">
+                        <div class="modal-body">
+                            <div class="modal-icon" style="background:<?php echo $flash['type'] === 'success' ? '#dcfce7' : '#fee2e2'; ?>;color:<?php echo $flash['type'] === 'success' ? '#166534' : '#991b1b'; ?>;"><?php echo $flash['type'] === 'success' ? '&#10003;' : '&#10005;'; ?></div>
+                            <p style="text-align:center;"><?php echo esc($flash['message']); ?></p>
+                        </div>
+                        <div class="modal-footer">
                             <button type="button" onclick="closeFlashModal()" class="btn-primary">OK</button>
                         </div>
                     </div>
@@ -475,18 +469,19 @@ function statusStyles($status) {
     <!-- Change Role Modal (super admin only) -->
     <?php if ($is_super_admin): ?>
     <div id="roleModal" class="modal-backdrop" onclick="if(event.target===this)closeRoleModal()">
-        <div class="modal-box">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                <h3 style="font-size:18px;font-weight:700;color:#111827;margin:0;">Change User Role</h3>
-                <button type="button" onclick="closeRoleModal()" style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:24px;line-height:1;padding:0 4px;">&times;</button>
+        <div class="modal-box" style="border-radius:18px;overflow:hidden;">
+            <div class="modal-header">
+                <h3 class="modal-title">Change User Role</h3>
+                <button type="button" onclick="closeRoleModal()" class="modal-close">&times;</button>
             </div>
-            <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Directly assign a new role to a user.</p>
+            <div class="modal-body">
+                <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Directly assign a new role to a user.</p>
 
-            <form method="post">
+                <form method="post">
                 <input type="hidden" name="action" value="change_role_direct">
                 <input type="hidden" name="target_user_id" id="modal-user-id">
 
-                <label class="form-label" for="modal-user-select">User</label>
+                <label class="form-label" for="modal-user-select">User <span class="required">*</span></label>
                 <select id="modal-user-select" onchange="onUserSelect(this)" class="form-input" style="margin-bottom:16px;">
                     <option value="">— Select a user —</option>
                     <?php foreach ($all_users as $u):
@@ -509,18 +504,19 @@ function statusStyles($status) {
                     </div>
                 </div>
 
-                <label class="form-label" for="modal-role-select">New Role</label>
+                <label class="form-label" for="modal-role-select">New Role <span class="required">*</span></label>
                 <select name="new_role" id="modal-role-select" class="form-input" style="margin-bottom:20px;">
                     <?php foreach ($roleOptions as $key => $label): ?>
                     <option value="<?php echo esc($key); ?>"><?php echo esc($label); ?></option>
                     <?php endforeach; ?>
                 </select>
 
-                <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                <div class="modal-footer">
                     <button type="button" onclick="closeRoleModal()" class="btn-ghost">Cancel</button>
                     <button type="submit" id="modal-submit-btn" class="btn-primary" disabled style="opacity:0.5;">Save Role</button>
                 </div>
             </form>
+            </div>
         </div>
     </div>
 
@@ -575,16 +571,17 @@ function statusStyles($status) {
     <?php if ($role === 'user' || $role === 'admin'): ?>
     <!-- Submit Promotion Request Modal (member only) -->
     <div id="promoModal" class="modal-backdrop" onclick="if(event.target===this)closePromoModal()">
-        <div class="modal-box">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                <h3 style="font-size:18px;font-weight:700;color:#111827;margin:0;">Request a Role Upgrade</h3>
-                <button type="button" onclick="closePromoModal()" style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:24px;line-height:1;padding:0 4px;">&times;</button>
+        <div class="modal-box" style="border-radius:18px;overflow:hidden;">
+            <div class="modal-header">
+                <h3 class="modal-title">Request a Role Upgrade</h3>
+                <button type="button" onclick="closePromoModal()" class="modal-close">&times;</button>
             </div>
-            <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Choose the role you wish to be promoted to and explain your reasons. A Super Admin will review your request.</p>
-            <form method="post" id="promoForm" onsubmit="return validatePromoForm(event)" novalidate>
+            <div class="modal-body">
+                <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Choose the role you wish to be promoted to and explain your reasons. A Super Admin will review your request.</p>
+                <form method="post" id="promoForm" onsubmit="return validatePromoForm(event)" novalidate>
                 <input type="hidden" name="action" value="submit_request">
 
-                <label class="form-label" for="promo-role">Requested Role</label>
+                <label class="form-label" for="promo-role">Requested Role <span class="required">*</span></label>
                 <select name="requested_role" id="promo-role" class="form-input" style="margin-bottom:16px;">
                     <option value="">Select a role</option>
                     <?php foreach ($roleOptions as $key => $label): ?>
@@ -595,15 +592,16 @@ function statusStyles($status) {
                 </select>
                 <div id="promo-err-role" class="af-err" style="margin-top:-12px;margin-bottom:12px;"></div>
 
-                <label class="form-label" for="promo-reason">Reason for Promotion</label>
+                <label class="form-label" for="promo-reason">Reason for Promotion <span class="required">*</span></label>
                 <textarea name="reason" id="promo-reason" rows="4" placeholder="Explain why you deserve this promotion..." class="form-input" style="resize:vertical;margin-bottom:20px;"></textarea>
                 <div id="promo-err-reason" class="af-err" style="margin-top:-16px;margin-bottom:16px;"></div>
 
-                <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                <div class="modal-footer">
                     <button type="button" onclick="closePromoModal()" class="btn-ghost">Cancel</button>
                     <button type="submit" class="btn-primary">Submit Request</button>
                 </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
     <script>

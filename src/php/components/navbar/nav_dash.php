@@ -158,17 +158,19 @@ function navLink($href, $label, $svgPath, $current, $active, $link, $icon) {
 
     <!-- Logout Confirmation Modal -->
     <div id="logoutModal" class="hidden fixed inset-0 bg-black/70 items-center justify-center" style="z-index:9999;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);">
-        <div class="modal-box" style="width:340px;max-width:90%;border:2px solid #7f1d1d;">
-            <div style="width:72px;height:72px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-                <svg style="width:38px;height:38px;color:#dc2626;" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
-                </svg>
+        <div class="modal-box" style="width:100%;max-width:420px;border-radius:18px;overflow:hidden;">
+            <div class="modal-header">
+                <h3 class="modal-title">Confirm Logout</h3>
+                <button type="button" id="logoutClose" class="modal-close">&times;</button>
             </div>
-            <h3 style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Confirm Logout</h3>
-            <p style="font-size:13px;color:#6b7280;padding:0 24px 24px;">Are you sure you want to logout from your account?</p>
-            <div style="display:flex;gap:12px;padding:0 24px 28px;flex-wrap:wrap;">
-                <button id="cancelLogout" type="button" class="btn-ghost" style="flex:1;">Cancel</button>
-                <button id="confirmLogout" type="button" class="btn-primary" style="flex:1;background:#dc2626;">Yes, Logout</button>
+            <div class="modal-body">
+                <div class="modal-icon">&#9888;</div>
+                <h4 style="font-size:16px;font-weight:700;color:#111827;margin-bottom:10px;">Logout now?</h4>
+                <p style="margin:0;color:#4b5563;">Are you sure you want to logout from your account?</p>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelLogout" type="button" class="btn-ghost">Cancel</button>
+                <button id="confirmLogout" type="button" class="btn-primary" style="background:#dc2626;">Yes, Logout</button>
             </div>
         </div>
     </div>

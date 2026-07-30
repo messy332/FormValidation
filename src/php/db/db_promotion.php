@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . '/../../db/roles.php';
+require_once __DIR__ . '/roles.php';
 requireLogin();
 require_once __DIR__ . '/db_connection.php';
 header('Cache-Control: no-cache, no-store, must-revalidate');

@@ -49,7 +49,7 @@ header('Expires: 0');
                         <form id="profileForm" novalidate onsubmit="submitProfile(event)" style="padding:20px;">
 
                             <p style="font-size:11px;font-weight:700;color:#7f1d1d;text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;">Personal Information</p>
-                            <div style="display:grid;grid-template-columns:1fr 1fr 60px;gap:10px;margin-bottom:10px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr 60px;gap:10px;align-items:start;margin-bottom:10px;">
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">First Name<span class="af-required">*</span></label>
                                     <input id="s_first" type="text" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
@@ -66,7 +66,7 @@ header('Expires: 0');
                                     <div id="s_err_middle" class="af-err"></div>
                                 </div>
                             </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:10px;">
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Extension<span class="af-required">(Optional)</span></label>
                                     <input id="s_ext" type="text" placeholder="Jr., Sr...." style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
@@ -82,7 +82,7 @@ header('Expires: 0');
                                     <div id="s_err_sex" class="af-err"></div>
                                 </div>
                             </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:16px;">
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Birthdate<span class="af-required">*</span></label>
                                     <input id="s_birthdate" type="date" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
@@ -96,7 +96,7 @@ header('Expires: 0');
                             </div>
 
                             <p style="font-size:11px;font-weight:700;color:#7f1d1d;text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;">Address</p>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:10px;">
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Purok<span class="af-required">*</span></label>
                                     <input id="s_purok" type="text" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
@@ -108,7 +108,7 @@ header('Expires: 0');
                                     <div id="s_err_barangay" class="af-err"></div>
                                 </div>
                             </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:10px;">
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">City<span class="af-required">*</span></label>
                                     <input id="s_city" type="text" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">
@@ -120,7 +120,7 @@ header('Expires: 0');
                                     <div id="s_err_province" class="af-err"></div>
                                 </div>
                             </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:16px;">
                                 <div>
                                     <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">Country<span class="af-required">*</span></label>
                                     <input id="s_country" type="text" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;color:#111827;box-sizing:border-box;">

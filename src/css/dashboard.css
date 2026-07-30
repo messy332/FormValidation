@@ -57,6 +57,135 @@ body {
   width: 240px;
 }
 
+#sidebar .profile-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #7f1d1d;
+}
+
+#sidebar .profile-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #111827;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+#sidebar .profile-avatar svg {
+  width: 30px;
+  height: 30px;
+  color: #fff;
+}
+
+#sidebar .profile-name {
+  color: #000;
+  font-weight: 600;
+  font-size: 13px;
+  margin: 0;
+}
+
+#sidebar .profile-role {
+  color: #000;
+  font-size: 11px;
+  margin: 4px 0 0;
+}
+
+#sidebar nav {
+  padding: 12px 8px;
+  font-size: 13px;
+}
+
+#sidebar .nav-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #000000ff;
+  padding: 14px 10px 4px;
+  margin: 0;
+}
+
+#sidebar .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: #000000ff;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+#sidebar .nav-link:hover {
+  background: #820000ff;
+  color: #fff;
+}
+
+#sidebar .nav-link.active {
+  color: #fff;
+  background: #450a0a;
+  font-weight: 500;
+}
+
+#sidebar .nav-link.active:hover {
+  background: #450a0a;
+}
+
+#sidebar .nav-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+#logoutBtn.nav-link:hover {
+  background: #991b1b;
+  color: #fff;
+}
+
+#logoutModal {
+  z-index: 9999;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+#logoutModal .modal-box {
+  max-width: 420px;
+}
+
+#logoutModal .logout-heading {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 10px;
+}
+
+#logoutModal .logout-modal-body p {
+  margin: 0;
+  color: #4b5563;
+  text-align: center;
+}
+
+#logoutModal .modal-icon {
+  background: transparent;
+}
+
+#logoutModal .modal-icon svg,
+#logoutModal .modal-icon {
+  color: #b45309;
+}
+
+.btn-danger {
+  background: #dc2626;
+  color: #fff;
+}
+
 /* Main content pushed by sidebar */
 #main-content {
   flex: 1;

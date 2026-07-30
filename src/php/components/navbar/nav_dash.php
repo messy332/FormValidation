@@ -158,7 +158,7 @@ function navLink($href, $label, $svgPath, $current, $active, $link, $icon) {
 
     <!-- Logout Confirmation Modal -->
     <div id="logoutModal" class="hidden fixed inset-0 bg-black/70 items-center justify-center" style="z-index:9999;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);">
-        <div class="modal-box" style="width:100%;max-width:420px;border-radius:18px;overflow:hidden;">
+        <div class="modal-box" style="width:100%;max-width:420px;border-radius:18px;overflow:hidden; box-borde">
             <div class="modal-header">
                 <h3 class="modal-title">Confirm Logout</h3>
                 <button type="button" id="logoutClose" class="modal-close">&times;</button>

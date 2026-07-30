@@ -84,11 +84,9 @@ header('Expires: 0');
                     </div>
 
                     <!-- Pagination -->
-                    <div style="padding:14px 20px;border-top:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                        <span id="pagination-info" style="color:#6b7280;font-size:12px;"></span>
-                        <nav aria-label="Archive pagination">
-                            <ul id="pagination-list" class="flex -space-x-px text-sm"></ul>
-                        </nav>
+                    <div id="pagination" style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px;">
+                        <span id="page-info" style="font-size:13px;color:#6b7280;"></span>
+                        <div id="page-btns" style="display:flex;gap:6px;"></div>
                     </div>
                 </div>
 
@@ -96,6 +94,7 @@ header('Expires: 0');
                 <div id="section-classes" style="display:none;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
                     <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                         <span style="color:#111827;font-weight:600;font-size:14px;">Archived Gym Classes</span>
+                        <span style="font-size:12px;color:#6b7280;white-space:nowrap;">Rows per page: 5</span>
                     </div>
                     <div style="overflow-x:auto;">
                         <table style="width:100%;border-collapse:collapse;font-size:13px;">
@@ -115,12 +114,17 @@ header('Expires: 0');
                             </tbody>
                         </table>
                     </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px;padding:14px 20px;">
+                        <span id="classes-page-info" style="font-size:13px;color:#6b7280;"></span>
+                        <div id="classes-page-btns" style="display:flex;gap:6px;"></div>
+                    </div>
                 </div>
 
                 <!-- Payments Section -->
                 <div id="section-payments" style="display:none;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
                     <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                         <span style="color:#111827;font-weight:600;font-size:14px;">Archived Payments</span>
+                        <span style="font-size:12px;color:#6b7280;white-space:nowrap;">Rows per page: 5</span>
                     </div>
                     <div style="overflow-x:auto;">
                         <table style="width:100%;border-collapse:collapse;font-size:13px;">
@@ -140,6 +144,10 @@ header('Expires: 0');
                                 <tr><td colspan="8" style="padding:40px;text-align:center;color:#6b7280;">Loading...</td></tr>
                             </tbody>
                         </table>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px;padding:14px 20px;">
+                        <span id="payments-page-info" style="font-size:13px;color:#6b7280;"></span>
+                        <div id="payments-page-btns" style="display:flex;gap:6px;"></div>
                     </div>
                 </div>
 
@@ -223,8 +231,12 @@ header('Expires: 0');
     <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
     <script>
         var currentPage = 1;
+        var classesCurrentPage = 1;
+        var paymentsCurrentPage = 1;
         var pageLimit = 5;
         var allDeletedUsers = [];
+        var allArchivedClasses = [];
+        var allArchivedPayments = [];
         var pendingRestoreId = null;
 
         // Fetch deleted users from database
@@ -281,37 +293,33 @@ header('Expires: 0');
 
         // Update pagination
         function updatePagination(total) {
-            var totalPages = Math.ceil(total / pageLimit);
-            var info = document.getElementById('pagination-info');
-            info.textContent = 'Page ' + currentPage + ' of ' + (totalPages || 1) + ' (' + total + ' user' + (total !== 1 ? 's' : '') + ')';
+            var totalPages = Math.ceil(total / pageLimit) || 1;
+            var start = (currentPage - 1) * pageLimit + 1;
+            var end   = Math.min(currentPage * pageLimit, total);
+            document.getElementById('page-info').textContent =
+                'Showing ' + (total ? start : 0) + '–' + (total ? end : 0) + ' of ' + total;
 
-            var list = document.getElementById('pagination-list');
-            list.innerHTML = '';
+            renderPagination(totalPages);
+        }
 
-            // Previous button
-            if (currentPage > 1) {
-                var prev = document.createElement('li');
-                prev.innerHTML = '<button onclick="goToPage(' + (currentPage - 1) + ')" style="padding:6px 10px;border:1px solid #d1d5db;background:#fff;cursor:pointer;border-radius:4px;font-size:12px;">← Previous</button>';
-                list.appendChild(prev);
+        function renderPagination(pages) {
+            var btns = document.getElementById('page-btns');
+            var base = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;';
+            var active = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;';
+            var svgL = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>';
+            var svgR = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>';
+            var html = '<ul style="display:flex;list-style:none;margin:0;padding:0;">';
+            var prevState = currentPage === 1 ? 'pointer-events:none;opacity:.4;' : '';
+            html += '<li><a href="#" onclick="goToPage(' + (currentPage - 1) + ');return false;" style="' + base + 'border-radius:6px 0 0 6px;' + prevState + '">' + svgL + '</a></li>';
+
+            for (var i = 1; i <= pages; i++) {
+                html += '<li><a href="#" onclick="goToPage(' + i + ');return false;" style="' + (i === currentPage ? active : base) + '"' + (i === currentPage ? ' aria-current="page"' : '') + '>' + i + '</a></li>';
             }
 
-            // Page numbers
-            for (var i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) {
-                var li = document.createElement('li');
-                if (i === currentPage) {
-                    li.innerHTML = '<span style="padding:6px 10px;background:#7f1d1d;color:#fff;border-radius:4px;font-size:12px;font-weight:600;">' + i + '</span>';
-                } else {
-                    li.innerHTML = '<button onclick="goToPage(' + i + ')" style="padding:6px 10px;border:1px solid #d1d5db;background:#fff;cursor:pointer;border-radius:4px;font-size:12px;">' + i + '</button>';
-                }
-                list.appendChild(li);
-            }
-
-            // Next button
-            if (currentPage < totalPages) {
-                var next = document.createElement('li');
-                next.innerHTML = '<button onclick="goToPage(' + (currentPage + 1) + ')" style="padding:6px 10px;border:1px solid #d1d5db;background:#fff;cursor:pointer;border-radius:4px;font-size:12px;">Next →</button>';
-                list.appendChild(next);
-            }
+            var nextState = currentPage === pages ? 'pointer-events:none;opacity:.4;' : '';
+            html += '<li><a href="#" onclick="goToPage(' + (currentPage + 1) + ');return false;" style="' + base + 'border-radius:0 6px 6px 0;' + nextState + '">' + svgR + '</a></li>';
+            html += '</ul>';
+            btns.innerHTML = html;
         }
 
         // Go to page
@@ -424,12 +432,17 @@ header('Expires: 0');
         }
 
         function applyPaymentSearch() {
-            var filtered = allArchivedPayments;
+            var total = allArchivedPayments.length;
             var tbody = document.getElementById('payments-tbody');
-            if (!filtered.length) {
+            if (!total) {
                 tbody.innerHTML = '<tr><td colspan="8" style="padding:40px;text-align:center;color:#6b7280;">No archived payments.</td></tr>';
+                updatePaymentPagination(0);
                 return;
             }
+            var pages = Math.ceil(total / pageLimit) || 1;
+            if (paymentsCurrentPage > pages) paymentsCurrentPage = pages;
+            var start = (paymentsCurrentPage - 1) * pageLimit;
+            var filtered = allArchivedPayments.slice(start, start + pageLimit);
             var colors = {
                 paid:    { bg:'#dcfce7', text:'#15803d' },
                 unpaid:  { bg:'#fef9c3', text:'#a16207' },
@@ -460,6 +473,40 @@ header('Expires: 0');
                     '</td></tr>';
             });
             tbody.innerHTML = html;
+            updatePaymentPagination(total);
+        }
+
+        function updatePaymentPagination(total) {
+            var totalPages = Math.ceil(total / pageLimit) || 1;
+            var start = (paymentsCurrentPage - 1) * pageLimit + 1;
+            var end = Math.min(paymentsCurrentPage * pageLimit, total);
+            document.getElementById('payments-page-info').textContent =
+                'Showing ' + (total ? start : 0) + '–' + (total ? end : 0) + ' of ' + total;
+            renderPaymentPagination(totalPages);
+        }
+
+        function renderPaymentPagination(pages) {
+            var btns = document.getElementById('payments-page-btns');
+            var base = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;';
+            var active = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;';
+            var svgL = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>';
+            var svgR = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>';
+            var html = '<ul style="display:flex;list-style:none;margin:0;padding:0;">';
+            var prevState = paymentsCurrentPage === 1 ? 'pointer-events:none;opacity:.4;' : '';
+            html += '<li><a href="#" onclick="goToPaymentPage(' + (paymentsCurrentPage - 1) + ');return false;" style="' + base + 'border-radius:6px 0 0 6px;' + prevState + '">' + svgL + '</a></li>';
+            for (var i = 1; i <= pages; i++) {
+                html += '<li><a href="#" onclick="goToPaymentPage(' + i + ');return false;" style="' + (i === paymentsCurrentPage ? active : base) + '"' + (i === paymentsCurrentPage ? ' aria-current="page"' : '') + '>' + i + '</a></li>';
+            }
+            var nextState = paymentsCurrentPage === pages ? 'pointer-events:none;opacity:.4;' : '';
+            html += '<li><a href="#" onclick="goToPaymentPage(' + (paymentsCurrentPage + 1) + ');return false;" style="' + base + 'border-radius:0 6px 6px 0;' + nextState + '">' + svgR + '</a></li>';
+            html += '</ul>';
+            btns.innerHTML = html;
+        }
+
+        function goToPaymentPage(page) {
+            if (page < 1) return;
+            paymentsCurrentPage = page;
+            applyPaymentSearch();
         }
 
         var pendingPaymentId = null;
@@ -487,8 +534,6 @@ header('Expires: 0');
             });
         }
 
-        var allArchivedClasses = [];
-
         /* -------- ARCHIVED CLASSES -------- */
         function fetchDeletedClasses() {
             fetch('../../db/db_classes.php?action=deleted')
@@ -500,12 +545,17 @@ header('Expires: 0');
         }
 
         function applyClassSearch() {
-            var filtered = allArchivedClasses;
+            var total = allArchivedClasses.length;
             var tbody = document.getElementById('classes-tbody');
-            if (!filtered.length) {
+            if (!total) {
                 tbody.innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:#6b7280;">No archived classes.</td></tr>';
+                updateClassPagination(0);
                 return;
             }
+            var pages = Math.ceil(total / pageLimit) || 1;
+            if (classesCurrentPage > pages) classesCurrentPage = pages;
+            var start = (classesCurrentPage - 1) * pageLimit;
+            var filtered = allArchivedClasses.slice(start, start + pageLimit);
             var html = '';
             filtered.forEach(function(c){
                 var del = c.deleted_at ? new Date(c.deleted_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
@@ -522,6 +572,40 @@ header('Expires: 0');
                     '</td></tr>';
             });
             tbody.innerHTML = html;
+            updateClassPagination(total);
+        }
+
+        function updateClassPagination(total) {
+            var totalPages = Math.ceil(total / pageLimit) || 1;
+            var start = (classesCurrentPage - 1) * pageLimit + 1;
+            var end = Math.min(classesCurrentPage * pageLimit, total);
+            document.getElementById('classes-page-info').textContent =
+                'Showing ' + (total ? start : 0) + '–' + (total ? end : 0) + ' of ' + total;
+            renderClassPagination(totalPages);
+        }
+
+        function renderClassPagination(pages) {
+            var btns = document.getElementById('classes-page-btns');
+            var base = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;';
+            var active = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;';
+            var svgL = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>';
+            var svgR = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>';
+            var html = '<ul style="display:flex;list-style:none;margin:0;padding:0;">';
+            var prevState = classesCurrentPage === 1 ? 'pointer-events:none;opacity:.4;' : '';
+            html += '<li><a href="#" onclick="goToClassPage(' + (classesCurrentPage - 1) + ');return false;" style="' + base + 'border-radius:6px 0 0 6px;' + prevState + '">' + svgL + '</a></li>';
+            for (var i = 1; i <= pages; i++) {
+                html += '<li><a href="#" onclick="goToClassPage(' + i + ');return false;" style="' + (i === classesCurrentPage ? active : base) + '"' + (i === classesCurrentPage ? ' aria-current="page"' : '') + '>' + i + '</a></li>';
+            }
+            var nextState = classesCurrentPage === pages ? 'pointer-events:none;opacity:.4;' : '';
+            html += '<li><a href="#" onclick="goToClassPage(' + (classesCurrentPage + 1) + ');return false;" style="' + base + 'border-radius:0 6px 6px 0;' + nextState + '">' + svgR + '</a></li>';
+            html += '</ul>';
+            btns.innerHTML = html;
+        }
+
+        function goToClassPage(page) {
+            if (page < 1) return;
+            classesCurrentPage = page;
+            applyClassSearch();
         }
 
         var pendingClassId = null;

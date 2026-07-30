@@ -89,13 +89,13 @@ $total_size = formatBytes($total_size_bytes);
                     <table style="width:100%;border-collapse:collapse;font-size:13px;">
                         <thead>
                             <tr style="background:#f9fafb;color:#6b7280;text-transform:uppercase;font-size:11px;letter-spacing:.05em;">
-                                <th style="padding:12px 20px;text-align:left;">#</th>
-                                <th style="padding:12px 20px;text-align:left;">Table Name</th>
-                                <th style="padding:12px 20px;text-align:right;">Rows</th>
-                                <th style="padding:12px 20px;text-align:right;">Data Size</th>
-                                <th style="padding:12px 20px;text-align:right;">Index Size</th>
-                                <th style="padding:12px 20px;text-align:left;">Collation</th>
-                                <th style="padding:12px 20px;text-align:left;">Created</th>
+                                <th style="padding:12px 16px;text-align:left;">#</th>
+                                <th style="padding:12px 16px;text-align:left;">Table Name</th>
+                                <th style="padding:12px 16px;text-align:right;">Rows</th>
+                                <th style="padding:12px 16px;text-align:right;">Data Size</th>
+                                <th style="padding:12px 16px;text-align:right;">Index Size</th>
+                                <th style="padding:12px 16px;text-align:left;">Collation</th>
+                                <th style="padding:12px 16px;text-align:left;">Created</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -106,15 +106,15 @@ $total_size = formatBytes($total_size_bytes);
                                 $created   = $t['CREATE_TIME'] ? date('M j, Y', strtotime($t['CREATE_TIME'])) : '-';
                             ?>
                             <tr style="border-bottom:1px solid #e5e7eb;background:<?php echo $bg; ?>;" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='<?php echo $bg; ?>'">
-                                <td style="padding:11px 20px;color:#9ca3af;"><?php echo $i + 1; ?></td>
-                                <td style="padding:11px 20px;">
+                                <td style="padding:12px 16px;color:#9ca3af;"><?php echo $i + 1; ?></td>
+                                <td style="padding:12px 16px;">
                                     <code style="background:#f3f4f6;padding:2px 8px;border-radius:4px;font-size:12px;color:#111827;font-weight:600;"><?php echo htmlspecialchars($t['TABLE_NAME']); ?></code>
                                 </td>
-                                <td style="padding:11px 20px;text-align:right;color:#374151;font-weight:600;"><?php echo number_format((int)($t['TABLE_ROWS'] ?? 0)); ?></td>
-                                <td style="padding:11px 20px;text-align:right;color:#6b7280;"><?php echo $dataSize; ?></td>
-                                <td style="padding:11px 20px;text-align:right;color:#6b7280;"><?php echo $indexSize; ?></td>
-                                <td style="padding:11px 20px;color:#6b7280;font-size:12px;"><?php echo htmlspecialchars($t['TABLE_COLLATION'] ?? '-'); ?></td>
-                                <td style="padding:11px 20px;color:#6b7280;font-size:12px;"><?php echo $created; ?></td>
+                                <td style="padding:12px 16px;text-align:right;color:#374151;font-weight:600;"><?php echo number_format((int)($t['TABLE_ROWS'] ?? 0)); ?></td>
+                                <td style="padding:12px 16px;text-align:right;color:#6b7280;"><?php echo $dataSize; ?></td>
+                                <td style="padding:12px 16px;text-align:right;color:#6b7280;"><?php echo $indexSize; ?></td>
+                                <td style="padding:12px 16px;color:#6b7280;font-size:12px;"><?php echo htmlspecialchars($t['TABLE_COLLATION'] ?? '-'); ?></td>
+                                <td style="padding:12px 16px;color:#6b7280;font-size:12px;"><?php echo $created; ?></td>
                             </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -192,16 +192,37 @@ function renderPage() {
     document.getElementById('pageInfo').textContent =
         `Page ${currentPage} of ${totalPages} (${filteredRows.length} table${filteredRows.length !== 1 ? 's' : ''})`;
 
-    // Numbered page buttons (show up to 5 around current)
+    // Numbered page buttons with ellipsis for large page counts
     const btnWrap = document.getElementById('pageButtons');
     btnWrap.innerHTML = '';
-    const range = 2;
-    for (let p = Math.max(1, currentPage - range); p <= Math.min(totalPages, currentPage + range); p++) {
+    const addButton = (p) => {
         const btn = document.createElement('button');
         btn.textContent = p;
         btn.onclick = () => goToPage(p);
         btn.style.cssText = `padding:5px 10px;border:1px solid ${p === currentPage ? '#7f1d1d' : '#e5e7eb'};border-radius:6px;font-size:12px;cursor:pointer;background:${p === currentPage ? '#7f1d1d' : '#fff'};color:${p === currentPage ? '#fff' : '#374151'};font-weight:${p === currentPage ? '600' : '400'};`;
         btnWrap.appendChild(btn);
+    };
+    const addEllipsis = () => {
+        const dot = document.createElement('span');
+        dot.textContent = '...';
+        dot.style.cssText = 'padding:5px 10px;color:#6b7280;font-size:12px;display:inline-flex;align-items:center;justify-content:center;';
+        btnWrap.appendChild(dot);
+    };
+
+    if (totalPages <= 7) {
+        for (let p = 1; p <= totalPages; p++) {
+            addButton(p);
+        }
+    } else {
+        addButton(1);
+        if (currentPage > 4) addEllipsis();
+        const start = Math.max(2, currentPage - 1);
+        const end = Math.min(totalPages - 1, currentPage + 1);
+        for (let p = start; p <= end; p++) {
+            addButton(p);
+        }
+        if (currentPage < totalPages - 3) addEllipsis();
+        addButton(totalPages);
     }
 
     // Disable prev/next as needed

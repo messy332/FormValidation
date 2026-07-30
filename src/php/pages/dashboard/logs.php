@@ -269,14 +269,35 @@ function renderPagination(page, totalPages) {
 
     var base   = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;text-decoration:none;';
     var active = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;text-decoration:none;';
+    var ellipsis = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;color:#6b7280;font-size:13px;';
     var html = '';
 
     var prevDis = page === 1 ? 'pointer-events:none;opacity:.4;' : '';
     html += '<li><a href="#" onclick="fetchLogs(' + (page-1) + ');return false;" style="' + base + 'border-radius:6px 0 0 6px;' + prevDis + '">'
           + '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg></a></li>';
 
-    for (var p = 1; p <= totalPages; p++) {
+    function appendPage(p) {
         html += '<li><a href="#" onclick="fetchLogs(' + p + ');return false;" style="' + (p === page ? active : base) + '">' + p + '</a></li>';
+    }
+
+    function appendEllipsis() {
+        html += '<li><span style="' + ellipsis + '">...</span></li>';
+    }
+
+    if (totalPages <= 7) {
+        for (var p = 1; p <= totalPages; p++) {
+            appendPage(p);
+        }
+    } else {
+        appendPage(1);
+        if (page > 4) appendEllipsis();
+        var start = Math.max(2, page - 1);
+        var end = Math.min(totalPages - 1, page + 1);
+        for (var p = start; p <= end; p++) {
+            appendPage(p);
+        }
+        if (page < totalPages - 3) appendEllipsis();
+        appendPage(totalPages);
     }
 
     var nextDis = page === totalPages ? 'pointer-events:none;opacity:.4;' : '';

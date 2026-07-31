@@ -1021,18 +1021,29 @@ function openViewModal(userId) {
                 ['Reviewed By', u.reviewed_by || '-'],
                 ['Approved By', u.approved_by || '-'],
             ];
-            var html = '<table style="width:100%;font-size:13px;border-collapse:collapse;">';
-            rows.forEach(function(r) {
-                html += '<tr style="border-bottom:1px solid #f3f4f6;">'
-                    + '<td style="padding:8px 0;color:#9ca3af;width:120px;vertical-align:top;">' + r[0] + '</td>'
-                    + '<td style="padding:8px 0;color:#111827;font-weight:500;">' + esc(String(r[1] ?? '-')) + '</td>'
-                    + '</tr>';
-            });
-            html += '</table>';
-            document.getElementById('viewContent').innerHTML = html;
-            openModal('viewModal');
+        // View Form Format
+var html = '<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 20px 20px 20px;">';
+rows.forEach(function(r) {
+    html += `
+        <div>
+           <div class="text-sm text-black-600 mb-1 font-bold cursor-pointer">${esc(r[0])}</div>
+
+      <div style="width:100%;min-width:0;box-sizing:border-box;background:#f3f4f6;padding:10px 12px;">
+    <span style="display:block;word-break:break-word;color:#111827;" class="cursor-pointer">
+        ${esc(String(r[1] ?? '-'))}
+    </span>
+</div>
+
+        </div>
+    `;
+});
+
+html += '</div>';
+
+document.getElementById('viewContent').innerHTML = html;
+openModal('viewModal');
         });
-}
+    }
 
 // ── Delete Modal ──────────────────────────────────────────────────────────
 function openDeleteModal(userId, name) {

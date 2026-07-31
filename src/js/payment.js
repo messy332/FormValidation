@@ -320,6 +320,7 @@ function submitForm() {
         });
 }
 
+// Payment Modal
 function viewPayment(id) {
     fetch('../../db/db_payments.php?action=get&id=' + id)
         .then(function(r){ return r.json(); })

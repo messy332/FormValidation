@@ -40,12 +40,15 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             <!-- Filter Bar -->
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;flex-wrap:wrap;">
                 <button class="btn-primary" onclick="openAdd()">+ Add Class</button>
+                <!-- Search bar -->
                 <input id="search" type="text" placeholder="Search class or coach..." oninput="applyFilters()" style="padding:7px 12px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;flex:1;min-width:160px;">
+                <!-- status filter -->
                 <select id="filter-status" onchange="applyFilters()" style="padding:7px 12px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;color:#374151;">
                     <option value="">All Status</option>
                     <option value="1">Active</option>
                     <option value="0">Inactive</option>
                 </select>
+                <!-- day filter -->
                 <select id="filter-day" onchange="applyFilters()" style="padding:7px 12px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;color:#374151;">
                     <option value="">All Days</option>
                     <?php foreach (['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as $d): ?>
@@ -103,20 +106,20 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
         </div>
         <div style="padding:20px;">
         <input type="hidden" id="f-id">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-            <div style="grid-column:1/-1;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+            <div>
                 <label class="form-label">Class Name<span class="af-required">*</span></label>
-                <input class="form-input" id="f-name" placeholder="e.g. Morning Cardio">
+                <input class="af-input" id="f-name" placeholder="e.g. Morning Cardio">
                 <div id="f-err-name" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Coach Name<span class="af-required">*</span></label>
-                <input class="form-input" id="f-coach" placeholder="Coach name">
+                <input class="af-input" id="f-coach" placeholder="Coach name">
                 <div id="f-err-coach" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Day<span class="af-required">*</span></label>
-                <select class="form-input" id="f-day">
+                <select class="af-input"class="form-input" id="f-day">
                     <?php foreach (['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as $d): ?>
                     <option><?php echo $d; ?></option>
                     <?php endforeach; ?>
@@ -125,45 +128,43 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             </div>
             <div>
                 <label class="form-label">Start Time<span class="af-required">*</span></label>
-                <input class="form-input" id="f-start" type="time">
+                <input class="af-input" id="f-start" type="time">
                 <div id="f-err-start" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">End Time<span class="af-required">*</span></label>
-                <input class="form-input" id="f-end" type="time">
+                <input  class="af-input" id="f-end" type="time">
                 <div id="f-err-end" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Max Slots<span class="af-required">*</span></label>
-                <input class="form-input" id="f-slots" type="number" min="1" placeholder="20">
+                <input class="af-input" id="f-slots" type="number" min="1" placeholder="20">
                 <div id="f-err-slots" class="af-err"></div>
             </div>
             <div>
                 <label class="form-label">Status<span class="af-required">*</span></label>
-                <select class="form-input" id="f-active">
+                <select  class="af-input" id="f-active">
                     <option value="1">Active</option>
                     <option value="0">Inactive</option>
                 </select>
                 <div id="f-err-active" class="af-err"></div>
             </div>
-            <div style="grid-column:1/-1;">
+            <div>
                 <label class="form-label">Description<span class="af-required">(Optional)</span></label>
-                <textarea class="form-input" id="f-desc" rows="2" placeholder="Short description..."></textarea>
+                <textarea  class="af-input" id="f-desc" rows="1" placeholder="Short description..."></textarea>
                 <div id="f-err-desc" class="af-err"></div>
             </div>
             <!-- Enroll a client (Add only) -->
-            <div style="grid-column:1/-1;" id="enroll-section">
+            <div id="enroll-section">
                 <label class="form-label">Enroll a Client<span class="af-required">(Optional)</span></label>
-                <select class="form-input" id="f-client-id">
+                <select  class="af-input" id="f-client-id">
                     <option value="">-- Select a member --</option>
                 </select>
                 <div id="f-err-client-id" class="af-err"></div>
             </div>
-        </div>
-        <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <div class="grid grid-cols-2 gap-5 mt-4"style="display:flex;gap:10px;justify-content:flex-end;">
             <button onclick="closeModal('form-modal')" style="padding:10px 16px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
             <button onclick="submitForm()" style="padding:10px 16px;background:#7f1d1d;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Save</button>
-        </div>
         </div>
     </div>
 </div>

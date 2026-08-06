@@ -358,19 +358,13 @@ function statusStyles($status) {
                                             </td>
                                             <?php if ($is_super_admin): ?>
                                             <td style="padding:14px 16px;text-align:center;white-space:nowrap;">
-                                                <?php if (($request['status'] ?? 'pending') === 'pending'): ?>
-                                                <form method="post" style="display:inline-block;margin-right:6px;">
-                                                    <input type="hidden" name="action" value="review_request">
-                                                    <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
-                                                    <input type="hidden" name="review_action" value="approved">
-                                                    <button type="submit" style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Approve</button>
-                                                </form>
-                                                <form method="post" style="display:inline-block;margin-right:6px;">
-                                                    <input type="hidden" name="action" value="review_request">
-                                                    <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
-                                                    <input type="hidden" name="review_action" value="rejected">
-                                                    <button type="submit" style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">Reject</button>
-                                                </form>
+                                            <?php if (($request['status'] ?? 'pending') === 'pending'): ?>
+                                                <button type="button"
+                                                    onclick="openReqConfirm('approved','<?php echo esc($request['id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>','<?php echo esc(addslashes($featureMap[$request['requested_feature']] ?? $request['requested_feature'])); ?>')"
+                                                    style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Approve</button>
+                                                <button type="button"
+                                                    onclick="openReqConfirm('rejected','<?php echo esc($request['id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>','<?php echo esc(addslashes($featureMap[$request['requested_feature']] ?? $request['requested_feature'])); ?>')"
+                                                    style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">Reject</button>
                                                 <?php else: ?>
                                                 <span style="color:#9ca3af;font-size:12px;margin-right:6px;">No actions</span>
                                                 <?php endif; ?>
@@ -479,6 +473,31 @@ function statusStyles($status) {
                     <button type="submit" class="btn-primary">Add Request</button>
                 </div>
             </form>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <!-- Req Confirm Modal -->
+    <?php if ($is_super_admin): ?>
+    <div id="reqConfirmModal" class="modal-backdrop" onclick="if(event.target===this)closeReqConfirm()">
+        <div class="modal-box" style="border-radius:18px;overflow:hidden;max-width:400px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="reqConfirmTitle">Confirm Action</h3>
+                <button type="button" onclick="closeReqConfirm()" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <div id="reqConfirmIcon" class="modal-icon"></div>
+                <p id="reqConfirmMsg" style="margin-top:10px;font-size:14px;color:#374151;"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeReqConfirm()" class="btn-ghost">Cancel</button>
+                <form method="post" id="reqConfirmForm" style="display:inline;">
+                    <input type="hidden" name="action" value="review_request">
+                    <input type="hidden" name="request_id" id="reqConfirmRequestId">
+                    <input type="hidden" name="review_action" id="reqConfirmAction">
+                    <button type="submit" id="reqConfirmBtn" class="btn-primary">Confirm</button>
+                </form>
             </div>
         </div>
     </div>

@@ -179,24 +179,16 @@ function statusStyles($status)
                                                     <?php if ($is_super_admin): ?>
                                                         <?php if (($request['status'] ?? 'pending') === 'pending'): ?>
 
-                                                            <!-- Approve form -->
-                                                            <form method="post" style="display:inline-block;margin-right:6px;">
-                                                                <input type="hidden" name="action" value="review_request">
-                                                                <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
-                                                                <input type="hidden" name="user_id" value="<?php echo esc($request['user_id']); ?>">
-                                                                <input type="hidden" name="review_action" value="approved">
-                                                                <button type="submit" style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Approve</button>
-                                                            </form>
+                                                            <!-- Approve button -->
+                                                            <button type="button"
+                                                                onclick="openPromoConfirm('approved','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
+                                                                style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Approve</button>
 
-                                                            <!-- Reject form -->
-                                                            <form method="post" style="display:inline-block;margin-right:6px;">
-                                                                <input type="hidden" name="action" value="review_request">
-                                                                <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
-                                                                <input type="hidden" name="user_id" value="<?php echo esc($request['user_id']); ?>">
-                                                                <input type="hidden" name="review_action" value="rejected">
-                                                                <button type="submit" style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">Reject</button>
-                                                            </form>
-                                                            <!-- Change Role button -->
+                                                            <!-- Reject button -->
+                                                            <button type="button"
+                                                                onclick="openPromoConfirm('rejected','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
+                                                                style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Reject</button>
+
                                                         <?php endif; ?>
 
                                                         <!-- Change Button -->
@@ -322,6 +314,32 @@ function statusStyles($status)
     <script id="promo-page-data" type="application/json">
         <?php echo json_encode(['roleLabels' => $roleOptions]); ?>
     </script>
+
+    <!-- Promo Confirm Modal -->
+    <?php if ($is_super_admin): ?>
+    <div id="promoConfirmModal" class="modal-backdrop" onclick="if(event.target===this)closePromoConfirm()">
+        <div class="modal-box" style="border-radius:18px;overflow:hidden;max-width:400px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="promoConfirmTitle">Confirm Action</h3>
+                <button type="button" onclick="closePromoConfirm()" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <div id="promoConfirmIcon" class="modal-icon"></div>
+                <p id="promoConfirmMsg" style="margin-top:10px;font-size:14px;color:#374151;"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closePromoConfirm()" class="btn-ghost">Cancel</button>
+                <form method="post" id="promoConfirmForm" style="display:inline;">
+                    <input type="hidden" name="action" value="review_request">
+                    <input type="hidden" name="request_id" id="promoConfirmRequestId">
+                    <input type="hidden" name="user_id" id="promoConfirmUserId">
+                    <input type="hidden" name="review_action" id="promoConfirmAction">
+                    <button type="submit" id="promoConfirmBtn" class="btn-primary">Confirm</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <!-- Js Path -->
     <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>

@@ -26,6 +26,31 @@
         }
     }
 
+    function openPromoConfirm(action, requestId, userId, name) {
+        var modal = document.getElementById('promoConfirmModal');
+        if (!modal) return;
+        var isApprove = action === 'approved';
+        document.getElementById('promoConfirmTitle').textContent = isApprove ? 'Approve Request' : 'Reject Request';
+        document.getElementById('promoConfirmIcon').innerHTML = isApprove ? '&#10003;' : '&#10005;';
+        document.getElementById('promoConfirmIcon').style.background = isApprove ? '#dcfce7' : '#fee2e2';
+        document.getElementById('promoConfirmIcon').style.color = isApprove ? '#166534' : '#991b1b';
+        document.getElementById('promoConfirmMsg').textContent = isApprove
+            ? 'Are you sure you want to approve the promotion request for ' + name + '?'
+            : 'Are you sure you want to reject the promotion request for ' + name + '?';
+        document.getElementById('promoConfirmRequestId').value = requestId;
+        document.getElementById('promoConfirmUserId').value = userId;
+        document.getElementById('promoConfirmAction').value = action;
+        var btn = document.getElementById('promoConfirmBtn');
+        btn.style.background = isApprove ? '#059669' : '#dc2626';
+        btn.textContent = isApprove ? 'Approve' : 'Reject';
+        modal.style.display = 'flex';
+    }
+
+    function closePromoConfirm() {
+        var modal = document.getElementById('promoConfirmModal');
+        if (modal) modal.style.display = 'none';
+    }
+
     function openRoleModal(userId, fullName, currentRole) {
         var sel = document.getElementById('modal-user-select');
         var btn = document.getElementById('modal-submit-btn');
@@ -273,6 +298,8 @@
         window.filterPromos = filterPromos;
         window.promoGoPage = promoGoPage;
         window.closeFlashModal = closeFlashModal;
+        window.openPromoConfirm = openPromoConfirm;
+        window.closePromoConfirm = closePromoConfirm;
     }
 
     initialize();

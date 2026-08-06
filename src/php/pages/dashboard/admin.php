@@ -34,15 +34,15 @@ header('Expires: 0');
             <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">Admin Privileges</h2>
             <p style="color:#9ca3af;margin-bottom:24px;">Manage what each administrator can access and control.</p>
 
-            <!-- Search + Filter -->
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;flex-wrap:nowrap;">
-                <!-- Search box -->
+            <!-- Toolbar -->
+            <div style="display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin-bottom:16px;">
+                <!-- Search -->
                 <div style="position:relative;flex:1;min-width:0;">
                     <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#9ca3af;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
                     </svg>
                     <input id="admin-search" type="text" placeholder="Search admin..." oninput="filterAdmins()"
-                        style="padding:9px 10px 9px 32px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;width:100%;">
+                        style="width:100%;padding:9px 10px 9px 32px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;">
                 </div>
                 <!-- Access filter -->
                 <div style="position:relative;flex-shrink:0;">
@@ -62,24 +62,39 @@ header('Expires: 0');
                 </div>
             </div>
 
-            <!-- Privileges Table Card -->
+            <!-- Table Card -->
             <div style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
                 <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                     <span style="color:#111827;font-weight:600;font-size:14px;">Privilege Matrix</span>
-                    <span style="font-size:12px;color:#9ca3af;">Toggle switches save automatically</span>
+                    <span style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
                 </div>
                 <div style="overflow-x:auto;">
                     <table style="width:100%;border-collapse:collapse;font-size:13px;">
                         <thead>
-                            <tr id="table-head" style="background:#f9fafb;">
-                                <th style="padding:12px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Privilege</th>
-                                <!-- Admin columns injected by JS -->
+                            <tr style="background:#f9fafb;">
+                                <th style="padding:12px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;min-width:200px;">Administrator</th>
+                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">User Mgmt</th>
+                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Activity Logs</th>
+                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Approvals</th>
+                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Access Req.</th>
+                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Promotions</th>
+                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Deletions</th>
+                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Database</th>
+                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Trash</th>
+                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="priv-tbody">
-                            <tr><td colspan="10" style="padding:40px;text-align:center;color:#6b7280;">Loading...</td></tr>
+                            <tr><td colspan="11" style="padding:40px;text-align:center;color:#6b7280;">Loading...</td></tr>
                         </tbody>
                     </table>
+                </div>
+                <!-- Pagination footer -->
+                <div style="padding:14px 20px;border-top:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                    <span id="page-info" style="font-size:12px;color:#6b7280;"></span>
+                    <nav aria-label="Admin pagination">
+                        <ul id="pagination-list" style="display:flex;align-items:center;list-style:none;margin:0;padding:0;gap:0;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;"></ul>
+                    </nav>
                 </div>
             </div>
 
@@ -90,124 +105,200 @@ header('Expires: 0');
 
 <!-- Toast -->
 <div id="toast" style="display:none;position:fixed;top:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.3);"></div>
+
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
 <script>
 var PRIVILEGES = [
-    { key:'can_manage_users',           label:'User Management'      },
-    { key:'can_view_activity_logs',     label:'Activity Logs'        },
-    { key:'can_approve_accounts',       label:'Account Approvals'    },
-    { key:'can_manage_access_requests', label:'Access Requests'      },
-    { key:'can_manage_promotions',      label:'Promotion Requests'   },
-    { key:'can_manage_deletions',       label:'Delete Requests'      },
-    { key:'can_manage_database',        label:'Database Management'  },
-    { key:'can_manage_trash',           label:'Trash'                }
+    { key:'can_manage_users'            },
+    { key:'can_view_activity_logs'      },
+    { key:'can_approve_accounts'        },
+    { key:'can_manage_access_requests'  },
+    { key:'can_manage_promotions'       },
+    { key:'can_manage_deletions'        },
+    { key:'can_manage_database'         },
+    { key:'can_manage_trash'            }
 ];
 
-var adminsData = [];
+var adminsData   = [];
+var filteredData = [];
+var currentPage  = 1;
+var ROWS_PER_PAGE = 5;
+
+document.addEventListener('DOMContentLoaded', function(){ loadAdmins(); });
+
+function loadAdmins() {
+    fetch('../../db/db_admin_privileges.php?fetch=1')
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+            if (data.status !== 'success'){ showToast('Failed to load.', 'error'); return; }
+            adminsData   = data.admins;
+            filteredData = adminsData.slice();
+            filterAdmins();
+        })
+        .catch(function(){ showToast('Failed to load.', 'error'); });
+}
 
 function filterAdmins() {
     var q      = document.getElementById('admin-search').value.toLowerCase();
     var access = document.getElementById('admin-filter').value;
 
-    var filtered = adminsData.filter(function(a) {
-        // Search match
-        var name = ((a.first_name || '') + ' ' + (a.last_name || '')).trim().toLowerCase();
-        var user = (a.username || '').toLowerCase();
+    filteredData = adminsData.filter(function(a) {
+        var name = ((a.first_name||'') + ' ' + (a.last_name||'')).trim().toLowerCase();
+        var user = (a.username||'').toLowerCase();
         if (q && !name.includes(q) && !user.includes(q)) return false;
 
-        // Access filter
         if (access !== 'all') {
             var privs  = a.privileges || {};
             var total  = PRIVILEGES.length;
-            var active = PRIVILEGES.filter(function(p) { return privs[p.key] == 1; }).length;
+            var active = PRIVILEGES.filter(function(p){ return privs[p.key] == 1; }).length;
             if (access === 'full'    && active !== total) return false;
             if (access === 'none'    && active !== 0)     return false;
             if (access === 'partial' && (active === 0 || active === total)) return false;
         }
         return true;
     });
-    renderTable(filtered);
-    updateStats(filtered);
+
+    currentPage = 1;
+    renderPage();
 }
 
-document.addEventListener('DOMContentLoaded', function() { loadAdmins(); });
+function renderPage() {
+    var totalPages = Math.max(1, Math.ceil(filteredData.length / ROWS_PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
 
-function loadAdmins() {
-    fetch('../../db/db_admin_privileges.php?fetch=1')
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-            if (data.status !== 'success') { showToast('Failed to load.', 'error'); return; }
-            adminsData = data.admins;
-            // Re-apply any active search/filter instead of rendering the raw list
-            filterAdmins();
-        })
-        .catch(function() { showToast('Failed to load.', 'error'); });
+    var start = (currentPage - 1) * ROWS_PER_PAGE;
+    var slice = filteredData.slice(start, start + ROWS_PER_PAGE);
+
+    renderTable(slice);
+    renderPagination(totalPages);
+
+    var infoEl = document.getElementById('page-info');
+    if (infoEl) {
+        infoEl.textContent = filteredData.length === 0
+            ? 'No results'
+            : 'Page ' + currentPage + ' of ' + totalPages;
+    }
 }
 
-// Build matrix table: rows = privileges, columns = admins
 function renderTable(admins) {
-    var head  = document.getElementById('table-head');
     var tbody = document.getElementById('priv-tbody');
 
     if (!admins || admins.length === 0) {
-        var emptyMsg = adminsData.length > 0
+        var msg = adminsData.length > 0
             ? 'No admins match your search or filter.'
             : 'No admin accounts found.';
-        tbody.innerHTML = '<tr><td colspan="10" style="padding:48px;text-align:center;color:#9ca3af;">' + emptyMsg + '</td></tr>';
-        // Reset header to just the Privilege column when no results
-        document.getElementById('table-head').innerHTML = '<th style="padding:12px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Privilege</th>';
+        tbody.innerHTML = '<tr><td colspan="10" style="padding:48px;text-align:center;color:#9ca3af;">' + msg + '</td></tr>';
+        renderPagination(1);
+        var infoEl = document.getElementById('page-info');
+        if (infoEl) infoEl.textContent = 'Page 1 of 1';
         return;
     }
 
-    // Build header columns — one per admin
-    var headHtml = '<th style="padding:12px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Privilege</th>';
+    var html = '';
     for (var i = 0; i < admins.length; i++) {
         var a        = admins[i];
-        var fullName = ((a.first_name || '') + ' ' + (a.last_name || '')).trim() || 'Unknown';
-        var initials = ((a.first_name || '?').charAt(0) + (a.last_name || '?').charAt(0)).toUpperCase();
+        var privs    = a.privileges || {};
+        var fullName = ((a.first_name||'') + ' ' + (a.last_name||'')).trim() || 'Unknown';
+        var alt      = i % 2 === 0 ? '#fff' : '#f9fafb';
 
-        headHtml += '<th style="padding:12px 16px;text-align:center;min-width:130px;">'
-                  +   '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">'
-                  +     '<span style="font-size:12px;font-weight:600;color:#111827;">' + esc(fullName) + '</span>'
-                  +     '<span style="font-size:11px;color:#9ca3af;">@' + esc(a.username || '') + '</span>'
-                  +     '<div style="display:flex;gap:4px;margin-top:4px;">'
-                  +       '<button onclick="setAll(\'' + esc(a.id) + '\',1)" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid #bbf7d0;color:#059669;background:#fff;cursor:pointer;">All</button>'
-                  +       '<button onclick="setAll(\'' + esc(a.id) + '\',0)" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid #fecaca;color:#dc2626;background:#fff;cursor:pointer;">None</button>'
-                  +     '</div>'
-                  +     '<span id="save-' + esc(a.id) + '" style="display:none;font-size:10px;color:#059669;font-weight:600;">Saved</span>'
-                  +   '</div>'
-                  + '</th>';
-    }
-    head.innerHTML = headHtml;
+        html += '<tr style="border-bottom:1px solid #e5e7eb;background:' + alt + ';">';
 
-    // Build rows — one per privilege
-    var rowsHtml = '';
-    for (var j = 0; j < PRIVILEGES.length; j++) {
-        var p   = PRIVILEGES[j];
-        var alt = j % 2 === 0 ? '#fff' : '#f9fafb';
+        // Administrator cell
+        html += '<td style="padding:12px 16px;">'
+              +   '<div style="font-weight:600;color:#111827;font-size:13px;">' + esc(fullName) + '</div>'
+              +   '<div style="font-size:11px;color:#9ca3af;">@' + esc(a.username||'') + '</div>'
+              + '</td>';
 
-        rowsHtml += '<tr style="border-bottom:1px solid #e5e7eb;background:' + alt + ';">'
-                  +   '<td style="padding:12px 16px;font-weight:500;color:#111827;white-space:nowrap;">' + esc(p.label) + '</td>';
+        // Toggle cells — one per privilege
+        for (var j = 0; j < PRIVILEGES.length; j++) {
+            var priv     = PRIVILEGES[j];
+            var on       = privs[priv.key] == 1;
+            var sliderBg = on ? '#059669' : '#d1d5db';
+            var knobLeft = on ? '22px' : '2px';
 
-        for (var k = 0; k < admins.length; k++) {
-            var ad  = admins[k];
-            var on  = (ad.privileges || {})[p.key] == 1;
-            var sliderBg  = on ? '#059669' : '#d1d5db';
-            var knobLeft  = on ? '22px'    : '2px';
-
-            rowsHtml += '<td style="padding:12px 16px;text-align:center;">'
-                      +   '<label style="position:relative;width:42px;height:22px;cursor:pointer;display:inline-block;">'
-                      +     '<input type="checkbox" data-admin="' + esc(ad.id) + '" data-priv="' + p.key + '" onchange="togglePrivilege(this)"'
-                      +     (on ? ' checked' : '') + ' style="opacity:0;position:absolute;width:0;height:0;">'
-                      +     '<span id="slider-' + esc(ad.id) + '-' + p.key + '" style="position:absolute;inset:0;border-radius:22px;background:' + sliderBg + ';transition:.25s;">'
-                      +       '<span style="position:absolute;top:2px;left:' + knobLeft + ';width:18px;height:18px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.2);"></span>'
-                      +     '</span>'
-                      +   '</label>'
-                      + '</td>';
+            html += '<td style="padding:12px 16px;text-align:center;">'
+                  +   '<label style="position:relative;width:42px;height:22px;cursor:pointer;display:inline-block;">'
+                  +     '<input type="checkbox" data-admin="' + esc(a.id) + '" data-priv="' + priv.key + '" onchange="togglePrivilege(this)"'
+                  +     (on ? ' checked' : '') + ' style="opacity:0;position:absolute;width:0;height:0;">'
+                  +     '<span id="slider-' + esc(a.id) + '-' + priv.key + '" style="position:absolute;inset:0;border-radius:22px;background:' + sliderBg + ';transition:.25s;">'
+                  +       '<span style="position:absolute;top:2px;left:' + knobLeft + ';width:18px;height:18px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.2);"></span>'
+                  +     '</span>'
+                  +   '</label>'
+                  + '</td>';
         }
-        rowsHtml += '</tr>';
+
+        // Actions cell
+        html += '<td style="padding:12px 16px;text-align:center;">'
+              +   '<div style="display:flex;align-items:center;justify-content:center;gap:6px;">'
+              +     '<button onclick="setAll(\'' + esc(a.id) + '\',1)" style="font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid #bbf7d0;color:#059669;background:#fff;cursor:pointer;font-weight:600;white-space:nowrap;">All</button>'
+              +     '<button onclick="setAll(\'' + esc(a.id) + '\',0)" style="font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid #fecaca;color:#dc2626;background:#fff;cursor:pointer;font-weight:600;white-space:nowrap;">None</button>'
+              +   '</div>'
+              + '</td>';
+
+        html += '</tr>';
     }
-    tbody.innerHTML = rowsHtml;
+    tbody.innerHTML = html;
+}
+
+function renderPagination(totalPages) {
+    var ul = document.getElementById('pagination-list');
+    if (!ul) return;
+
+    var base     = 'display:flex;align-items:center;justify-content:center;min-width:36px;height:34px;padding:0 10px;font-size:13px;cursor:pointer;background:#fff;border:none;border-right:1px solid #e5e7eb;color:#374151;';
+    var active   = base + 'color:#7f1d1d;font-weight:700;';
+    var disabled = base + 'color:#d1d5db;cursor:default;';
+    var last     = base.replace('border-right:1px solid #e5e7eb;', '');
+    var lastDis  = disabled.replace('border-right:1px solid #e5e7eb;', '');
+
+    var pages = buildPageRange(currentPage, totalPages);
+    var html  = '';
+
+    html += '<li><button onclick="goToPage(' + (currentPage - 1) + ')" '
+          + (currentPage === 1 ? 'disabled style="' + disabled + '"' : 'style="' + base + '"') + '>'
+          + '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>'
+          + '</button></li>';
+
+    for (var i = 0; i < pages.length; i++) {
+        var pg = pages[i];
+        if (pg === '...') {
+            html += '<li><span style="' + base + 'cursor:default;">…</span></li>';
+        } else {
+            html += '<li><button onclick="goToPage(' + pg + ')" style="' + (pg === currentPage ? active : base) + '">' + pg + '</button></li>';
+        }
+    }
+
+    html += '<li><button onclick="goToPage(' + (currentPage + 1) + ')" '
+          + (currentPage === totalPages ? 'disabled style="' + lastDis + '"' : 'style="' + last + '"') + '>'
+          + '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>'
+          + '</button></li>';
+
+    ul.innerHTML = html;
+}
+
+function buildPageRange(current, total) {
+    if (total <= 7) {
+        var arr = [];
+        for (var i = 1; i <= total; i++) arr.push(i);
+        return arr;
+    }
+    var set = [1, 2, current - 1, current, current + 1, total - 1, total]
+        .filter(function(p){ return p >= 1 && p <= total; })
+        .filter(function(v, i, a){ return a.indexOf(v) === i; })
+        .sort(function(a, b){ return a - b; });
+
+    var result = [];
+    for (var j = 0; j < set.length; j++) {
+        if (j > 0 && set[j] - set[j-1] > 1) result.push('...');
+        result.push(set[j]);
+    }
+    return result;
+}
+
+function goToPage(p) {
+    var totalPages = Math.max(1, Math.ceil(filteredData.length / ROWS_PER_PAGE));
+    if (p < 1 || p > totalPages) return;
+    currentPage = p;
+    renderPage();
 }
 
 function togglePrivilege(cb) {
@@ -215,25 +306,24 @@ function togglePrivilege(cb) {
     var priv    = cb.dataset.priv;
     var enabled = cb.checked ? 1 : 0;
     updateSlider(adminId, priv, enabled);
-    updateStats(adminsData);
 
     var form = new FormData();
     form.append('admin_id',  adminId);
     form.append('privilege', priv);
     form.append('enabled',   enabled);
 
-    fetch('../../db/db_admin_privileges.php', { method: 'POST', body: form })
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
+    fetch('../../db/db_admin_privileges.php', { method:'POST', body:form })
+        .then(function(r){ return r.json(); })
+        .then(function(data){
             if (data.status === 'success') {
-                showSave(adminId);
+                showToast('Privilege saved.', 'success');
             } else {
                 cb.checked = !cb.checked;
                 updateSlider(adminId, priv, cb.checked ? 1 : 0);
                 showToast(data.message || 'Failed.', 'error');
             }
         })
-        .catch(function() {
+        .catch(function(){
             cb.checked = !cb.checked;
             updateSlider(adminId, priv, cb.checked ? 1 : 0);
             showToast('Network error.', 'error');
@@ -241,25 +331,23 @@ function togglePrivilege(cb) {
 }
 
 function setAll(adminId, enabled) {
-    // Update all toggles for this admin
-    document.querySelectorAll('input[data-admin="' + adminId + '"]').forEach(function(cb) {
+    document.querySelectorAll('input[data-admin="' + adminId + '"]').forEach(function(cb){
         cb.checked = !!enabled;
         updateSlider(adminId, cb.dataset.priv, enabled);
     });
-    updateStats(adminsData);
 
     var form = new FormData();
     form.append('admin_id', adminId);
     form.append('bulk',     1);
     form.append('enabled',  enabled);
 
-    fetch('../../db/db_admin_privileges.php', { method: 'POST', body: form })
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-            if (data.status === 'success') { showSave(adminId); }
+    fetch('../../db/db_admin_privileges.php', { method:'POST', body:form })
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+            if (data.status === 'success') { showToast('Privileges updated.', 'success'); }
             else { showToast(data.message || 'Failed.', 'error'); loadAdmins(); }
         })
-        .catch(function() { showToast('Network error.', 'error'); loadAdmins(); });
+        .catch(function(){ showToast('Network error.', 'error'); loadAdmins(); });
 }
 
 function updateSlider(adminId, priv, enabled) {
@@ -270,24 +358,12 @@ function updateSlider(adminId, priv, enabled) {
     if (knob) knob.style.left = enabled ? '22px' : '2px';
 }
 
-// Recalculate and display summary stats from live checkbox states
-function updateStats(admins) {
-    // stats panel removed; no-op kept for compatibility
-}
-
-function showSave(adminId) {
-    var el = document.getElementById('save-' + adminId);
-    if (!el) return;
-    el.style.display = 'inline-block';
-    setTimeout(function() { el.style.display = 'none'; }, 2000);
-}
-
 function showToast(msg, type) {
     var toast = document.getElementById('toast');
     toast.style.background = type === 'error' ? '#dc2626' : '#059669';
     toast.textContent = msg;
     toast.style.display = 'block';
-    setTimeout(function() { toast.style.display = 'none'; }, 3000);
+    setTimeout(function(){ toast.style.display = 'none'; }, 3000);
 }
 
 function esc(str) {

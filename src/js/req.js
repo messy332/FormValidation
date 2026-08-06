@@ -40,6 +40,30 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
         document.getElementById('grantModal').classList.remove('open');
     }
 
+    function openReqConfirm(action, requestId, name, feature) {
+        var modal = document.getElementById('reqConfirmModal');
+        if (!modal) return;
+        var isApprove = action === 'approved';
+        document.getElementById('reqConfirmTitle').textContent = isApprove ? 'Approve Request' : 'Reject Request';
+        document.getElementById('reqConfirmIcon').innerHTML = isApprove ? '&#10003;' : '&#10005;';
+        document.getElementById('reqConfirmIcon').style.background = isApprove ? '#dcfce7' : '#fee2e2';
+        document.getElementById('reqConfirmIcon').style.color = isApprove ? '#166534' : '#991b1b';
+        document.getElementById('reqConfirmMsg').textContent = isApprove
+            ? 'Are you sure you want to approve the "' + feature + '" access request for ' + name + '?'
+            : 'Are you sure you want to reject the "' + feature + '" access request for ' + name + '?';
+        document.getElementById('reqConfirmRequestId').value = requestId;
+        document.getElementById('reqConfirmAction').value = action;
+        var btn = document.getElementById('reqConfirmBtn');
+        btn.style.background = isApprove ? '#059669' : '#dc2626';
+        btn.textContent = isApprove ? 'Approve' : 'Reject';
+        modal.style.display = 'flex';
+    }
+
+    function closeReqConfirm() {
+        var modal = document.getElementById('reqConfirmModal');
+        if (modal) modal.style.display = 'none';
+    }
+
     function openRequestModal() {
         document.getElementById('requestModal').classList.add('open');
     }
@@ -112,6 +136,8 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
     window.closeGrantModal = closeGrantModal;
     window.closeRequestModal = closeRequestModal;
     window.validateRequestForm = validateRequestForm;
+    window.openReqConfirm = openReqConfirm;
+    window.closeReqConfirm = closeReqConfirm;
    
     var reqCurrentPage = 1;
 

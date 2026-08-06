@@ -39,7 +39,6 @@ header('Expires: 0');
                 <div style="display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:24px;">
                     <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;padding:20px;">
                         <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
-                            <div id="prof-avatar" style="width:72px;height:72px;border-radius:50%;background:#7f1d1d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;">-</div>
                             <div style="min-width:0;">
                                 <div id="prof-name" style="font-size:18px;font-weight:700;color:#111827;">-</div>
                                 <div id="prof-uname" style="color:#6b7280;font-size:13px;margin-top:4px;">-</div>
@@ -82,9 +81,9 @@ header('Expires: 0');
                                 ['Sex', 'prof-sex'],
                                 ['Birthdate', 'prof-birthdate'],
                                 ['Age', 'prof-age'],
-                                ['Email', 'prof-email'],
-                                ['Joined', 'prof-joined'],
-                                ['Status', 'prof-status'],
+                                ['Email', 'prof-email2'],
+                                ['Joined', 'prof-joined2'],
+                                ['Status', 'prof-status2'],
                             ];
 
                             foreach ($fields as $field):

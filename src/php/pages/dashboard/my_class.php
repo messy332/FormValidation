@@ -38,7 +38,7 @@ $role     = $_SESSION['user_role'] ?? 'user';
             <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:16px;">Available Classes</p>
             <div id="classes-list"><p style="color:#9ca3af;font-size:13px;">Loading...</p></div>
 
-            <div id="toast" style="display:none;position:fixed;bottom:24px;right:24px;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;z-index:9999;"></div>
+            <div id="toast" style="display:none;position:fixed;top:24px;right:24px;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.3);"></div>
 
             <!-- Unenroll Confirm Modal -->
             <div id="unenrollModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;padding:20px;">

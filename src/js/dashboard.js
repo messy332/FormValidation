@@ -286,10 +286,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (data.status !== 'success') return;
             var u = data.user;
 
-            // Avatar initials
-            var initials = ((u.first_name || '?').charAt(0) + (u.last_name || '?').charAt(0)).toUpperCase();
-            document.getElementById('prof-avatar').textContent = initials;
-
             // Full name
             var fullName = [u.first_name, u.middle_initial ? u.middle_initial + '.' : '', u.last_name, u.ex_name]
                 .filter(Boolean).join(' ');
@@ -309,11 +305,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Summary sidebar
             document.getElementById('prof-email').textContent  = u.email_address || '-';
-            document.getElementById('prof-joined').textContent = u.created_time
-                ? 'Joined ' + new Date(u.created_time).toLocaleDateString('en-PH', {year:'numeric',month:'long',day:'numeric'})
+            if (document.getElementById('prof-email2')) document.getElementById('prof-email2').textContent = u.email_address || '-';
+            var joinedText = u.created_time
+                ? new Date(u.created_time).toLocaleDateString('en-PH', {year:'numeric',month:'long',day:'numeric'})
                 : '-';
+            document.getElementById('prof-joined').textContent = joinedText;
+            if (document.getElementById('prof-joined2')) document.getElementById('prof-joined2').textContent = joinedText;
+
             var statusLabel = u.status === 'blocked' ? 'Suspended' : (u.status ? u.status.charAt(0).toUpperCase() + u.status.slice(1) : '-');
             document.getElementById('prof-status').textContent = statusLabel;
+            if (document.getElementById('prof-status2')) document.getElementById('prof-status2').textContent = statusLabel;
 
             // Personal info fields
             document.getElementById('prof-id').textContent        = u.id || '-';

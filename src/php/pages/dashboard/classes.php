@@ -206,7 +206,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
     </div>
 </div>
 
-<div id="toast" style="display:none;position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;"></div>
+<div id="toast" style="display:none;position:fixed;top:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.3);"></div>
 
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
 <script src="../../../js/classes.js?v=<?php echo time(); ?>"></script>

@@ -77,7 +77,7 @@ $total_size = formatBytes($total_size_bytes);
             <p style="color:#9ca3af;margin-bottom:12px;">View database statistics and table information.</p>
 
             <!-- Controls: Button, Search, Filter -->
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;width:100%;"><a href="http://localhost/phpmyadmin" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#7f1d1d;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>Open phpMyAdmin</a><div style="position:relative;display:inline-flex;align-items:center;flex:1;"><svg width="14" height="14" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24" style="position:absolute;left:9px;pointer-events:none;"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg><input id="tableSearch" type="text" placeholder="Search tables..." style="padding:7px 10px 7px 30px;border:1px solid #111827;border-radius:8px;font-size:12px;color:#374151;outline:none;width:100%;" oninput="filterTable()"/></div><select id="tableFilter" onchange="filterTable()" style="padding:7px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;color:#374151;outline:none;cursor:pointer;background:#fff;"><option value="">All Tables</option><option value="small">Small (&lt; 10 rows)</option><option value="medium">Medium (10–100 rows)</option><option value="large">Large (&gt; 100 rows)</option></select></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;width:100%;"><a href="http://localhost/phpmyadmin" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#7f1d1d;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>Open phpMyAdmin</a><div style="position:relative;display:inline-flex;align-items:center;flex:1;"><svg width="14" height="14" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24" style="position:absolute;left:9px;pointer-events:none;"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg><input id="tableSearch" type="text" placeholder="Search tables..." style="padding:7px 10px 7px 30px;border:1px solid #111827;border-radius:8px;font-size:12px;color:#374151;outline:none;width:100%;" oninput="filterTable()"/></div></div>
 
             <!-- Tables list -->
             <div style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;margin-bottom:20px;">
@@ -152,18 +152,11 @@ let filteredRows = [];
 
 function filterTable() {
     const search = document.getElementById('tableSearch').value.toLowerCase();
-    const filter = document.getElementById('tableFilter').value;
     const allRows = Array.from(document.querySelectorAll('tbody tr'));
 
     filteredRows = allRows.filter(row => {
         const name = row.querySelector('td:nth-child(2)')?.textContent.toLowerCase() || '';
-        const rowCount = parseInt(row.querySelector('td:nth-child(3)')?.textContent.replace(/,/g, '') || '0', 10);
-        const matchSearch = name.includes(search);
-        let matchFilter = true;
-        if (filter === 'small')  matchFilter = rowCount < 10;
-        if (filter === 'medium') matchFilter = rowCount >= 10 && rowCount <= 100;
-        if (filter === 'large')  matchFilter = rowCount > 100;
-        return matchSearch && matchFilter;
+        return name.includes(search);
     });
 
     // Hide all rows first

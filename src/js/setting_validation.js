@@ -259,6 +259,7 @@ function sGetChecks() {
             { test: function(v) { return !/[-]$/.test(v.trim()); },                         msg: 'Must not end with hyphen.' },
             { test: function(v) { return !/^[,]/.test(v.trim()); },                         msg: 'Must not start with comma.' },
             { test: function(v) { return !/[,]$/.test(v.trim()); },                         msg: 'Must not end with comma.' },
+            { test: function(v) { return /^[A-Z][a-z\d,\-]*(?:\s+[A-Z0-9][a-z\d,\-]*)*$/.test(v); }, msg: 'Subsequent letters must be lowercase.' },
             { test: function(v) { return v.trim().length <= 30; },                           msg: 'Maximum 30 characters allowed.' }
         ]},
         // ── Barangay ──────────────────────────────────────────────────────
@@ -280,6 +281,7 @@ function sGetChecks() {
             { test: function(v) { return !consecutive_hyphens.test(v); },                   msg: 'Cannot contain consecutive hyphens.' },
             { test: function(v) { return !/^[-]/.test(v.trim()); },                         msg: 'Must not start with hyphen.' },
             { test: function(v) { return !/[-]$/.test(v.trim()); },                         msg: 'Must not end with hyphen.' },
+            { test: function(v) { return /^[A-Z][a-z\d-]*(?:\s+[A-Z0-9][a-z\d-]*)*$/.test(v); }, msg: 'Subsequent letters must be lowercase.' },
             { test: function(v) { return v.trim().length <= 30; },                           msg: 'Maximum 30 characters allowed.' }
         ]},
         // ── City ──────────────────────────────────────────────────────────

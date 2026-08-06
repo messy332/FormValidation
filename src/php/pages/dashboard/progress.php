@@ -74,7 +74,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                 <canvas id="weightChart" style="display:none;" height="90"></canvas>
             </div>
 
-            <div id="toast" style="display:none;position:fixed;bottom:24px;right:24px;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;z-index:9999;"></div>
+            <div id="toast" style="display:none;position:fixed;top:24px;right:24px;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.3);"></div>
             <?php require_once __DIR__ . '/../../components/footer/footer.php'; ?>
         </main>
     </div>

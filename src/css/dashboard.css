@@ -430,3 +430,123 @@ input[type="password"]::-webkit-strong-password-auto-fill-button {
         .btn-ghost { padding:10px 20px; background:#fff; color:#374151; border:1px solid #d1d5db; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; }
         .btn-ghost:hover { background:#f3f4f6; }
         .action-btn { padding:4px 10px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid; }
+
+
+/* ── Settings page ── */
+.setting-title {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.setting-subtitle {
+  color: #9ca3af;
+  margin-bottom: 24px;
+}
+#toast.setting-toast {
+  display: none;
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+.setting-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.setting-card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+}
+.setting-card-header {
+  background: #f3f4f6;
+  padding: 14px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #111827;
+  font-weight: 600;
+  font-size: 14px;
+}
+.setting-form {
+  padding: 20px;
+}
+.setting-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7f1d1d;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 10px;
+}
+.setting-label {
+  font-size: 12px;
+  color: #6b7280;
+  display: block;
+  margin-bottom: 4px;
+}
+.setting-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #111827;
+  box-sizing: border-box;
+  background: #fff;
+}
+.setting-input:focus {
+  outline: none;
+  border-color: #7f1d1d;
+  box-shadow: 0 0 0 2px rgba(127, 29, 29, 0.15);
+}
+.setting-input-ro {
+  background: #e5e7eb;
+  color: #6b7280;
+  border-color: #d1d5db;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.setting-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.setting-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.setting-mb {
+  margin-bottom: 10px;
+}
+.setting-mb-lg {
+  margin-bottom: 16px;
+}
+.setting-submit-btn {
+  width: 100%;
+  padding: 11px;
+  background: #e5e7eb;
+  color: #111827;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.setting-submit-btn:hover {
+  background: #d1d5db;
+}
+.setting-pass-feedback {
+  font-size: 11px;
+  font-weight: 600;
+}

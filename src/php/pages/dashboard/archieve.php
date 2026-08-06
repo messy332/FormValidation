@@ -378,8 +378,8 @@ header('Expires: 0');
         function showToast(message, type) {
             var toast = document.createElement('div');
             toast.style.position = 'fixed';
-            toast.style.bottom = '20px';
-            toast.style.right = '20px';
+            toast.style.top = '24px';
+            toast.style.right = '24px';
             toast.style.background = type === 'success' ? '#10b981' : '#ef4444';
             toast.style.color = '#fff';
             toast.style.padding = '12px 20px';

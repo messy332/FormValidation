@@ -462,7 +462,7 @@ function statusStyles($status) {
 
                 <div class="modal-footer">
                     <button type="button" onclick="closeGrantModal()" class="btn-ghost">Cancel</button>
-                    <button type="submit" id="modal-submit-btn" class="btn-primary" disabled style="opacity:0.5;">Grant Access</button>
+                    <button type="submit" id="modal-submit-btn" class="btn-primary" disabled>Grant Access</button>
                 </div>
             </form>
             </div>

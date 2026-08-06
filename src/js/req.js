@@ -7,10 +7,10 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
         document.getElementById('modal-user-id').value = userId || '';
         if (userId) {
             updateModalInfo(fullName, userRole);
-            btn.disabled = false; btn.style.opacity = '1';
+            btn.disabled = false; btn.style.opacity = '';
         } else {
             document.getElementById('modal-user-info').style.display = 'none';
-            btn.disabled = true; btn.style.opacity = '0.5';
+            btn.disabled = true; btn.style.opacity = '';
         }
         document.getElementById('grantModal').classList.add('open');
     }
@@ -21,10 +21,10 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
         document.getElementById('modal-user-id').value = opt.value;
         if (opt.value) {
             updateModalInfo(opt.dataset.name, opt.dataset.role);
-            btn.disabled = false; btn.style.opacity = '1';
+            btn.disabled = false; btn.style.opacity = '';
         } else {
             document.getElementById('modal-user-info').style.display = 'none';
-            btn.disabled = true; btn.style.opacity = '0.5';
+            btn.disabled = true; btn.style.opacity = '';
         }
     }
 

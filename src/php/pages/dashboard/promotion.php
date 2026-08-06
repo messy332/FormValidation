@@ -253,7 +253,7 @@ function statusStyles($status)
 
                         <div class="modal-footer">
                             <button type="button" onclick="closeRoleModal()" class="btn-ghost">Cancel</button>
-                            <button type="submit" id="modal-submit-btn" class="btn-primary" disabled style="opacity:0.5;">Save Role</button>
+                            <button type="submit" id="modal-submit-btn" class="btn-primary" disabled>Save Role</button>
                         </div>
                     </form>
                 </div>

@@ -62,10 +62,10 @@
         if (userId) {
             updateModalInfo(fullName, currentRole);
             btn.disabled = false;
-            btn.style.opacity = '1';
+            btn.style.opacity = '';
         } else {
             btn.disabled = true;
-            btn.style.opacity = '0.5';
+            btn.style.opacity = '';
         }
         if (currentRole) {
             document.getElementById('modal-role-select').value = currentRole;
@@ -84,10 +84,10 @@
             updateModalInfo(opt.dataset.name, opt.dataset.role);
             document.getElementById('modal-role-select').value = opt.dataset.role;
             btn.disabled = false;
-            btn.style.opacity = '1';
+            btn.style.opacity = '';
         } else {
             btn.disabled = true;
-            btn.style.opacity = '0.5';
+            btn.style.opacity = '';
         }
     }
 

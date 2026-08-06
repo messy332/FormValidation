@@ -369,6 +369,11 @@ input[type="password"]::-webkit-strong-password-auto-fill-button {
 .btn-primary:hover {
   background: #991b1b;
 }
+.btn-primary:disabled {
+  opacity: 1;
+  background: #7f1d1d;
+  cursor: not-allowed;
+}
 .btn-ghost {
   padding: 9px 20px;
   background: #f3f4f6;

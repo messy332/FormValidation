@@ -96,8 +96,8 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'enroll') {
         $d        = json_decode(file_get_contents('php://input'), true);
         $class_id = (int)($d['class_id'] ?? 0);
-        $user_id  = (int)($d['user_id']  ?? 0);
-        if (!$class_id || !$user_id) {
+        $user_id  = trim((string)($d['user_id'] ?? ''));
+        if (!$class_id || $user_id === '') {
             echo json_encode(['status' => 'error', 'message' => 'Invalid class or user.']); exit;
         }
         $chk = $pdo_conn->prepare("SELECT id FROM class_enrollments WHERE user_id=:uid AND class_id=:cid AND status='active' LIMIT 1");

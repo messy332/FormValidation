@@ -7,19 +7,28 @@ requireLogin();
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
 
-$uid    = $_SESSION['user_id'] ?? null;
+$uid    = (string)($_SESSION['user_id'] ?? '');
 $action = $_GET['action'] ?? 'get';
 
 try {
     // ── Unenroll from a class (POST) ────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'unenroll') {
         $class_id = isset($_POST['class_id']) ? (int)$_POST['class_id'] : 0;
-        if (!$class_id) { echo json_encode(['status' => 'error', 'message' => 'Invalid class']); exit; }
+        if (!$class_id || $uid === '') {
+            echo json_encode(['status' => 'error', 'message' => 'Invalid request']);
+            exit;
+        }
         $stmt = $pdo_conn->prepare(
-            "UPDATE class_enrollments SET status='cancelled' WHERE user_id=:uid AND class_id=:cid AND status='active'"
+            "UPDATE class_enrollments SET status = 'cancelled'
+             WHERE user_id = :uid AND class_id = :cid AND status = 'active'"
         );
         $stmt->execute([':uid' => $uid, ':cid' => $class_id]);
-        echo json_encode(['status' => 'success', 'message' => 'Unenrolled successfully.']);
+
+        if ($stmt->rowCount() > 0) {
+            echo json_encode(['status' => 'success', 'message' => 'Unenrolled successfully.']);
+        } else {
+            echo json_encode(['status' => 'error', 'message' => 'No active enrollment found for this class.']);
+        }
         exit;
     }
 

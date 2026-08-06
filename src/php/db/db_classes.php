@@ -72,7 +72,7 @@ try {
              AND (id LIKE :q1 OR username LIKE :q2 OR first_name LIKE :q3 OR last_name LIKE :q4)
              ORDER BY first_name ASC"
         );
-        $stmt->execute([':q1' => $q, ':q2' => $q, ':q3' => $q]);
+        $stmt->execute([':q1' => $q, ':q2' => $q, ':q3' => $q, ':q4' => $q]);
         echo json_encode(['status' => 'success', 'users' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
         exit;
     }

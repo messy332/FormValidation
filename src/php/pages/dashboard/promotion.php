@@ -142,7 +142,7 @@ function statusStyles($status)
                                             <tr class="promo-row"
                                                 data-status="<?php echo esc($request['status'] ?? 'pending'); ?>"
                                                 data-requested="<?php echo esc(strtolower($request['requested_role'] ?? '')); ?>"
-                                                data-text="<?php echo esc(strtolower(($request['full_name'] ?? '') . ' ' . ($request['username'] ?? '') . ' ' . ($request['current_role'] ?? '') . ' ' . ($request['requested_role'] ?? ''))); ?>"
+                                                data-text="<?php echo esc(strtolower(($request['user_id'] ?? '') . ' ' . ($request['full_name'] ?? '') . ' ' . ($request['username'] ?? '') . ' ' . ($request['current_role'] ?? '') . ' ' . ($request['requested_role'] ?? ''))); ?>"
                                                 style="border-top:1px solid #e5e7eb;">
                                                 <td style="padding:14px 16px;color:#111827;">
                                                     <div style="font-weight:700;"><?php echo esc($request['full_name'] ?: $request['username']); ?></div>

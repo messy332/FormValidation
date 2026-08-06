@@ -358,7 +358,7 @@ function statusStyles($status) {
                                         <?php $style = statusStyles($request['status'] ?? 'pending'); ?>
                                         <tr class="req-row"
                                             data-status="<?php echo esc($request['status'] ?? 'pending'); ?>"
-                                            data-text="<?php echo esc(strtolower(($request['full_name'] ?? '') . ' ' . ($request['username'] ?? '') . ' ' . ($featureMap[$request['requested_feature']] ?? $request['requested_feature']))); ?>"
+                                            data-text="<?php echo esc(strtolower(($request['user_id'] ?? '') . ' ' . ($request['full_name'] ?? '') . ' ' . ($request['username'] ?? '') . ' ' . ($featureMap[$request['requested_feature']] ?? $request['requested_feature']))); ?>"
                                             style="border-top:1px solid #e5e7eb;">
                                             <?php if ($is_super_admin): ?>
                                             <td style="padding:14px 16px;color:#111827;">

@@ -34,7 +34,7 @@ function applyFilters() {
     var status = document.getElementById('filter-status').value;
     var day    = document.getElementById('filter-day').value;
     filtered = allClasses.filter(function(c) {
-        var matchQ      = (c.class_name + c.coach_name + c.schedule_day).toLowerCase().includes(q);
+        var matchQ      = (String(c.id) + c.class_name + c.coach_name + c.schedule_day).toLowerCase().includes(q);
         var matchStatus = status === '' || String(c.is_active) === status;
         var matchDay    = day === '' || c.schedule_day === day;
         return matchQ && matchStatus && matchDay;

@@ -84,6 +84,7 @@ function navLink($href, $label, $svgPath, $current, $active, $link, $icon)
             $icon
         );
 
+        if (($_SESSION['user_role'] ?? '') === 'super_admin' || ($_SESSION['user_role'] ?? '') === 'admin'):
         navLink(
             'logs.php',
             'Activity Logs',
@@ -93,6 +94,7 @@ function navLink($href, $label, $svgPath, $current, $active, $link, $icon)
             $nav_link,
             $icon
         );
+        endif;
 
         navLink(
             'approval.php',

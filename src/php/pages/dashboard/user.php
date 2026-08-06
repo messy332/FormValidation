@@ -33,13 +33,15 @@ header('Expires: 0');
             <!-- Toolbar: Add New User + Filters -->
             <div class="toolbar">
 
-                <!-- Add New User button -->
+                <!-- Add New User button — super_admin only -->
+                <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
                 <button onclick="openAddModal()" class="btn-primary" style="display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;">
                     <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                     </svg>
                     Add New User
                 </button>
+                <?php endif; ?>
 
                 <!-- Search -->
                 <div class="toolbar-search">
@@ -55,7 +57,9 @@ header('Expires: 0');
                     <option value="">All Roles</option>
                     <option value="user">Member</option>
                     <option value="admin">Admin</option>
+                    <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
                     <option value="super_admin">Super Admin</option>
+                    <?php endif; ?>
                 </select>
 
                 <!-- Status filter -->
@@ -108,10 +112,10 @@ header('Expires: 0');
                 </div>
 
                 <!-- Pagination -->
-                <div class="table-footer">
-                    <span id="pagination-info" class="pagination-info"></span>
+                <div class="table-footer" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #e5e7eb;">
+                    <span id="pagination-info" style="font-size:13px;color:#6b7280;"></span>
                     <nav aria-label="User pagination">
-                        <ul id="pagination-list" class="flex -space-x-px text-sm"></ul>
+                        <ul id="pagination-list" style="display:flex;list-style:none;margin:0;padding:0;gap:0;"></ul>
                     </nav>
                 </div>
             </div>

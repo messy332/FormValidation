@@ -42,10 +42,38 @@ $featureMap = [
     'account_approvals'   => 'User Account Approvals',
     'access_requests'     => 'Access Requests',
     'promotion_requests'  => 'Promotion Requests',
+    'admin_privileges'    => 'Admin Privileges',
     'database_management' => 'Database Management',
-    'trash'               => 'Trash',
+    'trash'               => 'Archive',
     'settings'            => 'Settings',
 ];
+
+// Features already available to each role (exclude from their request dropdown)
+$roleFeatures = [
+    'admin' => [
+        'user_management',
+        'account_approvals',
+        'access_requests',
+        'promotion_requests',
+        'settings',
+    ],
+    'user' => [
+        'access_requests',
+        'promotion_requests',
+        'settings',
+    ],
+];
+
+// Features this user can actually request (ones they don't already have)
+$requestableFeatures = [];
+if (!$is_super_admin) {
+    $alreadyHas = $roleFeatures[$role] ?? [];
+    foreach ($featureMap as $key => $label) {
+        if (!in_array($key, $alreadyHas, true)) {
+            $requestableFeatures[$key] = $label;
+        }
+    }
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = trim($_POST['action'] ?? '');
@@ -56,6 +84,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($requested_feature === '' || !isset($featureMap[$requested_feature])) {
             $_SESSION['req_flash'] = ['type' => 'error', 'message' => 'Please choose a valid feature to request.'];
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
+
+        // Reject if the user already has this feature for their role
+        $alreadyHas = $roleFeatures[$role] ?? [];
+        if (in_array($requested_feature, $alreadyHas, true)) {
+            $_SESSION['req_flash'] = ['type' => 'error', 'message' => 'You already have access to that feature.'];
             header('Location: ' . $_SERVER['PHP_SELF']);
             exit;
         }
@@ -451,7 +487,7 @@ function statusStyles($status) {
                 <label class="form-label" for="requested_feature">Requested Feature <span class="required">*</span></label>
                 <select id="requested_feature" name="requested_feature" class="form-input" style="margin-bottom:16px;">
                     <option value="">Select a feature</option>
-                    <?php foreach ($featureMap as $key => $label): ?>
+                    <?php foreach ($requestableFeatures as $key => $label): ?>
                     <option value="<?php echo esc($key); ?>"><?php echo esc($label); ?></option>
                     <?php endforeach; ?>
                 </select>

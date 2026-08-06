@@ -32,7 +32,9 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
 
             <!-- Filter Bar -->
             <div class="toolbar-wrap" style="margin-bottom:24px;">
+                <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
                 <button class="btn-primary" onclick="openAdd()">+ Add Class</button>
+                <?php endif; ?>
                 <!-- Search bar -->
                 <input id="search" type="text" placeholder="Search class or coach..." oninput="applyFilters()" class="toolbar-input" style="flex:1;min-width:160px;">
                 <!-- status filter -->

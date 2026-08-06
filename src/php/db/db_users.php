@@ -67,14 +67,20 @@ try {
         $where  = 'WHERE is_deleted = 0';
         $params = [];
 
-        // Search across name, username, and email
+        // If the logged-in user is an admin (not super_admin), hide super_admin accounts
+        if (($_SESSION['user_role'] ?? '') === 'admin') {
+            $where .= " AND role != 'super_admin'";
+        }
+
+        // Search across id, name, username, and email
         if (trim($_GET['search'] ?? '') !== '') {
-            $where .= ' AND (first_name LIKE :search1 OR last_name LIKE :search2
-                           OR username LIKE :search3 OR email_address LIKE :search4)';
+            $where .= ' AND (id LIKE :search1 OR first_name LIKE :search2 OR last_name LIKE :search3
+                           OR username LIKE :search4 OR email_address LIKE :search5)';
             $params[':search1'] = $search;
             $params[':search2'] = $search;
             $params[':search3'] = $search;
             $params[':search4'] = $search;
+            $params[':search5'] = $search;
         }
 
         // Role filter
@@ -139,7 +145,11 @@ try {
 
         // ── Add new user (delegates to same insert logic as registration) ──
         if ($action === 'add') {
-            // Require at least admin role to add users
+            // Only super_admin can add users
+            if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+                echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
+                exit;
+            }
             $id             = htmlspecialchars(trim($_POST['id']             ?? ''));
             $first_name     = htmlspecialchars(trim($_POST['first_name']     ?? ''));
             $middle_initial = htmlspecialchars(trim($_POST['middle_initial'] ?? ''));

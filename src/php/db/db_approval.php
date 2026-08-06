@@ -26,11 +26,15 @@ try {
         $where  = "WHERE status = 'pending' AND is_deleted = 0";
         $params = [];
 
-        // Search filter across name, username, email
+        // Search filter across id, name, username, email
         if (trim($_GET['search'] ?? '') !== '') {
-            $where .= ' AND (first_name LIKE :search OR last_name LIKE :search
-                          OR username LIKE :search OR email_address LIKE :search)';
-            $params[':search'] = $search;
+            $where .= ' AND (id LIKE :search OR first_name LIKE :search2 OR last_name LIKE :search3
+                          OR username LIKE :search4 OR email_address LIKE :search5)';
+            $params[':search']  = $search;
+            $params[':search2'] = $search;
+            $params[':search3'] = $search;
+            $params[':search4'] = $search;
+            $params[':search5'] = $search;
         }
 
         // Sex filter

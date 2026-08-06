@@ -1,7 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../../db/roles.php';
-requireMinRole('admin'); // restrict to admin and above
+requireMinRole('admin'); // admin and above
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 header('Expires: 0');
@@ -47,7 +47,9 @@ header('Expires: 0');
                     <option value="">All Roles</option>
                     <option value="user">Member</option>
                     <option value="admin">Admin</option>
+                    <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
                     <option value="super_admin">Super Admin</option>
+                    <?php endif; ?>
                 </select>
 
                 <!-- Action type filter -->

@@ -8,7 +8,7 @@ header('Pragma: no-cache');
 header('Expires: 0');
 
 $role = $_SESSION['user_role'] ?? 'user';
-$is_super_admin = ($role === 'super_admin' || $role === 'admin');
+$is_super_admin = ($role === 'super_admin');
 $is_admin       = ($role === 'admin');
 $is_privileged  = ($role === 'admin' || $role === 'super_admin');
 $current_role_level = getRoleLevel($role);
@@ -115,12 +115,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    if ($action === 'change_role_direct' && $is_super_admin) {
-        $target_user_id  = trim($_POST['target_user_id'] ?? '');
-        $new_role        = trim($_POST['new_role'] ?? '');
+    if ($action === 'change_role_direct' && ($is_super_admin || $is_admin)) {
+        $target_user_id = trim($_POST['target_user_id'] ?? '');
+        $new_role       = trim($_POST['new_role'] ?? '');
 
-        if (empty($target_user_id) || !isset($roleOptions[$new_role])) {
+        // Admin can only assign 'user' or 'admin' roles — never super_admin
+        $allowedRoles = $is_super_admin ? array_keys($roleOptions) : ['user', 'admin'];
+
+        if (empty($target_user_id) || !in_array($new_role, $allowedRoles, true)) {
             $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'Invalid user or role.'];
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
+
+        // Admin cannot change a super_admin's role
+        $chk = $pdo_conn->prepare("SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+        $chk->execute([':id' => $target_user_id]);
+        $targetRole = $chk->fetchColumn();
+        if ($is_admin && $targetRole === 'super_admin') {
+            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'You cannot change a Super Admin\'s role.'];
             header('Location: ' . $_SERVER['PHP_SELF']);
             exit;
         }
@@ -228,11 +241,17 @@ if ($is_privileged) {
     $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     if ($is_super_admin) {
+        // Super admin sees all users
         $users_stmt = $pdo_conn->query(
             "SELECT id, first_name, last_name, username, role FROM signup WHERE is_deleted = 0 ORDER BY first_name, last_name"
         );
-        $all_users = $users_stmt->fetchAll(PDO::FETCH_ASSOC);
+    } else {
+        // Admin only sees users with role 'user' or 'admin' (not super_admin)
+        $users_stmt = $pdo_conn->query(
+            "SELECT id, first_name, last_name, username, role FROM signup WHERE is_deleted = 0 AND role != 'super_admin' ORDER BY first_name, last_name"
+        );
     }
+    $all_users = $users_stmt->fetchAll(PDO::FETCH_ASSOC);
 } else {
     $stmt = $pdo_conn->prepare(
         "SELECT id, user_id, username, full_name, current_role, requested_role, reason, status, reviewed_by, reviewed_at, created_at

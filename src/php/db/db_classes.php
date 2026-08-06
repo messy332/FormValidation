@@ -69,7 +69,7 @@ try {
         $stmt = $pdo_conn->prepare(
             "SELECT id, username, first_name, last_name FROM signup
              WHERE is_deleted = 0 AND status = 'approved'
-             AND (username LIKE :q1 OR first_name LIKE :q2 OR last_name LIKE :q3)
+             AND (id LIKE :q1 OR username LIKE :q2 OR first_name LIKE :q3 OR last_name LIKE :q4)
              ORDER BY first_name ASC"
         );
         $stmt->execute([':q1' => $q, ':q2' => $q, ':q3' => $q]);
@@ -123,6 +123,9 @@ try {
 
     // ── ADD class ────────────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'add') {
+        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
         $d = json_decode(file_get_contents('php://input'), true);
         $stmt = $pdo_conn->prepare(
             "INSERT INTO gym_classes (class_name, coach_name, schedule_day, schedule_time, schedule_end_time, description, max_slots, is_active)

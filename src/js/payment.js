@@ -67,7 +67,7 @@ function applyFilters() {
     var st = document.getElementById('filter-status').value;
     var pl = document.getElementById('filter-plan').value;
     filteredPayments = allPayments.filter(function(p){
-        var matchQ  = (p.full_name + p.username + p.plan_name).toLowerCase().includes(q);
+        var matchQ  = (p.user_id + p.full_name + p.username + p.plan_name).toLowerCase().includes(q);
         var matchSt = !st || p.status === st;
         var matchPl = !pl || p.plan_name === pl;
         return matchQ && matchSt && matchPl;

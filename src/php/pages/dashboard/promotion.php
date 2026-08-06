@@ -79,7 +79,7 @@ function statusStyles($status)
                         <?php endif; ?>
 
                         <!-- role based super admin only and the admin has the permission -->
-                        <?php if ($is_super_admin): ?>
+                        <?php if ($is_super_admin || $is_admin): ?>
                             <button type="button" onclick="openRoleModal(null,null,null)" class="btn-primary">+ Change User Role</button>
                         <?php endif; ?>
 
@@ -104,7 +104,9 @@ function statusStyles($status)
                             <option value="">All Roles</option>
                             <option value="user">Member</option>
                             <option value="admin">Admin</option>
+                            <?php if ($is_super_admin): ?>
                             <option value="super_admin">Super Admin</option>
+                            <?php endif; ?>
                         </select>
 
                     </div>
@@ -169,27 +171,27 @@ function statusStyles($status)
                                                 <td style="padding:14px 16px;text-align:center;white-space:nowrap;">
                                                     <?php if ($is_super_admin): ?>
                                                         <?php if (($request['status'] ?? 'pending') === 'pending'): ?>
-
-                                                            <!-- Approve button -->
                                                             <button type="button"
                                                                 onclick="openPromoConfirm('approved','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
                                                                 style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Approve</button>
-
-                                                            <!-- Reject button -->
                                                             <button type="button"
                                                                 onclick="openPromoConfirm('rejected','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
                                                                 style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Reject</button>
-
                                                         <?php endif; ?>
-
-                                                        <!-- Change Button -->
+                                                        <button
+                                                            onclick="openRoleModal('<?php echo esc($request['user_id']); ?>','<?php echo esc($request['full_name'] ?: $request['username']); ?>','<?php echo esc($request['current_role']); ?>')"
+                                                            style="padding:8px 12px;border:1px solid #dbeafe;border-radius:8px;background:#fff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">
+                                                            Change Role
+                                                        </button>
+                                                    <?php elseif ($is_admin && ($request['current_role'] ?? '') !== 'super_admin'): ?>
+                                                        <!-- Admin can only change role of user/admin rows -->
                                                         <button
                                                             onclick="openRoleModal('<?php echo esc($request['user_id']); ?>','<?php echo esc($request['full_name'] ?: $request['username']); ?>','<?php echo esc($request['current_role']); ?>')"
                                                             style="padding:8px 12px;border:1px solid #dbeafe;border-radius:8px;background:#fff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">
                                                             Change Role
                                                         </button>
                                                     <?php else: ?>
-                                                        <span style="color:#9ca3af;font-size:12px;margin-right:6px;">No actions</span>
+                                                        <span style="color:#9ca3af;font-size:12px;">No actions</span>
                                                     <?php endif; ?>
                                                 </td>
                                             </tr>
@@ -212,8 +214,8 @@ function statusStyles($status)
         </div>
 
     </div>
-    <!-- Change Role Modal (super admin only) -->
-    <?php if ($is_super_admin): ?>
+    <!-- Change Role Modal (admin and super_admin) -->
+    <?php if ($is_super_admin || $is_admin): ?>
         <div id="roleModal" class="modal-backdrop" onclick="if(event.target===this)closeRoleModal()">
             <div class="modal-box" style="border-radius:18px;overflow:hidden;">
                 <div class="modal-header">
@@ -239,10 +241,12 @@ function statusStyles($status)
                             <?php endforeach; ?>
                         </select>
 
-
                         <label class="form-label" for="modal-role-select">New Role <span class="required">*</span></label>
                         <select name="new_role" id="modal-role-select" class="form-input" style="margin-bottom:20px;">
-                            <?php foreach ($roleOptions as $key => $label): ?>
+                            <?php foreach ($roleOptions as $key => $label):
+                                // Admin can only assign user or admin — not super_admin
+                                if ($is_admin && $key === 'super_admin') continue;
+                            ?>
                                 <option value="<?php echo esc($key); ?>"><?php echo esc($label); ?></option>
                             <?php endforeach; ?>
                         </select>
@@ -255,7 +259,6 @@ function statusStyles($status)
                 </div>
             </div>
         </div>
-
     <?php endif; ?>
 
     <?php if ($role === 'user' || $role === 'admin'): ?>

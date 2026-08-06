@@ -30,7 +30,9 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                     <p class="page-subtitle-dark" style="margin-bottom:0;">Add and manage member payment records.</p>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
+                    <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
                     <button class="btn-primary" onclick="openAdd()" style="white-space:nowrap;">+ Add Payment</button>
+                    <?php endif; ?>
                     <input id="search" type="text" placeholder="Search member..." oninput="applyFilters()" class="toolbar-input" style="flex:1;min-width:0;">
                     <select id="filter-status" onchange="applyFilters()" class="toolbar-select">
                         <option value="">All Status</option>

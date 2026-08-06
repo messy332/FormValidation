@@ -882,10 +882,13 @@ function fetchUsers(page) {
         .then(function(data) {
             if (data.status !== 'success') return;
             renderTable(data.users);
-            renderPagination(data.page, data.total_pages);
+            renderPagination(data.page, data.total_pages, data.total);
+            var start = (data.page - 1) * currentLimit + 1;
+            var end   = Math.min(data.page * currentLimit, data.total);
             document.getElementById('pagination-info').textContent =
-                'Page ' + data.page + ' of ' + (data.total_pages || 1) +
-                ' (' + data.total + ' user' + (data.total !== 1 ? 's' : '') + ')';
+                data.total > 0
+                    ? 'Showing ' + start + '–' + end + ' of ' + data.total
+                    : 'No users found';
         })
         .catch(function() { showToast('Failed to load users.', 'error'); });
 }
@@ -977,24 +980,46 @@ function renderTable(users) {
 // Build pagination controls
 function renderPagination(page, totalPages) {
     var list = document.getElementById('pagination-list');
-    if (totalPages <= 1) { list.innerHTML = ''; return; }
+    if (totalPages < 1) { list.innerHTML = ''; return; }
 
-    var base   = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;text-decoration:none;';
-    var active = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;text-decoration:none;';
+    var btn      = 'display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;text-decoration:none;cursor:pointer;';
+    var activBtn = 'display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;';
+    var disBtn   = 'display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;background:#fff;color:#d1d5db;border:1px solid #e5e7eb;font-size:13px;font-weight:500;text-decoration:none;cursor:default;pointer-events:none;';
     var html = '';
 
-    var prevDis = page === 1 ? 'pointer-events:none;opacity:.4;' : '';
-    html += '<li><a href="#" onclick="fetchUsers(' + (page-1) + ');return false;" style="' + base + 'border-radius:6px 0 0 6px;' + prevDis + '">'
-          + '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg></a></li>';
+    // Prev arrow
+    html += '<li><a href="#" onclick="fetchUsers(' + (page - 1) + ');return false;" style="' + (page === 1 ? disBtn : btn) + 'border-radius:6px 0 0 6px;">'
+          + '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>'
+          + '</a></li>';
 
-    for (var p = 1; p <= totalPages; p++) {
-        html += '<li><a href="#" onclick="fetchUsers(' + p + ');return false;" style="' + (p === page ? active : base) + '"'
-              + (p === page ? ' aria-current="page"' : '') + '>' + p + '</a></li>';
+    // Page numbers with ellipsis
+    var pages = [];
+    if (totalPages <= 7) {
+        for (var i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+        pages.push(1);
+        if (page > 4) pages.push('…');
+        var from = Math.max(2, page - 1);
+        var to   = Math.min(totalPages - 1, page + 1);
+        for (var i = from; i <= to; i++) pages.push(i);
+        if (page < totalPages - 3) pages.push('…');
+        pages.push(totalPages);
     }
 
-    var nextDis = page === totalPages ? 'pointer-events:none;opacity:.4;' : '';
-    html += '<li><a href="#" onclick="fetchUsers(' + (page+1) + ');return false;" style="' + base + 'border-radius:0 6px 6px 0;' + nextDis + '">'
-          + '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg></a></li>';
+    for (var i = 0; i < pages.length; i++) {
+        var p = pages[i];
+        if (p === '…') {
+            html += '<li><span style="' + btn + 'cursor:default;color:#9ca3af;">…</span></li>';
+        } else {
+            html += '<li><a href="#" onclick="fetchUsers(' + p + ');return false;" style="' + (p === page ? activBtn : btn) + '"'
+                  + (p === page ? ' aria-current="page"' : '') + '>' + p + '</a></li>';
+        }
+    }
+
+    // Next arrow
+    html += '<li><a href="#" onclick="fetchUsers(' + (page + 1) + ');return false;" style="' + (page === totalPages ? disBtn : btn) + 'border-radius:0 6px 6px 0;">'
+          + '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>'
+          + '</a></li>';
 
     list.innerHTML = html;
 }

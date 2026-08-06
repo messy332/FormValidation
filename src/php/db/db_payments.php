@@ -49,6 +49,9 @@ try {
 
     // ── ADD payment ──────────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'add') {
+        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
         $d = json_decode(file_get_contents('php://input'), true);
         $paid_at = ($d['status'] === 'paid' && !empty($d['paid_at'])) ? $d['paid_at'] : null;
         $stmt = $pdo_conn->prepare(

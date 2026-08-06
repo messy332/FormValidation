@@ -4,7 +4,7 @@
 
 session_start();
 require_once __DIR__ . '/roles.php';
-requireMinRole('admin'); // admin and above only
+requireMinRole('admin'); // admin and above
 
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
@@ -47,10 +47,18 @@ try {
         $where  = 'WHERE 1=1';
         $params = [];
 
-        // Search across username and action fields
+        // Admin can only see logs from 'user' and 'admin' roles — not super_admin
+        if (($_SESSION['user_role'] ?? '') === 'admin') {
+            $where .= " AND user_role != 'super_admin'";
+        }
+
+        // Search across id, username, action fields
         if (trim($_GET['search'] ?? '') !== '') {
-            $where .= ' AND (username LIKE :search OR action LIKE :search OR action_description LIKE :search)';
-            $params[':search'] = $search;
+            $where .= ' AND (user_id LIKE :search OR username LIKE :search2 OR action LIKE :search3 OR action_description LIKE :search4)';
+            $params[':search']  = $search;
+            $params[':search2'] = $search;
+            $params[':search3'] = $search;
+            $params[':search4'] = $search;
         }
 
         // Role filter

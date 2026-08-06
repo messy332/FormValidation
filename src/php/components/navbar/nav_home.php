@@ -1,12 +1,14 @@
-<div class="relative flex items-center bg-red-900 z-50 px-6 py-10">
-  <!-- Nav links absolutely centered -->
-  <nav class="absolute left-1/2 -translate-x-1/2 flex flex-row gap-6">
-
-    <a href="#home" class="text-gray-100 hover:text-white hover:underline underline-offset-4 transition">HOME</a>
-    <a href="#aboutus" class="text-gray-100 hover:text-white hover:underline underline-offset-4 transition">ABOUT US</a>
-    <a href="#services" class="text-gray-100 hover:text-white hover:underline underline-offset-4 transition">OUR SERVICES</a>
-    <a href="#team" class="text-gray-100 hover:text-white hover:underline underline-offset-4 transition">OUR TEAM</a>
-    <a href="#contact" class="text-gray-100 hover:text-white hover:underline underline-offset-4 transition">CONTACT US</a>
-    <a href="../pages/login.php" class="text-gray-100 hover:text-white hover:underline underline-offset-4 transition">LOGIN</a>
-  </nav>
+<div class="fixed top-0 left-0 right-0 bg-gray-300 z-50 px-8 py-3">
+    <div class="flex items-center">
+        <h2 class="logo-name ml-0 sm:ml-4 font-normal text-xl sm:text-2xl text-red-900">Prem Fitness Gym</h2>
+        <nav class="flex items-center gap-8" style="margin-left: auto;">
+            <a href="#home" class="text-red-900 font-medium hover:text-red-700 transition text-sm">HOME</a>
+            <a href="#aboutus" class="text-red-900 font-medium hover:text-red-700 transition text-sm">ABOUT US</a>
+            <a href="#services" class="text-red-900 font-medium hover:text-red-700 transition text-sm">OUR SERVICES</a>
+            <a href="#team" class="text-red-900 font-medium hover:text-red-700 transition text-sm">OUR TEAM</a>
+            <a href="#contact" class="text-red-900 font-medium hover:text-red-700 transition text-sm">CONTACT US</a>
+            <a href="../pages/login.php"
+                class="text-red-900 font-medium hover:text-red-700 transition text-sm">LOGIN</a>
+        </nav>
+    </div>
 </div>

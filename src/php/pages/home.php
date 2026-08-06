@@ -27,6 +27,10 @@ header('Expires: 0');
     <!-- CSS -->
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
 
+    <!-- Caprasimo font for logo -->
+    <link href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap" rel="stylesheet">
+    <style>.logo-name { font-family: "Caprasimo", serif; font-weight: bold; }</style>
+
     <title>Prem Fitness - Home</title>
 
 
@@ -37,7 +41,7 @@ header('Expires: 0');
     <?php require_once '../components/navbar/nav_home.php' ?>
 
     <!-- Hero Section -->
-    <section id="home" class="relative h-screen overflow-hidden">
+    <section id="home" class="relative h-screen overflow-hidden mt-14">
         <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black z-10"></div>
         <div class="absolute inset-0">
             <img src="https://img.freepik.com/premium-photo/focused-young-man-lifting-weights-gym-determination-his-eyes_260899-7669.jpg"
@@ -309,7 +313,14 @@ header('Expires: 0');
         </div>
     </section>
 
-    <!-- Contact Section -->
+    <!-- Footer -->
+    <footer>
+        <?php require_once '../components/footer/footer.php'; ?>
+    </footer>
+
+    <script src="../../js/home.js?v=<?php echo time(); ?>"></script>
+</body>
+</html>
     <section id="contact" class="py-20 bg-gradient-to-b from-gray-900 to-black">
         <div class="max-w-7xl mx-auto px-4">
             <div class="text-center mb-16">
@@ -425,4 +436,6 @@ header('Expires: 0');
 
     <!-- Back Navigation Prevention & Session Management -->
         <script src="../../js/home.js?v=<?php echo time(); ?>"></script>
+
 </body>
+</html>

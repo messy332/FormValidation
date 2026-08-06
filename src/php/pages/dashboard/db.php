@@ -66,29 +66,29 @@ $total_size = formatBytes($total_size_bytes);
             <?php require_once __DIR__ . '/../../components/navbar/nav_dash.php' ?>
         </aside>
         <main id="main-content">
-            <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">Database Management</h2>
-            <p style="color:#9ca3af;margin-bottom:12px;">View database statistics and table information.</p>
+            <h2 class="page-title">Database Management</h2>
+            <p class="page-subtitle">View database statistics and table information.</p>
 
             <!-- Controls: Button, Search, Filter -->
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;width:100%;"><a href="http://localhost/phpmyadmin" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#7f1d1d;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>Open phpMyAdmin</a><div style="position:relative;display:inline-flex;align-items:center;flex:1;"><svg width="14" height="14" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24" style="position:absolute;left:9px;pointer-events:none;"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg><input id="tableSearch" type="text" placeholder="Search tables..." style="padding:7px 10px 7px 30px;border:1px solid #111827;border-radius:8px;font-size:12px;color:#374151;outline:none;width:100%;" oninput="filterTable()"/></div></div>
+            <div class="db-controls"><a href="http://localhost/phpmyadmin" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#7f1d1d;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>Open phpMyAdmin</a><div class="db-search-wrap"><svg width="14" height="14" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg><input id="tableSearch" type="text" placeholder="Search tables..." class="db-search-input" oninput="filterTable()"/></div></div>
 
             <!-- Tables list -->
-            <div style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;margin-bottom:20px;">
-                <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
-                    <span style="color:#111827;font-weight:600;font-size:14px;">Tables in <code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:12px;"><?php echo htmlspecialchars($db_name); ?></code></span>
-                    <span style="font-size:12px;color:#6b7280;white-space:nowrap;">Rows per page: <strong style="color:#374151;">5</strong></span>
+            <div class="table-card" style="margin-bottom:20px;">
+                <div class="table-card-header">
+                    <span class="table-card-title">Tables in <code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:12px;"><?php echo htmlspecialchars($db_name); ?></code></span>
+                    <span class="table-card-meta">Rows per page: <strong style="color:#374151;">5</strong></span>
                 </div>
-                <div style="overflow-x:auto;">
-                    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <div class="table-scroll">
+                    <table class="data-table">
                         <thead>
-                            <tr style="background:#f9fafb;color:#6b7280;text-transform:uppercase;font-size:11px;letter-spacing:.05em;">
-                                <th style="padding:12px 16px;text-align:left;">#</th>
-                                <th style="padding:12px 16px;text-align:left;">Table Name</th>
-                                <th style="padding:12px 16px;text-align:right;">Rows</th>
-                                <th style="padding:12px 16px;text-align:right;">Data Size</th>
-                                <th style="padding:12px 16px;text-align:right;">Index Size</th>
-                                <th style="padding:12px 16px;text-align:left;">Collation</th>
-                                <th style="padding:12px 16px;text-align:left;">Created</th>
+                            <tr>
+                                <th>#</th>
+                                <th>Table Name</th>
+                                <th style="text-align:right;">Rows</th>
+                                <th style="text-align:right;">Data Size</th>
+                                <th style="text-align:right;">Index Size</th>
+                                <th>Collation</th>
+                                <th>Created</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -114,8 +114,8 @@ $total_size = formatBytes($total_size_bytes);
                     </table>
                 </div>
                 <!-- Pagination footer -->
-                <div style="padding:12px 20px;border-top:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                    <span id="pageInfo" style="font-size:12px;color:#6b7280;"></span>
+                <div class="table-footer">
+                    <span id="pageInfo" class="pagination-info"></span>
                     <div style="display:flex;align-items:center;gap:4px;">
                             <button id="btnPrev" onclick="goToPage(currentPage - 1)" title="Previous"
                                     type="button"

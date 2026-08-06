@@ -235,8 +235,8 @@ function statusStyles($status) {
 
             <!-- Main Content -->
             <main id="main-content">
-                <h2 style="font-size:24px;font-weight:700;margin-bottom:6px;">Access Requests</h2>
-                <p style="color:#9ca3af;">Request access to protected features or review pending requests.</p>
+                <h2 class="page-title">Access Requests</h2>
+                <p class="page-subtitle">Request access to protected features or review pending requests.</p>
 
                 <?php if ($flash): ?>
                 <div id="flashModal" class="modal-backdrop" onclick="if (event.target === this) closeFlashModal()">
@@ -268,21 +268,20 @@ function statusStyles($status) {
 
                 <section style="margin-top:22px;">
                     <!-- Toolbar: + button, search, filter — all inline grouped -->
-                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:nowrap;width:100%;">
+                    <div class="toolbar" style="margin-bottom:12px;">
                         <?php if ($is_super_admin): ?>
                         <button type="button" onclick="openGrantModal()" class="btn-primary">+ Grant Feature Access</button>
                         <?php else: ?>
                         <button type="button" onclick="openRequestModal()" class="btn-primary">+ Add Request</button>
                         <?php endif; ?>
-                        <div style="position:relative;flex:1;min-width:120px;">
-                            <svg style="position:absolute;left:9px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:#9ca3af;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <div class="toolbar-search" style="min-width:120px;">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
                             </svg>
-                            <input id="req-search" type="text" placeholder="Search..." oninput="filterRequests()"
-                                style="padding:7px 10px 7px 28px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;width:100%;">
+                            <input id="req-search" type="text" placeholder="Search..." oninput="filterRequests()" class="toolbar-input">
                         </div>
                         <?php if ($is_super_admin): ?>
-                        <select id="req-filter-status" onchange="filterRequests()" style="padding:7px 10px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;">
+                        <select id="req-filter-status" onchange="filterRequests()" class="toolbar-select">
                             <option value="">All Status</option>
                             <option value="pending">Pending</option>
                             <option value="approved">Approved</option>
@@ -291,25 +290,25 @@ function statusStyles($status) {
                         <?php endif; ?>
                     </div>
 
-                    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+                    <div class="table-card">
                         <!-- Table header bar: title left, rows per page static text right -->
-                        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #e5e7eb;">
-                            <span style="font-size:13px;font-weight:700;color:#111827;"><?php echo $is_super_admin ? 'Pending Requests' : 'My Requests'; ?></span>
-                            <span style="font-size:12px;color:#6b7280;white-space:nowrap;">Rows per page: 5</span>
+                        <div class="table-card-header">
+                            <span class="table-card-title"><?php echo $is_super_admin ? 'Pending Requests' : 'My Requests'; ?></span>
+                            <span class="table-card-meta">Rows per page: 5</span>
                         </div>
-                        <div style="overflow-x:auto;">
-                            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                        <div class="table-scroll">
+                            <table class="data-table">
                                 <thead>
-                                    <tr style="background:#f9fafb;color:#6b7280;text-transform:uppercase;font-size:11px;letter-spacing:.05em;">
+                                    <tr>
                                         <?php if ($is_super_admin): ?>
-                                        <th style="padding:12px 16px;text-align:left;">User</th>
+                                        <th>User</th>
                                         <?php endif; ?>
-                                        <th style="padding:12px 16px;text-align:left;">Feature</th>
-                                        <th style="padding:12px 16px;text-align:left;">Message</th>
-                                        <th style="padding:12px 16px;text-align:left;">Status</th>
-                                        <th style="padding:12px 16px;text-align:left;">Created</th>
+                                        <th>Feature</th>
+                                        <th>Message</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
                                         <?php if ($is_super_admin): ?>
-                                        <th style="padding:12px 16px;text-align:center;">Actions</th>
+                                        <th class="center">Actions</th>
                                         <?php endif; ?>
                                     </tr>
                                 </thead>

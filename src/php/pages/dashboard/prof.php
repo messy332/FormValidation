@@ -26,11 +26,11 @@ header('Expires: 0');
                 <?php require_once __DIR__ . '/../../components/navbar/nav_dash.php' ?>
             </aside>
             <main id="main-content">
-                <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">My Profile</h2>
-                <p style="color:#9ca3af;margin-bottom:24px;">View and manage your personal information.</p>
+                <h2 class="page-title">My Profile</h2>
+                <p class="page-subtitle">View and manage your personal information.</p>
 
                 <div style="display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:24px;">
-                    <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;padding:20px;">
+                    <div class="profile-info-card">
                         <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
                             <div style="min-width:0;">
                                 <div id="prof-name" style="font-size:18px;font-weight:700;color:#111827;">-</div>
@@ -39,31 +39,29 @@ header('Expires: 0');
                             </div>
                         </div>
 
-                        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;">
+                        <div class="profile-top-info">
                             <div>
-                                <div style="font-size:12px;color:#6b7280;">Email</div>
-                                <div id="prof-email" style="font-size:14px;font-weight:600;color:#111827;min-height:22px;">-</div>
+                                <div class="profile-top-info-label">Email</div>
+                                <div id="prof-email" class="profile-top-info-value">-</div>
                             </div>
                             <div>
-                                <div style="font-size:12px;color:#6b7280;">Joined</div>
-                                <div id="prof-joined" style="font-size:14px;font-weight:600;color:#111827;min-height:22px;">-</div>
+                                <div class="profile-top-info-label">Joined</div>
+                                <div id="prof-joined" class="profile-top-info-value">-</div>
                             </div>
                             <div>
-                                <div style="font-size:12px;color:#6b7280;">Status</div>
-                                <div id="prof-status" style="font-size:14px;font-weight:600;color:#111827;min-height:22px;">-</div>
+                                <div class="profile-top-info-label">Status</div>
+                                <div id="prof-status" class="profile-top-info-value">-</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Personal Information table -->
-                <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
-                    <div style="padding:20px;">
-                        <h3 style="margin:0 0 20px;font-size:16px;font-weight:700;color:#111827;">
-                            Personal Information
-                        </h3>
+                <div class="profile-section-card">
+                    <div class="profile-section-body">
+                        <h3 class="profile-section-title">Personal Information</h3>
 
-                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
+                        <div class="profile-info-grid">
                             <?php
                             $fields = [
                                 ['ID', 'prof-id'],
@@ -82,11 +80,8 @@ header('Expires: 0');
                             foreach ($fields as $field):
                             ?>
                                 <div>
-                                    <label style="display:block;font-size:12px;color:#6b7280;font-weight:600;margin-bottom:6px;">
-                                        <?php echo $field[0]; ?>
-                                    </label>
-                                    <div id="<?php echo $field[1]; ?>" style="border-bottom:1px solid #d1d5db;padding:6px 0;font-size:14px;font-weight:600;color:#111827;min-height:22px;">-
-                                    </div>
+                                    <label class="profile-field-label"><?php echo $field[0]; ?></label>
+                                    <div id="<?php echo $field[1]; ?>" class="profile-field-value">-</div>
                                 </div>
                             <?php endforeach; ?>
                         </div>
@@ -94,13 +89,11 @@ header('Expires: 0');
                 </div>
 
                 <!-- Address table -->
-                <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:24px;">
-                    <div style="padding:20px;">
-                        <h3 style="margin:0 0 20px;font-size:16px;font-weight:700;color:#111827;">
-                            Address
-                        </h3>
+                <div class="profile-section-card" style="margin-bottom:24px;">
+                    <div class="profile-section-body">
+                        <h3 class="profile-section-title">Address</h3>
 
-                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
+                        <div class="profile-info-grid">
                             <?php
                             $address = [
                                 ['Purok', 'prof-purok'],
@@ -114,11 +107,8 @@ header('Expires: 0');
                             foreach ($address as $field):
                             ?>
                                 <div>
-                                    <label style="display:block;font-size:12px;color:#6b7280;font-weight:600;margin-bottom:6px;">
-                                        <?php echo $field[0]; ?>
-                                    </label>
-                                    <div id="<?php echo $field[1]; ?>" style="border-bottom:1px solid #d1d5db;padding:6px 0;font-size:14px;font-weight:600;color:#111827;min-height:22px;">-
-                                    </div>
+                                    <label class="profile-field-label"><?php echo $field[0]; ?></label>
+                                    <div id="<?php echo $field[1]; ?>" class="profile-field-value">-</div>
                                 </div>
                             <?php endforeach; ?>
                         </div>

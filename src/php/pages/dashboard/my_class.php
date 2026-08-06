@@ -24,14 +24,14 @@ $role     = $_SESSION['user_role'] ?? 'user';
             <?php require_once __DIR__ . '/../../components/navbar/nav_dash.php'; ?>
         </aside>
         <main id="main-content" style="padding-bottom:0;">
-            <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">My Class</h2>
-            <p style="color:#6b7280;margin-bottom:24px;">Your enrolled class and available classes to book.</p>
+            <h2 class="page-title">My Class</h2>
+            <p class="page-subtitle-dark">Your enrolled class and available classes to book.</p>
 
             <!-- Available Classes -->
             <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:16px;">Available Classes</p>
             <div id="classes-list"><p style="color:#9ca3af;font-size:13px;">Loading...</p></div>
 
-            <div id="toast" style="display:none;position:fixed;top:24px;right:24px;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.3);"></div>
+            <div id="toast" class="toast"></div>
 
             <!-- Unenroll Confirm Modal -->
             <div id="unenrollModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;padding:20px;">

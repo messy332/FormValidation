@@ -25,24 +25,24 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
         <main id="main-content">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
                 <div>
-                    <h2 style="font-size:24px;font-weight:700;margin-bottom:2px;">Gym Classes</h2>
-                    <p style="color:#6b7280;font-size:13px;">Manage all gym classes — add, edit, view, or remove.</p>
+                    <h2 class="page-title">Gym Classes</h2>
+                    <p class="page-subtitle-dark" style="margin-bottom:0;">Manage all gym classes — add, edit, view, or remove.</p>
                 </div>
             </div>
 
             <!-- Filter Bar -->
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;flex-wrap:wrap;">
+            <div class="toolbar-wrap" style="margin-bottom:24px;">
                 <button class="btn-primary" onclick="openAdd()">+ Add Class</button>
                 <!-- Search bar -->
-                <input id="search" type="text" placeholder="Search class or coach..." oninput="applyFilters()" style="padding:7px 12px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;flex:1;min-width:160px;">
+                <input id="search" type="text" placeholder="Search class or coach..." oninput="applyFilters()" class="toolbar-input" style="flex:1;min-width:160px;">
                 <!-- status filter -->
-                <select id="filter-status" onchange="applyFilters()" style="padding:7px 12px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;color:#374151;">
+                <select id="filter-status" onchange="applyFilters()" class="toolbar-select">
                     <option value="">All Status</option>
                     <option value="1">Active</option>
                     <option value="0">Inactive</option>
                 </select>
                 <!-- day filter -->
-                <select id="filter-day" onchange="applyFilters()" style="padding:7px 12px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;color:#374151;">
+                <select id="filter-day" onchange="applyFilters()" class="toolbar-select">
                     <option value="">All Days</option>
                     <?php foreach (['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as $d): ?>
                     <option><?php echo $d; ?></option>
@@ -51,25 +51,25 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             </div>
 
             <!-- Table -->
-            <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;">
-                <div style="padding:14px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
-                    <span style="font-size:14px;font-weight:700;color:#111827;">All Classes</span>
-                    <span style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
+            <div class="table-card">
+                <div class="table-card-header">
+                    <span class="table-card-title">All Classes</span>
+                    <span class="table-card-meta">Rows per page: 5</span>
                     <span id="result-count" style="display:none;"></span>
                 </div>
-                <div style="overflow-x:auto;">
-                    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <div class="table-scroll">
+                    <table class="data-table">
                         <thead>
-                            <tr style="background:#f9fafb;border-bottom:1px solid #e5e7eb;">
-                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">#</th>
-                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Class Name</th>
-                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Coach</th>
-                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Day</th>
-                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Time</th>
-                                <th style="padding:11px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Slots</th>
-                                <th style="padding:11px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Enrolled</th>
-                                <th style="padding:11px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Status</th>
-                                <th style="padding:11px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;white-space:nowrap;">Actions</th>
+                            <tr>
+                                <th>#</th>
+                                <th>Class Name</th>
+                                <th>Coach</th>
+                                <th>Day</th>
+                                <th>Time</th>
+                                <th class="center">Slots</th>
+                                <th class="center">Enrolled</th>
+                                <th class="center">Status</th>
+                                <th class="center">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="classes-tbody">
@@ -80,8 +80,8 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             </div>
 
             <!-- Pagination -->
-            <div id="pagination" style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px;">
-                <span id="page-info" style="font-size:13px;color:#6b7280;"></span>
+            <div id="pagination" class="table-footer" style="margin-top:16px;">
+                <span id="page-info" class="pagination-info"></span>
                 <div id="page-btns" style="display:flex;gap:6px;"></div>
             </div>
 
@@ -199,7 +199,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
     </div>
 </div>
 
-<div id="toast" style="display:none;position:fixed;top:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.3);"></div>
+<div id="toast" class="toast"></div>
 
 <script>var sessionRole = '<?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?>';</script>
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>

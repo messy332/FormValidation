@@ -26,42 +26,42 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             <!-- Header + Filters + Add Button -->
             <div style="margin-bottom:20px;">
                 <div style="margin-bottom:12px;">
-                    <h2 style="font-size:24px;font-weight:700;margin-bottom:2px;">Payment Management</h2>
-                    <p style="color:#6b7280;font-size:13px;">Add and manage member payment records.</p>
+                    <h2 class="page-title">Payment Management</h2>
+                    <p class="page-subtitle-dark" style="margin-bottom:0;">Add and manage member payment records.</p>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
                     <button class="btn-primary" onclick="openAdd()" style="white-space:nowrap;">+ Add Payment</button>
-                    <input id="search" type="text" placeholder="Search member..." oninput="applyFilters()" style="padding:6px 12px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;flex:1;min-width:0;">
-                    <select id="filter-status" onchange="applyFilters()" style="padding:6px 10px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;white-space:nowrap;">
+                    <input id="search" type="text" placeholder="Search member..." oninput="applyFilters()" class="toolbar-input" style="flex:1;min-width:0;">
+                    <select id="filter-status" onchange="applyFilters()" class="toolbar-select">
                         <option value="">All Status</option>
                         <option value="paid">Paid</option>
                         <option value="unpaid">Unpaid</option>
                         <option value="overdue">Overdue</option>
                     </select>
-                    <select id="filter-plan" onchange="applyFilters()" style="padding:6px 10px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;white-space:nowrap;">
+                    <select id="filter-plan" onchange="applyFilters()" class="toolbar-select">
                         <option value="">All Plans</option>
                     </select>
                 </div>
             </div>
 
             <!-- Table -->
-            <div style="background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;">
-                <div style="padding:14px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
-                    <span style="font-size:14px;font-weight:700;color:#111827;">All Payment Records</span>
-                    <span style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
+            <div class="table-card">
+                <div class="table-card-header">
+                    <span class="table-card-title">All Payment Records</span>
+                    <span class="table-card-meta">Rows per page: 5</span>
                 </div>
-                <div style="overflow-x:auto;">
-                    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <div class="table-scroll">
+                    <table class="data-table">
                         <thead>
-                            <tr style="background:#f9fafb;border-bottom:1px solid #e5e7eb;">
-                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;">#</th>
-                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;">Member</th>
-                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;">Plan</th>
-                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;">Amount</th>
-                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;">Due Date</th>
-                                <th style="padding:11px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;">Paid On</th>
-                                <th style="padding:11px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;">Status</th>
-                                <th style="padding:11px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;">Actions</th>
+                            <tr>
+                                <th>#</th>
+                                <th>Member</th>
+                                <th>Plan</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Paid On</th>
+                                <th class="center">Status</th>
+                                <th class="center">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="pay-tbody">
@@ -70,8 +70,8 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                     </table>
                 </div>
                 <!-- Pagination -->
-                <div style="padding:14px 20px;border-top:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                    <span id="pay-page-info" style="color:#6b7280;font-size:12px;"></span>
+                <div class="table-footer">
+                    <span id="pay-page-info" class="pagination-info"></span>
                     <div style="display:flex;align-items:center;gap:8px;">
                         <nav><ul id="pay-page-list" style="display:flex;gap:4px;list-style:none;margin:0;padding:0;"></ul></nav>
                     </div>
@@ -172,7 +172,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
     </div>
 </div>
 
-<div id="toast" style="display:none;position:fixed;top:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.3);"></div>
+<div id="toast" class="toast"></div>
 
 <script>var sessionRole = '<?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?>';</script>
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>

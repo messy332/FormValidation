@@ -23,11 +23,11 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             <?php require_once __DIR__ . '/../../components/navbar/nav_dash.php'; ?>
         </aside>
         <main id="main-content">
-            <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">My Progress</h2>
-            <p style="color:#6b7280;margin-bottom:24px;">Track your weight over time. Log your weight once per day.</p>
+            <h2 class="page-title">My Progress</h2>
+            <p class="page-subtitle-dark">Track your weight over time. Log your weight once per day.</p>
 
             <!-- Log Weight Card -->
-            <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+            <div class="progress-log-card">
                 <div>
                     <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:2px;">Log Today's Weight</p>
                     <p style="font-size:12px;color:#9ca3af;">One entry per day. Logging again today will update today's record.</p>
@@ -42,32 +42,32 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             </div>
 
             <!-- Stats Row -->
-            <div id="stats-row" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;display:none;">
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
+            <div id="stats-row" class="progress-stats-grid" style="display:none;">
+                <div class="progress-stat-card">
                     <p style="font-size:12px;color:#6b7280;margin-bottom:4px;">Current Weight</p>
-                    <p id="stat-current" style="font-size:24px;font-weight:800;color:#111827;">-</p>
+                    <p id="stat-current" class="stat-card-value">-</p>
                 </div>
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
+                <div class="progress-stat-card">
                     <p style="font-size:12px;color:#6b7280;margin-bottom:4px;">Starting Weight</p>
-                    <p id="stat-start" style="font-size:24px;font-weight:800;color:#111827;">-</p>
+                    <p id="stat-start" class="stat-card-value">-</p>
                 </div>
-                <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
+                <div class="progress-stat-card">
                     <p style="font-size:12px;color:#6b7280;margin-bottom:4px;">Change</p>
-                    <p id="stat-change" style="font-size:24px;font-weight:800;color:#111827;">-</p>
+                    <p id="stat-change" class="stat-card-value">-</p>
                 </div>
             </div>
 
             <!-- Chart -->
-            <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
-                <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">Weight History</p>
-                <p style="font-size:12px;color:#9ca3af;margin-bottom:16px;">Last 10 entries (kg)</p>
+            <div class="chart-card">
+                <p class="chart-card-title">Weight History</p>
+                <p class="chart-card-subtitle">Last 10 entries (kg)</p>
                 <div id="no-data-msg" style="text-align:center;padding:40px 0;color:#9ca3af;font-size:13px;">
                     No weight logs yet. Log your first entry above to start tracking.
                 </div>
                 <canvas id="weightChart" style="display:none;" height="90"></canvas>
             </div>
 
-            <div id="toast" style="display:none;position:fixed;top:24px;right:24px;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.3);"></div>
+            <div id="toast" class="toast"></div>
             <?php require_once __DIR__ . '/../../components/footer/footer.php'; ?>
         </main>
     </div>

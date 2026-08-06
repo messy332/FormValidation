@@ -35,36 +35,36 @@ header('Expires: 0');
 
             <!-- Main Content -->
             <main id="main-content">
-                <h2 style="font-size:24px;font-weight:700;margin-bottom:6px;">Archive</h2>
-                <p style="color:#9ca3af;margin-bottom:24px;">View and restore recently deleted items.</p>
+                <h2 class="page-title">Archive</h2>
+                <p class="page-subtitle">View and restore recently deleted items.</p>
 
                 <!-- Tabs -->
-                <div style="display:flex;gap:8px;margin-bottom:20px;border-bottom:2px solid #e5e7eb;">
-                    <button id="tab-users" onclick="switchTab('users')" style="padding:10px 20px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:#7f1d1d;border-bottom:2px solid #7f1d1d;margin-bottom:-2px;">Deleted Users</button>
-                    <button id="tab-classes" onclick="switchTab('classes')" style="padding:10px 20px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:#6b7280;border-bottom:2px solid transparent;margin-bottom:-2px;">Archived Classes</button>
-                    <button id="tab-payments" onclick="switchTab('payments')" style="padding:10px 20px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:#6b7280;border-bottom:2px solid transparent;margin-bottom:-2px;">Archived Payments</button>
+                <div class="tab-bar">
+                    <button id="tab-users" onclick="switchTab('users')" class="tab-btn active">Deleted Users</button>
+                    <button id="tab-classes" onclick="switchTab('classes')" class="tab-btn inactive">Archived Classes</button>
+                    <button id="tab-payments" onclick="switchTab('payments')" class="tab-btn inactive">Archived Payments</button>
                 </div>
                 <!-- Users Section -->
-                <div id="section-users" style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+                <div id="section-users" class="table-card">
 
-                    <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                        <span style="color:#111827;font-weight:600;font-size:14px;">Deleted Users</span>
+                    <div class="table-card-header">
+                        <span class="table-card-title">Deleted Users</span>
                         <div style="display:flex;align-items:center;gap:8px;">
-                            <span style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
+                            <span class="table-card-meta">Rows per page: 5</span>
                         </div>
                     </div>
 
-                    <div style="overflow-x:auto;">
-                        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                    <div class="table-scroll">
+                        <table class="data-table">
                             <thead>
-                                <tr style="background:#f9fafb;color:#6b7280;text-transform:uppercase;font-size:11px;letter-spacing:.05em;">
-                                    <th style="padding:12px 16px;text-align:left;">ID</th>
-                                    <th style="padding:12px 16px;text-align:left;">Name</th>
-                                    <th style="padding:12px 16px;text-align:left;">Email</th>
-                                    <th style="padding:12px 16px;text-align:left;">Username</th>
-                                    <th style="padding:12px 16px;text-align:left;">Role</th>
-                                    <th style="padding:12px 16px;text-align:left;">Deleted Date</th>
-                                    <th style="padding:12px 16px;text-align:center;">Actions</th>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Username</th>
+                                    <th>Role</th>
+                                    <th>Deleted Date</th>
+                                    <th class="center">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="archive-tbody">
@@ -76,29 +76,29 @@ header('Expires: 0');
                     </div>
 
                     <!-- Pagination -->
-                    <div id="pagination" style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px;">
-                        <span id="page-info" style="font-size:13px;color:#6b7280;"></span>
+                    <div id="pagination" class="table-footer">
+                        <span id="page-info" class="pagination-info"></span>
                         <div id="page-btns" style="display:flex;gap:6px;"></div>
                     </div>
                 </div>
 
                 <!-- Classes Section -->
-                <div id="section-classes" style="display:none;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
-                    <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                        <span style="color:#111827;font-weight:600;font-size:14px;">Archived Gym Classes</span>
-                        <span style="font-size:12px;color:#6b7280;white-space:nowrap;">Rows per page: 5</span>
+                <div id="section-classes" style="display:none;" class="table-card">
+                    <div class="table-card-header">
+                        <span class="table-card-title">Archived Gym Classes</span>
+                        <span class="table-card-meta">Rows per page: 5</span>
                     </div>
-                    <div style="overflow-x:auto;">
-                        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                    <div class="table-scroll">
+                        <table class="data-table">
                             <thead>
-                                <tr style="background:#f9fafb;color:#6b7280;text-transform:uppercase;font-size:11px;letter-spacing:.05em;">
-                                    <th style="padding:12px 16px;text-align:left;">Class Name</th>
-                                    <th style="padding:12px 16px;text-align:left;">Coach</th>
-                                    <th style="padding:12px 16px;text-align:left;">Day</th>
-                                    <th style="padding:12px 16px;text-align:left;">Time</th>
-                                    <th style="padding:12px 16px;text-align:left;">Max Slots</th>
-                                    <th style="padding:12px 16px;text-align:left;">Deleted On</th>
-                                    <th style="padding:12px 16px;text-align:center;">Actions</th>
+                                <tr>
+                                    <th>Class Name</th>
+                                    <th>Coach</th>
+                                    <th>Day</th>
+                                    <th>Time</th>
+                                    <th>Max Slots</th>
+                                    <th>Deleted On</th>
+                                    <th class="center">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="classes-tbody">
@@ -106,30 +106,30 @@ header('Expires: 0');
                             </tbody>
                         </table>
                     </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px;padding:14px 20px;">
-                        <span id="classes-page-info" style="font-size:13px;color:#6b7280;"></span>
+                    <div class="table-footer">
+                        <span id="classes-page-info" class="pagination-info"></span>
                         <div id="classes-page-btns" style="display:flex;gap:6px;"></div>
                     </div>
                 </div>
 
                 <!-- Payments Section -->
-                <div id="section-payments" style="display:none;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
-                    <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                        <span style="color:#111827;font-weight:600;font-size:14px;">Archived Payments</span>
-                        <span style="font-size:12px;color:#6b7280;white-space:nowrap;">Rows per page: 5</span>
+                <div id="section-payments" style="display:none;" class="table-card">
+                    <div class="table-card-header">
+                        <span class="table-card-title">Archived Payments</span>
+                        <span class="table-card-meta">Rows per page: 5</span>
                     </div>
-                    <div style="overflow-x:auto;">
-                        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                    <div class="table-scroll">
+                        <table class="data-table">
                             <thead>
-                                <tr style="background:#f9fafb;color:#6b7280;text-transform:uppercase;font-size:11px;letter-spacing:.05em;">
-                                    <th style="padding:12px 16px;text-align:left;">Member</th>
-                                    <th style="padding:12px 16px;text-align:left;">Plan</th>
-                                    <th style="padding:12px 16px;text-align:left;">Amount</th>
-                                    <th style="padding:12px 16px;text-align:left;">Due Date</th>
-                                    <th style="padding:12px 16px;text-align:left;">Paid On</th>
-                                    <th style="padding:12px 16px;text-align:center;">Status</th>
-                                    <th style="padding:12px 16px;text-align:left;">Deleted On</th>
-                                    <th style="padding:12px 16px;text-align:center;">Actions</th>
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Plan</th>
+                                    <th>Amount</th>
+                                    <th>Due Date</th>
+                                    <th>Paid On</th>
+                                    <th class="center">Status</th>
+                                    <th>Deleted On</th>
+                                    <th class="center">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="payments-tbody">
@@ -137,8 +137,8 @@ header('Expires: 0');
                             </tbody>
                         </table>
                     </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px;padding:14px 20px;">
-                        <span id="payments-page-info" style="font-size:13px;color:#6b7280;"></span>
+                    <div class="table-footer">
+                        <span id="payments-page-info" class="pagination-info"></span>
                         <div id="payments-page-btns" style="display:flex;gap:6px;"></div>
                     </div>
                 </div>
@@ -398,14 +398,13 @@ header('Expires: 0');
             document.getElementById('section-classes').style.display = isClasses ? 'block' : 'none';
             document.getElementById('section-payments').style.display = isPayments ? 'block' : 'none';
 
-            document.getElementById('tab-users').style.color         = isUsers ? '#7f1d1d' : '#6b7280';
-            document.getElementById('tab-users').style.borderBottomColor   = isUsers ? '#7f1d1d' : 'transparent';
-
-            document.getElementById('tab-classes').style.color       = isClasses ? '#7f1d1d' : '#6b7280';
-            document.getElementById('tab-classes').style.borderBottomColor = isClasses ? '#7f1d1d' : 'transparent';
-
-            document.getElementById('tab-payments').style.color       = isPayments ? '#7f1d1d' : '#6b7280';
-            document.getElementById('tab-payments').style.borderBottomColor = isPayments ? '#7f1d1d' : 'transparent';
+            ['tab-users','tab-classes','tab-payments'].forEach(function(id) {
+                var el = document.getElementById(id);
+                el.classList.remove('active','inactive');
+            });
+            document.getElementById('tab-users').classList.add(isUsers ? 'active' : 'inactive');
+            document.getElementById('tab-classes').classList.add(isClasses ? 'active' : 'inactive');
+            document.getElementById('tab-payments').classList.add(isPayments ? 'active' : 'inactive');
 
             if (isClasses) fetchDeletedClasses();
             if (isPayments) fetchDeletedPayments();

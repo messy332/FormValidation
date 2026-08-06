@@ -24,57 +24,48 @@ header('Expires: 0');
             <?php require_once __DIR__ . '/../../components/navbar/nav_dash.php' ?>
         </aside>
         <main id="main-content">
-            <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">Admin Privileges</h2>
-            <p style="color:#9ca3af;margin-bottom:24px;">Manage what each administrator can access and control.</p>
+            <h2 class="page-title">Admin Privileges</h2>
+            <p class="page-subtitle">Manage what each administrator can access and control.</p>
 
             <!-- Toolbar -->
-            <div style="display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin-bottom:16px;">
+            <div class="toolbar">
                 <!-- Search -->
-                <div style="position:relative;flex:1;min-width:0;">
-                    <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#9ca3af;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <div class="toolbar-search">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
                     </svg>
                     <input id="admin-search" type="text" placeholder="Search admin..." oninput="filterAdmins()"
-                        style="width:100%;padding:9px 10px 9px 32px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;">
+                        class="toolbar-input">
                 </div>
                 <!-- Access filter -->
-                <div style="position:relative;flex-shrink:0;">
-                    <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#9ca3af;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
-                    </svg>
-                    <select id="admin-filter" onchange="filterAdmins()"
-                        style="padding:9px 32px 9px 32px;border:1px solid #000;border-radius:8px;font-size:13px;outline:none;background:#fff;cursor:pointer;appearance:none;white-space:nowrap;">
-                        <option value="all">All Admins</option>
-                        <option value="full">Full Access</option>
-                        <option value="partial">Partial Access</option>
-                        <option value="none">No Access</option>
-                    </select>
-                    <svg style="position:absolute;right:10px;top:50%;transform:translateY(-50%);width:12px;height:12px;color:#9ca3af;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </div>
+                <select id="admin-filter" onchange="filterAdmins()" class="toolbar-select">
+                    <option value="all">All Admins</option>
+                    <option value="full">Full Access</option>
+                    <option value="partial">Partial Access</option>
+                    <option value="none">No Access</option>
+                </select>
             </div>
 
             <!-- Table Card -->
-            <div style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
-                <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                    <span style="color:#111827;font-weight:600;font-size:14px;">Privilege Matrix</span>
-                    <span style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
+            <div class="table-card">
+                <div class="table-card-header">
+                    <span class="table-card-title">Privilege Matrix</span>
+                    <span class="table-card-meta">Rows per page: 5</span>
                 </div>
-                <div style="overflow-x:auto;">
-                    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <div class="table-scroll">
+                    <table class="data-table">
                         <thead>
-                            <tr style="background:#f9fafb;">
-                                <th style="padding:12px 16px;text-align:left;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;min-width:200px;">Administrator</th>
-                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">User Mgmt</th>
-                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Activity Logs</th>
-                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Approvals</th>
-                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Access Req.</th>
-                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Promotions</th>
-                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Deletions</th>
-                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Database</th>
-                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Trash</th>
-                                <th style="padding:12px 16px;text-align:center;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Actions</th>
+                            <tr>
+                                <th style="min-width:200px;">Administrator</th>
+                                <th class="center">User Mgmt</th>
+                                <th class="center">Activity Logs</th>
+                                <th class="center">Approvals</th>
+                                <th class="center">Access Req.</th>
+                                <th class="center">Promotions</th>
+                                <th class="center">Deletions</th>
+                                <th class="center">Database</th>
+                                <th class="center">Trash</th>
+                                <th class="center">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="priv-tbody">
@@ -83,10 +74,10 @@ header('Expires: 0');
                     </table>
                 </div>
                 <!-- Pagination footer -->
-                <div style="padding:14px 20px;border-top:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                    <span id="page-info" style="font-size:12px;color:#6b7280;"></span>
+                <div class="table-footer">
+                    <span id="page-info" class="pagination-info"></span>
                     <nav aria-label="Admin pagination">
-                        <ul id="pagination-list" style="display:flex;align-items:center;list-style:none;margin:0;padding:0;gap:0;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;"></ul>
+                        <ul id="pagination-list" class="pagination-list"></ul>
                     </nav>
                 </div>
             </div>
@@ -97,7 +88,7 @@ header('Expires: 0');
 </div>
 
 <!-- Toast -->
-<div id="toast" style="display:none;position:fixed;top:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.3);"></div>
+<div id="toast" class="toast"></div>
 
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
 <script>

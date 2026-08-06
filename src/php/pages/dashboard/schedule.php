@@ -108,8 +108,8 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             <?php require_once __DIR__ . '/../../components/navbar/nav_dash.php'; ?>
         </aside>
         <main id="main-content">
-            <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">My Schedule</h2>
-            <p style="color:#6b7280;margin-bottom:24px;">Your class sessions this month.</p>
+            <h2 class="page-title">My Schedule</h2>
+            <p class="page-subtitle-dark">Your class sessions this month.</p>
 
             <!-- Calendar -->
             <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;margin-bottom:24px;">

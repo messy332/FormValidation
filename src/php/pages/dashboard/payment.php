@@ -22,12 +22,12 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             <?php require_once __DIR__ . '/../../components/navbar/nav_dash.php'; ?>
         </aside>
         <main id="main-content">
-            <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">Payment Status</h2>
-            <p style="color:#6b7280;margin-bottom:24px;">Your current membership payment status.</p>
+            <h2 class="page-title">Payment Status</h2>
+            <p class="page-subtitle-dark">Your current membership payment status.</p>
 
             <!-- Payment History -->
-            <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid #e5e7eb;">
-                <p style="font-size:14px;font-weight:700;color:#111827;margin-bottom:16px;">Payment History</p>
+            <div class="pay-history-wrap">
+                <p class="pay-history-title">Payment History</p>
                 <div id="payment-history"><p style="color:#9ca3af;font-size:13px;">Loading...</p></div>
             </div>
 

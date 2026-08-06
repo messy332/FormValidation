@@ -27,14 +27,14 @@ header('Expires: 0');
         </aside>
 
         <main id="main-content">
-            <h2 style="font-size:24px;font-weight:700;margin-bottom:4px;">User Management</h2>
-            <p style="color:#9ca3af;margin-bottom:24px;">Manage all registered members and their account status.</p>
+            <h2 class="page-title">User Management</h2>
+            <p class="page-subtitle">Manage all registered members and their account status.</p>
 
             <!-- Toolbar: Add New User + Filters -->
-            <div style="display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin-bottom:16px;">
+            <div class="toolbar">
 
                 <!-- Add New User button -->
-                <button onclick="openAddModal()" style="display:flex;align-items:center;gap:6px;background:#7f1d1d;color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;">
+                <button onclick="openAddModal()" class="btn-primary" style="display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;">
                     <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                     </svg>
@@ -42,18 +42,16 @@ header('Expires: 0');
                 </button>
 
                 <!-- Search -->
-                <div style="position:relative;flex:1;min-width:0;">
-                    <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#9ca3af;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <div class="toolbar-search">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                     </svg>
                     <input id="filterSearch" type="text" placeholder="Search name, username, email..."
-                        oninput="applyFilters()"
-                        style="width:100%;padding:9px 10px 9px 32px;border:1px solid #000;border-radius:8px;font-size:13px;color:#374151;box-sizing:border-box;">
+                        oninput="applyFilters()" class="toolbar-input">
                 </div>
 
                 <!-- Role filter -->
-                <select id="filterRole" onchange="applyFilters()"
-                    style="padding:9px 12px;border:1px solid #000;border-radius:8px;font-size:13px;color:#374151;background:#fff;cursor:pointer;flex-shrink:0;">
+                <select id="filterRole" onchange="applyFilters()" class="toolbar-select">
                     <option value="">All Roles</option>
                     <option value="user">Member</option>
                     <option value="admin">Admin</option>
@@ -61,8 +59,7 @@ header('Expires: 0');
                 </select>
 
                 <!-- Status filter -->
-                <select id="filterStatus" onchange="applyFilters()"
-                    style="padding:9px 12px;border:1px solid #000;border-radius:8px;font-size:13px;color:#374151;background:#fff;cursor:pointer;flex-shrink:0;">
+                <select id="filterStatus" onchange="applyFilters()" class="toolbar-select">
                     <option value="">All Status</option>
                     <option value="approved">Approved</option>
                     <option value="pending">Pending</option>
@@ -71,37 +68,35 @@ header('Expires: 0');
                 </select>
 
                 <!-- Date range: From -->
-                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                    <label style="font-size:12px;color:#6b7280;white-space:nowrap;">From:</label>
-                    <input id="filterDateFrom" type="date" onchange="applyFilters()"
-                        style="padding:9px 10px;border:1px solid #000;border-radius:8px;font-size:13px;color:#374151;">
+                <div class="toolbar-date-group">
+                    <label class="toolbar-date-label">From:</label>
+                    <input id="filterDateFrom" type="date" onchange="applyFilters()" class="toolbar-date-input">
                 </div>
 
                 <!-- Date range: To -->
-                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                    <label style="font-size:12px;color:#6b7280;white-space:nowrap;">To:</label>
-                    <input id="filterDateTo" type="date" onchange="applyFilters()"
-                        style="padding:9px 10px;border:1px solid #000;border-radius:8px;font-size:13px;color:#374151;">
+                <div class="toolbar-date-group">
+                    <label class="toolbar-date-label">To:</label>
+                    <input id="filterDateTo" type="date" onchange="applyFilters()" class="toolbar-date-input">
                 </div>
             </div>
 
             <!-- Table card -->
-            <div style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
-                <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
-                    <span style="color:#111827;font-weight:600;font-size:14px;">All Users</span>
-                    <span style="font-size:12px;color:#6b7280;">Rows per page: 5</span>
+            <div class="table-card">
+                <div class="table-card-header">
+                    <span class="table-card-title">All Users</span>
+                    <span class="table-card-meta">Rows per page: 5</span>
                 </div>
-                <div style="overflow-x:auto;">
-                    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <div class="table-scroll">
+                    <table class="data-table">
                         <thead>
-                            <tr style="background:#f9fafb;color:#6b7280;text-transform:uppercase;font-size:11px;letter-spacing:.05em;">
-                                <th style="padding:12px 16px;text-align:left;">ID</th>
-                                <th style="padding:12px 16px;text-align:left;">Identity</th>
-                                <th style="padding:12px 16px;text-align:left;">Contact</th>
-                                <th style="padding:12px 16px;text-align:left;">Credentials</th>
-                                <th style="padding:12px 16px;text-align:left;">Role</th>
-                                <th style="padding:12px 16px;text-align:left;">Status</th>
-                                <th style="padding:12px 16px;text-align:center;">Actions</th>
+                            <tr>
+                                <th>ID</th>
+                                <th>Identity</th>
+                                <th>Contact</th>
+                                <th>Credentials</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th class="center">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="user-tbody">
@@ -113,8 +108,8 @@ header('Expires: 0');
                 </div>
 
                 <!-- Pagination -->
-                <div style="padding:14px 20px;border-top:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                    <span id="pagination-info" style="color:#6b7280;font-size:12px;"></span>
+                <div class="table-footer">
+                    <span id="pagination-info" class="pagination-info"></span>
                     <nav aria-label="User pagination">
                         <ul id="pagination-list" class="flex -space-x-px text-sm"></ul>
                     </nav>
@@ -531,7 +526,7 @@ header('Expires: 0');
 </div>
 
 <!-- Toast -->
-<div id="toast" style="display:none;position:fixed;top:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,.3);"></div>
+<div id="toast" class="toast"></div>
 
 <script>
     var sessionRole = '<?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?>';

@@ -138,7 +138,7 @@ function renderTable(list, offset) {
                     '<div style="display:flex;gap:6px;justify-content:center;">' +
                         '<button class="action-btn" style="color:#fff;border-color:#1d4ed8;background:#1d4ed8;" onclick="viewPayment(' + p.id + ')">View</button>' +
                         '<button class="action-btn" style="color:#fff;border-color:#15803d;background:#15803d;" onclick="editPayment(' + p.id + ')">Edit</button>' +
-                        '<button class="action-btn" style="color:#fff;border-color:#dc2626;background:#dc2626;" onclick="askDelete(' + p.id + ',\'' + esc(name) + '\')">Delete</button>' +
+                        (sessionRole === 'super_admin' ? '<button class="action-btn" style="color:#fff;border-color:#dc2626;background:#dc2626;" onclick="askDelete(' + p.id + ',\'' + esc(name) + '\')">Delete</button>' : '') +
                     '</div>' +
                 '</td>' +
             '</tr>';

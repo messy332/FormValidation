@@ -64,7 +64,6 @@
             btn.disabled = false;
             btn.style.opacity = '1';
         } else {
-            document.getElementById('modal-user-info').style.display = 'none';
             btn.disabled = true;
             btn.style.opacity = '0.5';
         }
@@ -87,19 +86,13 @@
             btn.disabled = false;
             btn.style.opacity = '1';
         } else {
-            document.getElementById('modal-user-info').style.display = 'none';
             btn.disabled = true;
             btn.style.opacity = '0.5';
         }
     }
 
     function updateModalInfo(name, role) {
-        var initials = (name || '?').split(' ').map(function(w) { return w.charAt(0); }).slice(0, 2).join('').toUpperCase();
-        document.getElementById('modal-initials').textContent = initials;
-        document.getElementById('modal-name').textContent = name || '';
-        document.getElementById('modal-current-role').textContent = 'Current role: ' + (roleLabels[role] || role);
-        var info = document.getElementById('modal-user-info');
-        info.style.display = 'flex';
+        // user info pill removed
     }
 
     function closeRoleModal() {

@@ -956,17 +956,17 @@ function renderTable(users) {
             // View
             +     '<button onclick="openViewModal(\'' + esc(u.id) + '\')" title="View" '
             +       'style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">View</button>'
-            // Edit — only super_admin can edit all information
-            + (sessionRole === 'super_admin'
-                ? '<button onclick="openEditModal(\'' + esc(u.id) + '\')" title="Edit" '
-                +   'style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Edit</button>'
-                : '')
+            // Edit — visible to admin and super_admin
+            + '<button onclick="openEditModal(\'' + esc(u.id) + '\')" title="Edit" '
+            +   'style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Edit</button>'
             // Block / Unblock
             +     '<button onclick="openBlockModal(\'' + esc(u.id) + '\',\'' + esc(u.status) + '\',\'' + esc(fullName) + '\')" title="' + blockLabel + '" '
             +       'style="background:' + (isBlocked ? '#059669' : '#d97706') + ';color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + blockLabel + '</button>'
-            // Delete
-            +     '<button onclick="openDeleteModal(\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')" title="Delete" '
-            +       'style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Delete</button>'
+            // Delete — only super_admin can delete users
+            + (sessionRole === 'super_admin'
+                ? '<button onclick="openDeleteModal(\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')" title="Delete" '
+                +   'style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Delete</button>'
+                : '')
             +   '</div>'
             + '</td>'
             + '</tr>';

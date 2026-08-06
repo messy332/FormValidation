@@ -189,7 +189,7 @@ body {
 /* Main content pushed by sidebar */
 #main-content {
   flex: 1;
-  padding: 28px 24px;
+  padding: 28px 40px 28px 24px;
   margin-left: 0;
   transition: margin-left 0.3s ease;
   overflow-x: hidden;

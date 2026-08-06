@@ -248,14 +248,6 @@ function statusStyles($status)
                             <?php endforeach; ?>
                         </select>
 
-                        <!-- User info pill — shown after selection -->
-                        <div id="modal-user-info" style="display:none;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;margin-bottom:16px;display:none;align-items:center;gap:12px;">
-                            <div id="modal-initials" style="width:40px;height:40px;border-radius:50%;background:#7f1d1d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;"></div>
-                            <div>
-                                <div id="modal-name" style="font-weight:700;color:#111827;font-size:14px;"></div>
-                                <div id="modal-current-role" style="font-size:12px;color:#6b7280;margin-top:2px;"></div>
-                            </div>
-                        </div>
 
                         <label class="form-label" for="modal-role-select">New Role <span class="required">*</span></label>
                         <select name="new_role" id="modal-role-select" class="form-input" style="margin-bottom:20px;">

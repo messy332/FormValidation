@@ -18,7 +18,19 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Missing ID.']);
             exit;
         }
-        $stmt = $pdo_conn->prepare("SELECT * FROM activity_logs WHERE id = :id LIMIT 1");
+        $stmt = $pdo_conn->prepare(
+            "SELECT al.*,
+                    s.id AS id_number,
+                    TRIM(CONCAT(
+                        COALESCE(s.first_name, ''), ' ',
+                        IF(s.middle_initial != '', CONCAT(s.middle_initial, '. '), ''),
+                        COALESCE(s.last_name, ''), ' ',
+                        COALESCE(s.ex_name, '')
+                    )) AS full_name
+             FROM activity_logs al
+             LEFT JOIN signup s ON s.username = al.username AND s.is_deleted = 0
+             WHERE al.id = :id LIMIT 1"
+        );
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         $log = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -55,17 +67,17 @@ try {
 
         // User can only see their own logs — filter strictly by username AND user_role
         if (($_SESSION['user_role'] ?? '') === 'user') {
-            $where .= " AND user_role = 'user' AND username = :own_username";
+            $where .= " AND al.user_role = 'user' AND al.username = :own_username";
             $params[':own_username'] = (string)($_SESSION['username'] ?? '');
         }
         // Admin can only see logs from 'user' and 'admin' roles — not super_admin
         elseif (($_SESSION['user_role'] ?? '') === 'admin') {
-            $where .= " AND user_role != 'super_admin'";
+            $where .= " AND al.user_role != 'super_admin'";
         }
 
         // Search across id, username, action fields
         if (trim($_GET['search'] ?? '') !== '') {
-            $where .= ' AND (user_id LIKE :search OR username LIKE :search2 OR action LIKE :search3 OR action_description LIKE :search4)';
+            $where .= ' AND (al.user_id LIKE :search OR al.username LIKE :search2 OR al.action LIKE :search3 OR al.action_description LIKE :search4)';
             $params[':search']  = $search;
             $params[':search2'] = $search;
             $params[':search3'] = $search;
@@ -74,28 +86,30 @@ try {
 
         // Role filter
         if ($role !== '') {
-            $where .= ' AND user_role = :role';
+            $where .= ' AND al.user_role = :role';
             $params[':role'] = $role;
         }
 
         // Action type filter
         if ($action_type !== '') {
-            $where .= ' AND action_type = :action_type';
+            $where .= ' AND al.action_type = :action_type';
             $params[':action_type'] = $action_type;
         }
 
         // Date range filter on created_at
         if ($date_from !== '') {
-            $where .= ' AND DATE(created_at) >= :date_from';
+            $where .= ' AND DATE(al.created_at) >= :date_from';
             $params[':date_from'] = $date_from;
         }
         if ($date_to !== '') {
-            $where .= ' AND DATE(created_at) <= :date_to';
+            $where .= ' AND DATE(al.created_at) <= :date_to';
             $params[':date_to'] = $date_to;
         }
 
         // Count total matching records
-        $count_stmt = $pdo_conn->prepare("SELECT COUNT(*) FROM activity_logs $where");
+        $count_stmt = $pdo_conn->prepare(
+            "SELECT COUNT(*) FROM activity_logs al LEFT JOIN signup s ON s.username = al.username AND s.is_deleted = 0 $where"
+        );
         foreach ($params as $k => $v) $count_stmt->bindValue($k, $v);
         $count_stmt->execute();
         $total       = (int)$count_stmt->fetchColumn();
@@ -103,12 +117,19 @@ try {
 
         // Fetch current page
         $stmt = $pdo_conn->prepare(
-            "SELECT id, user_id, username, user_role, action, action_type,
-                    action_description, description, ip_address,
-                    browser, device, operating_system, created_at, logout_at
-             FROM activity_logs
+            "SELECT al.id, al.user_id, s.id AS id_number, al.username, al.user_role, al.action, al.action_type,
+                    al.action_description, al.description, al.ip_address,
+                    al.browser, al.device, al.operating_system, al.created_at, al.logout_at,
+                    TRIM(CONCAT(
+                        COALESCE(s.first_name, ''), ' ',
+                        IF(s.middle_initial != '', CONCAT(s.middle_initial, '. '), ''),
+                        COALESCE(s.last_name, ''), ' ',
+                        COALESCE(s.ex_name, '')
+                    )) AS full_name
+             FROM activity_logs al
+             LEFT JOIN signup s ON s.username = al.username AND s.is_deleted = 0
              $where
-             ORDER BY created_at DESC
+             ORDER BY al.created_at DESC
              LIMIT :limit OFFSET :offset"
         );
         foreach ($params as $k => $v) $stmt->bindValue($k, $v);

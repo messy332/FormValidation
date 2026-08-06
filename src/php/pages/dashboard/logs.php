@@ -238,9 +238,11 @@ function renderTable(logs) {
             + '</td>'
             // LOGOUT: time or dash
             + '<td style="padding:12px 16px;color:#9ca3af;font-size:13px;">' + logoutDt + '</td>'
-            // USER: bold username + role badge below
+            // USER: ID No. + full name + username + role badge
             + '<td style="padding:12px 16px;">'
-            +   '<div style="font-weight:700;color:#111827;font-size:13px;">' + esc(l.username || 'Unknown') + '</div>'
+            +   '<div style="font-size:11px;color:#9ca3af;margin-bottom:1px;">' + esc(l.id_number || l.user_id || '') + '</div>'
+            +   '<div style="font-weight:700;color:#111827;font-size:13px;">' + esc(l.full_name || l.username || 'Unknown') + '</div>'
+            +   '<div style="font-size:11px;color:#6b7280;">@' + esc(l.username || '') + '</div>'
             +   roleBadge
             + '</td>'
             // ACTION: bold label + description below
@@ -309,7 +311,8 @@ function viewLog(id) {
             var l = data.log;
             var rows = [
                 ['Log ID',          l.id],
-                ['User ID',         l.user_id],
+                ['ID No.',          l.id_number || l.user_id],
+                ['Full Name',       l.full_name || '-'],
                 ['Username',        l.username],
                 ['Role',            l.user_role],
                 ['Action',          l.action],

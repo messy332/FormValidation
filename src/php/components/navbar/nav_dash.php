@@ -170,7 +170,21 @@ function navLink($href, $label, $svgPath, $current, $active, $link, $icon)
     <!-- Access Requests: visible to all roles -->
     <?php if (getRoleLevel($role) < ROLE_SUPER_ADMIN): ?>
         <p style="<?php echo $section_label; ?>">Access</p>
-        <?php navLink(
+        <?php
+        // Activity Logs for users only (admin/super_admin have it in Management)
+        if ($role === 'user'):
+        navLink(
+            'logs.php',
+            'Activity Logs',
+            'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+            $current_page,
+            $nav_active,
+            $nav_link,
+            $icon
+        );
+        endif;
+
+        navLink(
             'req.php',
             'Access Requests',
             'M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z',

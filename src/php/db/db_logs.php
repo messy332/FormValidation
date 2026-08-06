@@ -4,7 +4,7 @@
 
 session_start();
 require_once __DIR__ . '/roles.php';
-requireMinRole('admin'); // admin and above
+requireLogin(); // all logged-in users
 
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
@@ -27,6 +27,12 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Log not found.']);
             exit;
         }
+
+        // Users can only view their own log entries
+        if (($_SESSION['user_role'] ?? '') === 'user' && (string)($log['username'] ?? '') !== (string)($_SESSION['username'] ?? '')) {
+            echo json_encode(['status' => 'error', 'message' => 'Access denied.']);
+            exit;
+        }
         echo json_encode(['status' => 'success', 'log' => $log]);
         exit;
     }
@@ -47,8 +53,13 @@ try {
         $where  = 'WHERE 1=1';
         $params = [];
 
+        // User can only see their own logs — filter strictly by username AND user_role
+        if (($_SESSION['user_role'] ?? '') === 'user') {
+            $where .= " AND user_role = 'user' AND username = :own_username";
+            $params[':own_username'] = (string)($_SESSION['username'] ?? '');
+        }
         // Admin can only see logs from 'user' and 'admin' roles — not super_admin
-        if (($_SESSION['user_role'] ?? '') === 'admin') {
+        elseif (($_SESSION['user_role'] ?? '') === 'admin') {
             $where .= " AND user_role != 'super_admin'";
         }
 

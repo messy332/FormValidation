@@ -1,7 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../../db/roles.php';
-requireMinRole('admin'); // admin and above
+requireLogin(); // all logged-in users
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 header('Expires: 0');
@@ -28,7 +28,7 @@ header('Expires: 0');
 
         <main id="main-content">
             <h2 class="page-title">Activity Logs</h2>
-            <p class="page-subtitle">Track all user actions and system events.</p>
+            <p class="page-subtitle"><?php echo ($_SESSION['user_role'] ?? '') === 'user' ? 'Your personal activity history.' : 'Track all user actions and system events.'; ?></p>
 
             <!-- Filter Toolbar -->
             <div class="toolbar">
@@ -42,7 +42,8 @@ header('Expires: 0');
                         oninput="applyFilters()" class="toolbar-input">
                 </div>
 
-                <!-- Role filter -->
+                <!-- Role filter — admin/super_admin only -->
+                <?php if (($_SESSION['user_role'] ?? '') !== 'user'): ?>
                 <select id="filterRole" onchange="applyFilters()" class="toolbar-select">
                     <option value="">All Roles</option>
                     <option value="user">Member</option>
@@ -51,6 +52,9 @@ header('Expires: 0');
                     <option value="super_admin">Super Admin</option>
                     <?php endif; ?>
                 </select>
+                <?php else: ?>
+                <input type="hidden" id="filterRole" value="">
+                <?php endif; ?>
 
                 <!-- Action type filter -->
                 <select id="filterActionType" onchange="applyFilters()" class="toolbar-select">

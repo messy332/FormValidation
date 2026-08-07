@@ -71,35 +71,32 @@ function statusStyles($status)
                 <section style="margin-top:20px;">
 
                     <!-- Toolbar: filters + search — all inline grouped -->
-                    <div class="toolbar-wrap" style="margin-bottom:12px;">
-
-                        <!-- Submit Request button for regular users and admins -->
+                    <div class="toolbar-wrap" style="margin-bottom:20px;">
                         <?php if ($role === 'user' || $role === 'admin'): ?>
                             <button type="button" onclick="openPromoModal()" class="btn-primary">+ Submit Request</button>
                         <?php endif; ?>
-
-                        <!-- role based super admin only and the admin has the permission -->
                         <?php if ($is_super_admin || $is_admin): ?>
                             <button type="button" onclick="openRoleModal(null,null,null)" class="btn-primary">+ Change User Role</button>
                         <?php endif; ?>
-
-                        <!-- search bar -->
-                        <div class="toolbar-search" style="min-width:120px;">
+                        <div class="toolbar-search">
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
                             </svg>
-                            <input id="promo-search" type="text" placeholder="Search..." oninput="filterPromos()" class="toolbar-input">
+                            <input id="promo-search" type="text" placeholder="Search..." oninput="filterPromos()" class="toolbar-search-text">
+                            <span class="toolbar-search-divider"></span>
+                            <div class="toolbar-date-col">
+                                <span>From</span>
+                                <input id="promo-date-from" type="date" oninput="filterPromos()" title="From date">
+                                <span>To</span>
+                                <input id="promo-date-to" type="date" oninput="filterPromos()" title="To date">
+                            </div>
                         </div>
-
-                        <!-- Status filter -->
                         <select id="promo-filter-status" onchange="filterPromos()" class="toolbar-select">
                             <option value="">All Status</option>
                             <option value="pending">Pending</option>
                             <option value="approved">Approved</option>
                             <option value="rejected">Rejected</option>
                         </select>
-
-                        <!-- Role filter -->
                         <select id="promo-filter-role" onchange="filterPromos()" class="toolbar-select">
                             <option value="">All Roles</option>
                             <option value="user">Member</option>
@@ -108,7 +105,6 @@ function statusStyles($status)
                             <option value="super_admin">Super Admin</option>
                             <?php endif; ?>
                         </select>
-
                     </div>
                     <!-- Submit Request button -->
                     <div class="table-card">
@@ -142,6 +138,7 @@ function statusStyles($status)
                                             <tr class="promo-row"
                                                 data-status="<?php echo esc($request['status'] ?? 'pending'); ?>"
                                                 data-requested="<?php echo esc(strtolower($request['requested_role'] ?? '')); ?>"
+                                                data-date="<?php echo esc(substr($request['created_at'], 0, 10)); ?>"
                                                 data-text="<?php echo esc(strtolower(($request['user_id'] ?? '') . ' ' . ($request['full_name'] ?? '') . ' ' . ($request['username'] ?? '') . ' ' . ($request['current_role'] ?? '') . ' ' . ($request['requested_role'] ?? ''))); ?>"
                                                 style="border-top:1px solid #e5e7eb;">
                                                 <td style="padding:14px 16px;color:#111827;">

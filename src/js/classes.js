@@ -33,11 +33,19 @@ function applyFilters() {
     var q      = document.getElementById('search').value.toLowerCase();
     var status = document.getElementById('filter-status').value;
     var day    = document.getElementById('filter-day').value;
+    var from   = document.getElementById('filter-date-from').value;
+    var to     = document.getElementById('filter-date-to').value;
     filtered = allClasses.filter(function(c) {
         var matchQ      = (String(c.id) + c.class_name + c.coach_name + c.schedule_day).toLowerCase().includes(q);
         var matchStatus = status === '' || String(c.is_active) === status;
         var matchDay    = day === '' || c.schedule_day === day;
-        return matchQ && matchStatus && matchDay;
+        var matchDate   = true;
+        if (c.created_at) {
+            var d = c.created_at.substring(0, 10);
+            if (from && d < from) matchDate = false;
+            if (to   && d > to)   matchDate = false;
+        }
+        return matchQ && matchStatus && matchDay && matchDate;
     });
     currentPage = 1;
     renderPage();
@@ -106,7 +114,12 @@ function renderTable(list, offset) {
                     '<div style="display:flex;gap:6px;justify-content:center;">' +
                         '<button onclick="viewClass(' + c.id + ')" style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">View</button>' +
                         '<button onclick="editClass(' + c.id + ')" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Edit</button>' +
-                        (sessionRole === 'super_admin' ? '<button onclick="askDelete(' + c.id + ',\'' + esc(c.class_name) + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Delete</button>' : '')
+                        (sessionRole === 'super_admin'
+                            ? '<button onclick="askDelete(' + c.id + ',\'' + esc(c.class_name) + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Delete</button>'
+                            : (sessionRole === 'admin'
+                                ? '<button onclick="askDeleteRequest(' + c.id + ',\'' + esc(c.class_name) + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Delete</button>'
+                                : '')
+                        ) +
                     '</div>' +
                 '</td>' +
             '</tr>';
@@ -410,7 +423,7 @@ function row(label, val) {
         '<span>' + esc(String(val)) + '</span></div>';
 }
 
-/* ---- DELETE ---- */
+/* ---- DELETE (super_admin direct) ---- */
 function askDelete(id, name) {
     deleteId = id;
     document.getElementById('del-msg').textContent = 'Move "' + name + '" to archive? You can restore it later.';
@@ -426,6 +439,36 @@ function confirmDelete() {
     .then(function(d) {
         showToast(d.message, d.status === 'success' ? 'success' : 'error');
         if (d.status === 'success') { closeModal('del-modal'); load(); }
+    });
+}
+
+/* ---- DELETE REQUEST (admin submit to super_admin) ---- */
+var deleteReqId   = null;
+var deleteReqName = null;
+
+function askDeleteRequest(id, name) {
+    deleteReqId   = id;
+    deleteReqName = name;
+    document.getElementById('del-req-class-name').textContent = '"' + name + '"';
+    document.getElementById('del-req-reason').value = '';
+    document.getElementById('del-req-reason-err').textContent = '';
+    openModal('del-req-modal');
+}
+
+function submitDeleteRequest() {
+    var reason = document.getElementById('del-req-reason').value.trim();
+    if (!reason) {
+        document.getElementById('del-req-reason-err').textContent = 'Please provide a reason.';
+        return;
+    }
+    fetch('../../db/db_classes.php?action=requestDelete', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ class_id: deleteReqId, reason: reason })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+        showToast(d.message, d.status === 'success' ? 'success' : 'error');
+        if (d.status === 'success') closeModal('del-req-modal');
     });
 }
 

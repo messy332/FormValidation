@@ -218,42 +218,43 @@ function renderTable(users) {
 function renderPagination(page, totalPages, total) {
     var list = document.getElementById('pagination-list');
     var info = document.getElementById('pagination-info');
-    info.textContent = 'Page ' + page + ' of ' + (totalPages || 1) + ' (' + (total || 0) + ' request' + (total !== 1 ? 's' : '') + ')';
+    info.textContent = total > 0
+        ? 'Page ' + page + ' of ' + (totalPages || 1) + ' (' + total + ' request' + (total !== 1 ? 's' : '') + ')'
+        : 'No records found';
 
-    if (totalPages <= 1) { list.innerHTML = ''; return; }
-
-    // Inline styles so background is always white regardless of compiled Tailwind classes
-    var baseStyle   = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;text-decoration:none;';
-    var activeStyle = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;text-decoration:none;';
+    var base     = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;text-decoration:none;';
+    var active   = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;text-decoration:none;';
+    var ellipsis = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;color:#6b7280;font-size:13px;';
     var html = '';
 
-    // Previous arrow
-    var prevExtra = page === 1 ? 'pointer-events:none;opacity:.4;border-radius:6px 0 0 6px;' : 'border-radius:6px 0 0 6px;';
-    html += '<li><a href="#" onclick="changePage(' + (page - 1) + ');return false;" style="' + baseStyle + prevExtra + '">'
-          + '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Previous</span>'
-          + '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">'
-          + '<path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg></a></li>';
+    var prevDis = page === 1 ? 'pointer-events:none;opacity:.4;' : '';
+    html += '<li><a href="#" onclick="fetchPending(' + (page - 1) + ');return false;" style="' + base + 'border-radius:6px 0 0 6px;' + prevDis + '">'
+          + '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg></a></li>';
 
-    // Page numbers
-    for (var p = 1; p <= totalPages; p++) {
-        var s = (p === page ? activeStyle : baseStyle);
-        html += '<li><a href="#" onclick="changePage(' + p + ');return false;" style="' + s + '"'
-              + (p === page ? ' aria-current="page"' : '') + '>' + p + '</a></li>';
+    function appendPage(p) {
+        html += '<li><a href="#" onclick="fetchPending(' + p + ');return false;" style="' + (p === page ? active : base) + '">' + p + '</a></li>';
+    }
+    function appendEllipsis() {
+        html += '<li><span style="' + ellipsis + '">...</span></li>';
     }
 
-    // Next arrow
-    var nextExtra = page === totalPages ? 'pointer-events:none;opacity:.4;border-radius:0 6px 6px 0;' : 'border-radius:0 6px 6px 0;';
-    html += '<li><a href="#" onclick="changePage(' + (page + 1) + ');return false;" style="' + baseStyle + nextExtra + '">'
-          + '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Next</span>'
-          + '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">'
-          + '<path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg></a></li>';
+    if (totalPages <= 7) {
+        for (var p = 1; p <= Math.max(1, totalPages); p++) appendPage(p);
+    } else {
+        appendPage(1);
+        if (page > 4) appendEllipsis();
+        var start = Math.max(2, page - 1);
+        var end   = Math.min(totalPages - 1, page + 1);
+        for (var p = start; p <= end; p++) appendPage(p);
+        if (page < totalPages - 3) appendEllipsis();
+        appendPage(totalPages);
+    }
+
+    var nextDis = page === totalPages ? 'pointer-events:none;opacity:.4;' : '';
+    html += '<li><a href="#" onclick="fetchPending(' + (page + 1) + ');return false;" style="' + base + 'border-radius:0 6px 6px 0;' + nextDis + '">'
+          + '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg></a></li>';
 
     list.innerHTML = html;
-}
-
-function changePage(page) {
-    if (page < 1) return;
-    fetchPending(page);
 }
 
 // Open confirmation modal for approve or reject

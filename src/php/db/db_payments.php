@@ -104,6 +104,102 @@ try {
         exit;
     }
 
+    // ── Admin: submit delete request for a payment ──────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'requestDelete') {
+        if (($_SESSION['user_role'] ?? '') !== 'admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
+        $d          = json_decode(file_get_contents('php://input'), true);
+        $payment_id = (int)($d['payment_id'] ?? 0);
+        $reason     = trim($d['reason'] ?? '');
+        if (!$payment_id || $reason === '') {
+            echo json_encode(['status' => 'error', 'message' => 'Missing payment ID or reason.']); exit;
+        }
+        $pay = $pdo_conn->prepare(
+            "SELECT p.id, p.plan_name, CONCAT(COALESCE(s.first_name,''),' ',COALESCE(s.last_name,'')) AS member_name
+             FROM payments p JOIN signup s ON s.id=p.user_id WHERE p.id=:id AND p.is_deleted=0 LIMIT 1"
+        );
+        $pay->execute([':id' => $payment_id]);
+        $row = $pay->fetch(PDO::FETCH_ASSOC);
+        if (!$row) { echo json_encode(['status' => 'error', 'message' => 'Payment not found.']); exit; }
+
+        $chk = $pdo_conn->prepare("SELECT id FROM access_requests WHERE role=:pid AND requested_feature='delete_payment' AND status='pending' LIMIT 1");
+        $chk->execute([':pid' => (string)$payment_id]);
+        if ($chk->fetch()) { echo json_encode(['status' => 'error', 'message' => 'A delete request for this payment is already pending.']); exit; }
+
+        $label = trim($row['member_name']) . ' — ' . $row['plan_name'];
+        $ins = $pdo_conn->prepare("INSERT INTO access_requests (user_id,username,full_name,role,requested_feature,message,status) VALUES (:uid,:uname,:fname,:pid,'delete_payment',:reason,'pending')");
+        $ins->execute([
+            ':uid'    => $_SESSION['user_id']  ?? '',
+            ':uname'  => $_SESSION['username'] ?? '',
+            ':fname'  => $label,
+            ':pid'    => (string)$payment_id,
+            ':reason' => $reason,
+        ]);
+        echo json_encode(['status' => 'success', 'message' => 'Delete request submitted. Awaiting super admin approval.']);
+        exit;
+    }
+
+    // ── Super admin: get payment delete requests ─────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'getDeleteRequests') {
+        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
+        $filter = trim($_GET['filter'] ?? 'pending');
+        $allowed = ['pending','approved','rejected','all'];
+        if (!in_array($filter, $allowed)) $filter = 'pending';
+        $where  = $filter === 'all' ? "WHERE ar.requested_feature='delete_payment'" : "WHERE ar.requested_feature='delete_payment' AND ar.status='" . $filter . "'";
+        $stmt = $pdo_conn->query(
+            "SELECT ar.id, ar.user_id AS admin_id, ar.username AS admin_username,
+                    ar.full_name AS payment_label, ar.role AS payment_id,
+                    ar.message AS reason, ar.status, ar.reviewed_by, ar.reviewed_at, ar.created_at,
+                    p.plan_name, p.amount, p.status AS pay_status,
+                    CONCAT(COALESCE(s.first_name,''),' ',COALESCE(s.last_name,'')) AS member_name, s.username AS member_username
+             FROM access_requests ar
+             LEFT JOIN payments p ON p.id = CAST(ar.role AS UNSIGNED)
+             LEFT JOIN signup s ON s.id = p.user_id
+             $where ORDER BY ar.created_at DESC"
+        );
+        echo json_encode(['status' => 'success', 'requests' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
+        exit;
+    }
+
+    // ── Super admin: approve payment delete request ──────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'approveDeleteRequest') {
+        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
+        $d      = json_decode(file_get_contents('php://input'), true);
+        $req_id = (int)($d['req_id'] ?? 0);
+        if (!$req_id) { echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']); exit; }
+        $reqStmt = $pdo_conn->prepare("SELECT role AS payment_id FROM access_requests WHERE id=:id AND requested_feature='delete_payment' AND status='pending' LIMIT 1");
+        $reqStmt->execute([':id' => $req_id]);
+        $req = $reqStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$req) { echo json_encode(['status' => 'error', 'message' => 'Request not found or already reviewed.']); exit; }
+
+        $pdo_conn->prepare("UPDATE payments SET is_deleted=1, deleted_at=NOW() WHERE id=:id")->execute([':id' => (int)$req['payment_id']]);
+        $pdo_conn->prepare("UPDATE access_requests SET status='approved', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id")
+            ->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);
+        echo json_encode(['status' => 'success', 'message' => 'Approved. Payment has been deleted.']);
+        exit;
+    }
+
+    // ── Super admin: reject payment delete request ───────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'rejectDeleteRequest') {
+        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
+        $d      = json_decode(file_get_contents('php://input'), true);
+        $req_id = (int)($d['req_id'] ?? 0);
+        if (!$req_id) { echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']); exit; }
+        $upd = $pdo_conn->prepare("UPDATE access_requests SET status='rejected', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id AND requested_feature='delete_payment' AND status='pending'");
+        $upd->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);
+        echo json_encode($upd->rowCount() > 0
+            ? ['status' => 'success', 'message' => 'Delete request rejected.']
+            : ['status' => 'error',   'message' => 'Request not found or already reviewed.']);
+        exit;
+    }
+
     // ── LIST deleted payments ────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'deleted') {
         $stmt = $pdo_conn->query(

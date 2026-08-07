@@ -138,13 +138,20 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
     function renderRequests() {
         var q   = (document.getElementById('req-search') ? document.getElementById('req-search').value.toLowerCase() : '');
         var st  = (document.getElementById('req-filter-status') ? document.getElementById('req-filter-status').value : '');
+        var from = document.getElementById('req-date-from') ? document.getElementById('req-date-from').value : '';
+        var to   = document.getElementById('req-date-to')   ? document.getElementById('req-date-to').value   : '';
         var rpp = 5;
         var rows = Array.from(document.querySelectorAll('.req-row'));
 
         var matched = rows.filter(function(row) {
             var matchQ  = !q  || row.dataset.text.includes(q);
             var matchSt = !st || row.dataset.status === st;
-            return matchQ && matchSt;
+            var matchDate = true;
+            if (row.dataset.date) {
+                if (from && row.dataset.date < from) matchDate = false;
+                if (to   && row.dataset.date > to)   matchDate = false;
+            }
+            return matchQ && matchSt && matchDate;
         });
 
         var total = matched.length;
@@ -189,8 +196,15 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
         var rpp = 5;
         var q   = document.getElementById('req-search') ? document.getElementById('req-search').value.toLowerCase() : '';
         var st  = document.getElementById('req-filter-status') ? document.getElementById('req-filter-status').value : '';
+        var from = document.getElementById('req-date-from') ? document.getElementById('req-date-from').value : '';
+        var to   = document.getElementById('req-date-to')   ? document.getElementById('req-date-to').value   : '';
         var matched = Array.from(document.querySelectorAll('.req-row')).filter(function(row) {
-            return (!q || row.dataset.text.includes(q)) && (!st || row.dataset.status === st);
+            var matchDate = true;
+            if (row.dataset.date) {
+                if (from && row.dataset.date < from) matchDate = false;
+                if (to   && row.dataset.date > to)   matchDate = false;
+            }
+            return (!q || row.dataset.text.includes(q)) && (!st || row.dataset.status === st) && matchDate;
         });
         var totalPages = Math.max(1, Math.ceil(matched.length / rpp));
         reqCurrentPage = Math.min(Math.max(1, p), totalPages);

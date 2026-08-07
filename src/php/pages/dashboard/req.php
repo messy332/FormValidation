@@ -304,17 +304,24 @@ function statusStyles($status) {
 
                 <section style="margin-top:22px;">
                     <!-- Toolbar: + button, search, filter — all inline grouped -->
-                    <div class="toolbar" style="margin-bottom:12px;">
+                    <div class="toolbar-wrap" style="margin-bottom:12px;">
                         <?php if ($is_super_admin): ?>
                         <button type="button" onclick="openGrantModal()" class="btn-primary">+ Grant Feature Access</button>
                         <?php else: ?>
                         <button type="button" onclick="openRequestModal()" class="btn-primary">+ Add Request</button>
                         <?php endif; ?>
-                        <div class="toolbar-search" style="min-width:120px;">
+                        <div class="toolbar-search">
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
                             </svg>
-                            <input id="req-search" type="text" placeholder="Search..." oninput="filterRequests()" class="toolbar-input">
+                            <input id="req-search" type="text" placeholder="Search..." oninput="filterRequests()" class="toolbar-search-text">
+                            <span class="toolbar-search-divider"></span>
+                            <div class="toolbar-date-col">
+                                <span>From</span>
+                                <input id="req-date-from" type="date" oninput="filterRequests()" title="From date">
+                                <span>To</span>
+                                <input id="req-date-to" type="date" oninput="filterRequests()" title="To date">
+                            </div>
                         </div>
                         <?php if ($is_super_admin): ?>
                         <select id="req-filter-status" onchange="filterRequests()" class="toolbar-select">
@@ -358,6 +365,7 @@ function statusStyles($status) {
                                         <?php $style = statusStyles($request['status'] ?? 'pending'); ?>
                                         <tr class="req-row"
                                             data-status="<?php echo esc($request['status'] ?? 'pending'); ?>"
+                                            data-date="<?php echo esc(substr($request['created_at'], 0, 10)); ?>"
                                             data-text="<?php echo esc(strtolower(($request['user_id'] ?? '') . ' ' . ($request['full_name'] ?? '') . ' ' . ($request['username'] ?? '') . ' ' . ($featureMap[$request['requested_feature']] ?? $request['requested_feature']))); ?>"
                                             style="border-top:1px solid #e5e7eb;">
                                             <?php if ($is_super_admin): ?>

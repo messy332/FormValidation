@@ -214,6 +214,8 @@
         var q = (document.getElementById('promo-search') ? document.getElementById('promo-search').value.toLowerCase() : '');
         var st = (document.getElementById('promo-filter-status') ? document.getElementById('promo-filter-status').value : '');
         var rl = (document.getElementById('promo-filter-role') ? document.getElementById('promo-filter-role').value.toLowerCase() : '');
+        var from = document.getElementById('promo-date-from') ? document.getElementById('promo-date-from').value : '';
+        var to   = document.getElementById('promo-date-to')   ? document.getElementById('promo-date-to').value   : '';
         var rpp = 5;
         var rows = Array.from(document.querySelectorAll('.promo-row'));
 
@@ -221,7 +223,12 @@
             var matchQ = !q || row.dataset.text.includes(q);
             var matchSt = !st || row.dataset.status === st;
             var matchRl = !rl || row.dataset.requested === rl;
-            return matchQ && matchSt && matchRl;
+            var matchDate = true;
+            if (row.dataset.date) {
+                if (from && row.dataset.date < from) matchDate = false;
+                if (to   && row.dataset.date > to)   matchDate = false;
+            }
+            return matchQ && matchSt && matchRl && matchDate;
         });
 
         var total = matched.length;
@@ -271,8 +278,15 @@
         var q = document.getElementById('promo-search') ? document.getElementById('promo-search').value.toLowerCase() : '';
         var st = document.getElementById('promo-filter-status') ? document.getElementById('promo-filter-status').value : '';
         var rl = document.getElementById('promo-filter-role') ? document.getElementById('promo-filter-role').value.toLowerCase() : '';
+        var from = document.getElementById('promo-date-from') ? document.getElementById('promo-date-from').value : '';
+        var to   = document.getElementById('promo-date-to')   ? document.getElementById('promo-date-to').value   : '';
         var matched = Array.from(document.querySelectorAll('.promo-row')).filter(function(row) {
-            return (!q || row.dataset.text.includes(q)) && (!st || row.dataset.status === st) && (!rl || row.dataset.requested === rl);
+            var matchDate = true;
+            if (row.dataset.date) {
+                if (from && row.dataset.date < from) matchDate = false;
+                if (to   && row.dataset.date > to)   matchDate = false;
+            }
+            return (!q || row.dataset.text.includes(q)) && (!st || row.dataset.status === st) && (!rl || row.dataset.requested === rl) && matchDate;
         });
         var totalPages = Math.max(1, Math.ceil(matched.length / rpp));
         promoCurrentPage = Math.min(Math.max(1, p), totalPages);

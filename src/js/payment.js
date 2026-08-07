@@ -66,11 +66,19 @@ function applyFilters() {
     var q  = document.getElementById('search').value.toLowerCase();
     var st = document.getElementById('filter-status').value;
     var pl = document.getElementById('filter-plan').value;
+    var from = document.getElementById('filter-date-from') ? document.getElementById('filter-date-from').value : '';
+    var to   = document.getElementById('filter-date-to')   ? document.getElementById('filter-date-to').value   : '';
     filteredPayments = allPayments.filter(function(p){
         var matchQ  = (p.user_id + p.full_name + p.username + p.plan_name).toLowerCase().includes(q);
         var matchSt = !st || p.status === st;
         var matchPl = !pl || p.plan_name === pl;
-        return matchQ && matchSt && matchPl;
+        var matchDate = true;
+        if (p.due_date) {
+            var d = p.due_date.substring(0, 10);
+            if (from && d < from) matchDate = false;
+            if (to   && d > to)   matchDate = false;
+        }
+        return matchQ && matchSt && matchPl && matchDate;
     });
     payPage = 1;
     renderPage();
@@ -138,7 +146,12 @@ function renderTable(list, offset) {
                     '<div style="display:flex;gap:6px;justify-content:center;">' +
                         '<button class="action-btn" style="color:#fff;border-color:#1d4ed8;background:#1d4ed8;" onclick="viewPayment(' + p.id + ')">View</button>' +
                         '<button class="action-btn" style="color:#fff;border-color:#15803d;background:#15803d;" onclick="editPayment(' + p.id + ')">Edit</button>' +
-                        (sessionRole === 'super_admin' ? '<button class="action-btn" style="color:#fff;border-color:#dc2626;background:#dc2626;" onclick="askDelete(' + p.id + ',\'' + esc(name) + '\')">Delete</button>' : '') +
+                        (sessionRole === 'super_admin'
+                            ? '<button class="action-btn" style="color:#fff;border-color:#dc2626;background:#dc2626;" onclick="askDelete(' + p.id + ',\'' + esc(name) + '\')">Delete</button>'
+                            : (sessionRole === 'admin'
+                                ? '<button class="action-btn" style="color:#fff;border-color:#dc2626;background:#dc2626;" onclick="askDeleteRequest(' + p.id + ',\'' + esc(name) + '\',\'' + esc(p.plan_name) + '\')">Delete</button>'
+                                : '')
+                        ) +
                     '</div>' +
                 '</td>' +
             '</tr>';
@@ -364,6 +377,36 @@ function confirmDelete() {
     .then(function(d){
         showToast(d.message, d.status === 'success' ? 'success' : 'error');
         if (d.status === 'success') { closeModal('del-modal'); load(); }
+    });
+}
+
+/* ---- DELETE REQUEST (admin submit to super_admin) ---- */
+var deleteReqId   = null;
+var deleteReqMeta = '';
+
+function askDeleteRequest(id, memberName, planName) {
+    deleteReqId   = id;
+    deleteReqMeta = memberName + ' — ' + planName;
+    document.getElementById('pay-del-req-label').textContent = '"' + deleteReqMeta + '"';
+    document.getElementById('pay-del-req-reason').value = '';
+    document.getElementById('pay-del-req-reason-err').textContent = '';
+    openModal('pay-del-req-modal');
+}
+
+function submitDeleteRequest() {
+    var reason = document.getElementById('pay-del-req-reason').value.trim();
+    if (!reason) {
+        document.getElementById('pay-del-req-reason-err').textContent = 'Please provide a reason.';
+        return;
+    }
+    fetch('../../db/db_payments.php?action=requestDelete', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ payment_id: deleteReqId, reason: reason })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+        showToast(d.message, d.status === 'success' ? 'success' : 'error');
+        if (d.status === 'success') closeModal('pay-del-req-modal');
     });
 }
 

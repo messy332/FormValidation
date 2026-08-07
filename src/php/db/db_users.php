@@ -379,9 +379,11 @@ try {
                 exit;
             }
             $filter = trim($_POST['filter'] ?? 'pending');
+            $allowed = ['pending','approved','rejected','all'];
+            if (!in_array($filter, $allowed)) $filter = 'pending';
             $where  = $filter === 'all'
                 ? "WHERE requested_feature = 'delete_user'"
-                : "WHERE requested_feature = 'delete_user' AND status = 'pending'";
+                : "WHERE requested_feature = 'delete_user' AND status = '$filter'";
 
             $stmt = $pdo_conn->prepare(
                 "SELECT ar.id, ar.user_id AS admin_id, ar.username AS admin_username,

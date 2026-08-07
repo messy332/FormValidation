@@ -383,9 +383,15 @@ header('Expires: 0');
             setTimeout(function() { document.body.removeChild(toast); }, 3000);
         }
 
-        // Initialize on page load
+        // Initialize on page load — support ?tab= from del_req.php
         window.addEventListener('DOMContentLoaded', function() {
-            fetchDeletedUsers();
+            var params = new URLSearchParams(window.location.search);
+            var tab = params.get('tab');
+            if (tab === 'classes' || tab === 'payments') {
+                switchTab(tab);
+            } else {
+                fetchDeletedUsers();
+            }
         });
 
         /* -------- TABS -------- */

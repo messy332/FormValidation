@@ -31,19 +31,28 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             </div>
 
             <!-- Filter Bar -->
-            <div class="toolbar-wrap" style="margin-bottom:24px;">
+            <div class="toolbar-wrap" style="margin-bottom:20px;">
                 <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
                 <button class="btn-primary" onclick="openAdd()">+ Add Class</button>
                 <?php endif; ?>
-                <!-- Search bar -->
-                <input id="search" type="text" placeholder="Search class or coach..." oninput="applyFilters()" class="toolbar-input" style="flex:1;min-width:160px;">
-                <!-- status filter -->
+                <div class="toolbar-search">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+                    </svg>
+                    <input id="search" type="text" placeholder="Search class or coach..." oninput="applyFilters()" class="toolbar-search-text">
+                    <span class="toolbar-search-divider"></span>
+                    <div class="toolbar-date-col">
+                        <span>From</span>
+                        <input id="filter-date-from" type="date" onchange="applyFilters()" title="From date">
+                        <span>To</span>
+                        <input id="filter-date-to" type="date" onchange="applyFilters()" title="To date">
+                    </div>
+                </div>
                 <select id="filter-status" onchange="applyFilters()" class="toolbar-select">
                     <option value="">All Status</option>
                     <option value="1">Active</option>
                     <option value="0">Inactive</option>
                 </select>
-                <!-- day filter -->
                 <select id="filter-day" onchange="applyFilters()" class="toolbar-select">
                     <option value="">All Days</option>
                     <?php foreach (['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as $d): ?>
@@ -202,6 +211,27 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
 </div>
 
 <div id="toast" class="toast"></div>
+
+<!-- Delete Request Modal (admin only) -->
+<div id="del-req-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+    <div style="background:#e5e7eb;border-radius:12px;width:90%;max-width:420px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+        <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+            <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Request Deletion</span>
+            <button onclick="closeModal('del-req-modal')" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
+        </div>
+        <div style="padding:24px 20px;">
+            <p style="font-size:13px;color:#374151;margin-bottom:16px;">Submit a deletion request for <strong id="del-req-class-name"></strong> to the Super Admin for approval.</p>
+            <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Reason <span style="color:#dc2626;">*</span></label>
+            <textarea id="del-req-reason" rows="3" placeholder="Explain why this class should be deleted..."
+                style="width:100%;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
+            <div id="del-req-reason-err" style="color:#dc2626;font-size:12px;margin-top:4px;"></div>
+            <div style="display:flex;gap:12px;margin-top:20px;">
+                <button onclick="closeModal('del-req-modal')" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                <button onclick="submitDeleteRequest()" style="flex:1;padding:10px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Submit Request</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script>var sessionRole = '<?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?>';</script>
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>

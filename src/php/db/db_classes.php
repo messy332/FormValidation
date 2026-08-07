@@ -183,6 +183,96 @@ try {
         exit;
     }
 
+    // ── Admin: submit delete request for a class ────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'requestDelete') {
+        if (($_SESSION['user_role'] ?? '') !== 'admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
+        $d        = json_decode(file_get_contents('php://input'), true);
+        $class_id = (int)($d['class_id'] ?? 0);
+        $reason   = trim($d['reason'] ?? '');
+        if (!$class_id || $reason === '') {
+            echo json_encode(['status' => 'error', 'message' => 'Missing class ID or reason.']); exit;
+        }
+        $cls = $pdo_conn->prepare("SELECT class_name FROM gym_classes WHERE id=:id AND deleted_at IS NULL LIMIT 1");
+        $cls->execute([':id' => $class_id]);
+        $row = $cls->fetch(PDO::FETCH_ASSOC);
+        if (!$row) { echo json_encode(['status' => 'error', 'message' => 'Class not found.']); exit; }
+
+        $chk = $pdo_conn->prepare("SELECT id FROM access_requests WHERE role=:cid AND requested_feature='delete_class' AND status='pending' LIMIT 1");
+        $chk->execute([':cid' => (string)$class_id]);
+        if ($chk->fetch()) { echo json_encode(['status' => 'error', 'message' => 'A delete request for this class is already pending.']); exit; }
+
+        $ins = $pdo_conn->prepare("INSERT INTO access_requests (user_id,username,full_name,role,requested_feature,message,status) VALUES (:uid,:uname,:fname,:cid,'delete_class',:reason,'pending')");
+        $ins->execute([
+            ':uid'    => $_SESSION['user_id']  ?? '',
+            ':uname'  => $_SESSION['username'] ?? '',
+            ':fname'  => $row['class_name'],
+            ':cid'    => (string)$class_id,
+            ':reason' => $reason,
+        ]);
+        echo json_encode(['status' => 'success', 'message' => 'Delete request submitted. Awaiting super admin approval.']);
+        exit;
+    }
+
+    // ── Super admin: get class delete requests ───────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'getDeleteRequests') {
+        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
+        $filter = trim($_GET['filter'] ?? 'pending');
+        $allowed = ['pending','approved','rejected','all'];
+        if (!in_array($filter, $allowed)) $filter = 'pending';
+        $where  = $filter === 'all' ? "WHERE ar.requested_feature='delete_class'" : "WHERE ar.requested_feature='delete_class' AND ar.status='" . $filter . "'";
+        $stmt = $pdo_conn->query(
+            "SELECT ar.id, ar.user_id AS admin_id, ar.username AS admin_username,
+                    ar.full_name AS class_name, ar.role AS class_id,
+                    ar.message AS reason, ar.status, ar.reviewed_by, ar.reviewed_at, ar.created_at,
+                    gc.coach_name, gc.schedule_day, gc.schedule_time
+             FROM access_requests ar
+             LEFT JOIN gym_classes gc ON gc.id = CAST(ar.role AS UNSIGNED)
+             $where ORDER BY ar.created_at DESC"
+        );
+        echo json_encode(['status' => 'success', 'requests' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
+        exit;
+    }
+
+    // ── Super admin: approve class delete request ────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'approveDeleteRequest') {
+        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
+        $d      = json_decode(file_get_contents('php://input'), true);
+        $req_id = (int)($d['req_id'] ?? 0);
+        if (!$req_id) { echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']); exit; }
+        $reqStmt = $pdo_conn->prepare("SELECT role AS class_id FROM access_requests WHERE id=:id AND requested_feature='delete_class' AND status='pending' LIMIT 1");
+        $reqStmt->execute([':id' => $req_id]);
+        $req = $reqStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$req) { echo json_encode(['status' => 'error', 'message' => 'Request not found or already reviewed.']); exit; }
+
+        $pdo_conn->prepare("UPDATE gym_classes SET is_active=0, deleted_at=NOW() WHERE id=:id")->execute([':id' => (int)$req['class_id']]);
+        $pdo_conn->prepare("UPDATE access_requests SET status='approved', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id")
+            ->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);
+        echo json_encode(['status' => 'success', 'message' => 'Approved. Class has been deleted.']);
+        exit;
+    }
+
+    // ── Super admin: reject class delete request ─────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'rejectDeleteRequest') {
+        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
+        $d      = json_decode(file_get_contents('php://input'), true);
+        $req_id = (int)($d['req_id'] ?? 0);
+        if (!$req_id) { echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']); exit; }
+        $upd = $pdo_conn->prepare("UPDATE access_requests SET status='rejected', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id AND requested_feature='delete_class' AND status='pending'");
+        $upd->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);
+        echo json_encode($upd->rowCount() > 0
+            ? ['status' => 'success', 'message' => 'Delete request rejected.']
+            : ['status' => 'error',   'message' => 'Request not found or already reviewed.']);
+        exit;
+    }
+
     // ── LIST deleted classes ─────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'deleted') {
         $col = $pdo_conn->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='gym_classes' AND COLUMN_NAME='deleted_at'")->fetchColumn();

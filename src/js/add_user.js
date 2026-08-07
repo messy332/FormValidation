@@ -624,7 +624,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // ── Edit Modal ────────────────────────────────────────────────────────────
 
 // Reuse afGetChecks() rules but mapped to ef_ IDs
-// Keeps password + repassword fields (edit requires re-setting password)
+// Password fields are optional on edit — only validated if either is filled
 function efGetChecks() {
     var checks = afGetChecks();
     var mapped = checks.map(function(rule) {
@@ -638,14 +638,31 @@ function efGetChecks() {
         return rule.id !== 'ef_auth1' && rule.id !== 'ef_auth2' && rule.id !== 'ef_auth3';
     });
 
-    // Fix: override ef_repassword to compare against ef_password (not af_password)
+    var pwVal     = function() { return (document.getElementById('ef_password')   || {}).value || ''; };
+    var reVal     = function() { return (document.getElementById('ef_repassword') || {}).value || ''; };
+    var anyFilled = function() { return pwVal().length > 0 || reVal().length > 0; };
+
+    // Override ef_password: only validate if something is typed
+    var passRule = mapped.find(function(r) { return r.id === 'ef_password'; });
+    if (passRule) {
+        passRule.validations = [
+            { test: function(v) { if (!anyFilled()) return true; return v.length >= 8 && v.length <= 20; }, msg: '8–20 characters required.' },
+            { test: function(v) { if (!anyFilled()) return true; return /[A-Z]/.test(v); }, msg: 'Needs an uppercase letter.' },
+            { test: function(v) { if (!anyFilled()) return true; return /[a-z]/.test(v); }, msg: 'Needs a lowercase letter.' },
+            { test: function(v) { if (!anyFilled()) return true; return /\d/.test(v); }, msg: 'Needs a digit.' },
+            { test: function(v) { if (!anyFilled()) return true; return /[\W_]/.test(v); }, msg: 'Needs a special character.' },
+            { test: function(v) { if (!anyFilled()) return true; return !/\s/.test(v); }, msg: 'No spaces allowed.' }
+        ];
+    }
+
+    // Override ef_repassword: only validate if something is typed
     var repassRule = mapped.find(function(r) { return r.id === 'ef_repassword'; });
     if (repassRule) {
         repassRule.validations = [
-            { test: function(v) { return v.length > 0; }, msg: 'Input field required.' },
+            { test: function(v) { if (!anyFilled()) return true; return v.length > 0; }, msg: 'Please retype the new password.' },
             { test: function(v) {
-                var pw = document.getElementById('ef_password').value;
-                return v === pw;
+                if (!anyFilled()) return true;
+                return v === pwVal();
             }, msg: 'Passwords do not match.' }
         ];
     }
@@ -815,7 +832,8 @@ function submitEdit(e) {
     form.append('zip_code',      document.getElementById('ef_zip').value.trim());
     form.append('email_address', document.getElementById('ef_email').value.trim());
     form.append('username',      document.getElementById('ef_username').value.trim());
-    form.append('password',      document.getElementById('ef_password').value);
+    var newPass = document.getElementById('ef_password').value;
+    if (newPass.length > 0) { form.append('password', newPass); }
     form.append('role',          document.getElementById('ef_role').value);
     form.append('status',        document.getElementById('ef_status').value);
 
@@ -1031,46 +1049,91 @@ function openViewModal(userId) {
         .then(function(data) {
             if (data.status !== 'success') { showToast('User not found.', 'error'); return; }
             var u = data.user;
+
             var fullName = [u.first_name, u.middle_initial ? u.middle_initial + '.' : '', u.last_name, u.ex_name]
-                .filter(Boolean).join(' ');
-            var rows = [
-                ['ID', u.id],
-                ['Full Name', fullName || '-'],
-                ['Sex', u.sex],
-                ['Birthdate', u.birthdate],
-                ['Age', u.age],
-                ['Email', u.email_address],
-                ['Username', u.username],
-                ['Address', [u.purok, u.barangay, u.city, u.province, u.country, u.zip_code].filter(Boolean).join(', ')],
-                ['Role', u.role],
-                ['Status', u.status],
-                ['Registered', u.created_time],
-                ['Reviewed By', u.reviewed_by || '-'],
-                ['Approved By', u.approved_by || '-'],
-            ];
-        // View Form Format
-var html = '<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 20px 20px 20px;">';
-rows.forEach(function(r) {
-    html += `
-        <div>
-           <div class="text-sm text-black-600 mb-1 font-bold cursor-pointer">${esc(r[0])}</div>
+                .filter(Boolean).join(' ') || '-';
 
-      <div style="width:100%;min-width:0;box-sizing:border-box;background:#f3f4f6;padding:10px 12px;">
-    <span style="display:block;word-break:break-word;color:#111827;" class="cursor-pointer">
-        ${esc(String(r[1] ?? '-'))}
-    </span>
-</div>
+            // Role badge colors
+            var roleMeta = {
+                super_admin: { label: 'Super Admin', bg: '#7f1d1d', color: '#fff' },
+                admin:       { label: 'Admin',       bg: '#1d4ed8', color: '#fff' },
+                user:        { label: 'Member',      bg: '#f3f4f6', color: '#374151' }
+            };
+            var rm = roleMeta[u.role] || roleMeta['user'];
 
-        </div>
-    `;
-});
+            // Status badge colors
+            var statusMeta = {
+                approved: { label: 'Approved', bg: '#d1fae5', color: '#065f46' },
+                pending:  { label: 'Pending',  bg: '#fef3c7', color: '#92400e' },
+                rejected: { label: 'Rejected', bg: '#fee2e2', color: '#991b1b' },
+                blocked:  { label: 'Suspended',bg: '#f3f4f6', color: '#374151' }
+            };
+            var sm = statusMeta[u.status] || { label: u.status || '-', bg: '#f3f4f6', color: '#374151' };
 
-html += '</div>';
+            function field(label, value) {
+                return '<div>'
+                    + '<label class="profile-field-label">' + esc(label) + '</label>'
+                    + '<div class="profile-field-value">' + esc(String(value || '-')) + '</div>'
+                    + '</div>';
+            }
 
-document.getElementById('viewContent').innerHTML = html;
-openModal('viewModal');
+            var html = '';
+
+            // ── Top card ──
+            html += '<div class="profile-info-card" style="margin:16px 16px 0;">';
+            html += '<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">';
+            html += '<div style="min-width:0;">';
+            html += '<div style="font-size:18px;font-weight:700;color:#111827;">' + esc(fullName) + '</div>';
+            html += '<div style="color:#6b7280;font-size:13px;margin-top:4px;">@' + esc(u.username || '-') + '</div>';
+            html += '<div style="display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-top:10px;background:' + rm.bg + ';color:' + rm.color + ';">' + rm.label + '</div>';
+            html += '</div></div>';
+
+            // top info strip
+            html += '<div class="profile-top-info">';
+            html += '<div><div class="profile-top-info-label">Email</div><div class="profile-top-info-value">' + esc(u.email_address || '-') + '</div></div>';
+            html += '<div><div class="profile-top-info-label">Registered</div><div class="profile-top-info-value">' + esc(u.created_time || '-') + '</div></div>';
+            html += '<div><div class="profile-top-info-label">Status</div><div class="profile-top-info-value"><span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:' + sm.bg + ';color:' + sm.color + ';">' + sm.label + '</span></div></div>';
+            html += '</div>';
+            html += '</div>'; // end top card
+
+            // ── Personal Information ──
+            html += '<div class="profile-section-card" style="margin:12px 16px 0;">';
+            html += '<div class="profile-section-body">';
+            html += '<h3 class="profile-section-title">Personal Information</h3>';
+            html += '<div class="profile-info-grid">';
+            html += field('ID', u.id);
+            html += field('First Name', u.first_name);
+            html += field('Middle Initial', u.middle_initial);
+            html += field('Last Name', u.last_name);
+            html += field('Extension', u.ex_name);
+            html += field('Sex', u.sex);
+            html += field('Birthdate', u.birthdate);
+            html += field('Age', u.age);
+            html += field('Reviewed By', u.reviewed_by);
+            html += field('Approved By', u.approved_by);
+            html += '</div>';
+            html += '</div></div>';
+
+            // ── Address ──
+            html += '<div class="profile-section-card" style="margin:12px 16px 16px;">';
+            html += '<div class="profile-section-body">';
+            html += '<h3 class="profile-section-title">Address</h3>';
+            html += '<div class="profile-info-grid">';
+            html += field('Purok/Street', u.purok);
+            html += field('Barangay', u.barangay);
+            html += field('Municipality/City', u.city);
+            html += field('Province', u.province);
+            html += field('Country', u.country);
+            html += field('Zip Code', u.zip_code);
+            html += '</div>';
+            html += '</div></div>';
+
+            document.getElementById('viewContent').innerHTML = html;
+            // remove default padding since cards carry their own
+            document.getElementById('viewContent').style.padding = '0';
+            openModal('viewModal');
         });
-    }
+}
 
 // ── Delete Modal ──────────────────────────────────────────────────────────
 function openDeleteModal(userId, name) {
@@ -1086,11 +1149,15 @@ function openDeleteModal(userId, name) {
 
     if (titleEl) titleEl.textContent = isSuperAdmin ? 'Remove User' : 'Request User Deletion';
     msgEl.textContent = isSuperAdmin
-        ? 'You are about to permanently remove "' + name + '". This cannot be undone.'
+        ? 'This will move "' + name + '" to the archive. You can restore them from there.'
         : 'Submit a deletion request for "' + name + '". The super admin will review your reason.';
     if (noteEl)   noteEl.style.display   = isSuperAdmin ? 'none' : 'block';
     if (reqLabel) reqLabel.style.display = isSuperAdmin ? 'none' : 'inline';
     if (confirmBtn) confirmBtn.textContent = isSuperAdmin ? 'Yes, Remove' : 'Submit Request';
+
+    // Hide the entire reason field for super_admin — they don't need to justify
+    var reasonWrap = document.getElementById('deleteReasonWrap');
+    if (reasonWrap) reasonWrap.style.display = isSuperAdmin ? 'none' : 'block';
 
     // Clear previous reason
     var reasonEl = document.getElementById('deleteReason');
@@ -1115,7 +1182,7 @@ function executeDelete() {
 
     if (!pendingDelete) return;
     var form = new FormData();
-    form.append('action',  'requestDelete');
+    form.append('action',  isSuperAdmin ? 'delete' : 'requestDelete');
     form.append('user_id', pendingDelete);
     if (reason) form.append('reason', reason);
     pendingDelete = null;

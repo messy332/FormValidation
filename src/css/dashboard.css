@@ -1136,3 +1136,18 @@ input[type="password"]::-webkit-strong-password-auto-fill-button {
   color: #111827;
   margin-bottom: 16px;
 }
+
+/* Add User modal scrollbar — matches sidebar style */
+.add-modal-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.add-modal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.add-modal-scroll::-webkit-scrollbar-thumb {
+  background: #7f1d1d55;
+  border-radius: 4px;
+}
+.add-modal-scroll::-webkit-scrollbar-thumb:hover {
+  background: #7f1d1d;
+}

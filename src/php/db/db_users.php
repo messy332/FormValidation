@@ -298,6 +298,18 @@ try {
             $stmt->bindValue(':id',             $user_id);
             $stmt->execute();
 
+            // If a new password was provided, update it separately
+            $new_password = trim($_POST['password'] ?? '');
+            if (!empty($new_password)) {
+                $hashed = password_hash($new_password, PASSWORD_DEFAULT);
+                $pwStmt = $pdo_conn->prepare(
+                    "UPDATE signup SET password = :password WHERE id = :id AND is_deleted = 0"
+                );
+                $pwStmt->bindValue(':password', $hashed);
+                $pwStmt->bindValue(':id',       $user_id);
+                $pwStmt->execute();
+            }
+
             // Log the edit action
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',

@@ -126,7 +126,7 @@ header('Expires: 0');
 </div>
 
 <div id="addModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 0;">
-    <div class="modal-box" style="width:95%;max-width:700px;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);margin:auto;">
+    <div class="modal-box add-modal-scroll" style="width:95%;max-width:700px;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);margin:auto;max-height:90vh;overflow-y:auto;">
         <!-- Header -->
         <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-radius:10px 10px 0 0;">
             <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Registration Form</span>
@@ -310,7 +310,7 @@ header('Expires: 0');
 
 <!-- View Modal -->
 <div id="viewModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
-    <div class="modal-box" style="width:90%;max-width:500px;max-height:85vh;overflow-y:auto;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);">
+    <div class="modal-box add-modal-scroll" style="width:95%;max-width:700px;max-height:90vh;overflow-y:auto;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);">
         <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-radius:10px 10px 0 0;">
             <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">User Details</span>
             <button onclick="closeModal('viewModal')" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
@@ -321,7 +321,7 @@ header('Expires: 0');
 
 <!-- Add / Edit Modal -->
 <div id="editModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 0;">
-    <div class="modal-box" style="width:95%;max-width:700px;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);margin:auto;">
+    <div class="modal-box add-modal-scroll" style="width:95%;max-width:700px;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);margin:auto;max-height:90vh;overflow-y:auto;">
         <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-radius:10px 10px 0 0;">
             <span id="editModalTitle" style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Edit User</span>
             <button onclick="closeModal('editModal')" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
@@ -378,6 +378,49 @@ header('Expires: 0');
                     </div>
                 </div>
 
+                
+
+                <!-- Credentials -->
+                <p class="af-section">Credentials</p>
+                <!-- Row 1: Email | Username -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                    <div>
+                        <label class="af-label">Email Address<span class="af-required">*</span></label>
+                        <input id="ef_email" class="af-input" type="text" placeholder="ex., x@gmail.com">
+                        <div id="ef_err_email" class="af-err"></div>
+                    </div>
+                    <div>
+                        <label class="af-label">Username<span class="af-required">*</span></label>
+                        <input id="ef_username" class="af-input" type="text" placeholder="ex., Xxxxx_1">
+                        <div id="ef_err_username" class="af-err"></div>
+                    </div>
+                </div>
+                <!-- Row 2: Password | Retype Password -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+                    <div>
+                        <label class="af-label">New Password<span class="af-optional">(Leave blank to keep current)</span></label>
+                        <div class="af-eye-wrap">
+                            <input id="ef_password" class="af-input" type="password" style="padding-right:30px;" placeholder="Leave blank to keep current" oninput="efCheckPass()">
+                            <button type="button" class="af-eye-btn" id="ef_tog_pass">
+                                <img id="ef_eye_pass" src="../../../images/icons/eye-slash.png" style="width:18px;height:18px;" alt="toggle">
+                            </button>
+                        </div>
+                        <div id="ef_pass_strength"></div>
+                        <div id="ef_err_password" class="af-err"></div>
+                    </div>
+                    <div>
+                        <label class="af-label">Retype New Password<span class="af-optional">(Optional)</span></label>
+                        <div class="af-eye-wrap">
+                            <input id="ef_repassword" class="af-input" type="password" style="padding-right:30px;" placeholder="Retype new password" oninput="efCheckPassMatch()">
+                            <button type="button" class="af-eye-btn" id="ef_tog_repass">
+                                <img id="ef_eye_repass" src="../../../images/icons/eye-slash.png" style="width:18px;height:18px;" alt="toggle">
+                            </button>
+                        </div>
+                        <div id="ef_pass_match"></div>
+                        <div id="ef_err_repassword" class="af-err"></div>
+                    </div>
+                </div>
+
                 <!-- Address Information -->
                 <p class="af-section">Address Information</p>
                 <!-- Row 1: Purok | Barangay | City | Province -->
@@ -416,48 +459,6 @@ header('Expires: 0');
                         <div id="ef_err_zip" class="af-err"></div>
                     </div>
                 </div>
-
-                <!-- Credentials -->
-                <p class="af-section">Credentials</p>
-                <!-- Row 1: Email | Username -->
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-                    <div>
-                        <label class="af-label">Email Address<span class="af-required">*</span></label>
-                        <input id="ef_email" class="af-input" type="text" placeholder="ex., x@gmail.com">
-                        <div id="ef_err_email" class="af-err"></div>
-                    </div>
-                    <div>
-                        <label class="af-label">Username<span class="af-required">*</span></label>
-                        <input id="ef_username" class="af-input" type="text" placeholder="ex., Xxxxx_1">
-                        <div id="ef_err_username" class="af-err"></div>
-                    </div>
-                </div>
-                <!-- Row 2: Password | Retype Password -->
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-                    <div>
-                        <label class="af-label">Password<span class="af-required">*</span></label>
-                        <div class="af-eye-wrap">
-                            <input id="ef_password" class="af-input" type="password" style="padding-right:30px;" placeholder="Enter password" oninput="efCheckPass()">
-                            <button type="button" class="af-eye-btn" id="ef_tog_pass">
-                                <img id="ef_eye_pass" src="../../../images/icons/eye-slash.png" style="width:18px;height:18px;" alt="toggle">
-                            </button>
-                        </div>
-                        <div id="ef_pass_strength"></div>
-                        <div id="ef_err_password" class="af-err"></div>
-                    </div>
-                    <div>
-                        <label class="af-label">Retype Password<span class="af-required">*</span></label>
-                        <div class="af-eye-wrap">
-                            <input id="ef_repassword" class="af-input" type="password" style="padding-right:30px;" placeholder="Retype password" oninput="efCheckPassMatch()">
-                            <button type="button" class="af-eye-btn" id="ef_tog_repass">
-                                <img id="ef_eye_repass" src="../../../images/icons/eye-slash.png" style="width:18px;height:18px;" alt="toggle">
-                            </button>
-                        </div>
-                        <div id="ef_pass_match"></div>
-                        <div id="ef_err_repassword" class="af-err"></div>
-                    </div>
-                </div>
-
                 <!-- Account -->
                 <p class="af-section">Account</p>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">

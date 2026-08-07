@@ -32,20 +32,50 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
     function openReqConfirm(action, requestId, name, feature) {
         var modal = document.getElementById('reqConfirmModal');
         if (!modal) return;
-        var isApprove = action === 'approved';
-        document.getElementById('reqConfirmTitle').textContent = isApprove ? 'Approve Request' : 'Reject Request';
-        document.getElementById('reqConfirmIcon').innerHTML = isApprove ? '&#10003;' : '&#10005;';
-        document.getElementById('reqConfirmIcon').style.background = isApprove ? '#dcfce7' : '#fee2e2';
-        document.getElementById('reqConfirmIcon').style.color = isApprove ? '#166534' : '#991b1b';
-        document.getElementById('reqConfirmMsg').textContent = isApprove
-            ? 'Are you sure you want to approve the "' + feature + '" access request for ' + name + '?'
-            : 'Are you sure you want to reject the "' + feature + '" access request for ' + name + '?';
+        var isApprove   = action === 'approved';
+        var isUnapprove = action === 'pending';
+        var isUnreject  = action === 'unreject';
+
+        var title   = isApprove ? 'Approve Request' : isUnapprove ? 'Unapprove Request' : isUnreject ? 'Unreject Request' : 'Reject Request';
+        var icon    = isApprove ? '&#10003;' : isUnapprove ? '&#8635;' : isUnreject ? '&#8635;' : '&#10005;';
+        var bg      = isApprove ? '#dcfce7'  : isUnapprove ? '#fef3c7' : isUnreject ? '#ffedd5' : '#fee2e2';
+        var fg      = isApprove ? '#166534'  : isUnapprove ? '#92400e' : isUnreject ? '#c2410c' : '#991b1b';
+        var msg     = isApprove   ? 'Are you sure you want to approve the "' + feature + '" access request for ' + name + '?'
+                    : isUnapprove ? 'Are you sure you want to unapprove the "' + feature + '" access request for ' + name + '? This will revert it to pending.'
+                    : isUnreject  ? 'Are you sure you want to unreject the "' + feature + '" access request for ' + name + '? This will revert it to pending.'
+                    : 'Are you sure you want to reject the "' + feature + '" access request for ' + name + '?';
+        var btnText = isApprove ? 'Approve' : isUnapprove ? 'Unapprove' : isUnreject ? 'Unreject' : 'Reject';
+        var btnBg   = isApprove ? '#059669' : isUnapprove ? '#d97706'  : isUnreject ? '#ea580c'  : '#dc2626';
+
+        document.getElementById('reqConfirmTitle').textContent = title;
+        document.getElementById('reqConfirmIcon').innerHTML = icon;
+        document.getElementById('reqConfirmIcon').style.background = bg;
+        document.getElementById('reqConfirmIcon').style.color = fg;
+        document.getElementById('reqConfirmMsg').textContent = msg;
         document.getElementById('reqConfirmRequestId').value = requestId;
         document.getElementById('reqConfirmAction').value = action;
         var btn = document.getElementById('reqConfirmBtn');
-        btn.style.background = isApprove ? '#059669' : '#dc2626';
-        btn.textContent = isApprove ? 'Approve' : 'Reject';
+        btn.style.background = btnBg;
+        btn.textContent = btnText;
         modal.style.display = 'flex';
+    }
+
+    function openChangeRoleModal(requestId, name, currentRole) {
+        var modal = document.getElementById('changeRoleModal');
+        if (!modal) return;
+        document.getElementById('changeRoleMsg').textContent = 'Change role for ' + name + ' (current: ' + currentRole + ')';
+        document.getElementById('changeRoleRequestId').value = requestId;
+        var sel = document.getElementById('changeRoleSelect');
+        // Pre-select current role
+        for (var i = 0; i < sel.options.length; i++) {
+            sel.options[i].selected = sel.options[i].value === currentRole;
+        }
+        modal.style.display = 'flex';
+    }
+
+    function closeChangeRoleModal() {
+        var modal = document.getElementById('changeRoleModal');
+        if (modal) modal.style.display = 'none';
     }
 
     function closeReqConfirm() {

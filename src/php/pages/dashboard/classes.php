@@ -124,7 +124,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
             </div>
             <div>
                 <label class="form-label">Day<span class="af-required">*</span></label>
-                <select class="af-input"class="form-input" id="f-day">
+                <select class="af-input" id="f-day">
                     <?php foreach (['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as $d): ?>
                     <option><?php echo $d; ?></option>
                     <?php endforeach; ?>
@@ -167,12 +167,14 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                 </select>
                 <div id="f-err-client-id" class="af-err"></div>
             </div>
-        <div class="grid grid-cols-2 gap-5 mt-4"style="display:flex;gap:10px;justify-content:flex-end;">
+        </div><!-- end grid -->
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
             <button onclick="closeModal('form-modal')" style="padding:10px 16px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
             <button onclick="submitForm()" style="padding:10px 16px;background:#7f1d1d;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Save</button>
         </div>
-    </div>
-</div>
+        </div><!-- end padding div -->
+    </div><!-- end modal inner -->
+</div><!-- end form-modal -->
 
 <!-- View Modal -->
 <div id="view-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">

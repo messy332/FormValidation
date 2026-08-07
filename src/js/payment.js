@@ -38,17 +38,25 @@ function populatePlanFilter(list) {
     if (current) sel.value = current;
 }
 
-function loadMembers(cb) {
-    if (members.length) { cb(); return; }
+function populateMemberSelect(selectedId) {
+    var sel = document.getElementById('f-member');
+    sel.innerHTML = '<option value="">-- Select Member --</option>' + members.map(function(m){
+        var name = (m.full_name.trim() || m.username);
+        return '<option value="' + esc(m.id) + '"' + (selectedId && String(m.id) === String(selectedId) ? ' selected' : '') + '>' + esc(name) + ' (@' + esc(m.username) + ')</option>';
+    }).join('');
+}
+
+function loadMembers(cb, selectedId) {
+    if (members.length) {
+        populateMemberSelect(selectedId);
+        cb();
+        return;
+    }
     fetch('../../db/db_payments.php?action=members')
         .then(function(r){ return r.json(); })
         .then(function(d){
             members = d.members || [];
-            var sel = document.getElementById('f-member');
-            sel.innerHTML = members.map(function(m){
-                var name = (m.full_name.trim() || m.username);
-                return '<option value="' + esc(m.id) + '">' + esc(name) + ' (@' + esc(m.username) + ')</option>';
-            }).join('');
+            populateMemberSelect(selectedId);
             cb();
         });
 }
@@ -196,6 +204,7 @@ function openAdd() {
     loadMembers(function(){
         document.getElementById('modal-title').textContent = 'Add Payment Record';
         document.getElementById('f-id').value = '';
+        document.getElementById('f-member').value = '';
         document.getElementById('f-plan').value = '';
         document.getElementById('f-amount').value = '';
         document.getElementById('f-due').value = '';
@@ -203,7 +212,7 @@ function openAdd() {
         document.getElementById('f-paid-at').value = '';
         togglePaidAt();
         openModal('form-modal');
-    });
+    }, null);
 }
 
 function editPayment(id) {
@@ -225,7 +234,7 @@ function editPayment(id) {
                 document.getElementById('f-paid-at').value = p.paid_at ? p.paid_at.substring(0,16) : '';
                 togglePaidAt();
                 openModal('form-modal');
-            });
+            }, p.user_id);
         });
 }
 
@@ -265,6 +274,8 @@ function submitForm() {
         errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Must not contain leading spaces.' });
     } else if (trailing_space.test(planVal)) {
         errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Must not contain trailing spaces.' });
+    } else if (/\s{3,}/.test(planVal)) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Cannot contain 3 or more consecutive spaces.' });
     } else if (double_space.test(planVal) || cons_spaces.test(planVal)) {
         errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Must not contain double/consecutive spaces.' });
     } else if (repeat_seq.test(planVal)) {
@@ -273,8 +284,20 @@ function submitForm() {
         errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Cannot contain repeated letters.' });
     } else if (consecutive_hyphens.test(planVal)) {
         errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Consecutive hyphens are not allowed.' });
-    } else if (!/^[\p{L}\s\d'-]+$/u.test(planVal)) {
-        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Special characters not allowed.' });
+    } else if (/''/.test(planVal)) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Consecutive apostrophes are not allowed.' });
+    } else if (/^[-]/.test(planVal.trim())) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Must not start with a hyphen.' });
+    } else if (/[-]$/.test(planVal.trim())) {
+        errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Must not end with a hyphen.' });
+    } else if (!/^[\p{L}\s\d'\-]+$/u.test(planVal)) {
+        (function(){
+            var specialChars = planVal.match(/[^\p{L}\s\d'\-]/gu);
+            var msg = specialChars && specialChars.length > 0
+                ? 'Special character ' + [...new Set(specialChars)].join(', ') + ' not allowed.'
+                : 'Special characters not allowed.';
+            errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: msg });
+        })();
     } else if (planVal.trim().length < 3) {
         errors.push({ id: 'f-plan', errId: 'f-err-plan', msg: 'Minimum 3 characters required.' });
     } else if (planVal.trim().length > 30) {

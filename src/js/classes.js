@@ -131,7 +131,7 @@ function clearFormErrors() {
     document.querySelectorAll('#form-modal .af-err').forEach(function(el) {
         el.textContent = ''; el.classList.remove('visible');
     });
-    document.querySelectorAll('#form-modal .form-input').forEach(function(el) {
+    document.querySelectorAll('#form-modal .af-input').forEach(function(el) {
         el.classList.remove('form-error');
     });
 }
@@ -142,14 +142,16 @@ function showInputError(inputId, errId, msg) {
     if (inp) inp.classList.add('form-error');
     if (err) { err.textContent = msg; err.classList.add('visible'); }
     if (inp) {
-        var onInputHandler = function() {
+        inp.oninput = function() {
             inp.classList.remove('form-error');
             if (err) { err.textContent = ''; err.classList.remove('visible'); }
-            inp.removeEventListener('input', onInputHandler);
-            inp.removeEventListener('change', onInputHandler);
+            inp.oninput = null;
         };
-        inp.addEventListener('input', onInputHandler);
-        inp.addEventListener('change', onInputHandler);
+        inp.onchange = function() {
+            inp.classList.remove('form-error');
+            if (err) { err.textContent = ''; err.classList.remove('visible'); }
+            inp.onchange = null;
+        };
     }
 }
 
@@ -248,26 +250,51 @@ function submitForm() {
             { test: function(v) { return !repeat_seq.test(v); },                             msg: 'Must not be a repeated sequence.' },
             { test: function(v) { return !consecutive_letters.test(v); },                   msg: 'Cannot contain repeated letters.' },
             { test: function(v) { return !consecutive_hyphens.test(v); },                   msg: 'Consecutive hyphens are not allowed.' },
-            { test: function(v) { return /^[\p{L}\s\d'-]+$/u.test(v); },                     msg: 'Special characters not allowed.' },
+            { test: function(v) { return /^[\p{L}\s\d'-]+$/u.test(v); },                    msg: 'Special characters not allowed.' },
             { test: function(v) { return v.trim().length >= 3; },                            msg: 'Minimum 3 characters required.' },
-            { test: function(v) { return v.trim().length <= 30; },                            msg: 'Maximum 30 characters allowed.' }
+            { test: function(v) { return v.trim().length <= 30; },                           msg: 'Maximum 30 characters allowed.' }
         ]},
-        // Coach Name
+        // Coach Name — same rules as First/Last Name in registration
         { id: 'f-coach', errId: 'f-err-coach', validations: [
             { test: function(v) { return v.length > 0; },                                    msg: 'Input field required.' },
             { test: function(v) { return !spaces_only.test(v); },                            msg: 'Cannot be whitespace.' },
+            { test: function(v) { return !repeat_seq.test(v); },                             msg: 'Must not be a repeated sequence.' },
             { test: function(v) { return !lead_space.test(v); },                             msg: 'Must not contain leading spaces.' },
             { test: function(v) { return !trailing_space.test(v); },                         msg: 'Must not contain trailing spaces.' },
             { test: function(v) { return !double_space.test(v) && !cons_spaces.test(v); },  msg: 'Must not contain double/consecutive spaces.' },
-            { test: function(v) { return !repeat_seq.test(v); },                             msg: 'Must not be a repeated sequence.' },
-            { test: function(v) { return !consecutive_letters.test(v); },                   msg: 'Cannot contain repeated letters.' },
             { test: function(v) { return !digit.test(v); },                                  msg: 'Numbers not allowed.' },
-            { test: function(v) { return !consecutive_hyphens.test(v); },                   msg: 'Consecutive hyphens are not allowed.' },
-            { test: function(v) { return /^[\p{L}\s'-]+$/u.test(v); },                      msg: 'Special characters not allowed.' },
-            { test: function(v) { return /^[A-Z]/.test(v); },                               msg: 'First letter must be capitalized.' },
-            { test: function(v) { return !start_with_lowercase.test(v); },                  msg: 'First letter of each word must be capitalized.' },
             { test: function(v) { return v.trim().length >= 2; },                            msg: 'Minimum 2 characters required.' },
-            { test: function(v) { return v.trim().length <= 30; },                            msg: 'Maximum 30 characters allowed.' }
+            { test: function(v) { return !/^[a-z]/.test(v); },                              msg: 'First letter must be capitalized.' },
+            { test: function(v) { return !start_with_lowercase.test(v); },                  msg: 'First letter of each word must be capitalized.' },
+            { test: function(v) {
+                var specialChars = v.match(/[^\p{L}\s'-]/gu);
+                return !specialChars || specialChars.length === 0;
+            }, msg: function(v) {
+                var specialChars = v.match(/[^\p{L}\s'-]/gu);
+                if (specialChars && specialChars.length > 0) {
+                    var unique = Array.from(new Set(specialChars)).join(', ');
+                    return 'Special character ' + unique + ' not allowed.';
+                }
+                return 'Special characters not allowed.';
+            }},
+            { test: function(v) { return !consecutive_letters.test(v); },                   msg: 'Cannot contain repeated letters.' },
+            { test: function(v) { return !consecutive_hyphens.test(v); },                   msg: 'Consecutive hyphens are not allowed.' },
+            { test: function(v) { return !/''/.test(v); },                                  msg: 'Consecutive apostrophes are not allowed.' },
+            { test: function(v) { return !/^[-]/.test(v.trim()); },                         msg: 'Must not start with hyphen.' },
+            { test: function(v) { return !/^[']/.test(v.trim()); },                         msg: 'Must not start with apostrophe.' },
+            { test: function(v) { return !/[-]$/.test(v.trim()); },                         msg: 'Must not end with hyphen.' },
+            { test: function(v) { return !/[']$/.test(v.trim()); },                         msg: 'Must not end with apostrophe.' },
+            { test: function(v) {
+                var words = v.split(/\s+/);
+                return !words.every(function(word) {
+                    var lettersOnly = word.replace(/['-]/g, '');
+                    return lettersOnly.length > 0 && lettersOnly === lettersOnly.toUpperCase();
+                });
+            }, msg: 'Cannot be all uppercase.' },
+            { test: function(v) {
+                return /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(v);
+            }, msg: 'Subsequent letters must be lowercase.' },
+            { test: function(v) { return v.trim().length <= 30; },                           msg: 'Maximum 30 characters allowed.' }
         ]},
         // Day
         { id: 'f-day', errId: 'f-err-day', validations: [
@@ -313,7 +340,8 @@ function submitForm() {
         for (var j = 0; j < rule.validations.length; j++) {
             var validation = rule.validations[j];
             if (!validation.test(val)) {
-                errors.push({ id: rule.id, errId: rule.errId, msg: validation.msg });
+                var msg = typeof validation.msg === 'function' ? validation.msg(val) : validation.msg;
+                errors.push({ id: rule.id, errId: rule.errId, msg: msg });
                 break;
             }
         }
@@ -323,6 +351,11 @@ function submitForm() {
         errors.forEach(function(err) {
             showInputError(err.id, err.errId, err.msg);
         });
+        var firstEl = document.getElementById(errors[0].id);
+        if (firstEl) {
+            firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(function() { firstEl.focus(); }, 300);
+        }
         return;
     }
 
@@ -333,7 +366,7 @@ function submitForm() {
         schedule_day:     dayVal,
         schedule_time:    startVal + ':00',
         schedule_end_time:endVal + ':00',
-        max_slots:        slotsNum,
+        max_slots:        parseInt(slotsVal),
         is_active:        parseInt(activeVal),
         description:      descVal.trim(),
     };

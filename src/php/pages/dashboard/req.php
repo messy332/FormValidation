@@ -173,24 +173,67 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    if ($action === 'change_role' && $is_super_admin) {
+        $request_id  = (int)($_POST['request_id'] ?? 0);
+        $new_role    = trim($_POST['new_role'] ?? '');
+        $allowed_roles = ['user', 'admin', 'super_admin'];
+
+        if ($request_id <= 0 || !in_array($new_role, $allowed_roles, true)) {
+            $_SESSION['req_flash'] = ['type' => 'error', 'message' => 'Invalid role change.'];
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
+
+        // Fetch the request to get the target user_id
+        $rStmt = $pdo_conn->prepare("SELECT user_id FROM access_requests WHERE id = :id LIMIT 1");
+        $rStmt->bindValue(':id', $request_id, PDO::PARAM_INT);
+        $rStmt->execute();
+        $reqRow = $rStmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$reqRow) {
+            $_SESSION['req_flash'] = ['type' => 'error', 'message' => 'Request not found.'];
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
+
+        // Update the role in signup table
+        $uStmt = $pdo_conn->prepare("UPDATE signup SET role = :role WHERE id = :user_id AND is_deleted = 0");
+        $uStmt->bindValue(':role',    $new_role);
+        $uStmt->bindValue(':user_id', $reqRow['user_id']);
+        $uStmt->execute();
+
+        // Also update the role column in access_requests so it stays in sync
+        $arStmt = $pdo_conn->prepare("UPDATE access_requests SET role = :role WHERE id = :id");
+        $arStmt->bindValue(':role', $new_role);
+        $arStmt->bindValue(':id',   $request_id, PDO::PARAM_INT);
+        $arStmt->execute();
+
+        $_SESSION['req_flash'] = ['type' => 'success', 'message' => 'Role changed to ' . $new_role . ' successfully.'];
+        header('Location: ' . $_SERVER['PHP_SELF']);
+        exit;
+    }
+
     if ($action === 'review_request' && $is_super_admin) {
         $request_id = (int)($_POST['request_id'] ?? 0);
         $review_action = trim($_POST['review_action'] ?? '');
 
-        if ($request_id <= 0 || !in_array($review_action, ['approved', 'rejected'], true)) {
+        if ($request_id <= 0 || !in_array($review_action, ['approved', 'rejected', 'pending', 'unreject'], true)) {
             $_SESSION['req_flash'] = ['type' => 'error', 'message' => 'Invalid review action.'];
             header('Location: ' . $_SERVER['PHP_SELF']);
             exit;
         }
+
+        // 'pending' = unapprove, 'unreject' = undo reject — both revert to pending
+        $store_status = in_array($review_action, ['pending', 'unreject']) ? 'pending' : $review_action;
 
         $stmt = $pdo_conn->prepare(
             "UPDATE access_requests
              SET status = :status,
                  reviewed_by = :reviewed_by,
                  reviewed_at = :reviewed_at
-             WHERE id = :id AND status = 'pending'"
+             WHERE id = :id"
         );
-        $stmt->bindValue(':status', $review_action);
+        $stmt->bindValue(':status', $store_status);
         $stmt->bindValue(':reviewed_by', (string)($_SESSION['username'] ?? 'super_admin'));
         $stmt->bindValue(':reviewed_at', date('Y-m-d H:i:s'));
         $stmt->bindValue(':id', $request_id, PDO::PARAM_INT);
@@ -198,7 +241,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $_SESSION['req_flash'] = [
             'type' => $stmt->rowCount() > 0 ? 'success' : 'error',
-            'message' => $stmt->rowCount() > 0 ? 'Request updated successfully.' : 'Request was already handled or no longer pending.'
+            'message' => $stmt->rowCount() > 0 ? 'Request updated successfully.' : 'Request not found.'
         ];
         header('Location: ' . $_SERVER['PHP_SELF']);
         exit;
@@ -394,16 +437,27 @@ function statusStyles($status) {
                                             </td>
                                             <?php if ($is_super_admin): ?>
                                             <td style="padding:14px 16px;text-align:center;white-space:nowrap;">
-                                            <?php if (($request['status'] ?? 'pending') === 'pending'): ?>
+                                                <?php if ($request['status'] === 'approved'): ?>
+                                                <button type="button"
+                                                    onclick="openReqConfirm('pending','<?php echo esc($request['id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>','<?php echo esc(addslashes($featureMap[$request['requested_feature']] ?? $request['requested_feature'])); ?>')"
+                                                    style="padding:8px 12px;border:1px solid #a7f3d0;border-radius:8px;background:#fff;color:#059669;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Unapprove</button>
+                                                <?php else: ?>
                                                 <button type="button"
                                                     onclick="openReqConfirm('approved','<?php echo esc($request['id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>','<?php echo esc(addslashes($featureMap[$request['requested_feature']] ?? $request['requested_feature'])); ?>')"
                                                     style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Approve</button>
+                                                <?php endif; ?>
+                                                <?php if ($request['status'] === 'rejected'): ?>
+                                                <button type="button"
+                                                    onclick="openReqConfirm('unreject','<?php echo esc($request['id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>','<?php echo esc(addslashes($featureMap[$request['requested_feature']] ?? $request['requested_feature'])); ?>')"
+                                                    style="padding:8px 12px;border:1px solid #fed7aa;border-radius:8px;background:#fff;color:#ea580c;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Unreject</button>
+                                                <?php else: ?>
                                                 <button type="button"
                                                     onclick="openReqConfirm('rejected','<?php echo esc($request['id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>','<?php echo esc(addslashes($featureMap[$request['requested_feature']] ?? $request['requested_feature'])); ?>')"
-                                                    style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">Reject</button>
-                                                <?php else: ?>
-                                                <span style="color:#9ca3af;font-size:12px;margin-right:6px;">No actions</span>
+                                                    style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Reject</button>
                                                 <?php endif; ?>
+                                                <button type="button"
+                                                    onclick="openChangeRoleModal('<?php echo esc($request['id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>','<?php echo esc($request['role']); ?>')"
+                                                    style="padding:8px 12px;border:1px solid #bfdbfe;border-radius:8px;background:#fff;color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;">Change Role</button>
                                             </td>
                                             <?php endif; ?>
                                         </tr>
@@ -525,6 +579,35 @@ function statusStyles($status) {
                     <input type="hidden" name="request_id" id="reqConfirmRequestId">
                     <input type="hidden" name="review_action" id="reqConfirmAction">
                     <button type="submit" id="reqConfirmBtn" class="btn-primary">Confirm</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <!-- Change Role Modal -->
+    <?php if ($is_super_admin): ?>
+    <div id="changeRoleModal" class="modal-backdrop" onclick="if(event.target===this)closeChangeRoleModal()">
+        <div class="modal-box" style="border-radius:18px;overflow:hidden;max-width:400px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Change Role</h3>
+                <button type="button" onclick="closeChangeRoleModal()" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="changeRoleMsg" style="font-size:14px;color:#374151;margin-bottom:16px;"></p>
+                <form method="post" id="changeRoleForm">
+                    <input type="hidden" name="action" value="change_role">
+                    <input type="hidden" name="request_id" id="changeRoleRequestId">
+                    <label class="form-label" for="changeRoleSelect">New Role <span class="required">*</span></label>
+                    <select name="new_role" id="changeRoleSelect" class="form-input" style="margin-bottom:20px;">
+                        <option value="user">Member (user)</option>
+                        <option value="admin">Admin</option>
+                        <option value="super_admin">Super Admin</option>
+                    </select>
+                    <div class="modal-footer">
+                        <button type="button" onclick="closeChangeRoleModal()" class="btn-ghost">Cancel</button>
+                        <button type="submit" class="btn-primary">Change Role</button>
+                    </div>
                 </form>
             </div>
         </div>

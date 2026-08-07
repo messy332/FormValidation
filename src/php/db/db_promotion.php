@@ -173,11 +173,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $request_id = (int)($_POST['request_id'] ?? 0);
         $review_action = trim($_POST['review_action'] ?? '');
 
-        if ($request_id <= 0 || !in_array($review_action, ['approved', 'rejected'], true)) {
+        // 'pending' = unapprove, 'unreject' = undo reject (both revert to pending)
+        if ($request_id <= 0 || !in_array($review_action, ['approved', 'rejected', 'pending', 'unreject'], true)) {
             $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'Invalid review action.'];
             header('Location: ' . $_SERVER['PHP_SELF']);
             exit;
         }
+
+        // Map 'unreject' to 'pending' for storage
+        $store_status = ($review_action === 'unreject') ? 'pending' : $review_action;
 
         $req_stmt = $pdo_conn->prepare("SELECT user_id, username, current_role, requested_role FROM promotion_requests WHERE id = :id");
         $req_stmt->bindValue(':id', $request_id, PDO::PARAM_INT);
@@ -189,9 +193,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
              SET status = :status,
                  reviewed_by = :reviewed_by,
                  reviewed_at = :reviewed_at
-             WHERE id = :id AND status = 'pending'"
+             WHERE id = :id"
         );
-        $stmt->bindValue(':status', $review_action);
+        $stmt->bindValue(':status', $store_status);
         $stmt->bindValue(':reviewed_by', (string)($_SESSION['username'] ?? 'super_admin'));
         $stmt->bindValue(':reviewed_at', date('Y-m-d H:i:s'));
         $stmt->bindValue(':id', $request_id, PDO::PARAM_INT);
@@ -207,8 +211,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($req_data) {
                 require_once __DIR__ . '/db_activity_log.php';
-                $act_label = $review_action === 'approved' ? 'Promotion Request Approval' : 'Promotion Request Rejection';
-                $act_desc = $review_action === 'approved' ? 'Approved promotion of ' . $req_data['username'] . ' to ' . $req_data['requested_role'] : 'Rejected promotion of ' . $req_data['username'] . ' to ' . $req_data['requested_role'];
+                $act_label = match($review_action) {
+                    'approved'  => 'Promotion Request Approval',
+                    'rejected'  => 'Promotion Request Rejection',
+                    'pending'   => 'Promotion Request Unapproved',
+                    'unreject'  => 'Promotion Request Unrejected',
+                    default     => 'Promotion Request Reviewed',
+                };
+                $act_desc = match($review_action) {
+                    'approved'  => 'Approved promotion of ' . $req_data['username'] . ' to ' . $req_data['requested_role'],
+                    'rejected'  => 'Rejected promotion of ' . $req_data['username'] . ' to ' . $req_data['requested_role'],
+                    'pending'   => 'Unapproved promotion of ' . $req_data['username'] . ' (reverted to pending)',
+                    'unreject'  => 'Unrejected promotion of ' . $req_data['username'] . ' (reverted to pending)',
+                    default     => 'Reviewed promotion request for ' . $req_data['username'],
+                };
                 logActivity(
                     $pdo_conn,
                     $_SESSION['user_id'] ?? 0,
@@ -216,7 +232,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['user_role'] ?? 'user',
                     $act_label,
                     $act_desc,
-                    $review_action === 'approved' ? 'approve' : 'reject',
+                    in_array($review_action, ['pending', 'unreject']) ? 'update' : $review_action,
                     'Reviewed promotion request ID ' . $request_id . ' for user ' . $req_data['username'] . ' (' . $req_data['user_id'] . '). Action: ' . $review_action
                 );
             }
@@ -224,7 +240,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $_SESSION['promo_flash'] = [
             'type' => $stmt->rowCount() > 0 ? 'success' : 'error',
-            'message' => $stmt->rowCount() > 0 ? 'Promotion request processed successfully.' : 'Request was already handled or no longer pending.'
+            'message' => $stmt->rowCount() > 0 ? 'Promotion request updated successfully.' : 'Request not found.'
         ];
         header('Location: ' . $_SERVER['PHP_SELF']);
         exit;

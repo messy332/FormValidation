@@ -168,10 +168,20 @@ function statusStyles($status)
                                                 </td>
                                                 <td style="padding:14px 16px;text-align:center;white-space:nowrap;">
                                                     <?php if ($is_super_admin): ?>
-                                                        <?php if (($request['status'] ?? 'pending') === 'pending'): ?>
+                                                        <?php if ($request['status'] === 'approved'): ?>
+                                                            <button type="button"
+                                                                onclick="openPromoConfirm('pending','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
+                                                                style="padding:8px 12px;border:1px solid #a7f3d0;border-radius:8px;background:#fff;color:#059669;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Unapprove</button>
+                                                        <?php else: ?>
                                                             <button type="button"
                                                                 onclick="openPromoConfirm('approved','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
                                                                 style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Approve</button>
+                                                        <?php endif; ?>
+                                                        <?php if ($request['status'] === 'rejected'): ?>
+                                                            <button type="button"
+                                                                onclick="openPromoConfirm('unreject','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
+                                                                style="padding:8px 12px;border:1px solid #fed7aa;border-radius:8px;background:#fff;color:#ea580c;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Unreject</button>
+                                                        <?php else: ?>
                                                             <button type="button"
                                                                 onclick="openPromoConfirm('rejected','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
                                                                 style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Reject</button>

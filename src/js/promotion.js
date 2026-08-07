@@ -29,20 +29,32 @@
     function openPromoConfirm(action, requestId, userId, name) {
         var modal = document.getElementById('promoConfirmModal');
         if (!modal) return;
-        var isApprove = action === 'approved';
-        document.getElementById('promoConfirmTitle').textContent = isApprove ? 'Approve Request' : 'Reject Request';
-        document.getElementById('promoConfirmIcon').innerHTML = isApprove ? '&#10003;' : '&#10005;';
-        document.getElementById('promoConfirmIcon').style.background = isApprove ? '#dcfce7' : '#fee2e2';
-        document.getElementById('promoConfirmIcon').style.color = isApprove ? '#166534' : '#991b1b';
-        document.getElementById('promoConfirmMsg').textContent = isApprove
-            ? 'Are you sure you want to approve the promotion request for ' + name + '?'
-            : 'Are you sure you want to reject the promotion request for ' + name + '?';
+        var isApprove   = action === 'approved';
+        var isUnapprove = action === 'pending';
+        var isUnreject  = action === 'unreject';
+
+        var title   = isApprove ? 'Approve Request' : isUnapprove ? 'Unapprove Request' : isUnreject ? 'Unreject Request' : 'Reject Request';
+        var icon    = isApprove ? '&#10003;' : isUnapprove ? '&#8635;' : isUnreject ? '&#8635;' : '&#10005;';
+        var bg      = isApprove ? '#dcfce7'  : isUnapprove ? '#fef3c7' : isUnreject ? '#ffedd5' : '#fee2e2';
+        var fg      = isApprove ? '#166534'  : isUnapprove ? '#92400e' : isUnreject ? '#c2410c' : '#991b1b';
+        var msg     = isApprove   ? 'Are you sure you want to approve the promotion request for ' + name + '?'
+                    : isUnapprove ? 'Are you sure you want to unapprove the promotion request for ' + name + '? This will revert it to pending.'
+                    : isUnreject  ? 'Are you sure you want to unreject the promotion request for ' + name + '? This will revert it to pending.'
+                    : 'Are you sure you want to reject the promotion request for ' + name + '?';
+        var btnText = isApprove ? 'Approve' : isUnapprove ? 'Unapprove' : isUnreject ? 'Unreject' : 'Reject';
+        var btnBg   = isApprove ? '#059669' : isUnapprove ? '#d97706'  : isUnreject ? '#ea580c'  : '#dc2626';
+
+        document.getElementById('promoConfirmTitle').textContent = title;
+        document.getElementById('promoConfirmIcon').innerHTML = icon;
+        document.getElementById('promoConfirmIcon').style.background = bg;
+        document.getElementById('promoConfirmIcon').style.color = fg;
+        document.getElementById('promoConfirmMsg').textContent = msg;
         document.getElementById('promoConfirmRequestId').value = requestId;
         document.getElementById('promoConfirmUserId').value = userId;
         document.getElementById('promoConfirmAction').value = action;
         var btn = document.getElementById('promoConfirmBtn');
-        btn.style.background = isApprove ? '#059669' : '#dc2626';
-        btn.textContent = isApprove ? 'Approve' : 'Reject';
+        btn.style.background = btnBg;
+        btn.textContent = btnText;
         modal.style.display = 'flex';
     }
 

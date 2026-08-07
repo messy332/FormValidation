@@ -45,13 +45,34 @@ header('Expires: 0');
                     <button id="tab-payments" onclick="switchTab('payments')" class="tab-btn inactive">Archived Payments</button>
                 </div>
                 <!-- Users Section -->
-                <div id="section-users" class="table-card">
+                <div id="section-users">
+                    <div class="toolbar-wrap">
+                        <div class="toolbar-search">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+                            </svg>
+                            <input id="users-search" type="text" placeholder="Search user, admin, reason..." oninput="applyUsersFilter()" class="toolbar-input">
+                        </div>
+                        <div class="toolbar-date-group">
+                            <label class="toolbar-date-label">From:</label>
+                            <input id="users-from" type="date" onchange="applyUsersFilter()" class="toolbar-date-input">
+                        </div>
+                        <div class="toolbar-date-group">
+                            <label class="toolbar-date-label">To:</label>
+                            <input id="users-to" type="date" onchange="applyUsersFilter()" class="toolbar-date-input">
+                        </div>
+                        <select id="users-role" onchange="applyUsersFilter()" class="toolbar-select">
+                            <option value="">All Roles</option>
+                            <option value="super_admin">Super Admin</option>
+                            <option value="admin">Admin</option>
+                            <option value="member">Member</option>
+                        </select>
+                    </div>
+                <div class="table-card">
 
                     <div class="table-card-header">
                         <span class="table-card-title">Deleted Users</span>
-                        <div style="display:flex;align-items:center;gap:8px;">
-                            <span class="table-card-meta">Rows per page: 5</span>
-                        </div>
+                        <span class="table-card-meta">Rows per page: 5</span>
                     </div>
 
                     <div class="table-scroll">
@@ -81,13 +102,41 @@ header('Expires: 0');
                         <div id="page-btns" style="display:flex;gap:6px;"></div>
                     </div>
                 </div>
+                </div>
 
                 <!-- Classes Section -->
-                <div id="section-classes" style="display:none;" class="table-card">
-                    <div class="table-card-header">
-                        <span class="table-card-title">Archived Gym Classes</span>
-                        <span class="table-card-meta">Rows per page: 5</span>
+                <div id="section-classes" style="display:none;">
+                    <div class="toolbar-wrap">
+                        <div class="toolbar-search">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+                            </svg>
+                            <input id="classes-search" type="text" placeholder="Search class, coach..." oninput="applyClassFilter()" class="toolbar-input">
+                        </div>
+                        <div class="toolbar-date-group">
+                            <label class="toolbar-date-label">From:</label>
+                            <input id="classes-from" type="date" onchange="applyClassFilter()" class="toolbar-date-input">
+                        </div>
+                        <div class="toolbar-date-group">
+                            <label class="toolbar-date-label">To:</label>
+                            <input id="classes-to" type="date" onchange="applyClassFilter()" class="toolbar-date-input">
+                        </div>
+                        <select id="classes-day" onchange="applyClassFilter()" class="toolbar-select">
+                            <option value="">All Days</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                        </select>
                     </div>
+                    <div class="table-card">
+                        <div class="table-card-header">
+                            <span class="table-card-title">Archived Gym Classes</span>
+                            <span class="table-card-meta">Rows per page: 5</span>
+                        </div>
                     <div class="table-scroll">
                         <table class="data-table">
                             <thead>
@@ -110,14 +159,38 @@ header('Expires: 0');
                         <span id="classes-page-info" class="pagination-info"></span>
                         <div id="classes-page-btns" style="display:flex;gap:6px;"></div>
                     </div>
+                    </div>
                 </div>
 
                 <!-- Payments Section -->
-                <div id="section-payments" style="display:none;" class="table-card">
-                    <div class="table-card-header">
-                        <span class="table-card-title">Archived Payments</span>
-                        <span class="table-card-meta">Rows per page: 5</span>
+                <div id="section-payments" style="display:none;">
+                    <div class="toolbar-wrap">
+                        <div class="toolbar-search">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+                            </svg>
+                            <input id="payments-search" type="text" placeholder="Search member, plan..." oninput="applyPaymentFilter()" class="toolbar-input">
+                        </div>
+                        <div class="toolbar-date-group">
+                            <label class="toolbar-date-label">From:</label>
+                            <input id="payments-from" type="date" onchange="applyPaymentFilter()" class="toolbar-date-input">
+                        </div>
+                        <div class="toolbar-date-group">
+                            <label class="toolbar-date-label">To:</label>
+                            <input id="payments-to" type="date" onchange="applyPaymentFilter()" class="toolbar-date-input">
+                        </div>
+                        <select id="payments-status" onchange="applyPaymentFilter()" class="toolbar-select">
+                            <option value="">All Status</option>
+                            <option value="paid">Paid</option>
+                            <option value="unpaid">Unpaid</option>
+                            <option value="overdue">Overdue</option>
+                        </select>
                     </div>
+                    <div class="table-card">
+                        <div class="table-card-header">
+                            <span class="table-card-title">Archived Payments</span>
+                            <span class="table-card-meta">Rows per page: 5</span>
+                        </div>
                     <div class="table-scroll">
                         <table class="data-table">
                             <thead>
@@ -140,6 +213,7 @@ header('Expires: 0');
                     <div class="table-footer">
                         <span id="payments-page-info" class="pagination-info"></span>
                         <div id="payments-page-btns" style="display:flex;gap:6px;"></div>
+                    </div>
                     </div>
                 </div>
 
@@ -252,7 +326,28 @@ header('Expires: 0');
         }
 
         function applyArchiveSearch() {
-            renderDeletedUsers(allDeletedUsers);
+            applyUsersFilter();
+        }
+
+        function applyUsersFilter() {
+            var q = (document.getElementById('users-search').value || '').toLowerCase();
+            var from = document.getElementById('users-from').value;
+            var to   = document.getElementById('users-to').value;
+            var role = document.getElementById('users-role').value;
+
+            var filtered = allDeletedUsers.filter(function(u) {
+                var name = (u.first_name + ' ' + u.last_name).toLowerCase();
+                var matchQ = !q || name.includes(q) || (u.email||'').toLowerCase().includes(q) || (u.username||'').toLowerCase().includes(q);
+                var deleted = u.deleted_time ? u.deleted_time.substring(0,10) : '';
+                var matchFrom = !from || deleted >= from;
+                var matchTo   = !to   || deleted <= to;
+                var matchRole = !role || u.role === role;
+                return matchQ && matchFrom && matchTo && matchRole;
+            });
+
+            currentPage = 1;
+            renderDeletedUsers(filtered);
+            updatePagination(filtered.length);
         }
 
         // Render deleted users in table
@@ -429,7 +524,26 @@ header('Expires: 0');
         }
 
         function applyPaymentSearch() {
-            var total = allArchivedPayments.length;
+            applyPaymentFilter();
+        }
+
+        function applyPaymentFilter() {
+            var q      = (document.getElementById('payments-search').value || '').toLowerCase();
+            var from   = document.getElementById('payments-from').value;
+            var to     = document.getElementById('payments-to').value;
+            var status = document.getElementById('payments-status').value;
+
+            var filtered = allArchivedPayments.filter(function(p) {
+                var name = ((p.full_name || '') + ' ' + (p.username || '') + ' ' + (p.plan_name || '')).toLowerCase();
+                var matchQ = !q || name.includes(q);
+                var deleted = p.deleted_at ? p.deleted_at.substring(0,10) : '';
+                var matchFrom   = !from   || deleted >= from;
+                var matchTo     = !to     || deleted <= to;
+                var matchStatus = !status || p.status === status;
+                return matchQ && matchFrom && matchTo && matchStatus;
+            });
+
+            var total = filtered.length;
             var tbody = document.getElementById('payments-tbody');
             if (!total) {
                 tbody.innerHTML = '<tr><td colspan="8" style="padding:40px;text-align:center;color:#6b7280;">No archived payments.</td></tr>';
@@ -437,22 +551,21 @@ header('Expires: 0');
                 return;
             }
             var pages = Math.ceil(total / pageLimit) || 1;
-            if (paymentsCurrentPage > pages) paymentsCurrentPage = pages;
+            if (paymentsCurrentPage > pages) paymentsCurrentPage = 1;
             var start = (paymentsCurrentPage - 1) * pageLimit;
-            var filtered = allArchivedPayments.slice(start, start + pageLimit);
+            var paged = filtered.slice(start, start + pageLimit);
             var colors = {
                 paid:    { bg:'#dcfce7', text:'#15803d' },
                 unpaid:  { bg:'#fef9c3', text:'#a16207' },
                 overdue: { bg:'#fef2f2', text:'#dc2626' }
             };
             var html = '';
-            filtered.forEach(function(p){
+            paged.forEach(function(p){
                 var del = p.deleted_at ? new Date(p.deleted_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
                 var due = p.due_date ? new Date(p.due_date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
                 var paid = p.paid_at ? new Date(p.paid_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
                 var name = (p.full_name || '').trim() || p.username;
                 var c = colors[p.status] || colors.unpaid;
-
                 html += '<tr style="border-bottom:1px solid #e5e7eb;">' +
                     '<td style="padding:12px 16px;font-weight:600;color:#111827;">' + escHtml(name) + '<br><span style="font-size:11px;color:#9ca3af;">@' + escHtml(p.username) + '</span></td>' +
                     '<td style="padding:12px 16px;">' + escHtml(p.plan_name) + '</td>' +
@@ -542,7 +655,26 @@ header('Expires: 0');
         }
 
         function applyClassSearch() {
-            var total = allArchivedClasses.length;
+            applyClassFilter();
+        }
+
+        function applyClassFilter() {
+            var q    = (document.getElementById('classes-search').value || '').toLowerCase();
+            var from = document.getElementById('classes-from').value;
+            var to   = document.getElementById('classes-to').value;
+            var day  = document.getElementById('classes-day').value;
+
+            var filtered = allArchivedClasses.filter(function(c) {
+                var text = ((c.class_name||'') + ' ' + (c.coach_name||'')).toLowerCase();
+                var matchQ   = !q   || text.includes(q);
+                var deleted  = c.deleted_at ? c.deleted_at.substring(0,10) : '';
+                var matchFrom = !from || deleted >= from;
+                var matchTo   = !to   || deleted <= to;
+                var matchDay  = !day  || (c.schedule_day||'') === day;
+                return matchQ && matchFrom && matchTo && matchDay;
+            });
+
+            var total = filtered.length;
             var tbody = document.getElementById('classes-tbody');
             if (!total) {
                 tbody.innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:#6b7280;">No archived classes.</td></tr>';
@@ -550,18 +682,18 @@ header('Expires: 0');
                 return;
             }
             var pages = Math.ceil(total / pageLimit) || 1;
-            if (classesCurrentPage > pages) classesCurrentPage = pages;
+            if (classesCurrentPage > pages) classesCurrentPage = 1;
             var start = (classesCurrentPage - 1) * pageLimit;
-            var filtered = allArchivedClasses.slice(start, start + pageLimit);
+            var paged = filtered.slice(start, start + pageLimit);
             var html = '';
-            filtered.forEach(function(c){
+            paged.forEach(function(c){
                 var del = c.deleted_at ? new Date(c.deleted_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
-                var start = fmtT(c.schedule_time), end = fmtT(c.schedule_end_time);
+                var st = fmtT(c.schedule_time), en = fmtT(c.schedule_end_time);
                 html += '<tr style="border-bottom:1px solid #e5e7eb;">' +
                     '<td style="padding:12px 16px;font-weight:600;color:#111827;">' + escHtml(c.class_name) + '</td>' +
                     '<td style="padding:12px 16px;">' + escHtml(c.coach_name) + '</td>' +
                     '<td style="padding:12px 16px;">' + escHtml(c.schedule_day) + '</td>' +
-                    '<td style="padding:12px 16px;white-space:nowrap;">' + start + ' – ' + end + '</td>' +
+                    '<td style="padding:12px 16px;white-space:nowrap;">' + st + ' – ' + en + '</td>' +
                     '<td style="padding:12px 16px;">' + c.max_slots + '</td>' +
                     '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
                     '<td style="padding:12px 16px;text-align:center;">' +

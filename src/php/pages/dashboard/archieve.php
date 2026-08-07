@@ -390,12 +390,12 @@ header('Expires: 0');
 
         /* -------- TABS -------- */
         function switchTab(tab) {
-            var isUsers = tab === 'users';
-            var isClasses = tab === 'classes';
+            var isUsers    = tab === 'users';
+            var isClasses  = tab === 'classes';
             var isPayments = tab === 'payments';
 
-            document.getElementById('section-users').style.display   = isUsers ? 'block' : 'none';
-            document.getElementById('section-classes').style.display = isClasses ? 'block' : 'none';
+            document.getElementById('section-users').style.display    = isUsers    ? 'block' : 'none';
+            document.getElementById('section-classes').style.display  = isClasses  ? 'block' : 'none';
             document.getElementById('section-payments').style.display = isPayments ? 'block' : 'none';
 
             ['tab-users','tab-classes','tab-payments'].forEach(function(id) {
@@ -406,7 +406,7 @@ header('Expires: 0');
             document.getElementById('tab-classes').classList.add(isClasses ? 'active' : 'inactive');
             document.getElementById('tab-payments').classList.add(isPayments ? 'active' : 'inactive');
 
-            if (isClasses) fetchDeletedClasses();
+            if (isClasses)  fetchDeletedClasses();
             if (isPayments) fetchDeletedPayments();
         }
 

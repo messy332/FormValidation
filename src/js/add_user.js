@@ -965,8 +965,8 @@ function renderTable(users) {
             // Block / Unblock
             +     '<button onclick="openBlockModal(\'' + esc(u.id) + '\',\'' + esc(u.status) + '\',\'' + esc(fullName) + '\')" title="' + blockLabel + '" '
             +       'style="background:' + (isBlocked ? '#059669' : '#d97706') + ';color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + blockLabel + '</button>'
-            // Delete — only super_admin can delete users
-            + (sessionRole === 'super_admin'
+            // Delete — admin submits a request; super_admin deletes directly
+            + (sessionRole === 'super_admin' || sessionRole === 'admin'
                 ? '<button onclick="openDeleteModal(\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')" title="Delete" '
                 +   'style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Delete</button>'
                 : '')
@@ -1075,18 +1075,52 @@ openModal('viewModal');
 // ── Delete Modal ──────────────────────────────────────────────────────────
 function openDeleteModal(userId, name) {
     pendingDelete = userId;
-    document.getElementById('deleteMsg').textContent = 'This will permanently delete "' + name + '". This cannot be undone.';
+
+    // Show context-appropriate text
+    var isSuperAdmin = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin');
+    var titleEl  = document.getElementById('deleteModalTitle');
+    var msgEl    = document.getElementById('deleteMsg');
+    var noteEl   = document.getElementById('deleteAdminNote');
+    var reqLabel = document.getElementById('deleteReasonRequired');
+    var confirmBtn = document.getElementById('deleteConfirmBtn');
+
+    if (titleEl) titleEl.textContent = isSuperAdmin ? 'Remove User' : 'Request User Deletion';
+    msgEl.textContent = isSuperAdmin
+        ? 'You are about to permanently remove "' + name + '". This cannot be undone.'
+        : 'Submit a deletion request for "' + name + '". The super admin will review your reason.';
+    if (noteEl)   noteEl.style.display   = isSuperAdmin ? 'none' : 'block';
+    if (reqLabel) reqLabel.style.display = isSuperAdmin ? 'none' : 'inline';
+    if (confirmBtn) confirmBtn.textContent = isSuperAdmin ? 'Yes, Remove' : 'Submit Request';
+
+    // Clear previous reason
+    var reasonEl = document.getElementById('deleteReason');
+    var errEl    = document.getElementById('deleteReasonErr');
+    if (reasonEl) reasonEl.value = '';
+    if (errEl)    errEl.style.display = 'none';
+
     document.getElementById('deleteConfirmBtn').onclick = executeDelete;
     openModal('deleteModal');
 }
 
 function executeDelete() {
+    var isSuperAdmin = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin');
+    var reason = (document.getElementById('deleteReason').value || '').trim();
+
+    // Admin must provide a reason
+    if (!isSuperAdmin && !reason) {
+        var errEl = document.getElementById('deleteReasonErr');
+        if (errEl) errEl.style.display = 'block';
+        return;
+    }
+
     if (!pendingDelete) return;
     var form = new FormData();
-    form.append('action',  'delete');
+    form.append('action',  'requestDelete');
     form.append('user_id', pendingDelete);
+    if (reason) form.append('reason', reason);
     pendingDelete = null;
     closeModal('deleteModal');
+
     fetch('../../db/db_users.php', { method: 'POST', body: form })
         .then(function(r) { return r.json(); })
         .then(function(data) {

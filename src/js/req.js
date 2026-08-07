@@ -6,10 +6,8 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
         sel.value = userId || '';
         document.getElementById('modal-user-id').value = userId || '';
         if (userId) {
-            updateModalInfo(fullName, userRole);
             btn.disabled = false; btn.style.opacity = '';
         } else {
-            document.getElementById('modal-user-info').style.display = 'none';
             btn.disabled = true; btn.style.opacity = '';
         }
         document.getElementById('grantModal').classList.add('open');
@@ -20,21 +18,12 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
         var btn = document.getElementById('modal-submit-btn');
         document.getElementById('modal-user-id').value = opt.value;
         if (opt.value) {
-            updateModalInfo(opt.dataset.name, opt.dataset.role);
             btn.disabled = false; btn.style.opacity = '';
         } else {
-            document.getElementById('modal-user-info').style.display = 'none';
             btn.disabled = true; btn.style.opacity = '';
         }
     }
 
-    function updateModalInfo(name, role) {
-        var initials = (name || '?').split(' ').map(function(w){ return w.charAt(0); }).slice(0,2).join('').toUpperCase();
-        document.getElementById('modal-initials').textContent = initials;
-        document.getElementById('modal-name').textContent = name || '';
-        document.getElementById('modal-user-role').textContent = 'Role: ' + (roleLabels[role] || role);
-        document.getElementById('modal-user-info').style.display = 'flex';
-    }
 
     function closeGrantModal() {
         document.getElementById('grantModal').classList.remove('open');

@@ -512,15 +512,27 @@ header('Expires: 0');
 <div id="deleteModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
     <div class="modal-box" style="width:90%;max-width:420px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
         <div style="background:#7f1d1d;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-radius:12px 12px 0 0;">
-            <span style="color:#fff;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;">Remove User</span>
+            <span id="deleteModalTitle" style="color:#fff;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;">Remove User</span>
             <button onclick="closeModal('deleteModal')" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
         </div>
         <div style="padding:28px 24px 24px;text-align:center;background:#f8fafc;">
             <div style="width:72px;height:72px;border-radius:50%;background:#fff;border:2px solid rgba(185,28,28,0.15);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18" /><path d="M8 6v14c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V6" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M9 6V4h6v2" /></svg>
             </div>
-            <h3 style="margin:0 0 8px;font-size:18px;font-weight:700;color:#111827;">Remove User?</h3>
-            <p id="deleteMsg" style="margin:0 0 26px;font-size:14px;color:#6b7280;line-height:1.7;">Move this user to archive? This action cannot be undone.</p>
+            <h3 style="margin:0 0 6px;font-size:18px;font-weight:700;color:#111827;">Remove User?</h3>
+            <p id="deleteMsg" style="margin:0 0 16px;font-size:14px;color:#6b7280;line-height:1.7;"></p>
+            <!-- Reason field — required for admin; hidden hint for super_admin -->
+            <div id="deleteReasonWrap" style="text-align:left;margin-bottom:20px;">
+                <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">
+                    Reason for deletion<span id="deleteReasonRequired" style="color:#b91c1c;"> *</span>
+                </label>
+                <textarea id="deleteReason" rows="3" placeholder="Explain why this user should be deleted..."
+                    style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;resize:vertical;font-family:inherit;"></textarea>
+                <div id="deleteReasonErr" style="color:#b91c1c;font-size:12px;margin-top:4px;display:none;">Please provide a reason.</div>
+            </div>
+            <div id="deleteAdminNote" style="display:none;background:#fef3c7;border:1px solid #fbbf24;border-radius:8px;padding:10px 14px;margin-bottom:20px;text-align:left;">
+                <span style="font-size:12px;color:#92400e;">Your request will be sent to the super admin for review before the user is deleted.</span>
+            </div>
             <div style="display:flex;gap:12px;">
                 <button onclick="closeModal('deleteModal')" style="flex:1;padding:12px 16px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">Cancel</button>
                 <button id="deleteConfirmBtn" style="flex:1;padding:12px 16px;background:#b91c1c;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">Yes, Remove</button>

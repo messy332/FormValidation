@@ -307,26 +307,203 @@ try {
             echo json_encode(['status' => 'success', 'message' => 'User updated.']);
             exit;
         }
+ // ── Admin: submit delete request (stored in access_requests) ────────
+        // Uses access_requests table with requested_feature = 'delete_user':
+        //   user_id   = requesting admin's ID
+        //   username  = requesting admin's username
+        //   full_name = target user's full name
+        //   role      = target user's ID (the user to be deleted)
+        //   message   = admin's reason/comment
+        if ($action === 'requestDelete') {
+            // Only regular admins go through this flow; super_admin uses 'delete' directly
+            if (($_SESSION['user_role'] ?? '') !== 'admin') {
+                echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
+                exit;
+            }
+            $reason = trim($_POST['reason'] ?? '');
+            if (empty($user_id) || empty($reason)) {
+                echo json_encode(['status' => 'error', 'message' => 'Missing user ID or reason.']);
+                exit;
+            }
 
-        // ── Soft delete user ──────────────────────────────────────────────
+            // Fetch target user info
+            $uStmt = $pdo_conn->prepare(
+                "SELECT username, CONCAT(first_name, ' ', last_name) AS full_name
+                 FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
+            );
+            $uStmt->bindValue(':id', $user_id);
+            $uStmt->execute();
+            $target = $uStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$target) {
+                echo json_encode(['status' => 'error', 'message' => 'User not found.']);
+                exit;
+            }
+
+            // Prevent duplicate pending request for the same target user
+            $chkStmt = $pdo_conn->prepare(
+                "SELECT id FROM access_requests
+                 WHERE role = :target_id AND requested_feature = 'delete_user' AND status = 'pending' LIMIT 1"
+            );
+            $chkStmt->bindValue(':target_id', $user_id);
+            $chkStmt->execute();
+            if ($chkStmt->fetch()) {
+                echo json_encode(['status' => 'error', 'message' => 'A delete request for this user is already pending.']);
+                exit;
+            }
+
+            // Insert into access_requests — role column holds the target user ID
+            $insStmt = $pdo_conn->prepare(
+                "INSERT INTO access_requests (user_id, username, full_name, role, requested_feature, message, status)
+                 VALUES (:uid, :uname, :fname, :target_id, 'delete_user', :reason, 'pending')"
+            );
+            $insStmt->bindValue(':uid',       $_SESSION['user_id']  ?? '');
+            $insStmt->bindValue(':uname',     $_SESSION['username'] ?? '');
+            $insStmt->bindValue(':fname',     $target['full_name']);
+            $insStmt->bindValue(':target_id', $user_id);
+            $insStmt->bindValue(':reason',    $reason);
+            $insStmt->execute();
+
+            require_once __DIR__ . '/db_activity_log.php';
+            logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+                $_SESSION['user_role'] ?? 'admin', 'Delete Request Submitted', 'Admin requested user deletion',
+                'delete', ($_SESSION['username'] ?? 'Admin') . ' requested deletion of user ID: ' . $user_id);
+
+            echo json_encode(['status' => 'success', 'message' => 'Delete request submitted. Awaiting super admin approval.']);
+            exit;
+        }
+
+        // ── Super admin: fetch pending delete requests ────────────────────
+        if ($action === 'getDeleteRequests') {
+            if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+                echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
+                exit;
+            }
+            $filter = trim($_POST['filter'] ?? 'pending');
+            $where  = $filter === 'all'
+                ? "WHERE requested_feature = 'delete_user'"
+                : "WHERE requested_feature = 'delete_user' AND status = 'pending'";
+
+            $stmt = $pdo_conn->prepare(
+                "SELECT ar.id, ar.user_id AS admin_id, ar.username AS admin_username,
+                        ar.full_name AS target_full_name, ar.role AS target_user_id,
+                        ar.message AS reason, ar.status, ar.reviewed_by, ar.reviewed_at, ar.created_at,
+                        s.username AS target_username, s.role AS target_role,
+                        s.first_name, s.last_name
+                 FROM access_requests ar
+                 LEFT JOIN signup s ON s.id = ar.role
+                 $where
+                 ORDER BY ar.created_at DESC"
+            );
+            $stmt->execute();
+            $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            echo json_encode(['status' => 'success', 'requests' => $requests]);
+            exit;
+        }
+
+        // ── Super admin: approve delete request → soft-delete user ────────
+        if ($action === 'approveDeleteRequest') {
+            if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+                echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
+                exit;
+            }
+            $req_id = (int)($_POST['req_id'] ?? 0);
+            if (!$req_id) {
+                echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']);
+                exit;
+            }
+
+            // Get the request — role column = target user ID
+            $reqStmt = $pdo_conn->prepare(
+                "SELECT role AS target_user_id FROM access_requests
+                 WHERE id = :id AND requested_feature = 'delete_user' AND status = 'pending' LIMIT 1"
+            );
+            $reqStmt->bindValue(':id', $req_id, PDO::PARAM_INT);
+            $reqStmt->execute();
+            $req = $reqStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$req) {
+                echo json_encode(['status' => 'error', 'message' => 'Request not found or already reviewed.']);
+                exit;
+            }
+
+            // Soft-delete the target user (move to archive — same as existing delete flow)
+            $delStmt = $pdo_conn->prepare(
+                "UPDATE signup SET is_deleted = 1, deleted_time = :dt WHERE id = :id AND is_deleted = 0"
+            );
+            $delStmt->bindValue(':dt', date('Y-m-d H:i:s'));
+            $delStmt->bindValue(':id', $req['target_user_id']);
+            $delStmt->execute();
+
+            // Mark request as approved
+            $updStmt = $pdo_conn->prepare(
+                "UPDATE access_requests SET status = 'approved', reviewed_by = :rb, reviewed_at = :ra WHERE id = :id"
+            );
+            $updStmt->bindValue(':rb', $_SESSION['username'] ?? '');
+            $updStmt->bindValue(':ra', date('Y-m-d H:i:s'));
+            $updStmt->bindValue(':id', $req_id, PDO::PARAM_INT);
+            $updStmt->execute();
+
+            require_once __DIR__ . '/db_activity_log.php';
+            logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+                $_SESSION['user_role'] ?? 'super_admin', 'Delete Request Approved',
+                'Super admin approved admin delete request',
+                'delete', ($_SESSION['username'] ?? 'Super Admin') . ' approved deletion of user ID: ' . $req['target_user_id']);
+            echo json_encode(['status' => 'success', 'message' => 'Approved. User moved to archive.']);
+            exit;
+        }
+
+        // ── Super admin: reject delete request ────────────────────────────
+        if ($action === 'rejectDeleteRequest') {
+            if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+                echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
+                exit;
+            }
+            $req_id = (int)($_POST['req_id'] ?? 0);
+            if (!$req_id) {
+                echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']);
+                exit;
+            }
+            $updStmt = $pdo_conn->prepare(
+                "UPDATE access_requests SET status = 'rejected', reviewed_by = :rb, reviewed_at = :ra
+                 WHERE id = :id AND requested_feature = 'delete_user' AND status = 'pending'"
+            );
+            $updStmt->bindValue(':rb', $_SESSION['username'] ?? '');
+            $updStmt->bindValue(':ra', date('Y-m-d H:i:s'));
+            $updStmt->bindValue(':id', $req_id, PDO::PARAM_INT);
+            $updStmt->execute();
+            if ($updStmt->rowCount() > 0) {
+                require_once __DIR__ . '/db_activity_log.php';
+                logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+                    $_SESSION['user_role'] ?? 'super_admin', 'Delete Request Rejected',
+                    'Super admin rejected admin delete request',
+                    'update', ($_SESSION['username'] ?? 'Super Admin') . ' rejected delete request ID: ' . $req_id);
+                echo json_encode(['status' => 'success', 'message' => 'Delete request rejected.']);
+            } else {
+                echo json_encode(['status' => 'error', 'message' => 'Request not found or already reviewed.']);
+            }
+            exit;
+        }
+
+        // ── Super admin: direct soft-delete (no approval needed) ──────────
         if ($action === 'delete') {
+            if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+                echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
+                exit;
+            }
             if (empty($user_id)) {
                 echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
                 exit;
             }
-            // Soft delete — sets is_deleted flag and records timestamp, preserves the row
             $stmt = $pdo_conn->prepare(
                 "UPDATE signup SET is_deleted = 1, deleted_time = :dt WHERE id = :id AND is_deleted = 0"
             );
             $stmt->bindValue(':dt', date('Y-m-d H:i:s'));
             $stmt->bindValue(':id', $user_id);
             $stmt->execute();
-
             if ($stmt->rowCount() > 0) {
                 require_once __DIR__ . '/db_activity_log.php';
                 logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
-                    $_SESSION['user_role'] ?? 'admin', 'User Deleted', 'User soft deleted',
-                    'delete', ($_SESSION['username'] ?? 'Admin') . ' deleted user ID: ' . $user_id);
+                    $_SESSION['user_role'] ?? 'super_admin', 'User Deleted', 'User soft deleted',
+                    'delete', ($_SESSION['username'] ?? 'Super Admin') . ' deleted user ID: ' . $user_id);
                 echo json_encode(['status' => 'success', 'message' => 'User deleted.']);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'User not found.']);

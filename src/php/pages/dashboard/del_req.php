@@ -267,13 +267,27 @@ function fetchUserRequests() {
     form.append('action', 'getDeleteRequests');
     form.append('filter', filter);
     fetch('../../db/db_users.php', { method:'POST', body:form })
-        .then(function(r){ return r.json(); })
-        .then(function(d){
+        .then(function(r){
+            if (!r.ok) { console.error('HTTP error fetching user delete requests:', r.status, r.statusText); }
+            return r.text();
+        })
+        .then(function(text){
+            var d;
+            try { d = JSON.parse(text); } catch(e) {
+                console.error('Non-JSON response from db_users.php (getDeleteRequests):', text);
+                document.getElementById('user-tbody').innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:#dc2626;">Server error loading requests. Check console.</td></tr>';
+                return;
+            }
+            if (d.status !== 'success') {
+                console.error('getDeleteRequests error:', d.message);
+                document.getElementById('user-tbody').innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:#dc2626;">'+esc(d.message||'Unknown error')+'</td></tr>';
+                return;
+            }
             allUserReqs = d.requests || [];
             userPage = 1;
             usersLoaded = true;
             applyUserFilters();
-        }).catch(console.error);
+        }).catch(function(e){ console.error('Fetch error (user delete requests):', e); });
 }
 
 function applyUserFilters() {
@@ -354,13 +368,18 @@ var classesLoaded = false;
 function fetchClassRequests() {
     var filter = document.getElementById('classStatusFilter').value;
     fetch('../../db/db_classes.php?action=getDeleteRequests&filter=' + encodeURIComponent(filter))
-        .then(function(r){ return r.json(); })
-        .then(function(d){
+        .then(function(r){ return r.text(); })
+        .then(function(text){
+            var d;
+            try { d = JSON.parse(text); } catch(e) {
+                console.error('Non-JSON response from db_classes.php (getDeleteRequests):', text); return;
+            }
+            if (d.status !== 'success') { console.error('getDeleteRequests (classes) error:', d.message); return; }
             allClassReqs = d.requests || [];
             classPage = 1;
             classesLoaded = true;
             applyClassFilters();
-        }).catch(console.error);
+        }).catch(function(e){ console.error('Fetch error (class delete requests):', e); });
 }
 
 function applyClassFilters() {
@@ -437,13 +456,18 @@ var paymentsLoaded = false;
 function fetchPayRequests() {
     var filter = document.getElementById('payStatusFilter').value;
     fetch('../../db/db_payments.php?action=getDeleteRequests&filter=' + encodeURIComponent(filter))
-        .then(function(r){ return r.json(); })
-        .then(function(d){
+        .then(function(r){ return r.text(); })
+        .then(function(text){
+            var d;
+            try { d = JSON.parse(text); } catch(e) {
+                console.error('Non-JSON response from db_payments.php (getDeleteRequests):', text); return;
+            }
+            if (d.status !== 'success') { console.error('getDeleteRequests (payments) error:', d.message); return; }
             allPayReqs = d.requests || [];
             payPage = 1;
             paymentsLoaded = true;
             applyPayFilters();
-        }).catch(console.error);
+        }).catch(function(e){ console.error('Fetch error (payment delete requests):', e); });
 }
 
 function applyPayFilters() {

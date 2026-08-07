@@ -43,14 +43,15 @@ header('Expires: 0');
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                         </svg>
-                        <input id="userSearch" type="text" placeholder="Search user, admin, reason..." oninput="applyUserFilters()" class="toolbar-search-text">
-                        <span class="toolbar-search-divider"></span>
-                        <div class="toolbar-date-col">
-                            <span>From</span>
-                            <input id="userDateFrom" type="date" onchange="applyUserFilters()" title="From date">
-                            <span>To</span>
-                            <input id="userDateTo" type="date" onchange="applyUserFilters()" title="To date">
-                        </div>
+                        <input id="userSearch" type="text" placeholder="Search user, admin, reason..." oninput="applyUserFilters()" class="toolbar-input">
+                    </div>
+                    <div class="toolbar-date-group">
+                        <label class="toolbar-date-label">From:</label>
+                        <input id="userDateFrom" type="date" onchange="applyUserFilters()" class="toolbar-date-input">
+                    </div>
+                    <div class="toolbar-date-group">
+                        <label class="toolbar-date-label">To:</label>
+                        <input id="userDateTo" type="date" onchange="applyUserFilters()" class="toolbar-date-input">
                     </div>
                     <select id="userStatusFilter" onchange="usersLoaded=false;fetchUserRequests()" class="toolbar-select">
                         <option value="pending">Pending</option>
@@ -98,14 +99,15 @@ header('Expires: 0');
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                         </svg>
-                        <input id="classSearch" type="text" placeholder="Search class, admin, reason..." oninput="applyClassFilters()" class="toolbar-search-text">
-                        <span class="toolbar-search-divider"></span>
-                        <div class="toolbar-date-col">
-                            <span>From</span>
-                            <input id="classDateFrom" type="date" onchange="applyClassFilters()" title="From date">
-                            <span>To</span>
-                            <input id="classDateTo" type="date" onchange="applyClassFilters()" title="To date">
-                        </div>
+                        <input id="classSearch" type="text" placeholder="Search class, admin, reason..." oninput="applyClassFilters()" class="toolbar-input">
+                    </div>
+                    <div class="toolbar-date-group">
+                        <label class="toolbar-date-label">From:</label>
+                        <input id="classDateFrom" type="date" onchange="applyClassFilters()" class="toolbar-date-input">
+                    </div>
+                    <div class="toolbar-date-group">
+                        <label class="toolbar-date-label">To:</label>
+                        <input id="classDateTo" type="date" onchange="applyClassFilters()" class="toolbar-date-input">
                     </div>
                     <select id="classStatusFilter" onchange="classesLoaded=false;fetchClassRequests()" class="toolbar-select">
                         <option value="pending">Pending</option>
@@ -154,14 +156,15 @@ header('Expires: 0');
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                         </svg>
-                        <input id="paySearch" type="text" placeholder="Search member, plan, admin, reason..." oninput="applyPayFilters()" class="toolbar-search-text">
-                        <span class="toolbar-search-divider"></span>
-                        <div class="toolbar-date-col">
-                            <span>From</span>
-                            <input id="payDateFrom" type="date" onchange="applyPayFilters()" title="From date">
-                            <span>To</span>
-                            <input id="payDateTo" type="date" onchange="applyPayFilters()" title="To date">
-                        </div>
+                        <input id="paySearch" type="text" placeholder="Search member, plan, admin, reason..." oninput="applyPayFilters()" class="toolbar-input">
+                    </div>
+                    <div class="toolbar-date-group">
+                        <label class="toolbar-date-label">From:</label>
+                        <input id="payDateFrom" type="date" onchange="applyPayFilters()" class="toolbar-date-input">
+                    </div>
+                    <div class="toolbar-date-group">
+                        <label class="toolbar-date-label">To:</label>
+                        <input id="payDateTo" type="date" onchange="applyPayFilters()" class="toolbar-date-input">
                     </div>
                     <select id="payStatusFilter" onchange="paymentsLoaded=false;fetchPayRequests()" class="toolbar-select">
                         <option value="pending">Pending</option>

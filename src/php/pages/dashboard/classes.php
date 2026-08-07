@@ -39,14 +39,15 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                     </svg>
-                    <input id="search" type="text" placeholder="Search class or coach..." oninput="applyFilters()" class="toolbar-search-text">
-                    <span class="toolbar-search-divider"></span>
-                    <div class="toolbar-date-col">
-                        <span>From</span>
-                        <input id="filter-date-from" type="date" onchange="applyFilters()" title="From date">
-                        <span>To</span>
-                        <input id="filter-date-to" type="date" onchange="applyFilters()" title="To date">
-                    </div>
+                    <input id="search" type="text" placeholder="Search class or coach..." oninput="applyFilters()" class="toolbar-input">
+                </div>
+                <div class="toolbar-date-group">
+                    <label class="toolbar-date-label">From:</label>
+                    <input id="filter-date-from" type="date" onchange="applyFilters()" class="toolbar-date-input">
+                </div>
+                <div class="toolbar-date-group">
+                    <label class="toolbar-date-label">To:</label>
+                    <input id="filter-date-to" type="date" onchange="applyFilters()" class="toolbar-date-input">
                 </div>
                 <select id="filter-status" onchange="applyFilters()" class="toolbar-select">
                     <option value="">All Status</option>

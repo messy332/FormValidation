@@ -29,23 +29,23 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                     <h2 class="page-title">Payment Management</h2>
                     <p class="page-subtitle-dark" style="margin-bottom:0;">Add and manage member payment records.</p>
                 </div>
-                <div class="toolbar-wrap">
-                <div class="toolbar-wrap">
+                <div class="toolbar-wrap" style="flex-wrap:nowrap;">
                     <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
                     <button class="btn-primary" onclick="openAdd()" style="white-space:nowrap;">+ Add Payment</button>
                     <?php endif; ?>
-                    <div class="toolbar-search">
+                    <div class="toolbar-search" style="flex:1;min-width:0;">
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                         </svg>
-                        <input id="search" type="text" placeholder="Search member..." oninput="applyFilters()" class="toolbar-search-text">
-                        <span class="toolbar-search-divider"></span>
-                        <div class="toolbar-date-col">
-                            <span>From</span>
-                            <input id="filter-date-from" type="date" onchange="applyFilters()" title="From date">
-                            <span>To</span>
-                            <input id="filter-date-to" type="date" onchange="applyFilters()" title="To date">
-                        </div>
+                        <input id="search" type="text" placeholder="Search member..." oninput="applyFilters()" class="toolbar-input">
+                    </div>
+                    <div class="toolbar-date-group">
+                        <label class="toolbar-date-label">From:</label>
+                        <input id="filter-date-from" type="date" onchange="applyFilters()" class="toolbar-date-input">
+                    </div>
+                    <div class="toolbar-date-group">
+                        <label class="toolbar-date-label">To:</label>
+                        <input id="filter-date-to" type="date" onchange="applyFilters()" class="toolbar-date-input">
                     </div>
                     <select id="filter-status" onchange="applyFilters()" class="toolbar-select">
                         <option value="">All Status</option>
@@ -57,7 +57,6 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                         <option value="">All Plans</option>
                     </select>
                 </div>
-            </div>
 
             <!-- Table -->
             <div class="table-card">

@@ -314,14 +314,15 @@ function statusStyles($status) {
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
                             </svg>
-                            <input id="req-search" type="text" placeholder="Search..." oninput="filterRequests()" class="toolbar-search-text">
-                            <span class="toolbar-search-divider"></span>
-                            <div class="toolbar-date-col">
-                                <span>From</span>
-                                <input id="req-date-from" type="date" oninput="filterRequests()" title="From date">
-                                <span>To</span>
-                                <input id="req-date-to" type="date" oninput="filterRequests()" title="To date">
-                            </div>
+                            <input id="req-search" type="text" placeholder="Search..." oninput="filterRequests()" class="toolbar-input">
+                        </div>
+                        <div class="toolbar-date-group">
+                            <label class="toolbar-date-label">From:</label>
+                            <input id="req-date-from" type="date" oninput="filterRequests()" class="toolbar-date-input">
+                        </div>
+                        <div class="toolbar-date-group">
+                            <label class="toolbar-date-label">To:</label>
+                            <input id="req-date-to" type="date" oninput="filterRequests()" class="toolbar-date-input">
                         </div>
                         <?php if ($is_super_admin): ?>
                         <select id="req-filter-status" onchange="filterRequests()" class="toolbar-select">

@@ -115,6 +115,25 @@ try {
         if (!$payment_id || $reason === '') {
             echo json_encode(['status' => 'error', 'message' => 'Missing payment ID or reason.']); exit;
         }
+
+        // Ensure the access_requests table exists before inserting
+        $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `access_requests` (
+            `id` INT AUTO_INCREMENT PRIMARY KEY,
+            `user_id` VARCHAR(10) NOT NULL,
+            `username` VARCHAR(100) NOT NULL,
+            `full_name` VARCHAR(200) DEFAULT NULL,
+            `role` VARCHAR(20) NOT NULL DEFAULT 'user',
+            `requested_feature` VARCHAR(120) NOT NULL,
+            `message` TEXT DEFAULT NULL,
+            `status` VARCHAR(20) NOT NULL DEFAULT 'pending',
+            `reviewed_by` VARCHAR(100) DEFAULT NULL,
+            `reviewed_at` DATETIME DEFAULT NULL,
+            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            INDEX `idx_access_requests_status` (`status`),
+            INDEX `idx_access_requests_user_id` (`user_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
         $pay = $pdo_conn->prepare(
             "SELECT p.id, p.plan_name, CONCAT(COALESCE(s.first_name,''),' ',COALESCE(s.last_name,'')) AS member_name
              FROM payments p JOIN signup s ON s.id=p.user_id WHERE p.id=:id AND p.is_deleted=0 LIMIT 1"
@@ -145,11 +164,30 @@ try {
         if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
             echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
         }
+
+        // Ensure table exists before querying
+        $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `access_requests` (
+            `id` INT AUTO_INCREMENT PRIMARY KEY,
+            `user_id` VARCHAR(10) NOT NULL,
+            `username` VARCHAR(100) NOT NULL,
+            `full_name` VARCHAR(200) DEFAULT NULL,
+            `role` VARCHAR(20) NOT NULL DEFAULT 'user',
+            `requested_feature` VARCHAR(120) NOT NULL,
+            `message` TEXT DEFAULT NULL,
+            `status` VARCHAR(20) NOT NULL DEFAULT 'pending',
+            `reviewed_by` VARCHAR(100) DEFAULT NULL,
+            `reviewed_at` DATETIME DEFAULT NULL,
+            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            INDEX `idx_access_requests_status` (`status`),
+            INDEX `idx_access_requests_user_id` (`user_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
         $filter = trim($_GET['filter'] ?? 'pending');
         $allowed = ['pending','approved','rejected','all'];
         if (!in_array($filter, $allowed)) $filter = 'pending';
-        $where  = $filter === 'all' ? "WHERE ar.requested_feature='delete_payment'" : "WHERE ar.requested_feature='delete_payment' AND ar.status='" . $filter . "'";
-        $stmt = $pdo_conn->query(
+        $where  = $filter === 'all' ? "WHERE ar.requested_feature='delete_payment'" : "WHERE ar.requested_feature='delete_payment' AND ar.status=:filter";
+        $stmt = $pdo_conn->prepare(
             "SELECT ar.id, ar.user_id AS admin_id, ar.username AS admin_username,
                     ar.full_name AS payment_label, ar.role AS payment_id,
                     ar.message AS reason, ar.status, ar.reviewed_by, ar.reviewed_at, ar.created_at,
@@ -160,6 +198,8 @@ try {
              LEFT JOIN signup s ON s.id = p.user_id
              $where ORDER BY ar.created_at DESC"
         );
+        if ($filter !== 'all') $stmt->bindValue(':filter', $filter);
+        $stmt->execute();
         echo json_encode(['status' => 'success', 'requests' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
         exit;
     }

@@ -467,7 +467,9 @@ header('Expires: 0');
                         <select id="ef_role" class="af-input" style="appearance:auto;">
                             <option value="user">Member</option>
                             <option value="admin">Admin</option>
+                            <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
                             <option value="super_admin">Super Admin</option>
+                            <?php endif; ?>
                         </select>
                     </div>
                     <div>

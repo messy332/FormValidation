@@ -169,7 +169,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    if ($action === 'review_request' && $is_super_admin) {
+    if ($action === 'review_request' && $is_privileged) {
         $request_id = (int)($_POST['request_id'] ?? 0);
         $review_action = trim($_POST['review_action'] ?? '');
 
@@ -187,6 +187,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $req_stmt->bindValue(':id', $request_id, PDO::PARAM_INT);
         $req_stmt->execute();
         $req_data = $req_stmt->fetch(PDO::FETCH_ASSOC);
+
+        // Admin cannot approve/reject requests for super_admin role
+        if ($is_admin && $req_data && $req_data['requested_role'] === 'super_admin') {
+            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'Admins cannot review Super Admin promotion requests.'];
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
 
         $stmt = $pdo_conn->prepare(
             "UPDATE promotion_requests
@@ -249,11 +256,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $requests = [];
 if ($is_privileged) {
-    $stmt = $pdo_conn->query(
-        "SELECT id, user_id, username, full_name, current_role, requested_role, reason, status, reviewed_by, reviewed_at, created_at
-         FROM promotion_requests
-         ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, created_at DESC"
-    );
+    if ($is_super_admin) {
+        // Super admin sees all requests
+        $stmt = $pdo_conn->query(
+            "SELECT id, user_id, username, full_name, current_role, requested_role, reason, status, reviewed_by, reviewed_at, created_at
+             FROM promotion_requests
+             ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, created_at DESC"
+        );
+    } else {
+        // Admin only sees requests that are NOT for the super_admin role,
+        // and only from users who are not super_admin themselves
+        $stmt = $pdo_conn->query(
+            "SELECT pr.id, pr.user_id, pr.username, pr.full_name, pr.current_role, pr.requested_role, pr.reason, pr.status, pr.reviewed_by, pr.reviewed_at, pr.created_at
+             FROM promotion_requests pr
+             JOIN signup s ON s.id = pr.user_id
+             WHERE pr.requested_role != 'super_admin'
+               AND s.role != 'super_admin'
+             ORDER BY CASE pr.status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, pr.created_at DESC"
+        );
+    }
     $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     if ($is_super_admin) {

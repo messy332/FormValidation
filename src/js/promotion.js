@@ -22,7 +22,7 @@
     function closeFlashModal() {
         var modal = document.getElementById('flashModal');
         if (modal) {
-            modal.classList.remove('open');
+            modal.style.display = 'none';
         }
     }
 

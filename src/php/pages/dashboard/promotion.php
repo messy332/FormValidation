@@ -51,7 +51,7 @@ function statusStyles($status)
                 <p class="page-subtitle">Request a role upgrade or review promotion workflow.</p>
 
                 <?php if ($flash): ?>
-                    <div id="flashModal" class="modal-backdrop">
+                    <div id="flashModal" class="modal-backdrop" style="display:flex;">
                         <div class="modal-box" style="border-radius:18px;overflow:hidden;">
                             <div class="modal-header">
                                 <h3 class="modal-title"><?php echo $flash['type'] === 'success' ? 'Success' : 'Attention'; ?></h3>
@@ -167,7 +167,7 @@ function statusStyles($status)
                                                     <?php echo esc(date('M d, Y h:i A', strtotime($request['created_at']))); ?>
                                                 </td>
                                                 <td style="padding:14px 16px;text-align:center;white-space:nowrap;">
-                                                    <?php if ($is_super_admin): ?>
+                                                    <?php if ($is_privileged): ?>
                                                         <?php if ($request['status'] === 'approved'): ?>
                                                             <button type="button"
                                                                 onclick="openPromoConfirm('pending','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
@@ -186,13 +186,6 @@ function statusStyles($status)
                                                                 onclick="openPromoConfirm('rejected','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
                                                                 style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Reject</button>
                                                         <?php endif; ?>
-                                                        <button
-                                                            onclick="openRoleModal('<?php echo esc($request['user_id']); ?>','<?php echo esc($request['full_name'] ?: $request['username']); ?>','<?php echo esc($request['current_role']); ?>')"
-                                                            style="padding:8px 12px;border:1px solid #dbeafe;border-radius:8px;background:#fff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">
-                                                            Change Role
-                                                        </button>
-                                                    <?php elseif ($is_admin && ($request['current_role'] ?? '') !== 'super_admin'): ?>
-                                                        <!-- Admin can only change role of user/admin rows -->
                                                         <button
                                                             onclick="openRoleModal('<?php echo esc($request['user_id']); ?>','<?php echo esc($request['full_name'] ?: $request['username']); ?>','<?php echo esc($request['current_role']); ?>')"
                                                             style="padding:8px 12px;border:1px solid #dbeafe;border-radius:8px;background:#fff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">
@@ -224,7 +217,7 @@ function statusStyles($status)
     </div>
     <!-- Change Role Modal (admin and super_admin) -->
     <?php if ($is_super_admin || $is_admin): ?>
-        <div id="roleModal" class="modal-backdrop" onclick="if(event.target===this)closeRoleModal()">
+        <div id="roleModal" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)closeRoleModal()">
             <div class="modal-box" style="border-radius:18px;overflow:hidden;">
                 <div class="modal-header">
                     <h3 class="modal-title">Change User Role</h3>
@@ -271,7 +264,7 @@ function statusStyles($status)
 
     <?php if ($role === 'user' || $role === 'admin'): ?>
         <!-- Submit Promotion Request Modal (member only) -->
-        <div id="promoModal" class="modal-backdrop" onclick="if(event.target===this)closePromoModal()">
+        <div id="promoModal" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)closePromoModal()">
             <div class="modal-box" style="border-radius:18px;overflow:hidden;">
                 <div class="modal-header">
                     <h3 class="modal-title">Request a Role Upgrade</h3>
@@ -310,8 +303,8 @@ function statusStyles($status)
     </script>
 
     <!-- Promo Confirm Modal -->
-    <?php if ($is_super_admin): ?>
-    <div id="promoConfirmModal" class="modal-backdrop" onclick="if(event.target===this)closePromoConfirm()">
+    <?php if ($is_privileged): ?>
+    <div id="promoConfirmModal" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)closePromoConfirm()">
         <div class="modal-box" style="border-radius:18px;overflow:hidden;max-width:400px;">
             <div class="modal-header">
                 <h3 class="modal-title" id="promoConfirmTitle">Confirm Action</h3>

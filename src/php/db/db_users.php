@@ -239,10 +239,21 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
                 exit;
             }
-            // Only super_admin can edit full user information
-            if ($_SESSION['user_role'] !== 'super_admin') {
+            // Both admin and super_admin can edit users, but admin cannot edit super_admin accounts
+            $sessionRole = $_SESSION['user_role'] ?? '';
+            if ($sessionRole !== 'super_admin' && $sessionRole !== 'admin') {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
                 exit;
+            }
+            // Admin cannot edit a super_admin account
+            if ($sessionRole === 'admin') {
+                $chkRole = $pdo_conn->prepare("SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+                $chkRole->execute([':id' => $user_id]);
+                $targetRole = $chkRole->fetchColumn();
+                if ($targetRole === 'super_admin') {
+                    echo json_encode(['status' => 'error', 'message' => 'Admins cannot edit Super Admin accounts.']);
+                    exit;
+                }
             }
 
             $first_name     = htmlspecialchars(trim($_POST['first_name']     ?? ''));
@@ -264,7 +275,8 @@ try {
             $status         = trim($_POST['status'] ?? 'pending');
 
             // Validate role and status against allowed values
-            if (!in_array($role,   ['user', 'admin', 'super_admin']))              $role   = 'user';
+            $allowedRoles = ($sessionRole === 'super_admin') ? ['user', 'admin', 'super_admin'] : ['user', 'admin'];
+            if (!in_array($role, $allowedRoles))                                     $role   = 'user';
             if (!in_array($status, ['pending', 'approved', 'rejected', 'blocked'])) $status = 'pending';
 
             $stmt = $pdo_conn->prepare(
@@ -332,6 +344,25 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
                 exit;
             }
+
+            // Ensure the access_requests table exists before inserting
+            $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `access_requests` (
+                `id` INT AUTO_INCREMENT PRIMARY KEY,
+                `user_id` VARCHAR(10) NOT NULL,
+                `username` VARCHAR(100) NOT NULL,
+                `full_name` VARCHAR(200) DEFAULT NULL,
+                `role` VARCHAR(20) NOT NULL DEFAULT 'user',
+                `requested_feature` VARCHAR(120) NOT NULL,
+                `message` TEXT DEFAULT NULL,
+                `status` VARCHAR(20) NOT NULL DEFAULT 'pending',
+                `reviewed_by` VARCHAR(100) DEFAULT NULL,
+                `reviewed_at` DATETIME DEFAULT NULL,
+                `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                INDEX `idx_access_requests_status` (`status`),
+                INDEX `idx_access_requests_user_id` (`user_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
             $reason = trim($_POST['reason'] ?? '');
             if (empty($user_id) || empty($reason)) {
                 echo json_encode(['status' => 'error', 'message' => 'Missing user ID or reason.']);
@@ -390,12 +421,31 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
                 exit;
             }
+
+            // Ensure table exists before querying
+            $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `access_requests` (
+                `id` INT AUTO_INCREMENT PRIMARY KEY,
+                `user_id` VARCHAR(10) NOT NULL,
+                `username` VARCHAR(100) NOT NULL,
+                `full_name` VARCHAR(200) DEFAULT NULL,
+                `role` VARCHAR(20) NOT NULL DEFAULT 'user',
+                `requested_feature` VARCHAR(120) NOT NULL,
+                `message` TEXT DEFAULT NULL,
+                `status` VARCHAR(20) NOT NULL DEFAULT 'pending',
+                `reviewed_by` VARCHAR(100) DEFAULT NULL,
+                `reviewed_at` DATETIME DEFAULT NULL,
+                `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                INDEX `idx_access_requests_status` (`status`),
+                INDEX `idx_access_requests_user_id` (`user_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
             $filter = trim($_POST['filter'] ?? 'pending');
             $allowed = ['pending','approved','rejected','all'];
             if (!in_array($filter, $allowed)) $filter = 'pending';
             $where  = $filter === 'all'
                 ? "WHERE requested_feature = 'delete_user'"
-                : "WHERE requested_feature = 'delete_user' AND status = '$filter'";
+                : "WHERE requested_feature = 'delete_user' AND status = :filter";
 
             $stmt = $pdo_conn->prepare(
                 "SELECT ar.id, ar.user_id AS admin_id, ar.username AS admin_username,
@@ -408,6 +458,7 @@ try {
                  $where
                  ORDER BY ar.created_at DESC"
             );
+            if ($filter !== 'all') $stmt->bindValue(':filter', $filter);
             $stmt->execute();
             $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
             echo json_encode(['status' => 'success', 'requests' => $requests]);

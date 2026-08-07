@@ -40,6 +40,10 @@
 
 /* ── Error feedback ── */
 .field-error { color:#b91c1c; font-size:.75rem; margin-top:2px; min-height:1em; }
+
+/* ── Input padding fix ── */
+.fp-input { padding-top:.5rem; padding-bottom:.5rem; padding-left:.75rem; padding-right:.75rem; }
+.fp-input-eye { padding-top:.5rem; padding-bottom:.5rem; padding-left:.75rem; padding-right:2.5rem; }
 </style>
 
 <!-- ───────── STEPPER ───────── -->
@@ -79,7 +83,7 @@
                 ID No.<span class="text-red-700">*</span>
             </label>
             <input id="fp-id" name="fp-id" type="text"
-                class="border-2 border-red-950 p-1 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
+                class="fp-input border-2 border-red-950 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
                 placeholder="xxxx-xxxx">
             <div class="field-error" id="fp-id-feedback"></div>
         </div>
@@ -143,7 +147,7 @@
             </label>
             <div class="relative flex items-center">
                 <input id="auth1" name="auth1" type="password"
-                    class="border-2 border-red-950 py-2 pl-2 pr-10 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
+                    class="fp-input-eye border-2 border-red-950 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
                     placeholder="Re-enter answer">
                 <button type="button" class="absolute right-2 toggle-vis" data-target="auth1" data-eye="eye1" tabindex="-1">
                     <img id="eye1" src="../../images/icons/eye-slash.png" class="h-5 w-5" alt="toggle">
@@ -158,7 +162,7 @@
             </label>
             <div class="relative flex items-center">
                 <input id="auth2" name="auth2" type="password"
-                    class="border-2 border-red-950 py-2 pl-2 pr-10 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
+                    class="fp-input-eye border-2 border-red-950 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
                     placeholder="Re-enter answer">
                 <button type="button" class="absolute right-2 toggle-vis" data-target="auth2" data-eye="eye2" tabindex="-1">
                     <img id="eye2" src="../../images/icons/eye-slash.png" class="h-5 w-5" alt="toggle">
@@ -173,7 +177,7 @@
             </label>
             <div class="relative flex items-center">
                 <input id="auth3" name="auth3" type="password"
-                    class="border-2 border-red-950 py-2 pl-2 pr-10 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
+                    class="fp-input-eye border-2 border-red-950 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
                     placeholder="Re-enter answer">
                 <button type="button" class="absolute right-2 toggle-vis" data-target="auth3" data-eye="eye3" tabindex="-1">
                     <img id="eye3" src="../../images/icons/eye-slash.png" class="h-5 w-5" alt="toggle">

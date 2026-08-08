@@ -42,8 +42,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (confirmLogout && logoutModal) {
         confirmLogout.addEventListener('click', function() {
-            logoutModal.classList.add('flex');
-            logoutModal.classList.remove('hidden');
             setTimeout(() => {
                 window.location.href = '../../db/db_login.php?logout=1';
             }, 2000);
@@ -279,18 +277,26 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function() {
+    // Only run on pages that have profile display elements (prof.php)
+    if (!document.getElementById('prof-name')) return;
+
     fetch('../../db/db_profile.php?get=1')
         .then(function(r) { return r.json(); })
         .then(function(data) {
             if (data.status !== 'success') return;
             var u = data.user;
 
+            function setText(id, val) {
+                var el = document.getElementById(id);
+                if (el) el.textContent = val;
+            }
+
             // Full name
             var fullName = [u.first_name, u.middle_initial ? u.middle_initial + '.' : '', u.last_name, u.ex_name]
                 .filter(Boolean).join(' ');
-            document.getElementById('prof-name').textContent  = fullName || '-';
-            document.getElementById('prof-uname').textContent = '@' + (u.username || '-');
+            setText('prof-name',  fullName || '-');
+            setText('prof-uname', '@' + (u.username || '-'));
 
             // Role badge
             var badge   = document.getElementById('prof-role-badge');
@@ -300,38 +306,37 @@ document.addEventListener('DOMContentLoaded', function () {
                 user:        { label:'Member',      style:'background:#f3f4f6;color:#374151;' }
             };
             var rm = roleMap[u.role] || roleMap.user;
-            badge.textContent = rm.label;
-            badge.style.cssText += rm.style;
+            if (badge) { badge.textContent = rm.label; badge.style.cssText += rm.style; }
 
-            // Summary sidebar
-            document.getElementById('prof-email').textContent  = u.email_address || '-';
-            if (document.getElementById('prof-email2')) document.getElementById('prof-email2').textContent = u.email_address || '-';
+            // Summary top strip
             var joinedText = u.created_time
                 ? new Date(u.created_time).toLocaleDateString('en-PH', {year:'numeric',month:'long',day:'numeric'})
                 : '-';
-            document.getElementById('prof-joined').textContent = joinedText;
-            if (document.getElementById('prof-joined2')) document.getElementById('prof-joined2').textContent = joinedText;
-
             var statusLabel = u.status === 'blocked' ? 'Suspended' : (u.status ? u.status.charAt(0).toUpperCase() + u.status.slice(1) : '-');
-            document.getElementById('prof-status').textContent = statusLabel;
-            if (document.getElementById('prof-status2')) document.getElementById('prof-status2').textContent = statusLabel;
+
+            setText('prof-email',   u.email_address || '-');
+            setText('prof-email2',  u.email_address || '-');
+            setText('prof-joined',  joinedText);
+            setText('prof-joined2', joinedText);
+            setText('prof-status',  statusLabel);
+            setText('prof-status2', statusLabel);
 
             // Personal info fields
-            document.getElementById('prof-id').textContent        = u.id || '-';
-            document.getElementById('prof-firstname').textContent = u.first_name || '-';
-            document.getElementById('prof-middle').textContent    = u.middle_initial || '-';
-            document.getElementById('prof-lastname').textContent  = u.last_name || '-';
-            document.getElementById('prof-ext').textContent       = u.ex_name || '-';
-            document.getElementById('prof-sex').textContent       = u.sex || '-';
-            document.getElementById('prof-birthdate').textContent = u.birthdate || '-';
-            document.getElementById('prof-age').textContent       = u.age || '-';
+            setText('prof-id',        u.id || '-');
+            setText('prof-firstname', u.first_name || '-');
+            setText('prof-middle',    u.middle_initial || '-');
+            setText('prof-lastname',  u.last_name || '-');
+            setText('prof-ext',       u.ex_name || '-');
+            setText('prof-sex',       u.sex || '-');
+            setText('prof-birthdate', u.birthdate || '-');
+            setText('prof-age',       u.age || '-');
 
             // Address fields
-            document.getElementById('prof-purok').textContent    = u.purok    || '-';
-            document.getElementById('prof-barangay').textContent = u.barangay || '-';
-            document.getElementById('prof-city').textContent     = u.city     || '-';
-            document.getElementById('prof-province').textContent = u.province || '-';
-            document.getElementById('prof-country').textContent  = u.country  || '-';
-            document.getElementById('prof-zip').textContent      = u.zip_code || '-';
+            setText('prof-purok',    u.purok    || '-');
+            setText('prof-barangay', u.barangay || '-');
+            setText('prof-city',     u.city     || '-');
+            setText('prof-province', u.province || '-');
+            setText('prof-country',  u.country  || '-');
+            setText('prof-zip',      u.zip_code || '-');
         });
 });

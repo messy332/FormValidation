@@ -39,7 +39,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                     </svg>
-                    <input id="search" type="text" placeholder="Search class or coach..." oninput="applyFilters()" class="toolbar-input">
+                    <input id="search" type="text" placeholder="Search ID, class name, coach, day..." oninput="applyFilters()" class="toolbar-input">
                 </div>
                 <div class="toolbar-date-group">
                     <label class="toolbar-date-label">From:</label>

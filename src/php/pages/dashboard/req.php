@@ -357,7 +357,7 @@ function statusStyles($status) {
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
                             </svg>
-                            <input id="req-search" type="text" placeholder="Search..." oninput="filterRequests()" class="toolbar-input">
+                            <input id="req-search" type="text" placeholder="Search ID, name, username, feature..." oninput="filterRequests()" class="toolbar-input">
                         </div>
                         <div class="toolbar-date-group">
                             <label class="toolbar-date-label">From:</label>

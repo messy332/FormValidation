@@ -82,7 +82,7 @@ function statusStyles($status)
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
                             </svg>
-                            <input id="promo-search" type="text" placeholder="Search..." oninput="filterPromos()" class="toolbar-input">
+                            <input id="promo-search" type="text" placeholder="Search ID, name, username, role..." oninput="filterPromos()" class="toolbar-input">
                         </div>
                         <div class="toolbar-date-group">
                             <label class="toolbar-date-label">From:</label>
@@ -125,13 +125,13 @@ function statusStyles($status)
                                         <th>Reason</th>
                                         <th>Status</th>
                                         <th>Created</th>
-                                        <th class="center">Actions</th>
+                                        <?php if ($is_privileged): ?><th class="center">Actions</th><?php endif; ?>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php if (empty($requests)): ?>
                                         <tr>
-                                            <td colspan="7" style="padding:38px;text-align:center;color:#6b7280;">No requests found.</td>
+                                            <td colspan="<?php echo $is_privileged ? 7 : 6; ?>" style="padding:38px;text-align:center;color:#6b7280;">No requests found.</td>
                                         </tr>
                                     <?php else: ?>
                                         <?php foreach ($requests as $request): ?>
@@ -166,35 +166,33 @@ function statusStyles($status)
                                                 <td style="padding:14px 16px;color:#6b7280;white-space:nowrap;">
                                                     <?php echo esc(date('M d, Y h:i A', strtotime($request['created_at']))); ?>
                                                 </td>
+                                                <?php if ($is_privileged): ?>
                                                 <td style="padding:14px 16px;text-align:center;white-space:nowrap;">
-                                                    <?php if ($is_privileged): ?>
-                                                        <?php if ($request['status'] === 'approved'): ?>
-                                                            <button type="button"
-                                                                onclick="openPromoConfirm('pending','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
-                                                                style="padding:8px 12px;border:1px solid #a7f3d0;border-radius:8px;background:#fff;color:#059669;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Unapprove</button>
-                                                        <?php else: ?>
-                                                            <button type="button"
-                                                                onclick="openPromoConfirm('approved','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
-                                                                style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Approve</button>
-                                                        <?php endif; ?>
-                                                        <?php if ($request['status'] === 'rejected'): ?>
-                                                            <button type="button"
-                                                                onclick="openPromoConfirm('unreject','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
-                                                                style="padding:8px 12px;border:1px solid #fed7aa;border-radius:8px;background:#fff;color:#ea580c;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Unreject</button>
-                                                        <?php else: ?>
-                                                            <button type="button"
-                                                                onclick="openPromoConfirm('rejected','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
-                                                                style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Reject</button>
-                                                        <?php endif; ?>
-                                                        <button
-                                                            onclick="openRoleModal('<?php echo esc($request['user_id']); ?>','<?php echo esc($request['full_name'] ?: $request['username']); ?>','<?php echo esc($request['current_role']); ?>')"
-                                                            style="padding:8px 12px;border:1px solid #dbeafe;border-radius:8px;background:#fff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">
-                                                            Change Role
-                                                        </button>
+                                                    <?php if ($request['status'] === 'approved'): ?>
+                                                        <button type="button"
+                                                            onclick="openPromoConfirm('pending','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
+                                                            style="padding:8px 12px;border:1px solid #a7f3d0;border-radius:8px;background:#fff;color:#059669;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Unapprove</button>
                                                     <?php else: ?>
-                                                        <span style="color:#9ca3af;font-size:12px;">No actions</span>
+                                                        <button type="button"
+                                                            onclick="openPromoConfirm('approved','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
+                                                            style="padding:8px 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Approve</button>
                                                     <?php endif; ?>
+                                                    <?php if ($request['status'] === 'rejected'): ?>
+                                                        <button type="button"
+                                                            onclick="openPromoConfirm('unreject','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
+                                                            style="padding:8px 12px;border:1px solid #fed7aa;border-radius:8px;background:#fff;color:#ea580c;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Unreject</button>
+                                                    <?php else: ?>
+                                                        <button type="button"
+                                                            onclick="openPromoConfirm('rejected','<?php echo esc($request['id']); ?>','<?php echo esc($request['user_id']); ?>','<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
+                                                            style="padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">Reject</button>
+                                                    <?php endif; ?>
+                                                    <button
+                                                        onclick="openRoleModal('<?php echo esc($request['user_id']); ?>','<?php echo esc($request['full_name'] ?: $request['username']); ?>','<?php echo esc($request['current_role']); ?>')"
+                                                        style="padding:8px 12px;border:1px solid #dbeafe;border-radius:8px;background:#fff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">
+                                                        Change Role
+                                                    </button>
                                                 </td>
+                                                <?php endif; ?>
                                             </tr>
                                         <?php endforeach; ?>
                                     <?php endif; ?>

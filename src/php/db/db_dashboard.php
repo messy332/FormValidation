@@ -108,7 +108,7 @@ try {
     $m_trend_stmt = $pdo_conn->prepare(
         "SELECT DATE(created_at) as day, COUNT(*) as count
          FROM activity_logs
-         WHERE user_id = :uid AND action_type = 'login'
+         WHERE user_id = :uid AND action_type = 'login' AND user_role = 'user'
            AND created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
          GROUP BY DATE(created_at)
          ORDER BY day ASC"
@@ -151,16 +151,16 @@ try {
     $m_prof_stmt->execute([':uid' => $member_id]);
     $m_prof = $m_prof_stmt->fetch(PDO::FETCH_ASSOC);
 
-    // Total logins by this member
+    // Total logins by this member (user/member role only)
     $m_login_stmt = $pdo_conn->prepare(
-        "SELECT COUNT(*) FROM activity_logs WHERE user_id = :uid AND action_type = 'login'"
+        "SELECT COUNT(*) FROM activity_logs WHERE user_id = :uid AND action_type = 'login' AND user_role = 'user'"
     );
     $m_login_stmt->execute([':uid' => $member_id]);
     $m_total_logins = (int)$m_login_stmt->fetchColumn();
 
-    // Logins today by this member
+    // Logins today by this member (user/member role only)
     $m_today_stmt = $pdo_conn->prepare(
-        "SELECT COUNT(*) FROM activity_logs WHERE user_id = :uid AND action_type = 'login' AND DATE(created_at) = CURDATE()"
+        "SELECT COUNT(*) FROM activity_logs WHERE user_id = :uid AND action_type = 'login' AND user_role = 'user' AND DATE(created_at) = CURDATE()"
     );
     $m_today_stmt->execute([':uid' => $member_id]);
     $m_logins_today = (int)$m_today_stmt->fetchColumn();

@@ -38,7 +38,7 @@ header('Expires: 0');
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                     </svg>
-                    <input id="filterSearch" type="text" placeholder="Search username, action..."
+                    <input id="filterSearch" type="text" placeholder="Search ID, username, action..."
                         oninput="applyFilters()" class="toolbar-input">
                 </div>
 
@@ -62,8 +62,10 @@ header('Expires: 0');
                     <option value="login">Login</option>
                     <option value="logout">Logout</option>
                     <option value="register">Register</option>
+                    <option value="insert">Add User</option>
                     <option value="update">Update / Block</option>
                     <option value="delete">Delete</option>
+                    <option value="restore">Restore</option>
                     <option value="approve">Approve</option>
                     <option value="reject">Reject</option>
                 </select>

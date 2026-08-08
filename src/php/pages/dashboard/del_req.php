@@ -43,7 +43,7 @@ header('Expires: 0');
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                         </svg>
-                        <input id="userSearch" type="text" placeholder="Search user, admin, reason..." oninput="applyUserFilters()" class="toolbar-input">
+                        <input id="userSearch" type="text" placeholder="Search ID, name, username, reason..." oninput="applyUserFilters()" class="toolbar-input">
                     </div>
                     <div class="toolbar-date-group">
                         <label class="toolbar-date-label">From:</label>
@@ -99,7 +99,7 @@ header('Expires: 0');
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                         </svg>
-                        <input id="classSearch" type="text" placeholder="Search class, admin, reason..." oninput="applyClassFilters()" class="toolbar-input">
+                        <input id="classSearch" type="text" placeholder="Search ID, class, admin, reason..." oninput="applyClassFilters()" class="toolbar-input">
                     </div>
                     <div class="toolbar-date-group">
                         <label class="toolbar-date-label">From:</label>
@@ -156,7 +156,7 @@ header('Expires: 0');
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                         </svg>
-                        <input id="paySearch" type="text" placeholder="Search member, plan, admin, reason..." oninput="applyPayFilters()" class="toolbar-input">
+                        <input id="paySearch" type="text" placeholder="Search ID, member, plan, admin, reason..." oninput="applyPayFilters()" class="toolbar-input">
                     </div>
                     <div class="toolbar-date-group">
                         <label class="toolbar-date-label">From:</label>
@@ -387,7 +387,7 @@ function applyClassFilters() {
     var from = document.getElementById('classDateFrom').value;
     var to   = document.getElementById('classDateTo').value;
     var filtered = allClassReqs.filter(function(r) {
-        var matchQ = !q || [r.class_name, r.coach_name, r.admin_username, r.reason].join(' ').toLowerCase().indexOf(q) > -1;
+        var matchQ = !q || [String(r.class_id||''), r.class_name, r.coach_name, r.admin_username, r.reason].join(' ').toLowerCase().indexOf(q) > -1;
         var matchDate = true;
         if (r.created_at) {
             var d = r.created_at.substring(0, 10);
@@ -475,7 +475,7 @@ function applyPayFilters() {
     var from = document.getElementById('payDateFrom').value;
     var to   = document.getElementById('payDateTo').value;
     var filtered = allPayReqs.filter(function(r) {
-        var matchQ = !q || [r.member_name, r.member_username, r.plan_name, r.admin_username, r.reason].join(' ').toLowerCase().indexOf(q) > -1;
+        var matchQ = !q || [String(r.payment_id||''), r.member_name, r.member_username, r.plan_name, r.admin_username, r.reason].join(' ').toLowerCase().indexOf(q) > -1;
         var matchDate = true;
         if (r.created_at) {
             var d = r.created_at.substring(0, 10);

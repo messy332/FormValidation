@@ -51,7 +51,7 @@ header('Expires: 0');
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                             </svg>
-                            <input id="users-search" type="text" placeholder="Search user, admin, reason..." oninput="applyUsersFilter()" class="toolbar-input">
+                            <input id="users-search" type="text" placeholder="Search ID, name, username, email..." oninput="applyUsersFilter()" class="toolbar-input">
                         </div>
                         <div class="toolbar-date-group">
                             <label class="toolbar-date-label">From:</label>
@@ -111,7 +111,7 @@ header('Expires: 0');
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                             </svg>
-                            <input id="classes-search" type="text" placeholder="Search class, coach..." oninput="applyClassFilter()" class="toolbar-input">
+                            <input id="classes-search" type="text" placeholder="Search ID, class, coach..." oninput="applyClassFilter()" class="toolbar-input">
                         </div>
                         <div class="toolbar-date-group">
                             <label class="toolbar-date-label">From:</label>
@@ -169,7 +169,7 @@ header('Expires: 0');
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                             </svg>
-                            <input id="payments-search" type="text" placeholder="Search member, plan..." oninput="applyPaymentFilter()" class="toolbar-input">
+                            <input id="payments-search" type="text" placeholder="Search ID, member, plan..." oninput="applyPaymentFilter()" class="toolbar-input">
                         </div>
                         <div class="toolbar-date-group">
                             <label class="toolbar-date-label">From:</label>
@@ -337,7 +337,7 @@ header('Expires: 0');
 
             var filtered = allDeletedUsers.filter(function(u) {
                 var name = (u.first_name + ' ' + u.last_name).toLowerCase();
-                var matchQ = !q || name.includes(q) || (u.email||'').toLowerCase().includes(q) || (u.username||'').toLowerCase().includes(q);
+                var matchQ = !q || (u.id||'').toLowerCase().includes(q) || name.includes(q) || (u.email||'').toLowerCase().includes(q) || (u.username||'').toLowerCase().includes(q);
                 var deleted = u.deleted_time ? u.deleted_time.substring(0,10) : '';
                 var matchFrom = !from || deleted >= from;
                 var matchTo   = !to   || deleted <= to;
@@ -534,7 +534,7 @@ header('Expires: 0');
             var status = document.getElementById('payments-status').value;
 
             var filtered = allArchivedPayments.filter(function(p) {
-                var name = ((p.full_name || '') + ' ' + (p.username || '') + ' ' + (p.plan_name || '')).toLowerCase();
+                var name = ((p.user_id || '') + ' ' + (p.full_name || '') + ' ' + (p.username || '') + ' ' + (p.plan_name || '')).toLowerCase();
                 var matchQ = !q || name.includes(q);
                 var deleted = p.deleted_at ? p.deleted_at.substring(0,10) : '';
                 var matchFrom   = !from   || deleted >= from;
@@ -665,7 +665,7 @@ header('Expires: 0');
             var day  = document.getElementById('classes-day').value;
 
             var filtered = allArchivedClasses.filter(function(c) {
-                var text = ((c.class_name||'') + ' ' + (c.coach_name||'')).toLowerCase();
+                var text = (String(c.id) + ' ' + (c.class_name||'') + ' ' + (c.coach_name||'')).toLowerCase();
                 var matchQ   = !q   || text.includes(q);
                 var deleted  = c.deleted_at ? c.deleted_at.substring(0,10) : '';
                 var matchFrom = !from || deleted >= from;

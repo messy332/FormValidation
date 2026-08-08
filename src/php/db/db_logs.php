@@ -77,7 +77,7 @@ try {
 
         // Search across id, username, action fields
         if (trim($_GET['search'] ?? '') !== '') {
-            $where .= ' AND (al.user_id LIKE :search OR al.username LIKE :search2 OR al.action LIKE :search3 OR al.action_description LIKE :search4)';
+            $where .= ' AND (s.id LIKE :search OR al.username LIKE :search2 OR al.action LIKE :search3 OR al.action_description LIKE :search4)';
             $params[':search']  = $search;
             $params[':search2'] = $search;
             $params[':search3'] = $search;

@@ -108,12 +108,12 @@ try {
     $m_trend_stmt = $pdo_conn->prepare(
         "SELECT DATE(created_at) as day, COUNT(*) as count
          FROM activity_logs
-         WHERE user_id = :uid AND action_type = 'login' AND user_role = 'user'
+         WHERE username = :uname AND action_type = 'login'
            AND created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
          GROUP BY DATE(created_at)
          ORDER BY day ASC"
     );
-    $m_trend_stmt->execute([':uid' => $member_id]);
+    $m_trend_stmt->execute([':uname' => $_SESSION['username'] ?? '']);
     $m_trend_raw = $m_trend_stmt->fetchAll(PDO::FETCH_ASSOC);
     $m_trend_map = [];
     foreach ($m_trend_raw as $row) {
@@ -131,11 +131,11 @@ try {
     $m_bar_stmt = $pdo_conn->prepare(
         "SELECT action_type, COUNT(*) as count
          FROM activity_logs
-         WHERE user_id = :uid
+         WHERE username = :uname
            AND created_at >= DATE_SUB(CURDATE(), INTERVAL 29 DAY)
          GROUP BY action_type"
     );
-    $m_bar_stmt->execute([':uid' => $member_id]);
+    $m_bar_stmt->execute([':uname' => $_SESSION['username'] ?? '']);
     $m_bar_raw    = $m_bar_stmt->fetchAll(PDO::FETCH_ASSOC);
     $m_bar_labels = [];
     $m_bar_data   = [];
@@ -151,18 +151,19 @@ try {
     $m_prof_stmt->execute([':uid' => $member_id]);
     $m_prof = $m_prof_stmt->fetch(PDO::FETCH_ASSOC);
 
-    // Total logins by this member (user/member role only)
+    // Total logins by this member — match by username to stay consistent with the logs page
+    $m_username = $_SESSION['username'] ?? '';
     $m_login_stmt = $pdo_conn->prepare(
-        "SELECT COUNT(*) FROM activity_logs WHERE user_id = :uid AND action_type = 'login' AND user_role = 'user'"
+        "SELECT COUNT(*) FROM activity_logs WHERE username = :uname AND action_type = 'login'"
     );
-    $m_login_stmt->execute([':uid' => $member_id]);
+    $m_login_stmt->execute([':uname' => $m_username]);
     $m_total_logins = (int)$m_login_stmt->fetchColumn();
 
-    // Logins today by this member (user/member role only)
+    // Logins today by this member
     $m_today_stmt = $pdo_conn->prepare(
-        "SELECT COUNT(*) FROM activity_logs WHERE user_id = :uid AND action_type = 'login' AND user_role = 'user' AND DATE(created_at) = CURDATE()"
+        "SELECT COUNT(*) FROM activity_logs WHERE username = :uname AND action_type = 'login' AND DATE(created_at) = CURDATE()"
     );
-    $m_today_stmt->execute([':uid' => $member_id]);
+    $m_today_stmt->execute([':uname' => $m_username]);
     $m_logins_today = (int)$m_today_stmt->fetchColumn();
 
     echo json_encode([

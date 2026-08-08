@@ -65,9 +65,10 @@ try {
         $where  = 'WHERE 1=1';
         $params = [];
 
-        // User can only see their own logs — filter strictly by username AND user_role
+        // User can only see their own logs — filter by username only (not role,
+        // because the stored user_role may differ if the account was ever promoted/demoted)
         if (($_SESSION['user_role'] ?? '') === 'user') {
-            $where .= " AND al.user_role = 'user' AND al.username = :own_username";
+            $where .= " AND al.username = :own_username";
             $params[':own_username'] = (string)($_SESSION['username'] ?? '');
         }
         // Admin can only see logs from 'user' and 'admin' roles — not super_admin

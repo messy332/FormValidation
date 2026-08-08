@@ -540,15 +540,17 @@ function statusStyles($status) {
                 <input type="hidden" name="action" value="submit_request">
 
                 <label class="form-label" for="requested_feature">Requested Feature <span class="required">*</span></label>
-                <select id="requested_feature" name="requested_feature" class="form-input" style="margin-bottom:16px;">
+                <select id="requested_feature" name="requested_feature" class="form-input">
                     <option value="">Select a feature</option>
                     <?php foreach ($requestableFeatures as $key => $label): ?>
                     <option value="<?php echo esc($key); ?>"><?php echo esc($label); ?></option>
                     <?php endforeach; ?>
                 </select>
+                <span id="req-err-feature" class="field-error"></span>
 
-                <label class="form-label" for="message">Reason <span class="required">*</span></label>
-                <textarea id="message" name="message" rows="4" class="form-input" placeholder="Explain why you need this access..." style="resize:vertical;margin-bottom:20px;"></textarea>
+                <label class="form-label" for="message" style="margin-top:16px;">Reason <span class="required">*</span></label>
+                <textarea id="message" name="message" rows="4" class="form-input" placeholder="Explain why you need this access..." style="resize:vertical;"></textarea>
+                <span id="req-err-message" class="field-error"></span>
 
                 <div class="modal-footer">
                     <button type="button" onclick="closeRequestModal()" class="btn-ghost">Cancel</button>

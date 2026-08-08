@@ -306,6 +306,15 @@ body {
 .af-err.visible {
   display: block;
 }
+.field-error {
+  display: block;
+  font-size: 11px;
+  color: #dc2626;
+  font-weight: 600;
+  margin-top: 4px;
+  margin-bottom: 12px;
+  min-height: 16px;
+}
 #af_pass_strength {
   font-size: 11px;
   font-weight: 600;

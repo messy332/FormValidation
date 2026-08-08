@@ -153,14 +153,14 @@ $is_admin  = getRoleLevel($role) >= ROLE_ADMIN; // show admin stats only to admi
                     <div class="stat-cards-4">
 
                         <!-- Total Logins -->
-                        <div class="stat-card dash-card" data-search="total logins login count">
+                        <div class="stat-card dash-card" data-search="total logs activity count">
                             <div class="stat-card-icon">
                                 <svg width="22" height="22" fill="none" stroke="#1d4ed8" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                                 </svg>
                             </div>
                             <div>
-                                <p class="stat-card-label">Total Logins</p>
+                                <p class="stat-card-label">Total Logs</p>
                                 <p id="member-total-logins" class="stat-card-value">-</p>
                             </div>
                         </div>

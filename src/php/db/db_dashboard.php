@@ -102,7 +102,8 @@ try {
     }
 
     // ── Member-specific data ─────────────────────────────────────────────
-    $member_id = $_SESSION['user_id'] ?? null;
+    $member_id  = $_SESSION['user_id']  ?? null;
+    $m_username = $_SESSION['username'] ?? '';
 
     // Member login trend (last 7 days)
     $m_trend_stmt = $pdo_conn->prepare(
@@ -113,7 +114,7 @@ try {
          GROUP BY DATE(created_at)
          ORDER BY day ASC"
     );
-    $m_trend_stmt->execute([':uname' => $_SESSION['username'] ?? '']);
+    $m_trend_stmt->execute([':uname' => $m_username]);
     $m_trend_raw = $m_trend_stmt->fetchAll(PDO::FETCH_ASSOC);
     $m_trend_map = [];
     foreach ($m_trend_raw as $row) {
@@ -135,7 +136,7 @@ try {
            AND created_at >= DATE_SUB(CURDATE(), INTERVAL 29 DAY)
          GROUP BY action_type"
     );
-    $m_bar_stmt->execute([':uname' => $_SESSION['username'] ?? '']);
+    $m_bar_stmt->execute([':uname' => $m_username]);
     $m_bar_raw    = $m_bar_stmt->fetchAll(PDO::FETCH_ASSOC);
     $m_bar_labels = [];
     $m_bar_data   = [];
@@ -151,10 +152,9 @@ try {
     $m_prof_stmt->execute([':uid' => $member_id]);
     $m_prof = $m_prof_stmt->fetch(PDO::FETCH_ASSOC);
 
-    // Total logins by this member — match by username to stay consistent with the logs page
-    $m_username = $_SESSION['username'] ?? '';
+    // Total activity logs by this member (all action types)
     $m_login_stmt = $pdo_conn->prepare(
-        "SELECT COUNT(*) FROM activity_logs WHERE username = :uname AND action_type = 'login'"
+        "SELECT COUNT(*) FROM activity_logs WHERE username = :uname"
     );
     $m_login_stmt->execute([':uname' => $m_username]);
     $m_total_logins = (int)$m_login_stmt->fetchColumn();

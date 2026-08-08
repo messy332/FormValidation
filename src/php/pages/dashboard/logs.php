@@ -61,6 +61,7 @@ header('Expires: 0');
                     <option value="">All Actions</option>
                     <option value="login">Login</option>
                     <option value="logout">Logout</option>
+                    <?php if (($_SESSION['user_role'] ?? '') !== 'user'): ?>
                     <option value="register">Register</option>
                     <option value="insert">Add User</option>
                     <option value="update">Update / Block</option>
@@ -68,6 +69,7 @@ header('Expires: 0');
                     <option value="restore">Restore</option>
                     <option value="approve">Approve</option>
                     <option value="reject">Reject</option>
+                    <?php endif; ?>
                 </select>
 
                 <!-- From date -->

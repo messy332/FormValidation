@@ -6,10 +6,14 @@ require_once __DIR__ . '/../../db/db_connection.php'; // Directory for the conne
 // (IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) if no records return 0 start with 1 then + 1 to the current maximum
 // LPAD(IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) + 1, 4, '0')) number with leading zeros make a 4 digit long
 
+// Consider IDs from both approved users (signup) and pending registrations
 $stmt = $pdo_conn->query("
-  SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) + 1, 4, '0')) AS next_id
-  FROM signup
-  WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+  SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(IFNULL(MAX(seq), 0) + 1, 4, '0')) AS next_id
+  FROM (
+    SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) AS seq FROM signup WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+    UNION ALL
+    SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) AS seq FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+  ) AS combined
 ");
 
 // only loooks at id to the current year

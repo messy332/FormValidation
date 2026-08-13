@@ -15,9 +15,12 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['next_id'])) {
         $stmt = $pdo_conn->query("
             SELECT CONCAT(YEAR(CURDATE()), '-',
-                   LPAD(IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) + 1, 4, '0')) AS next_id
-            FROM signup
-            WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+                   LPAD(IFNULL(MAX(seq), 0) + 1, 4, '0')) AS next_id
+            FROM (
+                SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) AS seq FROM signup WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+                UNION ALL
+                SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) AS seq FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+            ) AS combined
         ");
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         echo json_encode(['status' => 'success', 'next_id' => $row['next_id'] ?? '']);
@@ -67,9 +70,11 @@ try {
         $where  = 'WHERE is_deleted = 0';
         $params = [];
 
-        // If the logged-in user is an admin (not super_admin), hide super_admin accounts
+        // If the logged-in user is an admin (not super_admin), hide super_admin accounts and their own account
         if (($_SESSION['user_role'] ?? '') === 'admin') {
             $where .= " AND role != 'super_admin'";
+            $where .= " AND id != :self_id";
+            $params[':self_id'] = $_SESSION['user_id'];
         }
 
         // Search across id, name, username, and email

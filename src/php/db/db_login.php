@@ -145,6 +145,25 @@ try {
         // Sanitize input data
         $username = trim($_POST['username']);
         $password = trim($_POST['password']);
+        // First check pending_registrations — users awaiting admin approval
+        $pending_sql = "SELECT `username`, `password` FROM `pending_registrations` WHERE BINARY username = :username LIMIT 1";
+        $pending_stmt = $pdo_conn->prepare($pending_sql);
+        $pending_stmt->bindValue(':username', $username, PDO::PARAM_STR);
+        $pending_stmt->execute();
+        if ($pending_stmt->rowCount() > 0) {
+            $pending_row = $pending_stmt->fetch(PDO::FETCH_ASSOC);
+            if (password_verify($password, $pending_row['password'])) {
+                // Correct credentials but still awaiting admin approval
+                echo json_encode(['status' => 'pending', 'message' => 'Your account is pending approval.']);
+                exit;
+            } else {
+                // Wrong password for a pending account — count as failed attempt
+                $_SESSION['login_attempts']++;
+                echo json_encode(failedLoginResponse('password'));
+                exit;
+            }
+        }
+
         // Query database for user credentials (secure prepared statement)
         // role, status columns added — role for RBAC, status to block pending/rejected accounts
         $sql = "SELECT `id`, `username`, `password`, `role`, `status` FROM `signup` WHERE username = :username LIMIT 1";

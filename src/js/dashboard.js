@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const cancelLogout = document.getElementById('cancelLogout');
     const confirmLogout = document.getElementById('confirmLogout');
 
-    if (logoutBtn && logoutModal) {
+    if (logoutBtn && logoutModal) { 
         logoutBtn.addEventListener('click', function(e) {
             e.preventDefault();
             logoutModal.classList.remove('hidden');

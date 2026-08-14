@@ -6,6 +6,11 @@ ini_set('session.use_strict_mode', 1);  // Reject uninitialized session IDs (ses
 session_start();                                       // Start secure session to track user login state
 header('Content-Type: application/json');      // Tell browser we're sending JSON data back
 
+require_once __DIR__ . '/../config/env.php';
+require_once __DIR__ . '/../lib/PrivilegeMiddleware.php';
+require_once __DIR__ . '/../lib/AccessControl.php';
+require_once __DIR__ . '/../lib/RateLimit.php';
+
 try {
     // Check lockout status due to failed attempt
     if ($_SERVER["REQUEST_METHOD"] === "GET" && isset($_GET['check_lockout'])) {
@@ -191,13 +196,29 @@ try {
                     echo json_encode(['status' => 'rejected', 'message' => 'Your account has been blocked. Please contact support.']);
                     exit;
                 }
+                
+                // CRITICAL FIX: Verify privileges server-side before session creation
+                try {
+                    $middleware = new PrivilegeMiddleware($pdo_conn, $row['id']);
+                    // Store privilege information in session
+                    $privileges = $middleware->getPrivileges();
+                } catch (Exception $privException) {
+                    // Privilege check failed - user cannot login
+                    echo json_encode(['status' => 'error', 'message' => 'Authorization error: ' . $privException->getMessage()]);
+                    exit;
+                }
+                
                 // Valid credentials - create secure session
+                // CRITICAL FIX: Regenerate session ID BEFORE setting sensitive data
                 session_regenerate_id(true);
                 $_SESSION['user_id'] = $row['id'];
                 $_SESSION['username'] = $row['username'];
                 $_SESSION['user_role'] = $row['role'] ?? 'user'; // store role in session for RBAC checks across all pages
+                $_SESSION['privileges'] = $privileges ?? [];
                 $_SESSION['login_attempts'] = 0;
                 $_SESSION['lock_until'] = 0;
+                $_SESSION['login_time'] = time();
+                
                 // Log the successful login to activity_logs
                 require_once __DIR__ . '/db_activity_log.php';
                 logActivity(
@@ -210,15 +231,21 @@ try {
                     'login',
                     $row['username'] . ' logged in from ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown agent')
                 );
+                
+                // Log successful attempt for rate limiting
+                RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, true);
+                
                 $response = ['status' => 'success', 'message' => 'Login successful', 'user_id' => $row['id']];
             } else {
                 // Invalid password - increment attempts and apply security measures
                 $_SESSION['login_attempts']++;
+                RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, false);
                 $response = failedLoginResponse('password');
             }
         } else {
             // Invalid username - increment attempts and apply security measures
             $_SESSION['login_attempts']++;
+            RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, false);
             $response = failedLoginResponse('username');
         }
         echo json_encode($response);

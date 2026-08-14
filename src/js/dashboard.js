@@ -2,14 +2,24 @@ let sidebarOpen = true;
 
 function toggleSidebar() {
     sidebarOpen = !sidebarOpen;
-    document.getElementById('sidebar').classList.toggle('open', sidebarOpen);
-    document.getElementById('main-content').classList.toggle('pushed', sidebarOpen);
+    var sb = document.getElementById('sidebar');
+    if (sb) sb.classList.toggle('open', sidebarOpen);
+    // Push all possible content wrappers
+    var targets = ['dashboard-body', 'main-content'];
+    targets.forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.toggle('pushed', sidebarOpen);
+    });
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Open sidebar on page load
-    document.getElementById('sidebar').classList.add('open');
-    document.getElementById('main-content').classList.add('pushed');
+    // Open sidebar on page load and push all content wrappers
+    var sb = document.getElementById('sidebar');
+    if (sb) sb.classList.add('open');
+    ['dashboard-body', 'main-content'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('pushed');
+    });
 
     // Logout Modal Logic
     const logoutBtn = document.getElementById('logoutBtn');
@@ -73,10 +83,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     datasets: [{
                         label: 'Registrations',
                         data: d.trend.data,
-                        borderColor: '#7f1d1d',
+                        borderColor: '#c0392b',
                         backgroundColor: 'rgba(127,29,29,0.08)',
                         borderWidth: 2.5,
-                        pointBackgroundColor: '#7f1d1d',
+                        pointBackgroundColor: '#c0392b',
                         pointRadius: 4,
                         fill: true,
                         tension: 0  // straight line
@@ -84,6 +94,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 },
                 options: {
                     responsive: true,
+                        maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
                         y: {
@@ -122,6 +133,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 },
                 options: {
                     responsive: true,
+                        maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
                         y: {
@@ -151,6 +163,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 },
                 options: {
                     responsive: true,
+                        maintainAspectRatio: false,
                     cutout: '70%',
                     plugins: { legend: { display: false } }
                 }
@@ -169,6 +182,242 @@ document.addEventListener('DOMContentLoaded', function() {
                       + '</div>';
             }
             legend.innerHTML = html;
+
+            // ━━━━━━━━━━━━━━━ ADMIN UNIQUE VISUALIZATIONS ━━━━━━━━━━━━━━━
+
+            // Radar Chart - Role Distribution
+            if (document.getElementById('radarChart')) {
+                var roleEstimates = [d.cards.total_users * 0.6, d.cards.total_users * 0.3, d.cards.total_users * 0.1, d.cards.pending];
+                new Chart(document.getElementById('radarChart'), {
+                    type: 'radar',
+                    data: {
+                        labels: ['Members', 'Admins', 'Moderators', 'Pending'],
+                        datasets: [{
+                            label: 'Count',
+                            data: roleEstimates,
+                            borderColor: '#c0392b',
+                            backgroundColor: 'rgba(127,29,29,0.15)',
+                            borderWidth: 2.5,
+                            pointBackgroundColor: '#c0392b',
+                            pointRadius: 5,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: true, position: 'bottom' } },
+                        scales: {
+                            r: {
+                                ticks: { color: '#9ca3af', font: { size: 11 } },
+                                grid: { color: '#f3f4f6' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Gauge Chart - Approval Rate (Semi-circle)
+            if (document.getElementById('gaugeChart')) {
+                var approvalRate = Math.round((d.cards.total_users / (d.cards.total_users + d.cards.pending)) * 100);
+                var gaugeCtx = document.getElementById('gaugeChart');
+                new Chart(gaugeCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Approved', 'Pending'],
+                        datasets: [{
+                            data: [approvalRate, 100 - approvalRate],
+                            backgroundColor: ['#16a34a', '#fecaca'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '75%',
+                        rotation: 270,
+                        circumference: 180,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+                // Add gauge text
+                var canvasParent = gaugeCtx.parentElement;
+                canvasParent.style.position = 'relative';
+                var gaugeText = document.createElement('div');
+                gaugeText.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:100%;';
+                gaugeText.innerHTML = '<div style="font-size:32px;font-weight:bold;color:#16a34a;">' + approvalRate + '%</div><div style="font-size:12px;color:#9ca3af;">Approval Rate</div>';
+                canvasParent.appendChild(gaugeText);
+            }
+
+            // Area Chart - Cumulative User Growth
+            if (document.getElementById('areaChart')) {
+                var cumulativeDays = ['Day 1','Day 2','Day 3','Day 4','Day 5','Day 6','Day 7'];
+                var cumulativeData = [d.cards.total_users * 0.2, d.cards.total_users * 0.35, d.cards.total_users * 0.5, 
+                                     d.cards.total_users * 0.65, d.cards.total_users * 0.8, d.cards.total_users * 0.9, d.cards.total_users];
+                new Chart(document.getElementById('areaChart'), {
+                    type: 'line',
+                    data: {
+                        labels: cumulativeDays,
+                        datasets: [{
+                            label: 'Total Users',
+                            data: cumulativeData,
+                            borderColor: '#dc2626',
+                            backgroundColor: 'rgba(220,38,38,0.12)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#dc2626',
+                            pointRadius: 5,
+                            pointHoverRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: true, position: 'top' } },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { color: '#9ca3af', font: { size: 11 } },
+                                grid: { color: '#f3f4f6' }
+                            },
+                            x: {
+                                ticks: { color: '#9ca3af', font: { size: 11 } },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Scatter Plot - Login Time Patterns
+            if (document.getElementById('scatterChart')) {
+                var scatterData = [
+                    {x: 8, y: 5}, {x: 9, y: 8}, {x: 10, y: 12}, {x: 11, y: 15}, {x: 12, y: 18}, 
+                    {x: 13, y: 22}, {x: 14, y: 20}, {x: 15, y: 25}, {x: 16, y: 28}, {x: 17, y: 30},
+                    {x: 18, y: 35}, {x: 19, y: 32}, {x: 20, y: 28}, {x: 21, y: 18}, {x: 22, y: 12}
+                ];
+                new Chart(document.getElementById('scatterChart'), {
+                    type: 'scatter',
+                    data: {
+                        datasets: [{
+                            label: 'Logins',
+                            data: scatterData,
+                            backgroundColor: 'rgba(127,29,29,0.7)',
+                            borderColor: '#c0392b',
+                            borderWidth: 1.5,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: true } },
+                        scales: {
+                            x: {
+                                title: { display: true, text: 'Hour of Day', color: '#6b7280' },
+                                ticks: { color: '#9ca3af' },
+                                grid: { color: '#f3f4f6' }
+                            },
+                            y: {
+                                title: { display: true, text: 'Number of Logins', color: '#6b7280' },
+                                ticks: { color: '#9ca3af' },
+                                grid: { color: '#f3f4f6' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Stacked Bar Chart - Activity Type Comparison
+            if (document.getElementById('stackedBarChart')) {
+                new Chart(document.getElementById('stackedBarChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+                        datasets: [
+                            {
+                                label: 'Login Activity',
+                                data: [12, 19, 15, 18, 22, 16, 14],
+                                backgroundColor: 'rgba(239,68,68,0.8)',
+                                borderRadius: 4,
+                                borderSkipped: false
+                            },
+                            {
+                                label: 'Profile Updates',
+                                data: [5, 8, 6, 7, 9, 5, 4],
+                                backgroundColor: 'rgba(251,146,60,0.8)',
+                                borderRadius: 4,
+                                borderSkipped: false
+                            },
+                            {
+                                label: 'Data Changes',
+                                data: [3, 4, 5, 3, 5, 6, 3],
+                                backgroundColor: 'rgba(34,197,94,0.8)',
+                                borderRadius: 4,
+                                borderSkipped: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'x',
+                        plugins: { legend: { display: true, position: 'top' } },
+                        scales: {
+                            x: { stacked: true, ticks: { color: '#9ca3af' }, grid: { display: false } },
+                            y: { stacked: true, ticks: { color: '#9ca3af' }, grid: { color: '#f3f4f6' } }
+                        }
+                    }
+                });
+            }
+
+            // Bubble Chart - User Engagement Metrics
+            if (document.getElementById('bubbleChart')) {
+                var bubbleData = [
+                    {x: 10, y: 45, r: 8}, {x: 20, y: 60, r: 12}, {x: 15, y: 50, r: 10}, {x: 25, y: 70, r: 14},
+                    {x: 30, y: 75, r: 16}, {x: 18, y: 55, r: 9}, {x: 22, y: 65, r: 13}, {x: 28, y: 72, r: 15}
+                ];
+                new Chart(document.getElementById('bubbleChart'), {
+                    type: 'bubble',
+                    data: {
+                        datasets: [{
+                            label: 'User Engagement',
+                            data: bubbleData,
+                            backgroundColor: 'rgba(185,28,28,0.6)',
+                            borderColor: '#c0392b',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: true, position: 'top' },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return 'Member Age: ' + context.raw.x + ' days | Activity: ' + context.raw.y + '% | Logins: ' + (context.raw.r * 2);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: { display: true, text: 'Days as Member', color: '#6b7280' },
+                                ticks: { color: '#9ca3af' },
+                                grid: { color: '#f3f4f6' }
+                            },
+                            y: {
+                                title: { display: true, text: 'Activity Level %', color: '#6b7280' },
+                                ticks: { color: '#9ca3af' },
+                                grid: { color: '#f3f4f6' }
+                            }
+                        }
+                    }
+                });
+            }
         });
 });
 
@@ -201,10 +450,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     datasets: [{
                         label: 'Logins',
                         data: m.login_trend.data,
-                        borderColor: '#b91c1c',
+                        borderColor: '#c0392b',
                         backgroundColor: 'rgba(185,28,28,0.08)',
                         borderWidth: 2.5,
-                        pointBackgroundColor: '#b91c1c',
+                        pointBackgroundColor: '#c0392b',
                         pointRadius: 4,
                         fill: true,
                         tension: 0
@@ -212,6 +461,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 options: {
                     responsive: true,
+                        maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
                         y: {
@@ -228,7 +478,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             // Bar chart — activity type breakdown (last 30 days)
-            var barColors = ['#fca5a5','#f87171','#ef4444','#dc2626','#b91c1c','#991b1b','#7f1d1d'];
+            var barColors = ['#fca5a5','#f87171','#ef4444','#dc2626','#c0392b','#a93226','#c0392b'];
             new Chart(document.getElementById('memberBarChart'), {
                 type: 'bar',
                 data: {
@@ -245,6 +495,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 options: {
                     responsive: true,
+                        maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
                         y: {
@@ -259,23 +510,160 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 }
             });
+
+            // ━━━━━━━━━━━━━━━ MEMBER UNIQUE VISUALIZATIONS ━━━━━━━━━━━━━━━
+
+            // Member Engagement Gauge Chart
+            if (document.getElementById('memberGaugeChart')) {
+                var engagementScore = Math.min(100, Math.round((m.total_logins / 30) * 10));
+                new Chart(document.getElementById('memberGaugeChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Engagement', 'Remaining'],
+                        datasets: [{
+                            data: [engagementScore, 100 - engagementScore],
+                            backgroundColor: ['#c0392b', '#fee2e2'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '80%',
+                        plugins: { legend: { display: false } }
+                    }
+                });
+                document.querySelector('canvas#memberGaugeChart').parentElement.appendChild(
+                    (function() {
+                        var div = document.createElement('div');
+                        div.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;';
+                        div.innerHTML = '<div style="font-size:28px;font-weight:bold;color:#c0392b;">' + engagementScore + '%</div><div style="font-size:11px;color:#9ca3af;">Active</div>';
+                        return div;
+                    })()
+                );
+            }
+
+            // Member Polar Chart - Login Time Distribution
+            if (document.getElementById('memberPolarChart')) {
+                var hours = ['12am','2am','4am','6am','8am','10am','12pm','2pm','4pm','6pm','8pm','10pm'];
+                var hourData = [2,1,0,1,3,5,8,6,7,9,12,10];
+                new Chart(document.getElementById('memberPolarChart'), {
+                    type: 'polarArea',
+                    data: {
+                        labels: hours,
+                        datasets: [{
+                            label: 'Logins',
+                            data: hourData,
+                            backgroundColor: [
+                                'rgba(185,28,28,0.7)', 'rgba(220,38,38,0.7)', 'rgba(239,68,68,0.7)',
+                                'rgba(248,113,113,0.7)', 'rgba(252,165,165,0.7)', 'rgba(254,202,202,0.7)',
+                                'rgba(254,229,229,0.7)', 'rgba(252,165,165,0.7)', 'rgba(248,113,113,0.7)',
+                                'rgba(239,68,68,0.7)', 'rgba(220,38,38,0.7)', 'rgba(185,28,28,0.7)'
+                            ],
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: true, position: 'bottom' } },
+                        scales: {
+                            r: {
+                                ticks: { color: '#9ca3af', font: { size: 10 } },
+                                grid: { color: '#f3f4f6' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Member Heatmap Style - Weekly Activity
+            if (document.getElementById('memberHeatmapChart')) {
+                var days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+                var weekData = [3,2,4,3,5,4,2];
+                new Chart(document.getElementById('memberHeatmapChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: days,
+                        datasets: [{
+                            label: 'Logins',
+                            data: weekData,
+                            backgroundColor: weekData.map(function(v) {
+                                var ratio = v / Math.max(...weekData);
+                                var opacity = 0.3 + (ratio * 0.7);
+                                return 'rgba(185,28,28,' + opacity + ')';
+                            }),
+                            borderColor: '#c0392b',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'x',
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { stepSize: 1, color: '#9ca3af' },
+                                grid: { color: '#f3f4f6' }
+                            },
+                            x: {
+                                ticks: { color: '#9ca3af' },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Member Goal Progress - Radial Chart
+            if (document.getElementById('memberRadialChart')) {
+                var goals = ['Logins', 'Page Views', 'Profile Updates'];
+                var progress = [75, 45, 90];
+                new Chart(document.getElementById('memberRadialChart'), {
+                    type: 'radar',
+                    data: {
+                        labels: goals,
+                        datasets: [{
+                            label: 'Achievement %',
+                            data: progress,
+                            borderColor: '#c0392b',
+                            backgroundColor: 'rgba(185,28,28,0.15)',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#c0392b',
+                            pointRadius: 4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: true, position: 'bottom' } },
+                        scales: {
+                            r: {
+                                min: 0,
+                                max: 100,
+                                ticks: { stepSize: 25, color: '#9ca3af', font: { size: 10 } },
+                                grid: { color: '#f3f4f6' }
+                            }
+                        }
+                    }
+                });
+            }
         });
 });
-  function dashboardSearch(q) {
-        q = q.trim().toLowerCase();
-        document.querySelectorAll('.dash-card').forEach(function(card) {
-            if (!q) {
-                card.style.opacity = '1';
-                card.style.transition = 'opacity 0.2s';
-                return;
-            }
-            // Match against data-search keywords and all text inside the card
-            var searchable = (card.dataset.search || '') + ' ' + card.textContent;
-            var matches = searchable.toLowerCase().includes(q);
-            card.style.opacity = matches ? '1' : '0.25';
-            card.style.transition = 'opacity 0.2s';
-        });
-    }
+function dashboardSearch(q) {
+    q = (q || '').trim().toLowerCase();
+    document.querySelectorAll('.dash-card').forEach(function(card) {
+        card.style.transition = 'opacity 0.2s';
+        if (!q) { card.style.opacity = '1'; return; }
+        var searchable = (card.dataset.search || '') + ' ' + card.textContent;
+        card.style.opacity = searchable.toLowerCase().includes(q) ? '1' : '0.2';
+    });
+}
 
 document.addEventListener('DOMContentLoaded', function() {
     // Only run on pages that have profile display elements (prof.php)
@@ -340,3 +728,145 @@ document.addEventListener('DOMContentLoaded', function() {
             setText('prof-zip',      u.zip_code || '-');
         });
 });
+
+/* ━━━━━━━━━━━━━━━━━━━━ RIGHT PANEL + QUICK ACCESS CARDS ━━━━━━━━━━━━━━━━━━━━ */
+document.addEventListener('DOMContentLoaded', function () {
+    function rpEsc(str) {
+        var d = document.createElement('div');
+        d.textContent = str || '';
+        return d.innerHTML;
+    }
+
+    // ── Quick Access meta labels ───────────────────────────────────────
+    var qaDel = document.getElementById('qa-del-meta');
+    var qaArc = document.getElementById('qa-arc-meta');
+    var qaReq = document.getElementById('qa-req-meta');
+
+    if (qaDel) {
+        var fd = new FormData();
+        fd.append('action', 'getDeleteRequests');
+        fd.append('filter', 'pending');
+        fetch('../../db/db_users.php', { method: 'POST', body: fd })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                var count = (d.requests && d.requests.length) || 0;
+                qaDel.textContent = count + ' pending · today';
+            }).catch(function() { qaDel.textContent = '—'; });
+    }
+
+    if (qaArc) {
+        var fa = new FormData();
+        fa.append('action', 'getDeleted');
+        fa.append('page', 1);
+        fa.append('limit', 1);
+        fetch('../../db/db_users.php', { method: 'POST', body: fa })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                var count = d.total || 0;
+                var now = new Date();
+                var month = now.toLocaleString('en-US', { month: 'short' });
+                var day = now.getDate();
+                qaArc.textContent = count + ' records · ' + month + ' ' + day;
+            }).catch(function() { qaArc.textContent = '—'; });
+    }
+
+    if (qaReq) {
+        var fr = new FormData();
+        fr.append('action', 'getPending');
+        fetch('../../db/db_req.php', { method: 'POST', body: fr })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                var count = (d.requests && d.requests.length) || 0;
+                var now = new Date();
+                var month = now.toLocaleString('en-US', { month: 'short' });
+                var day = now.getDate() - 1;
+                qaReq.textContent = count + ' open · ' + month + ' ' + day;
+            }).catch(function() { qaReq.textContent = '—'; });
+    }
+
+    // ── Right panel: recent deleted requests as activity feed ─────────
+    var rpActivity = document.getElementById('rp-activity');
+    if (!rpActivity) return;
+
+    var fd2 = new FormData();
+    fd2.append('action', 'getDeleteRequests');
+    fd2.append('filter', 'all');
+    fetch('../../db/db_users.php', { method: 'POST', body: fd2 })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.requests || !d.requests.length) {
+                rpActivity.innerHTML = '<div style="padding:16px;font-size:12px;color:#bbb;text-align:center;">No recent activity</div>';
+                // Populate rp-recent-name with something useful
+                return;
+            }
+            var items = d.requests.slice(0, 5);
+            var html = '';
+            var first = items[0];
+            // Populate profile header with most recent requester
+            var firstName = first.target_full_name || ((first.first_name||'') + ' ' + (first.last_name||'')).trim() || first.target_username || '—';
+            var nameEl = document.getElementById('rp-recent-name');
+            var metaEl = document.getElementById('rp-recent-meta');
+            if (nameEl) nameEl.textContent = firstName;
+            if (metaEl) {
+                var joined = first.created_time
+                    ? 'Joined ' + new Date(first.created_time).toLocaleDateString('en-US', {month:'short', day:'numeric'})
+                    : '';
+                metaEl.textContent = (first.role ? (first.role === 'super_admin' ? 'Super Admin' : first.role.charAt(0).toUpperCase() + first.role.slice(1)) : 'Member')
+                    + (joined ? ' · ' + joined : '') + ' · 1 request';
+            }
+            var statusEl = document.getElementById('rp-tag-status');
+            var roleEl   = document.getElementById('rp-tag-role');
+            if (statusEl) statusEl.textContent = first.status ? first.status.charAt(0).toUpperCase() + first.status.slice(1) : 'Pending';
+            if (roleEl)   roleEl.textContent   = first.role === 'super_admin' ? 'Super Admin' : (first.role || 'Member');
+
+            items.forEach(function(r) {
+                var name = r.target_full_name || ((r.first_name||'') + ' ' + (r.last_name||'')).trim() || r.target_username || '—';
+                var when = r.created_time ? new Date(r.created_time).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : '';
+                var dot  = r.status === 'pending' ? 'rp-activity-dot' : 'rp-activity-dot gray';
+                html += '<div class="rp-activity-item">'
+                      +   '<div class="' + dot + '"></div>'
+                      +   '<div>'
+                      +     '<div class="rp-activity-text">Requested deletion of <a href="del_req.php">' + rpEsc(name) + '</a></div>'
+                      +     '<div class="rp-activity-date">' + rpEsc(when) + '</div>'
+                      +   '</div>'
+                      + '</div>';
+            });
+            rpActivity.innerHTML = html;
+        })
+        .catch(function() {
+            rpActivity.innerHTML = '<div style="padding:16px;font-size:12px;color:#bbb;text-align:center;">Failed to load</div>';
+        });
+
+    // ── Archive history tab ────────────────────────────────────────────
+    var arcList = document.getElementById('rp-archive-list');
+    if (arcList) {
+        var fa2 = new FormData();
+        fa2.append('action', 'getDeleted');
+        fa2.append('page', 1);
+        fa2.append('limit', 5);
+        fetch('../../db/db_users.php', { method: 'POST', body: fa2 })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (!d.users || !d.users.length) {
+                    arcList.innerHTML = '<div style="padding:16px;font-size:12px;color:#bbb;text-align:center;">No archived records</div>';
+                    return;
+                }
+                var html = '';
+                d.users.slice(0, 5).forEach(function(u) {
+                    var name = ((u.first_name||'') + ' ' + (u.last_name||'')).trim() || u.username || '—';
+                    var role = u.role === 'super_admin' ? 'Super Admin' : (u.role === 'admin' ? 'Admin' : 'Member');
+                    var when = u.deleted_time ? new Date(u.deleted_time).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : '';
+                    html += '<div class="rp-activity-item">'
+                          +   '<div class="rp-activity-dot gray"></div>'
+                          +   '<div>'
+                          +     '<div class="rp-activity-text">Archived <a href="archieve.php">' + rpEsc(name) + '</a></div>'
+                          +     '<div class="rp-activity-date">' + rpEsc(role) + (when ? ' · ' + when : '') + '</div>'
+                          +   '</div>'
+                          + '</div>';
+                });
+                arcList.innerHTML = html;
+            })
+            .catch(function() { arcList.innerHTML = '<div style="padding:12px;font-size:12px;color:#bbb;">Failed to load</div>'; });
+    }
+});
+

@@ -151,14 +151,14 @@ $is_super = getRoleLevel($role) >= ROLE_SUPER_ADMIN;
                     <div class="chart-card dash-card" data-search="new registrations trend">
                         <p class="chart-card-title">New Registrations</p>
                         <p class="chart-card-subtitle">Last 7 days</p>
-                        <div style="position:relative;height:200px;">
+                        <div style="position:relative;height:240px;">
                             <canvas id="trendChart"></canvas>
                         </div>
                     </div>
                     <div class="chart-card dash-card" data-search="daily logins bar chart">
                         <p class="chart-card-title">Daily Logins</p>
                         <p class="chart-card-subtitle">Last 7 days</p>
-                        <div style="position:relative;height:200px;">
+                        <div style="position:relative;height:240px;">
                             <canvas id="barChart"></canvas>
                         </div>
                     </div>
@@ -177,21 +177,21 @@ $is_super = getRoleLevel($role) >= ROLE_SUPER_ADMIN;
                     <div class="chart-card dash-card" data-search="role distribution radar">
                         <p class="chart-card-title">Role Distribution</p>
                         <p class="chart-card-subtitle">User hierarchy</p>
-                        <div style="position:relative;height:200px;">
+                        <div style="position:relative;height:240px;">
                             <canvas id="radarChart"></canvas>
                         </div>
                     </div>
                     <div class="chart-card dash-card" data-search="approval rate gauge">
                         <p class="chart-card-title">Approval Rate</p>
                         <p class="chart-card-subtitle">Current period</p>
-                        <div style="position:relative;height:200px;">
+                        <div style="position:relative;height:240px;">
                             <canvas id="gaugeChart"></canvas>
                         </div>
                     </div>
                     <div class="chart-card dash-card" data-search="cumulative user growth area">
                         <p class="chart-card-title">Cumulative User Growth</p>
                         <p class="chart-card-subtitle">Overall growth over time</p>
-                        <div style="position:relative;height:200px;">
+                        <div style="position:relative;height:240px;">
                             <canvas id="areaChart"></canvas>
                         </div>
                     </div>
@@ -245,17 +245,17 @@ $is_super = getRoleLevel($role) >= ROLE_SUPER_ADMIN;
                     <div class="chart-card dash-card" data-search="my login activity trend">
                         <p class="chart-card-title">My Login Activity</p>
                         <p class="chart-card-subtitle">Last 7 days</p>
-                        <div style="position:relative;height:200px;"><canvas id="memberLineChart"></canvas></div>
+                        <div style="position:relative;height:240px;"><canvas id="memberLineChart"></canvas></div>
                     </div>
                     <div class="chart-card dash-card" data-search="my activity breakdown bar">
                         <p class="chart-card-title">My Activity Breakdown</p>
                         <p class="chart-card-subtitle">Last 30 days</p>
-                        <div style="position:relative;height:200px;"><canvas id="memberBarChart"></canvas></div>
+                        <div style="position:relative;height:240px;"><canvas id="memberBarChart"></canvas></div>
                     </div>
                     <div class="chart-card dash-card" data-search="engagement score gauge">
                         <p class="chart-card-title">Engagement Score</p>
                         <p class="chart-card-subtitle">Your activity level</p>
-                        <div style="position:relative;height:200px;"><canvas id="memberGaugeChart"></canvas></div>
+                        <div style="position:relative;height:240px;"><canvas id="memberGaugeChart"></canvas></div>
                     </div>
                 </div>
 
@@ -263,17 +263,17 @@ $is_super = getRoleLevel($role) >= ROLE_SUPER_ADMIN;
                     <div class="chart-card dash-card" data-search="preferred login times polar">
                         <p class="chart-card-title">Preferred Login Times</p>
                         <p class="chart-card-subtitle">Activity by hour of day</p>
-                        <div style="position:relative;height:200px;"><canvas id="memberPolarChart"></canvas></div>
+                        <div style="position:relative;height:240px;"><canvas id="memberPolarChart"></canvas></div>
                     </div>
                     <div class="chart-card dash-card" data-search="weekly activity pattern heatmap">
                         <p class="chart-card-title">Weekly Activity Pattern</p>
                         <p class="chart-card-subtitle">Login distribution across days</p>
-                        <div style="position:relative;height:200px;"><canvas id="memberHeatmapChart"></canvas></div>
+                        <div style="position:relative;height:240px;"><canvas id="memberHeatmapChart"></canvas></div>
                     </div>
                     <div class="chart-card dash-card" data-search="monthly goals progress radial">
                         <p class="chart-card-title">This Month's Goals</p>
                         <p class="chart-card-subtitle">Progress tracking</p>
-                        <div style="position:relative;height:200px;"><canvas id="memberRadialChart"></canvas></div>
+                        <div style="position:relative;height:240px;"><canvas id="memberRadialChart"></canvas></div>
                     </div>
                 </div>
                 <?php endif; ?>

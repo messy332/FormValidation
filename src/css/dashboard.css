@@ -80,8 +80,11 @@ body {
 /* ━━━━━━━━━━━━━━━━━━━━ PAGE BODY ━━━━━━━━━━━━━━━━━━━━ */
 #page-body {
   display: flex; padding-top: 56px; min-height: 100vh;
-  background: #f5f5f0; transition: padding-left 0.3s ease;
+  background: #f5f5f0;
+  padding-left: 0;
+  transition: padding-left 0.3s ease;
 }
+#page-body.pushed { padding-left: 220px; }
 
 /* ━━━━━━━━━━━━━━━━━━━━ SIDEBAR ━━━━━━━━━━━━━━━━━━━━ */
 #sidebar {
@@ -137,11 +140,9 @@ body {
 
 /* ━━━━━━━━━━━━━━━━━━━━ MAIN CONTENT ━━━━━━━━━━━━━━━━━━━━ */
 #dashboard-body { display: flex; align-items: flex-start; width: 100%; min-height: 100%; }
-#dashboard-body #main-content { flex: 1; min-width: 0; transition: none; }
-#dashboard-body.pushed { margin-left: 220px; transition: margin-left 0.3s ease; }
-/* push for pages that have #main-content directly (no #dashboard-body wrapper) */
-#main-content.pushed { margin-left: 220px; }
-#main-content { flex: 1; padding: 24px 20px; overflow-x: hidden; transition: margin-left 0.3s ease; }
+#dashboard-body #main-content { flex: 1; min-width: 0; }
+/* All margin/push is handled by #page-body.pushed — no margin-left on content */
+#main-content { flex: 1; padding: 24px 28px; overflow-x: hidden; width: 100%; }
 
 /* ━━━━━━━━━━━━━━━━━━━━ PAGE HEADER ━━━━━━━━━━━━━━━━━━━━ */
 .page-title { font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: 2px; }
@@ -204,15 +205,14 @@ body {
 .dash-card { transition: opacity 0.2s; }
 
 /* ━━━━━━━━━━━━━━━━━━━━ CHART CARDS ━━━━━━━━━━━━━━━━━━━━ */
-.chart-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
-.chart-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-.chart-row-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
+.chart-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; align-items: stretch; }
+.chart-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; align-items: stretch; }
+.chart-row-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; align-items: stretch; }
 .chart-card {
   background: #fff; border-radius: 12px; padding: 20px;
-  border: 1px solid #e8e8e3; transition: all 0.2s;
+  border: 1px solid #e8e8e3; transition: box-shadow 0.2s;
   box-shadow: 0 1px 3px rgba(0,0,0,0.04);
   display: flex; flex-direction: column;
-  min-height: 280px;
 }
 .chart-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
 .chart-card canvas {

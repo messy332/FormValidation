@@ -3,23 +3,17 @@ let sidebarOpen = true;
 function toggleSidebar() {
     sidebarOpen = !sidebarOpen;
     var sb = document.getElementById('sidebar');
+    var pb = document.getElementById('page-body');
     if (sb) sb.classList.toggle('open', sidebarOpen);
-    // Push all possible content wrappers
-    var targets = ['dashboard-body', 'main-content'];
-    targets.forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.classList.toggle('pushed', sidebarOpen);
-    });
+    if (pb) pb.classList.toggle('pushed', sidebarOpen);
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Open sidebar on page load and push all content wrappers
+    // Open sidebar on page load
     var sb = document.getElementById('sidebar');
+    var pb = document.getElementById('page-body');
     if (sb) sb.classList.add('open');
-    ['dashboard-body', 'main-content'].forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.classList.add('pushed');
-    });
+    if (pb) pb.classList.add('pushed');
 
     // Logout Modal Logic
     const logoutBtn = document.getElementById('logoutBtn');

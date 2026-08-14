@@ -170,8 +170,8 @@ try {
         }
 
         // Query database for user credentials (secure prepared statement)
-        // role, status columns added — role for RBAC, status to block pending/rejected accounts
-        $sql = "SELECT `id`, `username`, `password`, `role`, `status` FROM `signup` WHERE username = :username LIMIT 1";
+        // role, status, is_deleted columns added — role for RBAC, status to block pending/rejected accounts, is_deleted to detect archived users
+        $sql = "SELECT `id`, `username`, `password`, `role`, `status`, `is_deleted` FROM `signup` WHERE username = :username LIMIT 1";
         $stmt = $pdo_conn->prepare($sql);
         $stmt->bindValue(':username', $username, PDO::PARAM_STR);
         $stmt->execute();
@@ -179,6 +179,17 @@ try {
         $response = [];
         if ($stmt->rowCount() > 0) {
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            // Check if user has been deleted/archived — do not reveal password details
+            if (!empty($row['is_deleted'])) {
+                $_SESSION['login_attempts']++;
+                RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, false);
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'No account found with that username.',
+                    'show_reset' => ($_SESSION['login_attempts'] >= 2)
+                ]);
+                exit;
+            }
             if (password_verify($password, $row['password'])) {
                 // Check account approval status before allowing login
                 if ($row['status'] === 'pending') {

@@ -1,10 +1,12 @@
+<?php require_once __DIR__ . '/../../lib/CsrfToken.php'; ?>
 <form action="../db/db_login.php" method="POST" name="form-log" id="form-log" class="flex flex-col gap-4 items-center px-1 py-1 pb-4">
+    <?php echo CsrfToken::getField(); ?>
     <div class="">
         <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950 ">LOGIN <span class="text-font text-red-900">FORM</span></p>
     </div>
     <div>
         <label for="username" class="text-sm block text-slate-700 mb-1 font-semibold">Username<span class="text-red-700 font-2xl">*</span></label>
-        <input type="text" id="username" name="username"
+        <input type="text" id="username" name="username" autocomplete="username"
             class="w-full px-3 py-1 border-2 shadow-xl -mt-1 border-red-950 rounded-lg focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
     </div>
     <div>
@@ -14,7 +16,7 @@
             class="toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
             <span><img class="h-[25px] w-[25px] ml-[20px]" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
         </button>
-        <input type="password" id="password" name="password"
+        <input type="password" id="password" name="password" autocomplete="current-password"
             class="w-full px-3 py-1 border shadow-xl rounded-lg -mt-1 border-2 border-red-950 focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
     </div>
     <!-- This Visible to the UI if it has 2 consecutive error of 2 -->

@@ -1,4 +1,8 @@
 <?php
+ini_set('session.cookie_httponly', '1');
+ini_set('session.cookie_secure', (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? '1' : '0');
+ini_set('session.cookie_samesite', 'Lax');
+ini_set('session.use_strict_mode', '1');
 // Start session and enforce lockout redirection
 session_start();
 // Check if user is already logged in

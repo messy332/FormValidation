@@ -94,7 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Password Visibility
     const password_field = document.getElementById("password");
     const re_password_field = document.getElementById("re_password");
-    const toggleButtons = document.querySelectorAll('#togglePassword');
+    const toggleButtons = [document.getElementById('togglePassword'), document.getElementById('toggleRePassword')];
     const bindToggle = (btn, input) => {
         if (!btn || !input) return;
         const icon = btn.querySelector('img');
@@ -115,11 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (password_field) {
-        console.log('Password field found, setting up event listeners');
         password_field.addEventListener('input', () => {
-            console.log('Password input event triggered, value length:', password_field.value.length);
-            // Clear password taken flag when user starts typing
-            window.passwordTaken = false;
             const errorDiv = password_field.parentElement.querySelector('.error-message-' + password_field.id);
             if (errorDiv) {
                 errorDiv.textContent = '';
@@ -331,7 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
             matchMessage = matchDiv;
         }
         // If server says password is taken, hide strength indicator
-        if (window.passwordTaken) {
+        if (false && window.passwordTaken) {
             if (strengthMessage) {
                 strengthMessage.textContent = '';
                 strengthMessage.className = 'password-help hidden';
@@ -1115,25 +1111,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return; // Stop form submission - don't continue
         }
 
-        // Check Password is Taken
-        if (window.passwordTaken) { // If password was found to exist in database
-            const passwordEl = document.getElementById('password'); // Get the password input field
-            if (passwordEl) { // Make sure the element exists
-                passwordEl.classList.add('form-error'); // Add red border styling to input
-                passwordEl.focus(); // Put cursor in the password field
-                // Look for existing error message div using the naming pattern
-                let errorDiv = passwordEl.parentElement.querySelector('.error-message-' + passwordEl.id);
-                if (!errorDiv) { // If no error div exists, create one
-                    errorDiv = document.createElement('div'); // Create new div element
-                    errorDiv.className = 'error-message-' + passwordEl.id + ' error-message'; // Set CSS classes
-                    passwordEl.parentElement.appendChild(errorDiv); // Add div after the input field
-                }
-                errorDiv.textContent = 'Password already taken.'; // Set error message
-                errorDiv.classList.remove('hidden'); // Make error message visible
-            }
-            return; // Stop form submission - don't continue
-        }
-
         // First page only store in session and redirect to second page 
         const formData = new FormData(form); // Create form data object from all form inputs
         // Add store_session parameter to formData
@@ -1178,6 +1155,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const formData = new FormData(); // Create form data to send to server
         formData.append(fieldName, value); // Add the field value (email/username/password)
         formData.append(checkParam, '1'); // Add check parameter (check_email, check_username, etc.)
+        const csrfToken = document.querySelector('input[name="csrf_token"]');
+        if (csrfToken) formData.append('csrf_token', csrfToken.value);
 
         const pathPrefix = window.location.pathname.includes('/dashboard/') ? '../../' : '../';
         fetch(pathPrefix + 'db/db_register.php', { // Send request to PHP file
@@ -1255,15 +1234,4 @@ document.addEventListener("DOMContentLoaded", () => {
         this.classList.remove('form-error');
     });
 
-    // Check Password Exist
-    document.getElementById('password').addEventListener('blur', function () {
-        checkExistence('password', this.value.trim(), 'check_password', 'Password already taken.', 'passwordTaken', () => {
-            const strengthEl = document.getElementById('password-strength-feedback');
-            // This will show the password strength
-            if (strengthEl) {
-                strengthEl.textContent = '';
-                strengthEl.classList.add('hidden');
-            }
-        });
-    });
 });

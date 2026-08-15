@@ -40,24 +40,12 @@ $_tb_is_admin = function_exists('getRoleLevel') && getRoleLevel($_tb_role) >= RO
             </svg>
             Classes
         </a>
-        <a href="schedule.php" class="topbar-nav-link <?php echo $_tb_page === 'schedule.php' ? 'active' : ''; ?>">
-            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-            </svg>
-            Schedule
-        </a>
         <?php else: ?>
         <a href="my_class.php" class="topbar-nav-link <?php echo $_tb_page === 'my_class.php' ? 'active' : ''; ?>">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
             </svg>
             Classes
-        </a>
-        <a href="schedule.php" class="topbar-nav-link <?php echo $_tb_page === 'schedule.php' ? 'active' : ''; ?>">
-            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-            </svg>
-            Schedule
         </a>
         <?php endif; ?>
     </nav>

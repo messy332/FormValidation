@@ -926,10 +926,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             // No error encounter — redirect to login with registered flag so the pending modal shows
             if (result.status === "success") {
-                // Clear session data
-                const clearData = new FormData();
-                clearData.append('clear_session', '1');
-                await fetch("../db/db_register.php", { method: "POST", body: clearData });
                 // Pass registered=1 so login page can show the "Account Pending Approval" modal
                 window.location.replace("../pages/login.php?registered=1");
             } else {

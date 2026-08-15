@@ -1,7 +1,7 @@
 <?php
 // SECURITY CONFIGURATIONS for session cookies
 ini_set('session.cookie_httponly', 1);  // Prevent JavaScript from accessing session cookies (XSS protection)
-ini_set('session.cookie_secure', 1);    // Only send cookies over HTTPS connections (man-in-middle protection)
+ini_set('session.cookie_secure', (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 1 : 0); // Secure cookies on HTTPS; keep local HTTP development functional
 ini_set('session.use_strict_mode', 1);  // Reject uninitialized session IDs (session fixation protection)
 session_start();                                       // Start secure session to track user login state
 header('Content-Type: application/json');      // Tell browser we're sending JSON data back
@@ -10,6 +10,7 @@ require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../lib/PrivilegeMiddleware.php';
 require_once __DIR__ . '/../lib/AccessControl.php';
 require_once __DIR__ . '/../lib/RateLimit.php';
+require_once __DIR__ . '/../lib/CsrfToken.php';
 
 try {
     // Check lockout status due to failed attempt
@@ -115,6 +116,11 @@ try {
     // Process Login Attempt
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
         require_once __DIR__ . '/../db/db_connection.php';
+        if (!CsrfToken::validate($_POST['csrf_token'] ?? '')) {
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'message' => 'Invalid request token. Refresh the page and try again.']);
+            exit;
+        }
         // Initialize security counters
         if (!isset($_SESSION['login_attempts'])) $_SESSION['login_attempts'] = 0;
         if (!isset($_SESSION['lock_until'])) $_SESSION['lock_until'] = 0;
@@ -150,6 +156,15 @@ try {
         // Sanitize input data
         $username = trim($_POST['username']);
         $password = trim($_POST['password']);
+        if (strlen($username) > 100 || strlen($password) > 4096) {
+            $_SESSION['login_attempts']++;
+            echo json_encode(failedLoginResponse());
+            exit;
+        }
+        if (!RateLimit::checkLoginAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0', $username)) {
+            echo json_encode(['status' => 'locked', 'message' => 'Too many login attempts. Please try again later.', 'show_reset' => true]);
+            exit;
+        }
         // First check pending_registrations — users awaiting admin approval
         $pending_sql = "SELECT `username`, `password` FROM `pending_registrations` WHERE BINARY username = :username LIMIT 1";
         $pending_stmt = $pdo_conn->prepare($pending_sql);
@@ -262,7 +277,8 @@ try {
         echo json_encode($response);
     }
 } catch (Exception $e) {
-    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+    error_log('Login error: ' . $e->getMessage());
+    echo json_encode(['status' => 'error', 'message' => 'Unable to process the login request. Please try again.']);
 } finally {
     $pdo_conn = null;
 }
@@ -299,13 +315,8 @@ function failedLoginResponse($invalid_field = null)
             'show_reset' => $show_reset
         ];
     }
-    // Less than 3 attempts - return specific error message
+    // Do not reveal whether a username exists.
     $message = 'Invalid username or password';
-    if ($invalid_field === 'username') {
-        $message = 'Invalid username';
-    } elseif ($invalid_field === 'password') {
-        $message = 'Invalid password';
-    }
     return [
         'status' => 'error',
         'message' => $message,

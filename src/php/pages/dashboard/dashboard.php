@@ -42,52 +42,6 @@ $is_super = getRoleLevel($role) >= ROLE_SUPER_ADMIN;
                 </div>
 
                 <?php if ($is_admin): ?>
-                <!-- ── ADMIN QUICK ACCESS ─────────────────────────── -->
-                <?php if ($is_super): ?>
-                <div class="quick-access-header">
-                    <span class="quick-access-title">Quick Access</span>
-                    <button class="quick-access-more">···</button>
-                </div>
-                <div class="quick-access-grid" style="margin-bottom:24px;">
-                    <a href="del_req.php" class="qa-card dash-card" data-search="deletion requests pending">
-                        <div class="qa-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                            </svg>
-                        </div>
-                        <p class="qa-title">Deletion Requests</p>
-                        <p class="qa-meta" id="qa-del-meta">Loading...</p>
-                    </a>
-                    <a href="archieve.php" class="qa-card dash-card" data-search="archive records">
-                        <div class="qa-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
-                            </svg>
-                        </div>
-                        <p class="qa-title">Archive</p>
-                        <p class="qa-meta" id="qa-arc-meta">Loading...</p>
-                    </a>
-                    <a href="req.php" class="qa-card dash-card" data-search="access requests open">
-                        <div class="qa-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
-                            </svg>
-                        </div>
-                        <p class="qa-title">Access Requests</p>
-                        <p class="qa-meta" id="qa-req-meta">Loading...</p>
-                    </a>
-                    <a href="logs.php" class="qa-card dash-card" data-search="audit exports logs">
-                        <div class="qa-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                            </svg>
-                        </div>
-                        <p class="qa-title">Audit Exports</p>
-                        <p class="qa-meta">Activity logs</p>
-                    </a>
-                </div>
-                <?php endif; ?>
-
                 <!-- Dashboard header -->
                 <h2 class="page-title">Dashboard</h2>
                 <p class="page-subtitle">Welcome back, <strong><?php echo $username; ?></strong>.</p>
@@ -95,53 +49,63 @@ $is_super = getRoleLevel($role) >= ROLE_SUPER_ADMIN;
                 <!-- Admin Stat Cards -->
                 <div class="stat-cards-5">
                     <div class="stat-card dash-card" data-search="approved members">
-                        <div class="stat-card-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                            <div class="stat-card-icon">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </div>
+                            <p id="card-total" class="stat-card-value" style="margin:0;">-</p>
                         </div>
                         <p class="stat-card-label">Approved</p>
-                        <p id="card-total" class="stat-card-value">-</p>
                         <p class="stat-card-sub positive" id="card-total-sub">+1 this week</p>
                     </div>
                     <div class="stat-card dash-card" data-search="pending approvals">
-                        <div class="stat-card-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                            <div class="stat-card-icon">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <p id="card-pending" class="stat-card-value" style="margin:0;">-</p>
                         </div>
                         <p class="stat-card-label">Pending Approvals</p>
-                        <p id="card-pending" class="stat-card-value">-</p>
                         <p class="stat-card-sub neutral">awaiting review</p>
                     </div>
                     <div class="stat-card dash-card" data-search="suspended blocked">
-                        <div class="stat-card-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
-                            </svg>
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                            <div class="stat-card-icon">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+                                </svg>
+                            </div>
+                            <p id="card-suspended" class="stat-card-value" style="margin:0;">-</p>
                         </div>
                         <p class="stat-card-label">Suspended</p>
-                        <p id="card-suspended" class="stat-card-value">-</p>
                         <p class="stat-card-sub neutral">no change</p>
                     </div>
                     <div class="stat-card dash-card" data-search="logins today">
-                        <div class="stat-card-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
-                            </svg>
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                            <div class="stat-card-icon">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                                </svg>
+                            </div>
+                            <p id="card-logins" class="stat-card-value" style="margin:0;">-</p>
                         </div>
                         <p class="stat-card-label">Logins Today</p>
-                        <p id="card-logins" class="stat-card-value">-</p>
                         <p class="stat-card-sub positive" id="card-logins-sub">+2 vs yesterday</p>
                     </div>
                     <div class="stat-card dash-card" data-search="total users all">
-                        <div class="stat-card-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197"/>
-                            </svg>
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                            <div class="stat-card-icon">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197"/>
+                                </svg>
+                            </div>
+                            <p id="card-total-all" class="stat-card-value" style="margin:0;">-</p>
                         </div>
                         <p class="stat-card-label">Total Users</p>
-                        <p id="card-total-all" class="stat-card-value">-</p>
                         <p class="stat-card-sub neutral">since Aug 8</p>
                     </div>
                 </div>
@@ -296,7 +260,6 @@ $is_super = getRoleLevel($role) >= ROLE_SUPER_ADMIN;
                             <p class="rp-user-name" id="rp-recent-name">—</p>
                             <p class="rp-user-meta" id="rp-recent-meta">Loading recent activity...</p>
                         </div>
-                        <button class="rp-close-btn" onclick="document.getElementById('right-panel').style.display='none'">✕</button>
                     </div>
                     <div class="rp-user-tags">
                         <span class="rp-tag-label">Tags</span>

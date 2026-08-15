@@ -21,43 +21,43 @@ $_tb_is_admin = function_exists('getRoleLevel') && getRoleLevel($_tb_role) >= RO
     </a>
 
     <nav class="topbar-nav">
-        <a href="dashboard.php" class="topbar-nav-link <?php echo $_tb_page === 'dashboard.php' ? 'active' : ''; ?>">
+        <!-- <a href="dashboard.php" class="topbar-nav-link <?php echo $_tb_page === 'dashboard.php' ? 'active' : ''; ?>">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
             </svg>
             Dashboard
-        </a>
+        </a> -->
         <?php if ($_tb_is_admin): ?>
-        <a href="user.php" class="topbar-nav-link <?php echo $_tb_page === 'user.php' ? 'active' : ''; ?>">
+        <!-- <a href="user.php" class="topbar-nav-link <?php echo $_tb_page === 'user.php' ? 'active' : ''; ?>">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
             </svg>
             Members
-        </a>
-        <a href="classes.php" class="topbar-nav-link <?php echo $_tb_page === 'classes.php' ? 'active' : ''; ?>">
+        </a> -->
+        <!-- <a href="classes.php" class="topbar-nav-link <?php echo $_tb_page === 'classes.php' ? 'active' : ''; ?>">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
             </svg>
             Classes
-        </a>
+        </a> -->
         <?php else: ?>
-        <a href="my_class.php" class="topbar-nav-link <?php echo $_tb_page === 'my_class.php' ? 'active' : ''; ?>">
+        <!-- <a href="my_class.php" class="topbar-nav-link <?php echo $_tb_page === 'my_class.php' ? 'active' : ''; ?>">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
             </svg>
             Classes
-        </a>
+        </a> -->
         <?php endif; ?>
     </nav>
 
     <div class="topbar-right">
-        <div class="topbar-search">
+        <!-- <div class="topbar-search">
             <svg width="14" height="14" fill="none" stroke="#aaa" stroke-width="2" viewBox="0 0 24 24">
                 <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
             </svg>
             <input class="topbar-search-input" type="text" placeholder="Search anything..."
                 oninput="if(typeof dashboardSearch==='function') dashboardSearch(this.value)">
-        </div>
+        </div> -->
 
         <button class="topbar-icon-btn" title="Notifications">
             <svg width="17" height="17" fill="none" stroke="#555" stroke-width="2" viewBox="0 0 24 24">

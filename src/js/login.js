@@ -432,6 +432,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }, true);
     }
 
+    let activeLockoutInterval = null;
+
     async function checkLockoutStatus() {
         try {
             const response = await fetch('../db/db_login.php?check_lockout=1');
@@ -555,6 +557,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function unlockElements(elements) {
+        if (activeLockoutInterval) {
+            clearInterval(activeLockoutInterval);
+            activeLockoutInterval = null;
+        }
+
         Object.entries(elements).forEach(([key, el]) => {
             if (!el) return;
             // This remove the locked message
@@ -598,17 +605,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Starts and controls the countdown timer during account lockout
     function startCountdown(remaining) {
+        if (activeLockoutInterval) {
+            clearInterval(activeLockoutInterval);
+            activeLockoutInterval = null;
+        }
+
+        remaining = Math.max(0, Number(remaining) || 0);
         const elements = lockoutElements(remaining);
-        const interval = setInterval(() => {
-            // It decrease the time
-            remaining--;
-            // This update the message on the screen
+
+        activeLockoutInterval = setInterval(() => {
+            remaining = Math.max(0, remaining - 1);
+
             if (elements.lockMsg && remaining > 0) {
                 elements.lockMsg.textContent = 'Account locked ' + formatSS(remaining) + '.';
             }
-            // If the timer stop it enable the web pages
+
             if (remaining <= 0) {
-                clearInterval(interval);
+                clearInterval(activeLockoutInterval);
+                activeLockoutInterval = null;
                 unlockElements(elements);
             }
         }, 1000);

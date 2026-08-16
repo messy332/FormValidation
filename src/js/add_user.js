@@ -559,7 +559,7 @@ function submitAdd(e) {
         .then(function(data) {
             if (data.status === 'success') {
                 closeModal('addModal');
-                showToast('User registered successfully.', 'success');
+                showToast('Account created — pending approval. Go to the Approval page to activate it.', 'success');
                 fetchUsers(currentPage);
             } else {
                 showToast(data.message || 'Registration failed.', 'error');

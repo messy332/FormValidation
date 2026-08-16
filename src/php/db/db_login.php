@@ -238,6 +238,10 @@ try {
                 $_SESSION['lock_until'] = 0;
                 $_SESSION['login_time'] = time();
                 
+                // Log successful attempt to login_attempts table
+                RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0', $username, true);
+                RateLimit::resetIp($pdo_conn, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+
                 // Log the successful login to activity_logs
                 require_once __DIR__ . '/db_activity_log.php';
                 logActivity(

@@ -186,10 +186,12 @@ try {
                 exit;
             }
 
-            // Check for duplicate email or username
-            $chk = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email OR BINARY username = :username");
-            $chk->execute([':email' => $email, ':username' => $username]);
-            if ($chk->fetchColumn() > 0) {
+            // Check for duplicate email or username in both signup and pending_registrations
+            $chkSignup = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email OR BINARY username = :username");
+            $chkSignup->execute([':email' => $email, ':username' => $username]);
+            $chkPending = $pdo_conn->prepare("SELECT COUNT(*) FROM pending_registrations WHERE email_address = :email OR BINARY username = :username");
+            $chkPending->execute([':email' => $email, ':username' => $username]);
+            if ((int)$chkSignup->fetchColumn() > 0 || (int)$chkPending->fetchColumn() > 0) {
                 echo json_encode(['status' => 'error', 'message' => 'Email or username already exists.']);
                 exit;
             }
@@ -199,13 +201,16 @@ try {
             $hauth2 = password_hash($auth2,    PASSWORD_DEFAULT);
             $hauth3 = password_hash($auth3,    PASSWORD_DEFAULT);
 
+            // Insert into pending_registrations — must be approved via the Approval page first
             $stmt = $pdo_conn->prepare(
-                "INSERT INTO `signup`(`id`,`first_name`,`middle_initial`,`last_name`,`ex_name`,`sex`,
-                 `birthdate`,`age`,`purok`,`barangay`,`city`,`province`,`country`,`zip_code`,`email_address`,
-                 `username`,`password`,`auth1`,`auth2`,`auth3`)
-                 VALUES (:id,:first_name,:middle_initial,:last_name,:ex_name,:sex,
-                 :birthdate,:age,:purok,:barangay,:city,:province,:country,:zip_code,:email_address,
-                 :username,:password,:auth1,:auth2,:auth3)"
+                "INSERT INTO `pending_registrations`
+                    (`id`,`first_name`,`middle_initial`,`last_name`,`ex_name`,`sex`,
+                     `birthdate`,`age`,`purok`,`barangay`,`city`,`province`,`country`,`zip_code`,
+                     `email_address`,`username`,`password`,`auth1`,`auth2`,`auth3`)
+                 VALUES
+                    (:id,:first_name,:middle_initial,:last_name,:ex_name,:sex,
+                     :birthdate,:age,:purok,:barangay,:city,:province,:country,:zip_code,
+                     :email_address,:username,:password,:auth1,:auth2,:auth3)"
             );
             $stmt->bindValue(':id',             $id);
             $stmt->bindValue(':first_name',     $first_name);
@@ -231,10 +236,10 @@ try {
 
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
-                $_SESSION['user_role'] ?? 'admin', 'User Added', 'New user registered by admin',
-                'insert', ($_SESSION['username'] ?? 'Admin') . ' added new user: ' . $username);
+                $_SESSION['user_role'] ?? 'admin', 'User Created (Pending)', 'New user added by super admin — awaiting approval',
+                'insert', ($_SESSION['username'] ?? 'Admin') . ' created account for user: ' . $username . ' (pending approval)');
 
-            echo json_encode(['status' => 'success', 'message' => 'User registered successfully.']);
+            echo json_encode(['status' => 'success', 'message' => 'Account created. It is now pending approval — go to the Approval page to activate it.']);
             exit;
         }
 

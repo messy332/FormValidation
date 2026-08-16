@@ -33,3 +33,6 @@
     <!-- Display the lock message timer - positioned below login button -->
     <div id="lock-message" class="w-full text-center " style="display: none;"></div>
 </form>
+
+<!-- Toast notification — top-right corner -->
+<div id="login-toast" style="display:none;position:fixed;top:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.18);max-width:300px;"></div>

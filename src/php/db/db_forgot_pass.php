@@ -49,7 +49,7 @@ try {
         // Send email
         $emailResult = sendOtpEmail($row['email_address'], $otp);
         if (!$emailResult['ok']) {
-            echo json_encode(['status' => 'error', 'message' => 'Failed to send OTP. Please try again.']);
+            echo json_encode(['status' => 'error', 'message' => 'Failed to send OTP: ' . ($emailResult['error'] ?? 'Unknown error')]);
             exit;
         }
         // Mask email for display
@@ -246,6 +246,7 @@ function sendOtpEmail(string $toEmail, string $otp): array {
         $mail->send();
         return ['ok' => true];
     } catch (\Exception $e) {
+        error_log('[OTP Mailer Error] ' . $e->getMessage());
         return ['ok' => false, 'error' => $e->getMessage()];
     }
 }

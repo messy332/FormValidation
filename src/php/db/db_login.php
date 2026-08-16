@@ -14,37 +14,32 @@ require_once __DIR__ . '/../lib/CsrfToken.php';
 try {
     // Check lockout status due to failed attempt
     if ($_SERVER["REQUEST_METHOD"] === "GET" && isset($_GET['check_lockout'])) {
-        // Step 1: Initialize security counters if they don't exist yet
-        // These track how many times user failed to login and when they're locked until
-        if (!isset($_SESSION['login_attempts'])) $_SESSION['login_attempts'] = 0;           // Start with 0 failed attempts
-        if (!isset($_SESSION['lock_until'])) $_SESSION['lock_until'] = 0;                   // Start with no lockout time
-        // Get current time and lockout information
-        $current_time = time();                                                             // Get current Unix timestamp
-        $lock_until = $_SESSION['lock_until'];                                              // Get the timestamp when lockout should end
-        $attempts = $_SESSION['login_attempts'];                                            // Get how many times user has failed to login
-        // Step 3: Determine if user is currently locked out
-        if ($current_time < $lock_until) {                                                  // If current time is before lockout end time
-            // Calculate how much time is left
-            $remaining = $lock_until - $current_time;                                       // Seconds remaining in lockout
-            // Send lockout information to the browser
+        if (!isset($_SESSION['login_attempts'])) $_SESSION['login_attempts'] = 0;
+        if (!isset($_SESSION['lock_until'])) $_SESSION['lock_until'] = 0;
+
+        $current_time = time();
+        $lock_until = $_SESSION['lock_until'];
+        $attempts = $_SESSION['login_attempts'];
+
+        if ($current_time < $lock_until) {
+            $remaining = $lock_until - $current_time;
             echo json_encode([
-                'status' => 'locked',                                                      // Account is locked
-                'message' => "Too many attempts. Try again in {$remaining} seconds.",  
-                'remaining' => $remaining,                                                 // Seconds left in lockout
-                'attempts' => $attempts,                                                   // Total failed attempts
-                'show_reset' => ($attempts >= 2)                                          // Show "Forgot Password" link?
+                'status'     => 'locked',
+                'message'    => "Too many attempts. Try again in {$remaining} seconds.",
+                'remaining'  => $remaining,
+                'attempts'   => $attempts,
+                'show_reset' => ($attempts >= 2)
             ]);
         } else {
-            // USER IS NOT LOCKED: They can try to login
             echo json_encode([
-                'status' => 'unlocked',                                         // Account is not locked
-                'message' => 'Login form is available',   
-                'remaining' => 0,                                              // No time remaining in lockout
-                'attempts' => $attempts,                                       // Total failed attempts (for reference)
-                'show_reset' => ($attempts >= 2)                               // Show "Forgot Password" if they've failed before
+                'status'     => 'unlocked',
+                'message'    => 'Login form is available',
+                'remaining'  => 0,
+                'attempts'   => $attempts,
+                'show_reset' => ($attempts >= 2)
             ]);
         }
-        exit;  // Stop processing
+        exit;
     }
 
     // Check the session status if currently login
@@ -156,10 +151,6 @@ try {
         if (strlen($username) > 100 || strlen($password) > 4096) {
             $_SESSION['login_attempts']++;
             echo json_encode(failedLoginResponse());
-            exit;
-        }
-        if (!RateLimit::checkLoginAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0', $username)) {
-            echo json_encode(['status' => 'locked', 'message' => 'Too many login attempts. Please try again later.', 'show_reset' => true]);
             exit;
         }
         // First check pending_registrations — users awaiting admin approval

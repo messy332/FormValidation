@@ -138,32 +138,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+        // Verify user exists before updating
+        $verify = $pdo_conn->prepare("SELECT id, username FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+        $verify->execute([':id' => $target_user_id]);
+        $targetUser = $verify->fetch(PDO::FETCH_ASSOC);
+
+        if (!$targetUser) {
+            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'User not found.'];
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
+
         $stmt = $pdo_conn->prepare("UPDATE signup SET role = :role WHERE id = :id AND is_deleted = 0");
         $stmt->bindValue(':role', $new_role);
         $stmt->bindValue(':id', $target_user_id);
         $stmt->execute();
 
-        if ($stmt->rowCount() > 0) {
-            $u_stmt = $pdo_conn->prepare("SELECT username FROM signup WHERE id = :id");
-            $u_stmt->execute([':id' => $target_user_id]);
-            $t_user = $u_stmt->fetchColumn() ?: 'unknown';
-
-            require_once __DIR__ . '/db_activity_log.php';
-            logActivity(
-                $pdo_conn,
-                $_SESSION['user_id'] ?? 0,
-                $_SESSION['username'] ?? 'system',
-                $_SESSION['user_role'] ?? 'user',
-                'Role Change Direct',
-                'Directly changed user ' . $t_user . ' role to ' . $new_role,
-                'update',
-                'Super Admin changed user ID ' . $target_user_id . ' (' . $t_user . ') role to ' . $new_role
-            );
-        }
+        // rowCount() = 0 when the role is already the same value (MySQL no-op), but user still exists
+        $t_user = $targetUser['username'];
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity(
+            $pdo_conn,
+            $_SESSION['user_id'] ?? 0,
+            $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'user',
+            'Role Change Direct',
+            'Directly changed user ' . $t_user . ' role to ' . $new_role,
+            'update',
+            'Admin changed user ID ' . $target_user_id . ' (' . $t_user . ') role to ' . $new_role
+        );
 
         $_SESSION['promo_flash'] = [
-            'type'    => $stmt->rowCount() > 0 ? 'success' : 'error',
-            'message' => $stmt->rowCount() > 0 ? 'Role changed successfully.' : 'User not found.',
+            'type'    => 'success',
+            'message' => 'Role changed successfully.',
         ];
         header('Location: ' . $_SERVER['PHP_SELF']);
         exit;

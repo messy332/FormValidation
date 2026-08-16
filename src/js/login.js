@@ -203,50 +203,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 // Error response
                 if (result.status === "error") {
-                    //  loop the error message of username and the password
-                    if (Array.isArray(result.messages)) {
-                        let mapped = false;
-                        for (let i = 0; i < result.messages.length; i++) {
-                            const msg = String(result.messages[i] || '');
-                            // This check if the username is valid
-                            if (/user\s*name|username/i.test(msg)) {
-                                setFieldError('username', msg);
-                                mapped = true;
-                            }
-                            // This check if the Password is valid
-                            if (/pass\s*word|password/i.test(msg)) {
-                                setFieldError('password', msg);
-                                mapped = true;
-                            }
-                        }
-                        // This fall if no match at the upper conditions show one error or both error depend on the conditions
-                        if (!mapped) {
-                            setFieldError('username', 'Username is invalid.');
-                            setFieldError('password', 'Password is invalid.');
-                        }
-                    } else {
-                        const msg = String(result.message || 'Invalid username or password');
-                        // Handle specific error messages from server
-                        if (msg === 'Invalid username') {
-                            setFieldError('username', msg);
-                        } else if (msg === 'Invalid password') {
-                            setFieldError('password', msg);
-                        } else {
-                            // Fallback for other messages - check if they mention username or password
-                            const mentionsUser = /user\s*name|username/i.test(msg);
-                            const mentionsPass = /pass\s*word|password/i.test(msg);
-                            // It is either the username is invalid or the password is invalid it only display one error
-                            if (mentionsUser && !mentionsPass) {
-                                setFieldError('username', msg);
-                            } else if (mentionsPass && !mentionsUser) {
-                                setFieldError('password', msg);
-                            } else {
-                                // Generic message - show on both fields
-                                setFieldError('username', 'Username is invalid.');
-                                setFieldError('password', 'Password is invalid.');
-                            }
-                        }
-                    }
+                    const msg = String(result.message || 'Invalid username or password');
+                    setFieldError('username', msg);
+                    setFieldError('password', msg);
                     return;
                 }
                 // Locked response

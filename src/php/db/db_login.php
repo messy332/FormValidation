@@ -115,7 +115,7 @@ try {
 
     // Process Login Attempt
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
-        require_once __DIR__ . '/../db/db_connection.php';
+        require_once __DIR__ . '/db_connection.php';
         if (!CsrfToken::validate($_POST['csrf_token'] ?? '')) {
             http_response_code(403);
             echo json_encode(['status' => 'error', 'message' => 'Invalid request token. Refresh the page and try again.']);
@@ -146,11 +146,9 @@ try {
             }
         }
         if (!empty($missing)) {
-            // Count as failed attempt even when fields are empty
-            $_SESSION['login_attempts']++;
-            // Use the same failedLoginResponse function to handle lockouts
-            $response = failedLoginResponse();
-            echo json_encode($response);
+            // Return validation error without counting as a failed attempt
+            // (JS already blocks empty submissions; this handles direct POST abuse)
+            echo json_encode(['status' => 'error', 'message' => 'Invalid username or password', 'show_reset' => ($_SESSION['login_attempts'] >= 2)]);
             exit;
         }
         // Sanitize input data
@@ -186,7 +184,7 @@ try {
 
         // Query database for user credentials (secure prepared statement)
         // role, status, is_deleted columns added — role for RBAC, status to block pending/rejected accounts, is_deleted to detect archived users
-        $sql = "SELECT `id`, `username`, `password`, `role`, `status`, `is_deleted` FROM `signup` WHERE username = :username LIMIT 1";
+        $sql = "SELECT `id`, `username`, `password`, `role`, `status`, `is_deleted` FROM `signup` WHERE BINARY username = :username LIMIT 1";
         $stmt = $pdo_conn->prepare($sql);
         $stmt->bindValue(':username', $username, PDO::PARAM_STR);
         $stmt->execute();
@@ -223,15 +221,20 @@ try {
                     exit;
                 }
                 
-                // CRITICAL FIX: Verify privileges server-side before session creation
+                // Load privileges — required for admins, optional for regular users
+                $privileges = [];
                 try {
                     $middleware = new PrivilegeMiddleware($pdo_conn, $row['id']);
-                    // Store privilege information in session
                     $privileges = $middleware->getPrivileges();
                 } catch (Exception $privException) {
-                    // Privilege check failed - user cannot login
-                    echo json_encode(['status' => 'error', 'message' => 'Authorization error: ' . $privException->getMessage()]);
-                    exit;
+                    // For admin/super_admin, a privilege load failure is a hard block
+                    if (in_array($row['role'], ['admin', 'super_admin'], true)) {
+                        error_log('Privilege check failed for admin ' . $row['id'] . ': ' . $privException->getMessage());
+                        echo json_encode(['status' => 'error', 'message' => 'Unable to process the login request. Please try again.']);
+                        exit;
+                    }
+                    // For regular users, log the warning but allow login to proceed
+                    error_log('Privilege load warning for user ' . $row['id'] . ': ' . $privException->getMessage());
                 }
                 
                 // Valid credentials - create secure session
@@ -280,7 +283,10 @@ try {
     error_log('Login error: ' . $e->getMessage());
     echo json_encode(['status' => 'error', 'message' => 'Unable to process the login request. Please try again.']);
 } finally {
-    $pdo_conn = null;
+    // Only null the connection if it was actually created (POST path)
+    if (isset($pdo_conn)) {
+        $pdo_conn = null;
+    }
 }
 
 // Using this function for the progressive lockout

@@ -6,7 +6,6 @@ ini_set('session.use_strict_mode', 1);  // Reject uninitialized session IDs (ses
 session_start();                                       // Start secure session to track user login state
 header('Content-Type: application/json');      // Tell browser we're sending JSON data back
 
-require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../lib/PrivilegeMiddleware.php';
 require_once __DIR__ . '/../lib/AccessControl.php';
 require_once __DIR__ . '/../lib/RateLimit.php';

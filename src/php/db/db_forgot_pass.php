@@ -5,7 +5,6 @@ ini_set('session.use_strict_mode', 1);
 session_start();
 header('Content-Type: application/json');
 
-require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../db/db_connection.php';
 
 try {
@@ -217,31 +216,19 @@ function sendOtpEmail(string $toEmail, string $otp): array {
     require_once __DIR__ . '/../lib/PHPMailer/PHPMailer.php';
     require_once __DIR__ . '/../lib/PHPMailer/SMTP.php';
     require_once __DIR__ . '/../lib/PHPMailer/Exception.php';
-    require_once __DIR__ . '/../config/env.php';
-    
-    $gymName = 'Prem Fitness Gym';
-    $mail    = new PHPMailer\PHPMailer\PHPMailer(true);
+
+    $gymName      = 'Prem Fitness Gym';
+    $mailUsername = 'parmindercristoria@gmail.com'; // your Gmail address
+    $mailPassword = 'twyo ttcc wsyr dpok';           // your Gmail app password
+    $mail         = new PHPMailer\PHPMailer\PHPMailer(true);
     try {
-        // CRITICAL FIX: Load credentials from environment variables
-        $mailHost = env('MAIL_HOST', 'smtp.gmail.com');
-        $mailPort = env('MAIL_PORT', 587);
-        $mailUsername = env('MAIL_USERNAME');
-        $mailPassword = env('MAIL_PASSWORD');
-        $mailEncryption = env('MAIL_ENCRYPTION', 'tls');
-        
-        if (!$mailUsername || !$mailPassword) {
-            throw new Exception('Email credentials not configured in .env file');
-        }
-        
         $mail->isSMTP();
-        $mail->Host       = $mailHost;
+        $mail->Host       = 'smtp.gmail.com';
         $mail->SMTPAuth   = true;
         $mail->Username   = $mailUsername;
         $mail->Password   = $mailPassword;
-        $mail->SMTPSecure = ($mailEncryption === 'tls') 
-            ? PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS 
-            : PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
-        $mail->Port       = intval($mailPort);
+        $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port       = 587;
         $mail->setFrom($mailUsername, $gymName);
         $mail->addAddress($toEmail);
         $mail->isHTML(true);

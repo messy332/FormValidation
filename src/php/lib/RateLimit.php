@@ -18,7 +18,7 @@
  */
 
 class RateLimit {
-    // Configuration - can be overridden with env() calls
+    // Configuration constants
     const MAX_ATTEMPTS = 5;
     const WINDOW_SECONDS = 900;  // 15 minutes
     
@@ -205,20 +205,13 @@ class RateLimit {
     }
     
     /**
-     * Get configuration value, trying env() first then falling back to constant
+     * Get configuration value from class constants
      * 
-     * @param string $envKey Environment variable name
+     * @param string $envKey Unused — kept for signature compatibility
      * @param mixed $default Default value
      * @return mixed Configuration value
      */
     private static function getConfigValue($envKey, $default) {
-        if (function_exists('env')) {
-            try {
-                return env($envKey, $default);
-            } catch (Exception $e) {
-                return $default;
-            }
-        }
         return $default;
     }
 }

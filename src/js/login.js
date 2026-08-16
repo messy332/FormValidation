@@ -203,9 +203,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 // Error response
                 if (result.status === "error") {
-                    const msg = String(result.message || 'Invalid username or password');
-                    setFieldError('username', msg);
-                    setFieldError('password', msg);
+                    if (result.invalid_field === 'username') {
+                        setFieldError('username', 'Invalid username.');
+                    } else if (result.invalid_field === 'password') {
+                        setFieldError('password', 'Invalid password.');
+                    } else {
+                        // fallback — generic message on both
+                        const msg = String(result.message || 'Invalid username or password');
+                        setFieldError('username', msg);
+                        setFieldError('password', msg);
+                    }
                     return;
                 }
                 // Locked response

@@ -9,6 +9,8 @@ header('Expires: 0');
 
 $role = $_SESSION['user_role'] ?? 'user';
 $is_super_admin = hasRole('super_admin');
+$is_admin = hasRole('admin');
+$is_privileged = $is_super_admin || $is_admin;
 $flash = $_SESSION['req_flash'] ?? null;
 unset($_SESSION['req_flash']);
 $all_users = [];
@@ -132,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    if ($action === 'grant_feature_direct' && $is_super_admin) {
+    if ($action === 'grant_feature_direct' && $is_privileged) {
         $target_user_id  = trim($_POST['target_user_id'] ?? '');
         $feature         = trim($_POST['granted_feature'] ?? '');
 
@@ -234,7 +236,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    if ($action === 'review_request' && $is_super_admin) {
+    if ($action === 'review_request' && $is_privileged) {
         $request_id = (int)($_POST['request_id'] ?? 0);
         $review_action = trim($_POST['review_action'] ?? '');
 
@@ -270,7 +272,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $requests = [];
-if ($is_super_admin) {
+if ($is_privileged) {
     $stmt = $pdo_conn->query(
         "SELECT id, user_id, username, full_name, role, requested_feature, message, status, reviewed_by, reviewed_at, created_at
          FROM access_requests
@@ -369,10 +371,11 @@ function statusStyles($status) {
                 <section style="margin-top:22px;">
                     <!-- Toolbar: + button, search, filter — all inline grouped -->
                     <div class="toolbar-wrap" style="margin-bottom:12px;">
-                        <?php if ($is_super_admin): ?>
-                        <button type="button" onclick="openGrantModal()" class="btn-primary">+ Grant Feature Access</button>
-                        <?php else: ?>
+                        <?php if ($role === 'user' || $role === 'admin'): ?>
                         <button type="button" onclick="openRequestModal()" class="btn-primary">+ Add Request</button>
+                        <?php endif; ?>
+                        <?php if ($is_privileged): ?>
+                        <button type="button" onclick="openGrantModal()" class="btn-primary">+ Grant Feature Access</button>
                         <?php endif; ?>
                         <div class="toolbar-search">
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -388,7 +391,7 @@ function statusStyles($status) {
                             <label class="toolbar-date-label">To:</label>
                             <input id="req-date-to" type="date" oninput="filterRequests()" class="toolbar-date-input">
                         </div>
-                        <?php if ($is_super_admin): ?>
+                        <?php if ($is_privileged): ?>
                         <select id="req-filter-status" onchange="filterRequests()" class="toolbar-select">
                             <option value="">All Status</option>
                             <option value="pending">Pending</option>
@@ -401,21 +404,21 @@ function statusStyles($status) {
                     <div class="table-card">
                         <!-- Table header bar: title left, rows per page static text right -->
                         <div class="table-card-header">
-                            <span class="table-card-title"><?php echo $is_super_admin ? 'Pending Requests' : 'My Requests'; ?></span>
+                            <span class="table-card-title"><?php echo $is_privileged ? 'Pending Requests' : 'My Requests'; ?></span>
                             <span class="table-card-meta">Rows per page: 5</span>
                         </div>
                         <div class="table-scroll">
                             <table class="data-table">
                                 <thead>
                                     <tr>
-                                        <?php if ($is_super_admin): ?>
+                                        <?php if ($is_privileged): ?>
                                         <th>User</th>
                                         <?php endif; ?>
                                         <th>Feature</th>
                                         <th>Message</th>
                                         <th>Status</th>
                                         <th>Created</th>
-                                        <?php if ($is_super_admin): ?>
+                                        <?php if ($is_privileged): ?>
                                         <th class="center">Actions</th>
                                         <?php endif; ?>
                                     </tr>
@@ -423,7 +426,7 @@ function statusStyles($status) {
                                 <tbody>
                                     <?php if (empty($requests)): ?>
                                     <tr>
-                                        <td colspan="<?php echo $is_super_admin ? '6' : '4'; ?>" style="padding:38px;text-align:center;color:#6b7280;">No requests found.</td>
+                                        <td colspan="<?php echo $is_privileged ? '6' : '4'; ?>" style="padding:38px;text-align:center;color:#6b7280;">No requests found.</td>
                                     </tr>
                                     <?php else: ?>
                                         <?php foreach ($requests as $request): ?>
@@ -433,7 +436,7 @@ function statusStyles($status) {
                                             data-date="<?php echo esc(substr($request['created_at'], 0, 10)); ?>"
                                             data-text="<?php echo esc(strtolower(($request['user_id'] ?? '') . ' ' . ($request['full_name'] ?? '') . ' ' . ($request['username'] ?? '') . ' ' . ($featureMap[$request['requested_feature']] ?? $request['requested_feature']))); ?>"
                                             style="border-top:1px solid #e5e7eb;">
-                                            <?php if ($is_super_admin): ?>
+                                            <?php if ($is_privileged): ?>
                                             <td style="padding:14px 16px;color:#111827;">
                                                 <div style="font-weight:700;"><?php echo esc($request['full_name'] ?: $request['username']); ?></div>
                                                 <div style="font-size:12px;color:#6b7280;">@<?php echo esc($request['username']); ?> · <?php echo esc($request['role']); ?></div>
@@ -456,7 +459,7 @@ function statusStyles($status) {
                                             <td style="padding:14px 16px;color:#6b7280;white-space:nowrap;">
                                                 <?php echo esc(date('M d, Y h:i A', strtotime($request['created_at']))); ?>
                                             </td>
-                                            <?php if ($is_super_admin): ?>
+                                            <?php if ($is_privileged): ?>
                                             <td style="padding:14px 16px;text-align:center;white-space:nowrap;">
                                                 <?php if ($request['status'] === 'approved'): ?>
                                                 <button type="button"
@@ -501,8 +504,8 @@ function statusStyles($status) {
         </div>
 
     </div>
-    <!-- Grant Feature Modal (super admin only) -->
-    <?php if ($is_super_admin): ?>
+    <!-- Grant Feature Modal (admin and super admin) -->
+    <?php if ($is_privileged): ?>
     <div id="grantModal" class="modal-backdrop" onclick="if (event.target === this) closeGrantModal()">
         <div class="modal-box" style="border-radius:18px;overflow:hidden;">
             <div class="modal-header">
@@ -546,7 +549,7 @@ function statusStyles($status) {
     </div>
     <?php endif; ?>
 
-    <?php if ($is_super_admin):
+    <?php if ($is_privileged):
         // Build a map of user_id => [approved features] for the grant modal
         $grantedStmt = $pdo_conn->query(
             "SELECT user_id, requested_feature FROM access_requests WHERE status = 'approved'"
@@ -562,8 +565,8 @@ function statusStyles($status) {
     <?php endif; ?>
     <script src="../../../js/req.js?v=<?php echo time(); ?>"></script>
 
-    <?php if (!$is_super_admin): ?>
-    <!-- Add Request Modal (member only) -->
+    <?php if ($role === 'user' || $role === 'admin'): ?>
+    <!-- Add Request Modal (member and admin) -->
     <div id="requestModal" class="modal-backdrop" onclick="if (event.target === this) closeRequestModal()">
         <div class="modal-box" style="border-radius:18px;overflow:hidden;">
             <div class="modal-header">
@@ -598,7 +601,7 @@ function statusStyles($status) {
     <?php endif; ?>
 
     <!-- Req Confirm Modal -->
-    <?php if ($is_super_admin): ?>
+    <?php if ($is_privileged): ?>
     <div id="reqConfirmModal" class="modal-backdrop" onclick="if(event.target===this)closeReqConfirm()">
         <div class="modal-box" style="border-radius:18px;overflow:hidden;max-width:400px;">
             <div class="modal-header">
@@ -623,7 +626,7 @@ function statusStyles($status) {
     <?php endif; ?>
 
     <!-- Change Role Modal -->
-    <?php if ($is_super_admin): ?>
+    <?php if ($is_privileged): ?>
     <div id="changeRoleModal" class="modal-backdrop" onclick="if(event.target===this)closeChangeRoleModal()">
         <div class="modal-box" style="border-radius:18px;overflow:hidden;max-width:400px;">
             <div class="modal-header">

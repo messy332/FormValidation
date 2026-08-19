@@ -3,10 +3,21 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
     function openGrantModal(userId, fullName, userRole) {
         var sel = document.getElementById('modal-user-select');
         var btn = document.getElementById('modal-submit-btn');
+        var featureSel = document.getElementById('modal-feature-select');
+
+        // Reset feature dropdown state
+        if (featureSel) {
+            featureSel.value = '';
+            for (var i = 0; i < featureSel.options.length; i++) {
+                featureSel.options[i].disabled = false;
+                featureSel.options[i].text = featureSel.options[i].text.replace(' (already granted)', '');
+            }
+        }
+
         sel.value = userId || '';
         document.getElementById('modal-user-id').value = userId || '';
         if (userId) {
-            btn.disabled = false; btn.style.opacity = '';
+            onUserSelect(sel);
         } else {
             btn.disabled = true; btn.style.opacity = '';
         }
@@ -16,12 +27,63 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
     function onUserSelect(sel) {
         var opt = sel.options[sel.selectedIndex];
         var btn = document.getElementById('modal-submit-btn');
+        var featureSel = document.getElementById('modal-feature-select');
         document.getElementById('modal-user-id').value = opt.value;
-        if (opt.value) {
-            btn.disabled = false; btn.style.opacity = '';
+
+        // Filter feature dropdown based on already-granted features
+        if (opt.value && featureSel) {
+            var granted = (typeof grantedFeaturesMap !== 'undefined' && grantedFeaturesMap[opt.value]) || [];
+            var availableCount = 0;
+            for (var i = 0; i < featureSel.options.length; i++) {
+                var fOpt = featureSel.options[i];
+                if (!fOpt.value) continue; // skip placeholder
+                if (granted.indexOf(fOpt.value) !== -1) {
+                    fOpt.disabled = true;
+                    fOpt.text = fOpt.text.replace(' (already granted)', '') + ' (already granted)';
+                } else {
+                    fOpt.disabled = false;
+                    fOpt.text = fOpt.text.replace(' (already granted)', '');
+                    availableCount++;
+                }
+            }
+            // Reset selection if currently selected option became disabled
+            if (featureSel.value && granted.indexOf(featureSel.value) !== -1) {
+                featureSel.value = '';
+            }
+
+            if (availableCount === 0) {
+                btn.disabled = true;
+                showAlreadyGrantedAlert(opt.text);
+            } else {
+                btn.disabled = false;
+            }
         } else {
-            btn.disabled = true; btn.style.opacity = '';
+            // No user selected — reset feature dropdown
+            if (featureSel) {
+                for (var j = 0; j < featureSel.options.length; j++) {
+                    featureSel.options[j].disabled = false;
+                    featureSel.options[j].text = featureSel.options[j].text.replace(' (already granted)', '');
+                }
+            }
+            btn.disabled = true;
         }
+    }
+
+    function showAlreadyGrantedAlert(userName) {
+        // Reuse the flash modal pattern for a consistent look
+        var existing = document.getElementById('grantDupModal');
+        if (existing) existing.remove();
+        var html = '<div id="grantDupModal" class="modal-backdrop" style="display:flex;" onclick="if(event.target===this)this.remove()">'
+            + '<div class="modal-box" style="border-radius:18px;overflow:hidden;max-width:380px;">'
+            + '<div class="modal-header"><h3 class="modal-title">Already Granted</h3>'
+            + '<button type="button" onclick="document.getElementById(\'grantDupModal\').remove()" class="modal-close">&times;</button></div>'
+            + '<div class="modal-body">'
+            + '<div class="modal-icon" style="background:#fee2e2;color:#991b1b;">&#10005;</div>'
+            + '<p style="text-align:center;font-size:14px;color:#374151;margin-top:10px;">All features have already been granted to <strong>' + userName + '</strong>. No additional features can be assigned.</p>'
+            + '</div>'
+            + '<div class="modal-footer"><button type="button" class="btn-primary" onclick="document.getElementById(\'grantDupModal\').remove()">OK</button></div>'
+            + '</div></div>';
+        document.body.insertAdjacentHTML('beforeend', html);
     }
 
 
@@ -156,7 +218,20 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
         return true;
     }
 
+    function onFeatureSelect(sel) {
+        var userId = document.getElementById('modal-user-id').value;
+        var btn = document.getElementById('modal-submit-btn');
+        var granted = (typeof grantedFeaturesMap !== 'undefined' && userId && grantedFeaturesMap[userId]) || [];
+        if (!sel.value || granted.indexOf(sel.value) !== -1) {
+            btn.disabled = true;
+        } else {
+            btn.disabled = false;
+        }
+    }
+
     window.openGrantModal = openGrantModal;
+    window.onUserSelect = onUserSelect;
+    window.onFeatureSelect = onFeatureSelect;
     window.openRequestModal = openRequestModal;
     window.closeGrantModal = closeGrantModal;
     window.closeRequestModal = closeRequestModal;

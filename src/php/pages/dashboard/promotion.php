@@ -241,7 +241,7 @@ function statusStyles($status)
                         </select>
 
                         <label class="form-label" for="modal-role-select">New Role <span class="required">*</span></label>
-                        <select name="new_role" id="modal-role-select" class="form-input" style="margin-bottom:20px;">
+                        <select name="new_role" id="modal-role-select" class="form-input" style="margin-bottom:6px;" onchange="checkRoleSameWarning()">
                             <?php foreach ($roleOptions as $key => $label):
                                 // Admin can only assign user or admin — not super_admin
                                 if ($is_admin && $key === 'super_admin') continue;
@@ -249,6 +249,7 @@ function statusStyles($status)
                                 <option value="<?php echo esc($key); ?>"><?php echo esc($label); ?></option>
                             <?php endforeach; ?>
                         </select>
+                        <div id="modal-role-warn" style="display:none;color:#dc2626;font-size:12px;margin-bottom:14px;"></div>
 
                         <div class="modal-footer">
                             <button type="button" onclick="closeRoleModal()" class="btn-ghost">Cancel</button>

@@ -82,6 +82,7 @@
         if (currentRole) {
             document.getElementById('modal-role-select').value = currentRole;
         }
+        checkRoleSameWarning();
         document.getElementById('roleModal').style.display = 'flex';
     }
 
@@ -101,10 +102,31 @@
             btn.disabled = true;
             btn.style.opacity = '';
         }
+        checkRoleSameWarning();
     }
 
     function updateModalInfo(name, role) {
         // user info pill removed
+    }
+
+    function checkRoleSameWarning() {
+        var userSel = document.getElementById('modal-user-select');
+        var roleSel = document.getElementById('modal-role-select');
+        var warn    = document.getElementById('modal-role-warn');
+        var btn     = document.getElementById('modal-submit-btn');
+        if (!userSel || !roleSel || !warn) return;
+        var opt = userSel.options[userSel.selectedIndex];
+        var currentRole = opt ? opt.dataset.role : '';
+        var newRole = roleSel.value;
+        if (currentRole && newRole && currentRole === newRole) {
+            warn.textContent = 'This user already has this role. Please select a different role.';
+            warn.style.display = 'block';
+            if (btn) { btn.disabled = true; }
+        } else {
+            warn.textContent = '';
+            warn.style.display = 'none';
+            if (btn && userSel.value) { btn.disabled = false; }
+        }
     }
 
     function closeRoleModal() {
@@ -311,6 +333,7 @@
         window.openRoleModal = openRoleModal;
         window.onUserSelect = onUserSelect;
         window.closeRoleModal = closeRoleModal;
+        window.checkRoleSameWarning = checkRoleSameWarning;
         window.openPromoModal = openPromoModal;
         window.closePromoModal = closePromoModal;
         window.validatePromoForm = validatePromoForm;

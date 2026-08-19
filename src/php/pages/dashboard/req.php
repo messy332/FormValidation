@@ -154,6 +154,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+        // Check if this feature is already granted (approved) for this user
+        $dupCheck = $pdo_conn->prepare(
+            "SELECT id FROM access_requests
+             WHERE user_id = :user_id AND requested_feature = :feature AND status = 'approved'
+             LIMIT 1"
+        );
+        $dupCheck->bindValue(':user_id', $target_user_id);
+        $dupCheck->bindValue(':feature', $feature);
+        $dupCheck->execute();
+
+        if ($dupCheck->fetchColumn()) {
+            $featureName = $featureMap[$feature] ?? $feature;
+            $userName    = trim($uRow['first_name'] . ' ' . $uRow['last_name']) ?: $uRow['username'];
+            $_SESSION['req_flash'] = [
+                'type'    => 'error',
+                'message' => '"' . $featureName . '" has already been granted to ' . $userName . '.',
+            ];
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
+
         $stmt = $pdo_conn->prepare(
             "INSERT INTO access_requests (user_id, username, full_name, role, requested_feature, message, status, reviewed_by, reviewed_at)
              VALUES (:user_id, :username, :full_name, :role, :feature, :message, 'approved', :reviewed_by, :reviewed_at)"
@@ -508,7 +529,7 @@ function statusStyles($status) {
 
 
                 <label class="form-label" for="modal-feature-select">Feature to Grant <span class="required">*</span></label>
-                <select name="granted_feature" id="modal-feature-select" class="form-input" style="margin-bottom:20px;">
+                <select name="granted_feature" id="modal-feature-select" class="form-input" style="margin-bottom:20px;" onchange="onFeatureSelect(this)">
                     <option value="">— Select a feature —</option>
                     <?php foreach ($featureMap as $key => $label): ?>
                     <option value="<?php echo esc($key); ?>"><?php echo esc($label); ?></option>
@@ -525,6 +546,20 @@ function statusStyles($status) {
     </div>
     <?php endif; ?>
 
+    <?php if ($is_super_admin):
+        // Build a map of user_id => [approved features] for the grant modal
+        $grantedStmt = $pdo_conn->query(
+            "SELECT user_id, requested_feature FROM access_requests WHERE status = 'approved'"
+        );
+        $grantedMap = [];
+        foreach ($grantedStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $grantedMap[$row['user_id']][] = $row['requested_feature'];
+        }
+    ?>
+    <script>
+        var grantedFeaturesMap = <?php echo json_encode($grantedMap, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    </script>
+    <?php endif; ?>
     <script src="../../../js/req.js?v=<?php echo time(); ?>"></script>
 
     <?php if (!$is_super_admin): ?>

@@ -65,6 +65,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+        // Block if user already has this role
+        if ($requested_role === $role) {
+            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'You already have the "' . ($roleOptions[$requested_role] ?? $requested_role) . '" role. You cannot request it again.'];
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
+
+        // Block if user already has an approved request (meaning they were already granted this role before)
+        $checkApproved = $pdo_conn->prepare(
+            "SELECT id FROM promotion_requests
+             WHERE user_id = :user_id AND requested_role = :role AND status = 'approved'
+             LIMIT 1"
+        );
+        $checkApproved->bindValue(':user_id', (string)($_SESSION['user_id'] ?? ''));
+        $checkApproved->bindValue(':role', $requested_role);
+        $checkApproved->execute();
+
+        if ($checkApproved->fetchColumn()) {
+            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'Access to the "' . ($roleOptions[$requested_role] ?? $requested_role) . '" role has already been granted to you. You cannot request it again.'];
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
+
+        // Block if user already has a pending request for this role
         $check = $pdo_conn->prepare(
             "SELECT id FROM promotion_requests
              WHERE user_id = :user_id AND requested_role = :role AND status = 'pending'
@@ -75,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $check->execute();
 
         if ($check->fetchColumn()) {
-            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'You already have a pending promotion request for this role.'];
+            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'You already have a pending promotion request for the "' . ($roleOptions[$requested_role] ?? $requested_role) . '" role.'];
             header('Location: ' . $_SERVER['PHP_SELF']);
             exit;
         }
@@ -134,6 +158,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $targetRole = $chk->fetchColumn();
         if ($is_admin && $targetRole === 'super_admin') {
             $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'You cannot change a Super Admin\'s role.'];
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
+
+        // Block if the user already has the requested role
+        if ($targetRole === $new_role) {
+            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'This user already has the "' . ($roleOptions[$new_role] ?? $new_role) . '" role. No change was made.'];
             header('Location: ' . $_SERVER['PHP_SELF']);
             exit;
         }

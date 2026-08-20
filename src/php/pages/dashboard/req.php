@@ -33,6 +33,9 @@ try {
         INDEX `idx_access_requests_status` (`status`),
         INDEX `idx_access_requests_user_id` (`user_id`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    // Remove any records that used the removed 'admin_privileges' feature key
+    $pdo_conn->exec("DELETE FROM access_requests WHERE requested_feature LIKE 'admin_privileges%'");
 } catch (Throwable $e) {
     http_response_code(500);
     echo 'Failed to prepare access request storage.';
@@ -43,9 +46,10 @@ $featureMap = [
     'user_management'     => 'User Management',
     'activity_logs'       => 'Activity Logs',
     'account_approvals'   => 'User Account Approvals',
+    'gym_classes'         => 'Gym Classes',
+    'payment_management'  => 'Payment Management',
     'access_requests'     => 'Access Control',
     'promotion_requests'  => 'Promotions',
-    'admin_privileges'    => 'Admin Privileges',
     'database_management' => 'Database Management',
     'trash'               => 'Archive',
     'settings'            => 'Settings',
@@ -57,12 +61,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'grant_feature_direct' && $is_super_admin) {
         $target_user_id = trim($_POST['target_user_id'] ?? '');
         $feature        = trim($_POST['granted_feature'] ?? '');
+        $privilege      = trim($_POST['granted_privilege'] ?? '');
 
-        if (empty($target_user_id) || !isset($featureMap[$feature])) {
-            $_SESSION['req_flash'] = ['type' => 'error', 'message' => 'Invalid user or feature.'];
+        $allowed_privileges = ['view', 'add', 'edit', 'delete'];
+        if (empty($target_user_id) || !isset($featureMap[$feature]) || !in_array($privilege, $allowed_privileges)) {
+            $_SESSION['req_flash'] = ['type' => 'error', 'message' => 'Invalid user, feature, or privilege.'];
             header('Location: ' . $_SERVER['PHP_SELF']);
             exit;
         }
+
+        // Store as "feature:privilege" e.g. "user_management:edit"
+        $requested_feature = $feature . ':' . $privilege;
 
         $u = $pdo_conn->prepare("SELECT username, first_name, last_name, role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
         $u->bindValue(':id', $target_user_id);
@@ -79,11 +88,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             "SELECT id FROM access_requests WHERE user_id = :user_id AND requested_feature = :feature AND status = 'approved' LIMIT 1"
         );
         $dupCheck->bindValue(':user_id', $target_user_id);
-        $dupCheck->bindValue(':feature', $feature);
+        $dupCheck->bindValue(':feature', $requested_feature);
         $dupCheck->execute();
 
         if ($dupCheck->fetchColumn()) {
-            $featureName = $featureMap[$feature] ?? $feature;
+            $featureName = ($featureMap[$feature] ?? $feature) . ' — ' . ucfirst($privilege);
             $userName    = trim($uRow['first_name'] . ' ' . $uRow['last_name']) ?: $uRow['username'];
             $_SESSION['req_flash'] = ['type' => 'error', 'message' => '"' . $featureName . '" has already been granted to ' . $userName . '.'];
             header('Location: ' . $_SERVER['PHP_SELF']);
@@ -98,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bindValue(':username',    $uRow['username']);
         $stmt->bindValue(':full_name',   trim($uRow['first_name'] . ' ' . $uRow['last_name']));
         $stmt->bindValue(':role',        $uRow['role']);
-        $stmt->bindValue(':feature',     $feature);
+        $stmt->bindValue(':feature',     $requested_feature);
         $stmt->bindValue(':message',     'Granted directly by super admin.');
         $stmt->bindValue(':reviewed_by', (string)($_SESSION['username'] ?? 'super_admin'));
         $stmt->bindValue(':reviewed_at', date('Y-m-d H:i:s'));
@@ -148,12 +157,13 @@ function esc($value) {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
-function statusStyles($status) {
-    switch ($status) {
-        case 'approved': return ['bg' => '#dcfce7', 'fg' => '#166534', 'label' => 'Approved'];
-        case 'rejected': return ['bg' => '#fee2e2', 'fg' => '#991b1b', 'label' => 'Rejected'];
-        default: return ['bg' => '#fef3c7', 'fg' => '#92400e', 'label' => 'Pending'];
+// Helper: decode "feature:privilege" into a readable label
+function featureLabel($raw, $featureMap) {
+    if (strpos($raw, ':') !== false) {
+        [$feat, $priv] = explode(':', $raw, 2);
+        return ($featureMap[$feat] ?? $feat) . ' — ' . ucfirst($priv);
     }
+    return $featureMap[$raw] ?? $raw;
 }
 
 // Build user access overview: each user and their approved features
@@ -296,7 +306,7 @@ if ($is_super_admin) {
                                                 <div style="font-size:12px;color:#6b7280;">@<?php echo esc($request['username']); ?> · <?php echo esc($request['role']); ?></div>
                                             </td>
                                             <td style="padding:14px 16px;color:#111827;font-weight:600;">
-                                                <?php echo esc($featureMap[$request['requested_feature']] ?? $request['requested_feature']); ?>
+                                                <?php echo esc(featureLabel($request['requested_feature'], $featureMap)); ?>
                                             </td>
                                             <td style="padding:14px 16px;color:#6b7280;">
                                                 <?php echo esc($request['reviewed_by'] ?: '—'); ?>
@@ -305,7 +315,7 @@ if ($is_super_admin) {
                                                 <?php echo esc(date('M d, Y h:i A', strtotime($request['created_at']))); ?>
                                             </td>
                                             <td style="padding:14px 16px;text-align:center;">
-                                                <form method="post" style="display:inline;" onsubmit="return confirm('Revoke access to \'<?php echo esc(addslashes($featureMap[$request['requested_feature']] ?? $request['requested_feature'])); ?>\' for <?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>?')">
+                                                <form method="post" style="display:inline;" onsubmit="return confirm('Revoke \'<?php echo esc(addslashes(featureLabel($request['requested_feature'], $featureMap))); ?>\' for <?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>?')">
                                                     <input type="hidden" name="action" value="revoke_feature">
                                                     <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
                                                     <button type="submit" style="padding:8px 14px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">Revoke</button>
@@ -371,7 +381,7 @@ if ($is_super_admin) {
                                         foreach ($userAccessOverview as $uRow):
                                             $fullName = trim($uRow['first_name'] . ' ' . $uRow['last_name']) ?: $uRow['username'];
                                             $features = $uRow['granted_features'] ? explode(',', $uRow['granted_features']) : [];
-                                            $featureLabels = array_map(fn($f) => $featureMap[$f] ?? $f, $features);
+                                            $featureLabels = array_map(fn($f) => featureLabel($f, $featureMap), $features);
                                             $badgeStyle = $roleBadgeStyle[$uRow['role']] ?? 'background:#f3f4f6;color:#374151;';
                                             $searchText = strtolower($fullName . ' ' . $uRow['username'] . ' ' . $uRow['role'] . ' ' . implode(' ', $featureLabels));
                                         ?>
@@ -447,12 +457,19 @@ if ($is_super_admin) {
 
 
                 <label class="form-label" for="modal-feature-select">Feature to Grant <span class="required">*</span></label>
-                <select name="granted_feature" id="modal-feature-select" class="form-input" style="margin-bottom:20px;" onchange="onFeatureSelect(this)">
+                <select name="granted_feature" id="modal-feature-select" class="form-input" style="margin-bottom:16px;" onchange="onFeatureSelect(this)">
                     <option value="">— Select a feature —</option>
                     <?php foreach ($featureMap as $key => $label): ?>
                     <option value="<?php echo esc($key); ?>"><?php echo esc($label); ?></option>
                     <?php endforeach; ?>
                 </select>
+
+                <div id="modal-privilege-wrap" style="display:none;margin-bottom:20px;">
+                    <label class="form-label" for="modal-privilege-select">Privilege <span class="required">*</span></label>
+                    <select name="granted_privilege" id="modal-privilege-select" class="form-input" onchange="onPrivilegeSelect(this)">
+                        <option value="">— Select a privilege —</option>
+                    </select>
+                </div>
 
                 <div class="modal-footer">
                     <button type="button" onclick="closeGrantModal()" class="btn-ghost">Cancel</button>
@@ -464,13 +481,13 @@ if ($is_super_admin) {
     </div>
 
     <?php
-        // Build a map of user_id => [approved features] to disable already-granted options
+        // Build a map of user_id => [approved "feature:privilege" keys] for the grant modal
         $grantedStmt = $pdo_conn->query(
             "SELECT user_id, requested_feature FROM access_requests WHERE status = 'approved'"
         );
         $grantedMap = [];
         foreach ($grantedStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            $grantedMap[$row['user_id']][] = $row['requested_feature'];
+            $grantedMap[$row['user_id']][] = $row['requested_feature']; // already stored as "feature:privilege"
         }
     ?>
     <script>
@@ -478,14 +495,157 @@ if ($is_super_admin) {
     </script>
     <script src="../../../js/req.js?v=<?php echo time(); ?>"></script>
 
+    <!-- Access already-granted toast -->
+    <div id="access-toast" style="
+        position:fixed;top:20px;right:20px;z-index:99999;
+        display:none;align-items:center;gap:12px;
+        background:#fff;border:1px solid #fecaca;border-left:4px solid #dc2626;
+        border-radius:10px;padding:14px 18px;box-shadow:0 4px 24px rgba(0,0,0,.12);
+        min-width:280px;max-width:380px;animation:slideInToast .25s ease;">
+        <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;color:#dc2626;font-size:16px;font-weight:700;">✕</div>
+        <div style="flex:1;">
+            <div style="font-weight:700;font-size:13px;color:#111827;margin-bottom:2px;">Already Granted</div>
+            <div id="access-toast-msg" style="font-size:12px;color:#6b7280;"></div>
+        </div>
+        <button onclick="closeAccessToast()" style="background:none;border:none;cursor:pointer;color:#9ca3af;font-size:18px;line-height:1;padding:0;flex-shrink:0;">&times;</button>
+    </div>
+    <style>
+    @keyframes slideInToast {
+        from { opacity:0; transform:translateX(40px); }
+        to   { opacity:1; transform:translateX(0); }
+    }
+    </style>
+
     <!-- Js Path -->
     <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
     <script>
+    // Toast helpers
+    function showAccessToast(msg) {
+        var toast = document.getElementById('access-toast');
+        document.getElementById('access-toast-msg').textContent = msg;
+        toast.style.display = 'flex';
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(closeAccessToast, 4000);
+    }
+    function closeAccessToast() {
+        document.getElementById('access-toast').style.display = 'none';
+    }
+
+    // Override req.js duplicate alert to use toast instead of injecting a modal
+    window.showAlreadyGrantedAlert = function(userName) {
+        showAccessToast('All features have already been granted to ' + userName + '.');
+    };
+
+    // Also show toast when the privilege is already granted (on form submit)
+    document.addEventListener('DOMContentLoaded', function() {
+        var form = document.querySelector('#grantModal form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                var uid   = document.getElementById('modal-user-id').value;
+                var feat  = document.getElementById('modal-feature-select').value;
+                var priv  = document.getElementById('modal-privilege-select').value;
+                if (!uid || !feat || !priv) return;
+                var key = feat + ':' + priv.toLowerCase().replace(/\//g, '_');
+                var granted = (typeof grantedFeaturesMap !== 'undefined' && grantedFeaturesMap[uid]) || [];
+                if (granted.indexOf(key) !== -1) {
+                    e.preventDefault();
+                    var featLabel = document.getElementById('modal-feature-select').options[document.getElementById('modal-feature-select').selectedIndex].text;
+                    var userName  = document.getElementById('modal-user-select').options[document.getElementById('modal-user-select').selectedIndex].text.split(' (@')[0];
+                    showAccessToast('"' + featLabel + ' — ' + priv + '" is already granted to ' + userName + '.');
+                }
+            });
+        }
+    });
+    var featurePrivileges = {
+        'user_management':     ['View', 'Add', 'Edit', 'Block/Unblock', 'Delete'],
+        'activity_logs':       ['View All', 'View Admins Only', 'View Users Only', 'View Own Only'],
+        'account_approvals':   ['View', 'Approve', 'Reject'],
+        'gym_classes':         ['View', 'Add', 'Edit', 'Delete'],
+        'payment_management':  ['View', 'Add', 'Edit', 'Delete'],
+        'access_requests':     ['View', 'Grant', 'Revoke'],
+        'promotion_requests':  ['View', 'Approve', 'Reject', 'Change Role'],
+        'database_management': ['View'],
+        'trash':               ['View', 'Restore'],
+        'settings':            ['View', 'Edit'],
+    };
+    window.openGrantModal = function(userId, fullName, userRole) {
+        var sel      = document.getElementById('modal-user-select');
+        var featSel  = document.getElementById('modal-feature-select');
+        var privSel  = document.getElementById('modal-privilege-select');
+        var privWrap = document.getElementById('modal-privilege-wrap');
+        var btn      = document.getElementById('modal-submit-btn');
+
+        // Reset
+        sel.value = userId || '';
+        document.getElementById('modal-user-id').value = userId || '';
+        featSel.value = '';
+        privSel.value = '';
+        while (privSel.options.length > 1) privSel.remove(1);
+        privWrap.style.display = 'none';
+        btn.disabled = true;
+
+        // Restore feature options (strip any "(already granted)" labels)
+        for (var i = 0; i < featSel.options.length; i++) {
+            featSel.options[i].disabled = false;
+            featSel.options[i].text = featSel.options[i].text.replace(' (already granted)', '');
+        }
+
+        if (userId) {
+            // Re-use req.js onUserSelect for feature-level disable logic
+            onUserSelect(sel);
+        }
+        document.getElementById('grantModal').classList.add('open');
+    };
+
+    window.onFeatureSelect = function(sel) {
+        var privWrap = document.getElementById('modal-privilege-wrap');
+        var privSel  = document.getElementById('modal-privilege-select');
+        privSel.value = '';
+
+        // Clear old options (keep placeholder)
+        while (privSel.options.length > 1) privSel.remove(1);
+
+        if (!sel.value) {
+            privWrap.style.display = 'none';
+            checkGrantReady();
+            return;
+        }
+
+        var uid     = document.getElementById('modal-user-id').value;
+        var granted = (typeof grantedFeaturesMap !== 'undefined' && uid && grantedFeaturesMap[uid]) || [];
+
+        // Populate with feature-specific privileges, marking already-granted ones
+        var privs = featurePrivileges[sel.value] || ['View'];
+        privs.forEach(function(p) {
+            var key = sel.value + ':' + p.toLowerCase().replace(/\//g, '_');
+            var opt = document.createElement('option');
+            opt.value = p.toLowerCase().replace(/\//g, '_');
+            var alreadyGranted = granted.indexOf(key) !== -1;
+            opt.textContent = alreadyGranted ? p + ' (already granted)' : p;
+            opt.disabled = alreadyGranted;
+            privSel.appendChild(opt);
+        });
+
+        privWrap.style.display = '';
+        checkGrantReady();
+    };
+
+    window.onPrivilegeSelect = function(sel) {
+        checkGrantReady();
+    };
+
+    function checkGrantReady() {
+        var uid  = document.getElementById('modal-user-id').value;
+        var feat = document.getElementById('modal-feature-select').value;
+        var priv = document.getElementById('modal-privilege-select').value;
+        document.getElementById('modal-submit-btn').disabled = !(uid && feat && priv);
+    }
+
     function switchTab(tab) {
         var panels = ['requests', 'overview'];
         panels.forEach(function(t) {
             var panel = document.getElementById('panel-' + t);
-            var btn = document.getElementById('tab-' + t);
+            var btn   = document.getElementById('tab-' + t);
             if (t === tab) {
                 panel.style.display = '';
                 btn.style.borderBottomColor = '#111827';
@@ -495,19 +655,6 @@ if ($is_super_admin) {
                 btn.style.borderBottomColor = 'transparent';
                 btn.style.color = '#6b7280';
             }
-        });
-    }
-
-    function filterRequests() {
-        var search  = (document.getElementById('req-search').value || '').toLowerCase();
-        var dateFrom = document.getElementById('req-date-from').value;
-        var dateTo   = document.getElementById('req-date-to').value;
-        document.querySelectorAll('.req-row').forEach(function(row) {
-            var matchSearch = !search || (row.dataset.text || '').includes(search);
-            var d = row.dataset.date || '';
-            var matchFrom = !dateFrom || d >= dateFrom;
-            var matchTo   = !dateTo   || d <= dateTo;
-            row.style.display = (matchSearch && matchFrom && matchTo) ? '' : 'none';
         });
     }
 

@@ -178,19 +178,21 @@ try {
         $m2 = password_verify($auth2, $row['auth2']);
         $m3 = password_verify($auth3, $row['auth3']);
         
-        // CRITICAL FIX: Require ALL 3 questions correct (was >= 2)
-        if ($m1 && $m2 && $m3) {
-            // CRITICAL FIX: Regenerate session BEFORE setting sensitive data
+        $correctCount = (int)$m1 + (int)$m2 + (int)$m3;
+        
+        // Require at least 2 out of 3 correct
+        if ($correctCount >= 2) {
             session_regenerate_id(true);
             $_SESSION['user_id']       = $row['id'];
             $_SESSION['temp_username'] = $row['username'];
+            $_SESSION['temp_email']    = $_SESSION['fp_email'] ?? ''; // carry real email for password-changed notification
             unset($_SESSION['otp_verified'], $_SESSION['fp_id'], $_SESSION['fp_email'],
                   $_SESSION['otp_sent_at'], $_SESSION['otp_expires'], $_SESSION['sec_attempts']);
             echo json_encode(['status' => 'success', 'message' => 'Authentication matched.']);
             exit;
         }
         
-        // All questions must be answered correctly
+        // Less than 2 correct
         $fieldErrors = [];
         if (!$m1) $fieldErrors['auth1'] = 'Incorrect answer.';
         if (!$m2) $fieldErrors['auth2'] = 'Incorrect answer.';

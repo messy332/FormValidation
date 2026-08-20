@@ -286,6 +286,7 @@ if (form) {
             }
 
             if (result.status === "success") {
+                console.log('[change_pass] mail_sent:', result.mail_sent, '| mail_error:', result.mail_error);
                 window.location.replace("../pages/login.php");
             }
 

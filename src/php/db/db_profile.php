@@ -117,6 +117,15 @@ try {
             $_SESSION['user_role'] ?? 'user', 'Password Changed', 'Changed account password',
             'update', $_SESSION['username'] . ' changed their password');
 
+        // Send email notification to the registered email address
+        $stmtEmail = $pdo_conn->prepare("SELECT email_address FROM signup WHERE id = :id LIMIT 1");
+        $stmtEmail->bindValue(':id', $_SESSION['user_id']);
+        $stmtEmail->execute();
+        $userEmail = $stmtEmail->fetchColumn();
+        if ($userEmail) {
+            sendSettingsPasswordChangedEmail($userEmail);
+        }
+
         echo json_encode(['status' => 'success', 'message' => 'Password changed successfully.']);
         exit;
     }
@@ -127,5 +136,42 @@ try {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 } finally {
     $pdo_conn = null;
+}
+
+function sendSettingsPasswordChangedEmail(string $toEmail): void {
+    require_once __DIR__ . '/../lib/PHPMailer/PHPMailer.php';
+    require_once __DIR__ . '/../lib/PHPMailer/SMTP.php';
+    require_once __DIR__ . '/../lib/PHPMailer/Exception.php';
+
+    $gymName      = 'Prem Fitness Gym';
+    $mailUsername = 'parmindercristoria@gmail.com';
+    $mailPassword = 'twyo ttcc wsyr dpok';
+    $mail         = new PHPMailer\PHPMailer\PHPMailer(true);
+    try {
+        $mail->isSMTP();
+        $mail->Host       = 'smtp.gmail.com';
+        $mail->SMTPAuth   = true;
+        $mail->Username   = $mailUsername;
+        $mail->Password   = $mailPassword;
+        $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port       = 587;
+        $mail->setFrom($mailUsername, $gymName);
+        $mail->addAddress($toEmail);
+        $mail->isHTML(true);
+        $mail->Subject = "Password Changed Successfully - $gymName";
+        $mail->Body    = "
+<div style='font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:8px;'>
+  <h2 style='color:#7f1d1d;margin-bottom:8px;'>Password Changed</h2>
+  <p style='color:#374151;'>Your password for <strong>{$gymName}</strong> has been changed successfully.</p>
+  <p style='color:#374151;'>The change was made on <strong>" . date('F j, Y \a\t g:i A') . "</strong>.</p>
+  <p style='color:#6b7280;font-size:.85rem;'>If you did not make this change, please contact support immediately.</p>
+  <hr style='border:none;border-top:1px solid #e5e7eb;margin:16px 0;'>
+  <p style='color:#9ca3af;font-size:.75rem;'>&copy; " . date('Y') . " {$gymName}.</p>
+</div>";
+        $mail->AltBody = "Your password for {$gymName} was changed on " . date('F j, Y \a\t g:i A') . ". If you did not do this, contact support immediately.";
+        $mail->send();
+    } catch (\Exception $e) {
+        error_log('[Settings Password Change Mailer Error] ' . $e->getMessage());
+    }
 }
 ?>

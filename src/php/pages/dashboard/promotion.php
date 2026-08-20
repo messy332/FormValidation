@@ -72,12 +72,7 @@ function statusStyles($status)
 
                     <!-- Toolbar: filters + search — all inline grouped -->
                     <div class="toolbar-wrap" style="margin-bottom:20px;">
-                        <?php if ($role === 'user' || $role === 'admin'): ?>
-                            <button type="button" onclick="openPromoModal()" class="btn-primary">+ Submit Request</button>
-                        <?php endif; ?>
-                        <?php if ($is_super_admin || $is_admin): ?>
-                            <button type="button" onclick="openRoleModal(null,null,null)" class="btn-primary">+ Change User Role</button>
-                        <?php endif; ?>
+                        <button type="button" onclick="openRoleModal(null,null,null)" class="btn-primary">+ Change User Role</button>
                         <div class="toolbar-search">
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
@@ -261,48 +256,14 @@ function statusStyles($status)
         </div>
     <?php endif; ?>
 
-    <?php if ($role === 'user' || $role === 'admin'): ?>
-        <!-- Submit Promotion Request Modal (member only) -->
-        <div id="promoModal" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)closePromoModal()">
-            <div class="modal-box" style="border-radius:18px;overflow:hidden;">
-                <div class="modal-header">
-                    <h3 class="modal-title">Request a Role Upgrade</h3>
-                    <button type="button" onclick="closePromoModal()" class="modal-close">&times;</button>
-                </div>
-                <div class="modal-body">
-                    <form method="post" id="promoForm" onsubmit="return validatePromoForm(event)" novalidate>
-                        <input type="hidden" name="action" value="submit_request">
-
-                        <label class="form-label" for="promo-role">Requested Role <span class="required">*</span></label>
-                        <select name="requested_role" id="promo-role" class="form-input" style="margin-bottom:16px;">
-                            <option value="">Select a role</option>
-                            <?php foreach ($roleOptions as $key => $label): ?>
-                                <?php if (getRoleLevel($key) > $current_role_level): ?>
-                                    <option value="<?php echo esc($key); ?>"><?php echo esc($label); ?></option>
-                                <?php endif; ?>
-                            <?php endforeach; ?>
-                        </select>
-                        <div id="promo-err-role" class="af-err" style="margin-top:-12px;margin-bottom:12px;"></div>
-
-                        <label class="form-label" for="promo-reason">Reason for Promotion <span class="required">*</span></label>
-                        <textarea name="reason" id="promo-reason" rows="4" placeholder="Explain why you deserve this promotion..." class="form-input" style="resize:vertical;margin-bottom:20px;"></textarea>
-                        <div id="promo-err-reason" class="af-err" style="margin-top:-16px;margin-bottom:16px;"></div>
-
-                        <div class="modal-footer">
-                            <button type="button" onclick="closePromoModal()" class="btn-ghost">Cancel</button>
-                            <button type="submit" class="btn-primary">Submit Request</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    <?php endif; ?>
+    <!-- Js Path -->
+    <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
+    <script src="../../../js/promotion.js?v=<?php echo time(); ?>"></script>
     <script id="promo-page-data" type="application/json">
         <?php echo json_encode(['roleLabels' => $roleOptions]); ?>
     </script>
 
     <!-- Promo Confirm Modal -->
-    <?php if ($is_privileged): ?>
     <div id="promoConfirmModal" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)closePromoConfirm()">
         <div class="modal-box" style="border-radius:18px;overflow:hidden;max-width:400px;">
             <div class="modal-header">
@@ -325,11 +286,6 @@ function statusStyles($status)
             </div>
         </div>
     </div>
-    <?php endif; ?>
-
-    <!-- Js Path -->
-    <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
-    <script src="../../../js/promotion.js?v=<?php echo time(); ?>"></script>
 
 </body>
 

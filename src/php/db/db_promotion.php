@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/roles.php';
 requireLogin();
+requireMinRole('super_admin');
 require_once __DIR__ . '/db_connection.php';
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');

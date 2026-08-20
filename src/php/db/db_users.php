@@ -70,11 +70,13 @@ try {
         $where  = 'WHERE is_deleted = 0';
         $params = [];
 
-        // If the logged-in user is an admin (not super_admin), hide super_admin accounts and their own account
+        // Always exclude the logged-in user's own account
+        $where .= " AND id != :self_id";
+        $params[':self_id'] = $_SESSION['user_id'];
+
+        // If the logged-in user is an admin (not super_admin), also hide super_admin accounts
         if (($_SESSION['user_role'] ?? '') === 'admin') {
             $where .= " AND role != 'super_admin'";
-            $where .= " AND id != :self_id";
-            $params[':self_id'] = $_SESSION['user_id'];
         }
 
         // Search across id, name, username, and email

@@ -409,7 +409,7 @@ header('Expires: 0');
                         <div id="ef_err_password" class="af-err"></div>
                     </div>
                     <div>
-                        <label class="af-label">Retype New Password<span class="af-optional">(Optional)</span></label>
+                        <label class="af-label">Retype New Password<span class="af-optional">*</span></label>
                         <div class="af-eye-wrap">
                             <input id="ef_repassword" class="af-input" type="password" style="padding-right:30px;" placeholder="Retype new password" oninput="efCheckPassMatch()">
                             <button type="button" class="af-eye-btn" id="ef_tog_repass">

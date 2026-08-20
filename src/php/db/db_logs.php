@@ -65,15 +65,28 @@ try {
         $where  = 'WHERE 1=1';
         $params = [];
 
-        // User can only see their own logs — filter by username only (not role,
-        // because the stored user_role may differ if the account was ever promoted/demoted)
+        // User: own logs only
         if (($_SESSION['user_role'] ?? '') === 'user') {
             $where .= " AND al.username = :own_username";
             $params[':own_username'] = (string)($_SESSION['username'] ?? '');
         }
-        // Admin can only see logs from 'user' and 'admin' roles — not super_admin
+        // Admin: apply grant-based scope passed from logs.php
         elseif (($_SESSION['user_role'] ?? '') === 'admin') {
-            $where .= " AND al.user_role != 'super_admin'";
+            $scope_user_id = trim($_GET['scope_user_id'] ?? '');
+            $scope_role    = trim($_GET['scope_role']    ?? '');
+
+            if ($scope_user_id !== '') {
+                // view_own_only
+                $where .= " AND al.user_id = :scope_uid";
+                $params[':scope_uid'] = $scope_user_id;
+            } elseif ($scope_role !== '') {
+                // view_admins_only or view_users_only
+                $where .= " AND al.user_role = :scope_role AND al.user_role != 'super_admin'";
+                $params[':scope_role'] = $scope_role;
+            } else {
+                // view_all — still hide super_admin logs from admins
+                $where .= " AND al.user_role != 'super_admin'";
+            }
         }
 
         // Search across id, username, action fields

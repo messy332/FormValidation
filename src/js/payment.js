@@ -153,13 +153,14 @@ function renderTable(list, offset) {
                 '<td style="padding:12px 16px;text-align:center;">' +
                     '<div style="display:flex;gap:6px;justify-content:center;">' +
                         '<button class="action-btn" style="color:#fff;border-color:#1d4ed8;background:#1d4ed8;" onclick="viewPayment(' + p.id + ')">View</button>' +
-                        '<button class="action-btn" style="color:#fff;border-color:#15803d;background:#15803d;" onclick="editPayment(' + p.id + ')">Edit</button>' +
-                        (sessionRole === 'super_admin'
-                            ? '<button class="action-btn" style="color:#fff;border-color:#dc2626;background:#dc2626;" onclick="askDelete(' + p.id + ',\'' + esc(name) + '\')">Delete</button>'
-                            : (sessionRole === 'admin'
-                                ? '<button class="action-btn" style="color:#fff;border-color:#dc2626;background:#dc2626;" onclick="askDeleteRequest(' + p.id + ',\'' + esc(name) + '\',\'' + esc(p.plan_name) + '\')">Delete</button>'
-                                : '')
-                        ) +
+                        ((!window.payGrants || window.payGrants.canEdit)
+                            ? '<button class="action-btn" style="color:#fff;border-color:#15803d;background:#15803d;" onclick="editPayment(' + p.id + ')">Edit</button>'
+                            : '') +
+                        ((!window.payGrants || window.payGrants.canDelete)
+                            ? (sessionRole === 'super_admin'
+                                ? '<button class="action-btn" style="color:#fff;border-color:#dc2626;background:#dc2626;" onclick="askDelete(' + p.id + ',\'' + esc(name) + '\')">Delete</button>'
+                                : '<button class="action-btn" style="color:#fff;border-color:#dc2626;background:#dc2626;" onclick="askDeleteRequest(' + p.id + ',\'' + esc(name) + '\',\'' + esc(p.plan_name) + '\')">Delete</button>')
+                            : '') +
                     '</div>' +
                 '</td>' +
             '</tr>';

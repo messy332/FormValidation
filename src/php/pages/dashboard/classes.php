@@ -3,6 +3,20 @@ session_start();
 require_once __DIR__ . '/../../db/roles.php';
 requireMinRole('admin');
 header('Cache-Control: no-cache, no-store, must-revalidate');
+
+require_once __DIR__ . '/../../db/db_connection.php';
+require_once __DIR__ . '/../../lib/Grants.php';
+$grants = new Grants($pdo_conn, $_SESSION['user_id'] ?? '', $_SESSION['user_role'] ?? 'user');
+
+if (!$grants->hasFeature('gym_classes')) {
+    http_response_code(403);
+    echo '<p style="text-align:center;margin-top:60px;font-family:sans-serif;">Access denied. You do not have permission to view Gym Classes.</p>';
+    exit;
+}
+
+$can_add_class    = $grants->can('gym_classes', 'add');
+$can_edit_class   = $grants->can('gym_classes', 'edit');
+$can_delete_class = $grants->can('gym_classes', 'delete');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,7 +46,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
 
             <!-- Filter Bar -->
             <div class="toolbar-wrap" style="margin-bottom:20px;">
-                <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
+                <?php if ($can_add_class): ?>
                 <button class="btn-primary" onclick="openAdd()">+ Add Class</button>
                 <?php endif; ?>
                 <div class="toolbar-search">
@@ -236,7 +250,14 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
     </div>
 </div>
 
-<script>var sessionRole = '<?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?>';</script>
+<script>
+var sessionRole = '<?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?>';
+var classGrants = {
+    canAdd:    <?php echo $can_add_class    ? 'true' : 'false'; ?>,
+    canEdit:   <?php echo $can_edit_class   ? 'true' : 'false'; ?>,
+    canDelete: <?php echo $can_delete_class ? 'true' : 'false'; ?>,
+};
+</script>
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
 <script src="../../../js/classes.js?v=<?php echo time(); ?>"></script>
 </body>

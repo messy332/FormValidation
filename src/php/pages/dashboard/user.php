@@ -5,6 +5,22 @@ requireMinRole('admin'); // admin and above
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 header('Expires: 0');
+
+require_once __DIR__ . '/../../db/db_connection.php';
+require_once __DIR__ . '/../../lib/Grants.php';
+$grants = new Grants($pdo_conn, $_SESSION['user_id'] ?? '', $_SESSION['user_role'] ?? 'user');
+
+// Block access if not super_admin and has no view grant
+if (!$grants->hasFeature('user_management')) {
+    http_response_code(403);
+    echo '<p style="text-align:center;margin-top:60px;font-family:sans-serif;">Access denied. You do not have permission to view User Management.</p>';
+    exit;
+}
+
+$can_add          = $grants->can('user_management', 'add');
+$can_edit         = $grants->can('user_management', 'edit');
+$can_block        = $grants->can('user_management', 'block_unblock');
+$can_delete       = $grants->can('user_management', 'delete');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -33,8 +49,8 @@ header('Expires: 0');
             <!-- Toolbar: Add New User + Filters -->
             <div class="toolbar">
 
-                <!-- Add New User button — super_admin only -->
-                <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
+                <!-- Add New User button -->
+                <?php if ($can_add): ?>
                 <button onclick="openAddModal()" class="btn-primary" style="display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;">
                     <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
@@ -550,8 +566,17 @@ header('Expires: 0');
 <script>
     var sessionRole = '<?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?>';
 </script>
+<script>
+// Privilege flags from server — used by add_user.js to show/hide action buttons
+var userGrants = {
+    canAdd:    <?php echo $can_add    ? 'true' : 'false'; ?>,
+    canEdit:   <?php echo $can_edit   ? 'true' : 'false'; ?>,
+    canBlock:  <?php echo $can_block  ? 'true' : 'false'; ?>,
+    canDelete: <?php echo $can_delete ? 'true' : 'false'; ?>,
+};
+</script>
 <script src="../../../js/validation/validation.js?v=<?php echo time(); ?>"></script>
-<script src="../../../js/add_user.js?v=<?php echo time(); ?>"></script> 
+<script src="../../../js/add_user.js?v=<?php echo time(); ?>"></script>
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
 
 </body>

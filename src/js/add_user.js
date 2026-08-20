@@ -974,17 +974,21 @@ function renderTable(users) {
             // Actions
             + '<td style="padding:12px 16px;text-align:center;">'
             +   '<div style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;">'
-            // View
+            // View — always visible
             +     '<button onclick="openViewModal(\'' + esc(u.id) + '\')" title="View" '
             +       'style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">View</button>'
-            // Edit — visible to admin and super_admin
-            + '<button onclick="openEditModal(\'' + esc(u.id) + '\')" title="Edit" '
-            +   'style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Edit</button>'
+            // Edit
+            + ((!window.userGrants || window.userGrants.canEdit)
+                ? '<button onclick="openEditModal(\'' + esc(u.id) + '\')" title="Edit" '
+                +   'style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Edit</button>'
+                : '')
             // Block / Unblock
-            +     '<button onclick="openBlockModal(\'' + esc(u.id) + '\',\'' + esc(u.status) + '\',\'' + esc(fullName) + '\')" title="' + blockLabel + '" '
-            +       'style="background:' + (isBlocked ? '#059669' : '#d97706') + ';color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + blockLabel + '</button>'
-            // Delete — admin submits a request; super_admin deletes directly
-            + (sessionRole === 'super_admin' || sessionRole === 'admin'
+            + ((!window.userGrants || window.userGrants.canBlock)
+                ? '<button onclick="openBlockModal(\'' + esc(u.id) + '\',\'' + esc(u.status) + '\',\'' + esc(fullName) + '\')" title="' + blockLabel + '" '
+                +   'style="background:' + (isBlocked ? '#059669' : '#d97706') + ';color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + blockLabel + '</button>'
+                : '')
+            // Delete
+            + ((!window.userGrants || window.userGrants.canDelete)
                 ? '<button onclick="openDeleteModal(\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')" title="Delete" '
                 +   'style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Delete</button>'
                 : '')

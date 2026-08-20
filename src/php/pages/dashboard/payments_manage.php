@@ -3,6 +3,20 @@ session_start();
 require_once __DIR__ . '/../../db/roles.php';
 requireMinRole('admin');
 header('Cache-Control: no-cache, no-store, must-revalidate');
+
+require_once __DIR__ . '/../../db/db_connection.php';
+require_once __DIR__ . '/../../lib/Grants.php';
+$grants = new Grants($pdo_conn, $_SESSION['user_id'] ?? '', $_SESSION['user_role'] ?? 'user');
+
+if (!$grants->hasFeature('payment_management')) {
+    http_response_code(403);
+    echo '<p style="text-align:center;margin-top:60px;font-family:sans-serif;">Access denied. You do not have permission to view Payment Management.</p>';
+    exit;
+}
+
+$can_add_pay    = $grants->can('payment_management', 'add');
+$can_edit_pay   = $grants->can('payment_management', 'edit');
+$can_delete_pay = $grants->can('payment_management', 'delete');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -30,7 +44,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
                     <p class="page-subtitle-dark" style="margin-bottom:0;">Add and manage member payment records.</p>
                 </div>
                 <div class="toolbar-wrap" style="flex-wrap:nowrap;">
-                    <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
+                    <?php if ($can_add_pay): ?>
                     <button class="btn-primary" onclick="openAdd()" style="white-space:nowrap;">+ Add Payment</button>
                     <?php endif; ?>
                     <div class="toolbar-search" style="flex:1;min-width:0;">
@@ -209,7 +223,14 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
     </div>
 </div>
 
-<script>var sessionRole = '<?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?>';</script>
+<script>
+var sessionRole = '<?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?>';
+var payGrants = {
+    canAdd:    <?php echo $can_add_pay    ? 'true' : 'false'; ?>,
+    canEdit:   <?php echo $can_edit_pay   ? 'true' : 'false'; ?>,
+    canDelete: <?php echo $can_delete_pay ? 'true' : 'false'; ?>,
+};
+</script>
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
 <script src="../../../js/payment.js?v=<?php echo time(); ?>"></script>
 </body>

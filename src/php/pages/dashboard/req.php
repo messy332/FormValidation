@@ -245,7 +245,7 @@ if ($is_super_admin) {
                 <div style="display:flex;gap:0;border-bottom:2px solid #e5e7eb;margin-top:22px;margin-bottom:0;">
                     <button type="button" id="tab-requests" onclick="switchTab('requests')"
                         style="padding:10px 24px;border:none;background:none;font-weight:700;font-size:14px;cursor:pointer;border-bottom:3px solid #111827;margin-bottom:-2px;color:#111827;">
-                        Access Requests
+                        Access Control
                     </button>
                     <button type="button" id="tab-overview" onclick="switchTab('overview')"
                         style="padding:10px 24px;border:none;background:none;font-weight:700;font-size:14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:#6b7280;">
@@ -362,7 +362,7 @@ if ($is_super_admin) {
                                         <th>User</th>
                                         <th>Role</th>
                                         <th>Granted Features</th>
-                                        <th class="center">Feature Count</th>
+                                        <th class="center">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -378,12 +378,55 @@ if ($is_super_admin) {
                                             'admin'       => 'background:#fef9c3;color:#854d0e;',
                                             'super_admin' => 'background:#fce7f3;color:#9d174d;',
                                         ];
+
+                                        // Default access every role has by nature (not stored in access_requests)
+                                        $defaultAccess = [
+                                            'user' => [
+                                                'My Profile'           => ['View', 'Edit Personal Info'],
+                                                'Settings'             => ['View', 'Change Password'],
+                                                'My Class'             => ['View'],
+                                                'My Progress'          => ['View'],
+                                                'Payment Status'       => ['View'],
+                                                'Activity Logs'        => ['View Own Only'],
+                                            ],
+                                            'admin' => [
+                                                'My Profile'           => ['View', 'Edit Personal Info'],
+                                                'Settings'             => ['View', 'Change Password'],
+                                                'Dashboard'            => ['View'],
+                                                'User Management'      => ['View', 'Edit', 'Block/Unblock', 'Delete (Request to Super Admin)'],
+                                                'Activity Logs'        => ['View All (Admins & Users)'],
+                                                'User Account Approvals' => ['View', 'Approve', 'Reject'],
+                                                'Gym Classes'          => ['View', 'Edit', 'Delete (Request)'],
+                                                'Payment Management'   => ['View', 'Edit', 'Delete (Request)'],
+                                            ],
+                                            'super_admin' => [], // super admin gets "Full Access" label
+                                        ];
+
                                         foreach ($userAccessOverview as $uRow):
                                             $fullName = trim($uRow['first_name'] . ' ' . $uRow['last_name']) ?: $uRow['username'];
                                             $features = $uRow['granted_features'] ? explode(',', $uRow['granted_features']) : [];
                                             $featureLabels = array_map(fn($f) => featureLabel($f, $featureMap), $features);
                                             $badgeStyle = $roleBadgeStyle[$uRow['role']] ?? 'background:#f3f4f6;color:#374151;';
                                             $searchText = strtolower($fullName . ' ' . $uRow['username'] . ' ' . $uRow['role'] . ' ' . implode(' ', $featureLabels));
+
+                                            // Build granted privileges grouped by feature label
+                                            $grouped = [];
+                                            foreach ($features as $fkey) {
+                                                if (strpos($fkey, ':') !== false) {
+                                                    [$feat, $priv] = explode(':', $fkey, 2);
+                                                    $grouped[$featureMap[$feat] ?? $feat][] = ucfirst(str_replace('_', ' ', $priv));
+                                                } else {
+                                                    $grouped[$featureMap[$fkey] ?? $fkey][] = 'Access';
+                                                }
+                                            }
+
+                                            $modalData = json_encode([
+                                                'name'    => $fullName,
+                                                'username'=> $uRow['username'],
+                                                'role'    => $roleLabels[$uRow['role']] ?? $uRow['role'],
+                                                'grouped' => $grouped,
+                                                'default' => $defaultAccess[$uRow['role']] ?? [],
+                                            ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                                         ?>
                                         <tr class="overview-row"
                                             data-role="<?php echo esc($uRow['role']); ?>"
@@ -411,8 +454,13 @@ if ($is_super_admin) {
                                                     </div>
                                                 <?php endif; ?>
                                             </td>
-                                            <td style="padding:14px 16px;text-align:center;font-weight:700;color:#374151;">
-                                                <?php echo count($featureLabels); ?>
+                                            <td style="padding:14px 16px;text-align:center;">
+                                                <button type="button"
+                                                    data-access="<?php echo esc($modalData); ?>"
+                                                    onclick="openAccessModal(JSON.parse(this.getAttribute('data-access')))"
+                                                    style="padding:7px 14px;border:1px solid #bfdbfe;border-radius:8px;background:#fff;color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;">
+                                                    View
+                                                </button>
                                             </td>
                                         </tr>
                                         <?php endforeach; ?>
@@ -494,6 +542,23 @@ if ($is_super_admin) {
         var grantedFeaturesMap = <?php echo json_encode($grantedMap, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
     </script>
     <script src="../../../js/req.js?v=<?php echo time(); ?>"></script>
+
+    <!-- User Access Detail Modal -->
+    <div id="accessModal" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)closeAccessModal()">
+        <div class="modal-box" style="border-radius:18px;overflow:hidden;max-width:480px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="accessModalTitle">User Access</h3>
+                <button type="button" onclick="closeAccessModal()" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" style="padding:20px 24px;max-height:60vh;overflow-y:auto;">
+                <div id="accessModalMeta" style="margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #e5e7eb;"></div>
+                <div id="accessModalContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeAccessModal()" class="btn-primary">Close</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Access already-granted toast -->
     <div id="access-toast" style="
@@ -666,6 +731,70 @@ if ($is_super_admin) {
             var matchRole   = !role   || (row.dataset.role || '') === role;
             row.style.display = (matchSearch && matchRole) ? '' : 'none';
         });
+    }
+
+    function openAccessModal(data) {
+        document.getElementById('accessModalTitle').textContent = data.name + ' — Access';
+
+        var roleColors = {
+            'Member':      'background:#eff6ff;color:#1d4ed8;',
+            'Admin':       'background:#fef9c3;color:#854d0e;',
+            'Super Admin': 'background:#fce7f3;color:#9d174d;',
+        };
+        var badgeStyle = roleColors[data.role] || 'background:#f3f4f6;color:#374151;';
+        document.getElementById('accessModalMeta').innerHTML =
+            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
+            + '<span style="font-size:13px;color:#6b7280;">@' + data.username + '</span>'
+            + '<span style="padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;' + badgeStyle + '">' + data.role + '</span>'
+            + '</div>';
+
+        var html = '';
+
+        if (data.role === 'Super Admin') {
+            html = '<div style="text-align:center;padding:20px 0;">'
+                + '<div style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;background:#dcfce7;color:#166534;font-weight:700;font-size:13px;">'
+                + '&#10003; Full Access — All features and privileges granted'
+                + '</div></div>';
+        } else {
+            // Section helper
+            function renderSection(title, badgeBg, badgeFg, items) {
+                if (!items || Object.keys(items).length === 0) return '';
+                var s = '<div style="margin-bottom:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;">' + title + '</div>';
+                Object.keys(items).forEach(function(feat) {
+                    s += '<div style="margin-bottom:10px;padding:11px 14px;border:1px solid #e5e7eb;border-radius:10px;background:#fafafa;">'
+                        + '<div style="font-weight:700;font-size:13px;color:#111827;margin-bottom:7px;">' + feat + '</div>'
+                        + '<div style="display:flex;flex-wrap:wrap;gap:5px;">';
+                    items[feat].forEach(function(p) {
+                        s += '<span style="padding:3px 9px;border-radius:999px;background:' + badgeBg + ';color:' + badgeFg + ';font-size:11px;font-weight:600;">' + p + '</span>';
+                    });
+                    s += '</div></div>';
+                });
+                return s;
+            }
+
+            var defaultItems = data.default || {};
+            var grantedItems = data.grouped || {};
+
+            html += renderSection('Default Access', '#e0f2fe', '#075985', defaultItems);
+
+            if (Object.keys(grantedItems).length > 0) {
+                if (Object.keys(defaultItems).length > 0) {
+                    html += '<div style="border-top:1px solid #e5e7eb;margin:14px 0;"></div>';
+                }
+                html += renderSection('Granted Access', '#dcfce7', '#166534', grantedItems);
+            }
+
+            if (!html) {
+                html = '<p style="color:#9ca3af;font-size:13px;text-align:center;padding:20px 0;">No access information available.</p>';
+            }
+        }
+
+        document.getElementById('accessModalContent').innerHTML = html;
+        document.getElementById('accessModal').style.display = 'flex';
+    }
+
+    function closeAccessModal() {
+        document.getElementById('accessModal').style.display = 'none';
     }
     </script>
 </body>

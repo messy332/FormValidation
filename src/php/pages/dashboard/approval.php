@@ -1,10 +1,23 @@
 <?php
 session_start();
 require_once __DIR__ . '/../../db/roles.php';
-requireMinRole('admin'); // restrict to admin and above — users are blocked
+requireMinRole('admin');
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 header('Expires: 0');
+
+require_once __DIR__ . '/../../db/db_connection.php';
+require_once __DIR__ . '/../../lib/Grants.php';
+$grants = new Grants($pdo_conn, $_SESSION['user_id'] ?? '', $_SESSION['user_role'] ?? 'user');
+
+if (!$grants->hasFeature('account_approvals')) {
+    http_response_code(403);
+    echo '<p style="text-align:center;margin-top:60px;font-family:sans-serif;">Access denied. You do not have permission to view User Account Approvals.</p>';
+    exit;
+}
+
+$can_approve = $grants->can('account_approvals', 'approve');
+$can_reject  = $grants->can('account_approvals', 'reject');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -138,6 +151,10 @@ header('Expires: 0');
 
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
 <script>
+var approvalGrants = {
+    canApprove: <?php echo $can_approve ? 'true' : 'false'; ?>,
+    canReject:  <?php echo $can_reject  ? 'true' : 'false'; ?>,
+};
 // Track current page and the pending action waiting for confirmation
 let currentPage    = 1;
 let currentLimit   = 5;
@@ -204,10 +221,14 @@ function renderTable(users) {
             + '<td style="padding:12px 16px;color:#6b7280;">'        + date                 + '</td>'
             + '<td style="padding:12px 16px;text-align:center;">'
             +   '<div style="display:inline-flex;gap:8px;">'
-            +     '<button onclick="openConfirmModal(\'approve\',\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')" '
-            +       'style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;">Approve</button>'
-            +     '<button onclick="openConfirmModal(\'reject\',\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')" '
-            +       'style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;">Reject</button>'
+            + (approvalGrants.canApprove
+                ? '<button onclick="openConfirmModal(\'approve\',\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')" '
+                +   'style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;">Approve</button>'
+                : '')
+            + (approvalGrants.canReject
+                ? '<button onclick="openConfirmModal(\'reject\',\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')" '
+                +   'style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;">Reject</button>'
+                : '')
             +   '</div>'
             + '</td></tr>';
     }

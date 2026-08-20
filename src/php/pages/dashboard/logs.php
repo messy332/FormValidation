@@ -1,10 +1,31 @@
 <?php
 session_start();
 require_once __DIR__ . '/../../db/roles.php';
-requireLogin(); // all logged-in users
+requireLogin();
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 header('Expires: 0');
+
+require_once __DIR__ . '/../../db/db_connection.php';
+require_once __DIR__ . '/../../lib/Grants.php';
+$_role   = $_SESSION['user_role'] ?? 'user';
+$_uid    = $_SESSION['user_id']   ?? '';
+$grants  = new Grants($pdo_conn, $_uid, $_role);
+
+// Regular users always see only their own logs (no grant needed)
+// Admins need a grant; super_admin bypasses
+if ($_role === 'admin') {
+    $logScope = $grants->logScope(); // null | view_all | view_admins_only | view_users_only | view_own_only
+    if ($logScope === null) {
+        http_response_code(403);
+        echo '<p style="text-align:center;margin-top:60px;font-family:sans-serif;">Access denied. You do not have permission to view Activity Logs.</p>';
+        exit;
+    }
+} elseif ($_role === 'super_admin') {
+    $logScope = 'view_all';
+} else {
+    $logScope = 'view_own_only';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -42,16 +63,20 @@ header('Expires: 0');
                         oninput="applyFilters()" class="toolbar-input">
                 </div>
 
-                <!-- Role filter — admin/super_admin only -->
-                <?php if (($_SESSION['user_role'] ?? '') !== 'user'): ?>
+                <!-- Role filter — depends on log scope -->
+                <?php if ($logScope === 'view_all'): ?>
                 <select id="filterRole" onchange="applyFilters()" class="toolbar-select">
                     <option value="">All Roles</option>
                     <option value="user">Member</option>
                     <option value="admin">Admin</option>
-                    <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
+                    <?php if ($_role === 'super_admin'): ?>
                     <option value="super_admin">Super Admin</option>
                     <?php endif; ?>
                 </select>
+                <?php elseif ($logScope === 'view_admins_only'): ?>
+                <input type="hidden" id="filterRole" value="admin">
+                <?php elseif ($logScope === 'view_users_only'): ?>
+                <input type="hidden" id="filterRole" value="user">
                 <?php else: ?>
                 <input type="hidden" id="filterRole" value="">
                 <?php endif; ?>
@@ -142,6 +167,8 @@ header('Expires: 0');
 
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
 <script>
+var logScope    = <?php echo json_encode($logScope); ?>;
+var logScopeUid = <?php echo json_encode($_uid); ?>;
 var currentPage    = 1;
 var currentLimit   = 5;
 var currentFilters = { search: '', role: '', action_type: '', date_from: '', date_to: '' };
@@ -170,6 +197,15 @@ function fetchLogs(page) {
         + '&action_type=' + encodeURIComponent(currentFilters.action_type)
         + '&date_from='   + encodeURIComponent(currentFilters.date_from)
         + '&date_to='     + encodeURIComponent(currentFilters.date_to);
+
+    // Restrict by scope
+    if (logScope === 'view_own_only') {
+        params += '&scope_user_id=' + encodeURIComponent(logScopeUid);
+    } else if (logScope === 'view_admins_only') {
+        params += '&scope_role=admin';
+    } else if (logScope === 'view_users_only') {
+        params += '&scope_role=user';
+    }
 
     fetch('../../db/db_logs.php' + params)
         .then(function(r) { return r.json(); })

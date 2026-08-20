@@ -353,7 +353,7 @@ if ($is_super_admin) {
                     <div class="table-card">
                         <div class="table-card-header">
                             <span class="table-card-title">User Access Overview</span>
-                            <span class="table-card-meta">All users & their granted features</span>
+                            <span class="table-card-meta">Rows per page: 5</span>
                         </div>
                         <div class="table-scroll">
                             <table class="data-table">

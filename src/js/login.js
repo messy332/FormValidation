@@ -336,10 +336,9 @@ document.addEventListener("DOMContentLoaded", () => {
                                 </svg>
                             </div>
                         </div>
-                        <h3 style="font-size:20px;font-weight:800;color:#111827;margin-bottom:10px;">Wait a moment!</h3>
+                        <h3 style="font-size:20px;font-weight:800;color:#111827;margin-bottom:10px;">Registration successful!</h3>
                         <p style="font-size:14px;color:#6b7280;margin-bottom:20px;line-height:1.6;">
-                            Thank you for registering with <strong>Prem Fitness Gym</strong>. Your account is currently
-                            <strong>pending for administration approval</strong>. This process usually takes 24–48 hours.
+                          Your account is awaiting approval. Please check back within 24–48 hours.
                         </p>
                         <!-- Info box -->
                         <div style="background:#fee2e2;border-radius:8px;padding:12px 16px;display:flex;align-items:flex-start;gap:10px;text-align:left;margin-bottom:24px;">

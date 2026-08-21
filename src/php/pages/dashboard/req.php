@@ -63,7 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $feature        = trim($_POST['granted_feature'] ?? '');
         $privilege      = trim($_POST['granted_privilege'] ?? '');
 
-        $allowed_privileges = ['view', 'add', 'edit', 'delete'];
+        $allowed_privileges = ['view', 'add', 'edit', 'delete', 'block_unblock',
+                               'view_all', 'view_admins_only', 'view_users_only', 'view_own_only'];
         if (empty($target_user_id) || !isset($featureMap[$feature]) || !in_array($privilege, $allowed_privileges)) {
             $_SESSION['req_flash'] = ['type' => 'error', 'message' => 'Invalid user, feature, or privilege.'];
             header('Location: ' . $_SERVER['PHP_SELF']);

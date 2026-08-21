@@ -16,6 +16,27 @@ class Grants {
     /** @var array<string, true>  key = "feature:privilege" */
     private array $granted = [];
 
+    /**
+     * Default privileges every admin has by role — no DB row needed.
+     * These mirror what the admin role already had before the grants system.
+     */
+    private const ADMIN_DEFAULTS = [
+        'user_management:view',
+        'user_management:edit',
+        'user_management:block_unblock',
+        'user_management:delete',
+        'account_approvals:view',
+        'account_approvals:approve',
+        'account_approvals:reject',
+        'gym_classes:view',
+        'gym_classes:edit',
+        'gym_classes:delete',
+        'payment_management:view',
+        'payment_management:edit',
+        'payment_management:delete',
+        'activity_logs:view_all',
+    ];
+
     public function __construct($pdo, string $userId, string $role) {
         $this->userId = $userId;
         $this->role   = $role;
@@ -23,6 +44,14 @@ class Grants {
         // Super admin has everything — no need to load the table
         if ($role === 'super_admin') return;
 
+        // Admins start with their default role privileges
+        if ($role === 'admin') {
+            foreach (self::ADMIN_DEFAULTS as $key) {
+                $this->granted[$key] = true;
+            }
+        }
+
+        // Merge any extra grants from the DB (e.g. add, or extra features)
         try {
             $stmt = $pdo->prepare(
                 "SELECT requested_feature FROM access_requests

@@ -21,12 +21,10 @@ try {
         $lock_until = $_SESSION['lock_until'];
         $attempts = $_SESSION['login_attempts'];
 
-        // Auto-clear expired lockout so stale session state doesn't re-lock the page
+        // Auto-clear expired lockout — keep attempt count so escalation continues
         if ($current_time >= $lock_until && $lock_until > 0) {
             $_SESSION['lock_until'] = 0;
-            $_SESSION['login_attempts'] = 0;
             $lock_until = 0;
-            $attempts = 0;
         }
 
         if ($current_time < $lock_until) {
@@ -127,10 +125,9 @@ try {
         // Initialize security counters
         if (!isset($_SESSION['login_attempts'])) $_SESSION['login_attempts'] = 0;
         if (!isset($_SESSION['lock_until'])) $_SESSION['lock_until'] = 0;
-        // Auto-clear expired lockout before checking
+        // Auto-clear expired lockout before checking — keep attempt count for escalation
         if (time() >= $_SESSION['lock_until'] && $_SESSION['lock_until'] > 0) {
             $_SESSION['lock_until'] = 0;
-            $_SESSION['login_attempts'] = 0; // reset counter when lockout expires
         }
         // Check if account is currently locked — but only block if credentials are wrong.
         // We defer the lockout enforcement to after credential verification so a user

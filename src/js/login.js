@@ -253,7 +253,12 @@ document.addEventListener("DOMContentLoaded", () => {
             history.pushState(null, '', window.location.href);
         }
         window.addEventListener('popstate', function () {
+            // Always push state back — if locked, also re-enforce the lockout UI
             history.pushState(null, '', window.location.href);
+            const isLocked = sessionStorage.getItem('login_locked') === '1';
+            if (isLocked) {
+                checkLockoutStatus();
+            }
         });
         document.addEventListener('keydown', function (e) {
             if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
@@ -263,7 +268,15 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
         window.addEventListener('pageshow', function (e) {
-            if (e.persisted) window.location.reload(true);
+            // Page restored from bfcache — re-check lockout so timer is not bypassed
+            if (e.persisted) {
+                const isLocked = sessionStorage.getItem('login_locked') === '1';
+                if (isLocked) {
+                    checkLockoutStatus();
+                } else {
+                    window.location.reload(true);
+                }
+            }
         });
     }
     // Account Pending Approval modal when login is blocked due to pending status
@@ -334,9 +347,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Apply back navigation prevention
     preventBackNavigation();
-    window.addEventListener('pageshow', function (e) {
-        if (e.persisted) window.location.reload(true);
-    });
     // how long those the lockout time
     checkLockoutStatus();
     // After the lockout of the page it will back
@@ -370,19 +380,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (passwordInput) {
         passwordInput.addEventListener('input', saveFormInputs);
     }
-    // Prevents users from navigating back; redirects to login page instead
+    // Prevents users from navigating away via links during lockout
     function activateStrongBackTrap() {
-        // Prevent back/forward navigation - keep user on login.php
-        history.replaceState({ locked: true }, '', window.location.href);
+        // Push an extra history entry so the back button stays on this page
+        history.pushState({ locked: true }, '', window.location.href);
 
-        window.onpopstate = function () {
-            history.pushState({ locked: true }, '', window.location.href);
-            // Don't allow any navigation away from login.php
-            return false;
-        };
-
-        // Note: We don't block page refresh (F5) - only navigation to other pages
-        // The immediate lockout check will restore the lockout state on refresh
         // Block all link clicks during lockout
         document.addEventListener('click', function (e) {
             const isLocked = sessionStorage.getItem('login_locked') === '1';
@@ -391,7 +393,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (link && link.href) {
                     e.preventDefault();
                     e.stopPropagation();
-                    alert('Account is locked. Please wait for the timer to expire.');
                     return false;
                 }
             }

@@ -101,6 +101,7 @@ function sendPasswordChangedEmail(string $toEmail): array {
     require_once __DIR__ . '/../lib/PHPMailer/SMTP.php';
     require_once __DIR__ . '/../lib/PHPMailer/Exception.php';
 
+    date_default_timezone_set('Asia/Manila');
     $gymName      = 'Prem Fitness Gym';
     $mailUsername = 'parmindercristoria@gmail.com';
     $mailPassword = 'twyo ttcc wsyr dpok';

@@ -555,7 +555,15 @@ function submitAdd(e) {
     form.append('auth3',           document.getElementById('af_auth3').value.trim());
 
     fetch('../../db/db_users.php', { method: 'POST', body: form })
-        .then(function(r) { return r.json(); })
+        .then(function(r) {
+            var contentType = r.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                return r.text().then(function(text) {
+                    throw new Error('Server returned non-JSON: ' + text.substring(0, 200));
+                });
+            }
+            return r.json();
+        })
         .then(function(data) {
             if (data.status === 'success') {
                 closeModal('addModal');
@@ -587,7 +595,10 @@ function submitAdd(e) {
                 }
             }
         })
-        .catch(function() { showToast('Request failed.', 'error'); });
+        .catch(function(err) {
+            console.error('Add user failed:', err);
+            showToast('Request failed: ' + (err.message || 'Unknown error'), 'error');
+        });
 }
 
 // ── DOMContentLoaded — eye toggles + blur duplicate checks ───────────────

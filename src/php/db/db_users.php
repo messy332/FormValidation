@@ -263,15 +263,16 @@ try {
             $stmt->bindValue(':approval_time',  $approved_time);
             $stmt->execute();
 
-            // Send approval notification email to the new user
-            sendApprovalEmailFromUsers($email, $first_name . ' ' . $last_name, $username);
-
+            // Log before flush — DB must be done before we close the connection
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                 $_SESSION['user_role'] ?? 'super_admin', 'User Created (Approved)', 'New user added and approved directly by super admin',
                 'insert', ($_SESSION['username'] ?? 'Super Admin') . ' created and approved account for user: ' . $username);
 
-            echo json_encode(['status' => 'success', 'message' => 'Account created and approved. A notification email has been sent to the user.']);
+            // Flush JSON to browser immediately, then send email in background
+            $response = json_encode(['status' => 'success', 'message' => 'Account created and approved. A notification email has been sent to the user.']);
+            flushResponseAndContinue($response);
+            sendApprovalEmailFromUsers($email, $first_name . ' ' . $last_name, $username);
             exit;
         }
 
@@ -736,6 +737,23 @@ try {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 } finally {
     $pdo_conn = null; // close the DB connection
+}
+
+// ── Background flush ──────────────────────────────────────────────────────────
+function flushResponseAndContinue(string $json): void {
+    if (function_exists('apache_setenv')) @apache_setenv('no-gzip', '1');
+    @ini_set('zlib.output_compression', '0');
+    ignore_user_abort(true);
+    set_time_limit(60);
+    header('Content-Type: application/json');
+    header('Connection: close');
+    header('Content-Length: ' . strlen($json));
+    while (ob_get_level() > 0) ob_end_clean();
+    ob_start();
+    echo $json;
+    ob_end_flush();
+    flush();
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
 }
 
 // ── Email helper: approval notification sent when super_admin adds a user directly ──

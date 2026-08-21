@@ -103,6 +103,11 @@ try {
         $reviewed_by   = $_SESSION['username'];
         $reviewed_time = date('Y-m-d H:i:s');
 
+        // Capture email data before DB changes
+        $email_to   = $pending['email_address'];
+        $email_name = $pending['first_name'] . ' ' . $pending['last_name'];
+        $email_user = $pending['username'];
+
         if ($action === 'approve') {
             // Move the record into signup with status = approved
             $insert = $pdo_conn->prepare(
@@ -148,14 +153,6 @@ try {
             $del->bindValue(':id', $user_id);
             $del->execute();
 
-            // Send approval email
-            sendApprovalEmail(
-                $pending['email_address'],
-                $pending['first_name'] . ' ' . $pending['last_name'],
-                $pending['username'],
-                $admin_message
-            );
-
             // Log action
             require_once __DIR__ . '/db_activity_log.php';
             logActivity(
@@ -166,22 +163,19 @@ try {
                 'Account Approved',
                 'Account approved by admin',
                 'approve',
-                ($reviewed_by) . ' approved account ID: ' . $user_id
+                $reviewed_by . ' approved account ID: ' . $user_id
             );
 
-            echo json_encode(['status' => 'success', 'message' => 'Account approved.']);
+            // ── Send JSON response immediately, then send email in background ──
+            $response = json_encode(['status' => 'success', 'message' => 'Account approved.']);
+            flushResponseAndContinue($response);
+            sendApprovalEmail($email_to, $email_name, $email_user, $admin_message);
 
         } else {
-            // Reject — just delete from pending_registrations, send rejection email
+            // Reject — delete from pending_registrations
             $del = $pdo_conn->prepare("DELETE FROM pending_registrations WHERE id = :id");
             $del->bindValue(':id', $user_id);
             $del->execute();
-
-            sendRejectionEmail(
-                $pending['email_address'],
-                $pending['first_name'] . ' ' . $pending['last_name'],
-                $admin_message
-            );
 
             // Log action
             require_once __DIR__ . '/db_activity_log.php';
@@ -193,10 +187,13 @@ try {
                 'Account Rejected',
                 'Account rejected by admin',
                 'reject',
-                ($reviewed_by) . ' rejected account ID: ' . $user_id
+                $reviewed_by . ' rejected account ID: ' . $user_id
             );
 
-            echo json_encode(['status' => 'success', 'message' => 'Account rejected.']);
+            // ── Send JSON response immediately, then send email in background ──
+            $response = json_encode(['status' => 'success', 'message' => 'Account rejected.']);
+            flushResponseAndContinue($response);
+            sendRejectionEmail($email_to, $email_name, $admin_message);
         }
         exit;
     }
@@ -207,6 +204,37 @@ try {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 } finally {
     $pdo_conn = null;
+}
+
+// ── Background flush ──────────────────────────────────────────────────────────
+// Sends the JSON response to the browser immediately, then continues running
+// so the email is sent without the user waiting for SMTP.
+function flushResponseAndContinue(string $json): void {
+    // Disable any output compression so we can flush cleanly
+    if (function_exists('apache_setenv')) {
+        @apache_setenv('no-gzip', '1');
+    }
+    @ini_set('zlib.output_compression', '0');
+
+    ignore_user_abort(true);          // keep running even if browser disconnects
+    set_time_limit(60);               // give the email up to 60 s after flush
+
+    header('Content-Type: application/json');
+    header('Connection: close');
+    header('Content-Length: ' . strlen($json));
+
+    // Clear any existing output buffers, then write and flush our response
+    while (ob_get_level() > 0) ob_end_clean();
+    ob_start();
+    echo $json;
+    $size = ob_get_length();
+    ob_end_flush();
+    flush();
+
+    // fastcgi_finish_request() works on PHP-FPM and releases the request slot
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    }
 }
 
 // ── Email helpers ──────────────────────────────────────────────────────────────

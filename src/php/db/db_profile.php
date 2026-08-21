@@ -133,7 +133,12 @@ try {
     echo json_encode(['status' => 'error', 'message' => 'Invalid request.']);
 
 } catch (PDOException $e) {
-    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+    // Duplicate entry (email_address unique constraint)
+    if ($e->getCode() === '23000' || strpos($e->getMessage(), '1062') !== false) {
+        echo json_encode(['status' => 'error', 'field' => 'email', 'message' => 'Email address is already in use.']);
+    } else {
+        echo json_encode(['status' => 'error', 'message' => 'An error occurred. Please try again.']);
+    }
 } finally {
     $pdo_conn = null;
 }

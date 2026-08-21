@@ -524,9 +524,15 @@ function submitProfile(e) {
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {
-        showToast(data.message, data.status);
-        if (data.status === 'success') {
-            originalEmail = document.getElementById('s_email').value.trim();
+        if (data.status === 'error' && data.field === 'email') {
+            sShowErr('s_email', 's_err_email', data.message);
+            var emailEl = document.getElementById('s_email');
+            if (emailEl) { emailEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); emailEl.focus(); }
+        } else {
+            showToast(data.message, data.status);
+            if (data.status === 'success') {
+                originalEmail = document.getElementById('s_email').value.trim();
+            }
         }
     })
     .catch(function() { showToast('Request failed.', 'error'); });

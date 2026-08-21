@@ -62,7 +62,7 @@ function sbLink($href, $label, $svgPath, $current, $badge = null) {
         sbLink('req.php', 'Access Control',
             'M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z',
             $current_page);
-        sbLink('promotion.php', 'Promotions',
+        sbLink('promotion.php', 'Role Management',
             'M5 10l7-7m0 0l7 7m-7-7v18',
             $current_page);
 

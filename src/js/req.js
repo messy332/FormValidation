@@ -283,23 +283,23 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
         var info = document.getElementById('req-page-info');
         if (info) info.textContent = 'Page ' + reqCurrentPage + ' of ' + totalPages + ' (' + total + ' request' + (total !== 1 ? 's' : '') + ')';
 
-        // Pagination controls
         var pagerBtns = document.getElementById('req-pager-btns');
         if (!pagerBtns) return;
-        if (rpp === 0 || totalPages <= 1) { pagerBtns.innerHTML = ''; return; }
 
-        var base   = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;';
-        var active = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;';
-        var svgL   = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>';
-        var svgR   = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>';
-        var html = '';
-        var prevDis = reqCurrentPage === 1 ? 'pointer-events:none;opacity:.4;' : '';
-        html += '<a href="#" onclick="reqGoPage(' + (reqCurrentPage-1) + ');return false;" style="' + base + 'border-radius:6px 0 0 6px;' + prevDis + '">' + svgL + '</a>';
+        var wrap   = 'display:inline-flex;align-items:center;border:1px solid #d1d5db;border-radius:10px;overflow:hidden;';
+        var base   = 'display:flex;align-items:center;justify-content:center;width:38px;height:38px;background:#fff;color:#9ca3af;font-size:15px;font-weight:400;cursor:pointer;text-decoration:none;border:none;border-right:1px solid #d1d5db;';
+        var active = 'display:flex;align-items:center;justify-content:center;width:38px;height:38px;background:#fff;color:#7f1d1d;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;border:none;border-right:1px solid #d1d5db;';
+        var html = '<div style="' + wrap + '">';
+        var prevDis = reqCurrentPage === 1 ? 'pointer-events:none;opacity:.35;' : '';
+        html += '<a href="#" onclick="reqGoPage(' + (reqCurrentPage-1) + ');return false;" style="' + base + prevDis + '">&#8249;</a>';
         for (var p = 1; p <= totalPages; p++) {
-            html += '<a href="#" onclick="reqGoPage(' + p + ');return false;" style="' + (p === reqCurrentPage ? active : base) + '"' + (p === reqCurrentPage ? ' aria-current="page"' : '') + '>' + p + '</a>';
+            var isLast = (p === totalPages);
+            var s = (p === reqCurrentPage ? active : base) + (isLast ? 'border-right:none;' : '');
+            html += '<a href="#" onclick="reqGoPage(' + p + ');return false;" style="' + s + '"' + (p === reqCurrentPage ? ' aria-current="page"' : '') + '>' + p + '</a>';
         }
-        var nextDis = reqCurrentPage === totalPages ? 'pointer-events:none;opacity:.4;' : '';
-        html += '<a href="#" onclick="reqGoPage(' + (reqCurrentPage+1) + ');return false;" style="' + base + 'border-radius:0 6px 6px 0;' + nextDis + '">' + svgR + '</a>';
+        var nextDis = reqCurrentPage === totalPages ? 'pointer-events:none;opacity:.35;' : '';
+        html += '<a href="#" onclick="reqGoPage(' + (reqCurrentPage+1) + ');return false;" style="' + base + 'border-right:none;' + nextDis + '">&#8250;</a>';
+        html += '</div>';
         pagerBtns.innerHTML = html;
     }
 
@@ -322,4 +322,4 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
         renderRequests();
     }
 
-    document.addEventListener('DOMContentLoaded', function() { renderRequests(); });
+    document.addEventListener('DOMContentLoaded', function() { renderRequests(); if (typeof renderOverview === 'function') renderOverview(); });

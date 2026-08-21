@@ -93,3 +93,83 @@ div form label {
   padding: 20px;
   border-radius: 10px;
 }
+
+/* ── Alert Modal ── */
+.alert-modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+.alert-modal-backdrop.open { display: flex; }
+.alert-modal-box {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  font-family: var(--poppins-font);
+}
+.alert-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: #c0392b;
+  color: #fff;
+}
+.alert-modal-title { font-size: 14px; font-weight: 700; margin: 0; }
+.alert-modal-close {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+}
+.alert-modal-body {
+  padding: 22px 20px 10px;
+  text-align: center;
+}
+.alert-modal-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #fee2e2;
+  color: #991b1b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  font-size: 24px;
+}
+.alert-modal-msg {
+  font-size: 13px;
+  color: #374151;
+  line-height: 1.6;
+  margin: 0;
+}
+.alert-modal-footer {
+  padding: 14px 20px 18px;
+  display: flex;
+  justify-content: center;
+}
+.alert-modal-btn {
+  padding: 9px 30px;
+  background: #c0392b;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--poppins-font);
+}
+.alert-modal-btn:hover { background: #a93226; }

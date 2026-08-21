@@ -1129,12 +1129,35 @@ document.addEventListener("DOMContentLoaded", () => {
             } 
             
             else {
-                alert("Error: " + (result.message || "Failed to store registration data"));
+                showAlertModal("Registration Error", result.message || "Failed to store registration data");
             }
         } catch (error) {
-            alert("Error: " + error.message);
+            showAlertModal("Error", error.message);
         }
     });
+    }
+
+    // ── Alert Modal Helper ──────────────────────────────────────
+    function showAlertModal(title, message) {
+        var existing = document.getElementById('_alertModal');
+        if (existing) existing.remove();
+        var html =
+            '<div id="_alertModal" class="alert-modal-backdrop open" onclick="if(event.target===this)this.remove()">' +
+            '  <div class="alert-modal-box">' +
+            '    <div class="alert-modal-header">' +
+            '      <h3 class="alert-modal-title">' + title + '</h3>' +
+            '      <button type="button" class="alert-modal-close" onclick="document.getElementById(\'_alertModal\').remove()">&times;</button>' +
+            '    </div>' +
+            '    <div class="alert-modal-body">' +
+            '      <div class="alert-modal-icon">&#9888;</div>' +
+            '      <p class="alert-modal-msg">' + message + '</p>' +
+            '    </div>' +
+            '    <div class="alert-modal-footer">' +
+            '      <button type="button" class="alert-modal-btn" onclick="document.getElementById(\'_alertModal\').remove()">OK</button>' +
+            '    </div>' +
+            '  </div>' +
+            '</div>';
+        document.body.insertAdjacentHTML('beforeend', html);
     }
 
     // Utility function to handle existence check using the same error system as form validation

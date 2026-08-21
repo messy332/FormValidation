@@ -189,12 +189,30 @@ try {
             }
 
             // Check for duplicate email or username in both signup and pending_registrations
-            $chkSignup = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email OR BINARY username = :username");
-            $chkSignup->execute([':email' => $email, ':username' => $username]);
-            $chkPending = $pdo_conn->prepare("SELECT COUNT(*) FROM pending_registrations WHERE email_address = :email OR BINARY username = :username");
-            $chkPending->execute([':email' => $email, ':username' => $username]);
-            if ((int)$chkSignup->fetchColumn() > 0 || (int)$chkPending->fetchColumn() > 0) {
-                echo json_encode(['status' => 'error', 'message' => 'Email or username already exists.']);
+            // Check email separately
+            $chkEmailSignup   = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email AND is_deleted = 0");
+            $chkEmailSignup->execute([':email' => $email]);
+            $chkEmailPending  = $pdo_conn->prepare("SELECT COUNT(*) FROM pending_registrations WHERE email_address = :email");
+            $chkEmailPending->execute([':email' => $email]);
+            $emailExists = (int)$chkEmailSignup->fetchColumn() > 0 || (int)$chkEmailPending->fetchColumn() > 0;
+
+            // Check username separately
+            $chkUserSignup    = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE BINARY username = :username AND is_deleted = 0");
+            $chkUserSignup->execute([':username' => $username]);
+            $chkUserPending   = $pdo_conn->prepare("SELECT COUNT(*) FROM pending_registrations WHERE BINARY username = :username");
+            $chkUserPending->execute([':username' => $username]);
+            $usernameExists = (int)$chkUserSignup->fetchColumn() > 0 || (int)$chkUserPending->fetchColumn() > 0;
+
+            if ($emailExists && $usernameExists) {
+                echo json_encode(['status' => 'error', 'message' => 'Email and username already exist.']);
+                exit;
+            }
+            if ($emailExists) {
+                echo json_encode(['status' => 'error', 'message' => 'Email already exists.']);
+                exit;
+            }
+            if ($usernameExists) {
+                echo json_encode(['status' => 'error', 'message' => 'Username already exists.']);
                 exit;
             }
 

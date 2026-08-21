@@ -559,10 +559,32 @@ function submitAdd(e) {
         .then(function(data) {
             if (data.status === 'success') {
                 closeModal('addModal');
-                showToast('Account created — pending approval. Go to the Approval page to activate it.', 'success');
+                showToast('Account created and approved. A notification email has been sent to the user.', 'success');
                 fetchUsers(currentPage);
             } else {
-                showToast(data.message || 'Registration failed.', 'error');
+                // Show field-level errors for email/username conflicts instead of a generic toast
+                var msg = data.message || '';
+                var handled = false;
+                if (msg.toLowerCase().includes('email') && msg.toLowerCase().includes('username')) {
+                    afShowErr('af_email',    'af_err_email',    'Email already exists.');
+                    afShowErr('af_username', 'af_err_username', 'Username already exists.');
+                    var emailEl = document.getElementById('af_email');
+                    if (emailEl) emailEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    handled = true;
+                } else if (msg.toLowerCase().includes('email')) {
+                    afShowErr('af_email', 'af_err_email', 'Email already exists.');
+                    var emailEl = document.getElementById('af_email');
+                    if (emailEl) emailEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    handled = true;
+                } else if (msg.toLowerCase().includes('username')) {
+                    afShowErr('af_username', 'af_err_username', 'Username already exists.');
+                    var userEl = document.getElementById('af_username');
+                    if (userEl) userEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    handled = true;
+                }
+                if (!handled) {
+                    showToast(msg || 'Registration failed.', 'error');
+                }
             }
         })
         .catch(function() { showToast('Request failed.', 'error'); });

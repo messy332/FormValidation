@@ -149,7 +149,7 @@ $stmt = $pdo_conn->query(
 $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $users_stmt = $pdo_conn->query(
-    "SELECT id, first_name, last_name, username, role FROM signup WHERE is_deleted = 0 ORDER BY first_name, last_name"
+    "SELECT id, first_name, last_name, username, role FROM signup WHERE is_deleted = 0 AND role != 'super_admin' ORDER BY first_name, last_name"
 );
 $all_users = $users_stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -315,11 +315,9 @@ if ($is_super_admin) {
                                                 <?php echo esc(date('M d, Y h:i A', strtotime($request['created_at']))); ?>
                                             </td>
                                             <td style="padding:14px 16px;text-align:center;">
-                                                <form method="post" style="display:inline;" onsubmit="return confirm('Revoke \'<?php echo esc(addslashes(featureLabel($request['requested_feature'], $featureMap))); ?>\' for <?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>?')">
-                                                    <input type="hidden" name="action" value="revoke_feature">
-                                                    <input type="hidden" name="request_id" value="<?php echo esc($request['id']); ?>">
-                                                    <button type="submit" style="padding:8px 14px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">Revoke</button>
-                                                </form>
+                                                <button type="button"
+                                                    onclick="openRevokeModal(<?php echo esc($request['id']); ?>, '<?php echo esc(addslashes(featureLabel($request['requested_feature'], $featureMap))); ?>', '<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
+                                                    style="padding:8px 14px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">Revoke</button>
                                             </td>
                                         </tr>
                                         <?php endforeach; ?>
@@ -469,6 +467,10 @@ if ($is_super_admin) {
                             </table>
                         </div>
                     </div>
+                    <div id="ov-pager" style="margin-top:0;padding:10px 16px;background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 14px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                        <span id="ov-page-info" style="font-size:12px;color:#6b7280;"></span>
+                        <div id="ov-pager-btns" style="display:flex;align-items:center;gap:0;"></div>
+                    </div>
                 </section>
 
                 <!-- Footer -->
@@ -580,6 +582,47 @@ if ($is_super_admin) {
         to   { opacity:1; transform:translateX(0); }
     }
     </style>
+
+    <!-- Revoke Confirm Modal -->
+    <div id="revokeModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+        <div class="modal-box" style="width:90%;max-width:380px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+            <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+                <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Revoke Access</span>
+                <button onclick="closeRevokeModal()" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
+            </div>
+            <div style="padding:24px 20px;text-align:center;">
+                <div style="width:60px;height:60px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+                    </svg>
+                </div>
+                <h3 id="revokeTitle" style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;"></h3>
+                <p id="revokeMsg" style="font-size:13px;color:#6b7280;margin-bottom:24px;"></p>
+                <div style="display:flex;gap:12px;">
+                    <button onclick="closeRevokeModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid black;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                    <button id="revokeConfirmBtn" style="flex:1;padding:10px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Revoke</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <form id="revokeForm" method="post" style="display:none;">
+        <input type="hidden" name="action" value="revoke_feature">
+        <input type="hidden" name="request_id" id="revokeRequestId">
+    </form>
+    <script>
+    function openRevokeModal(id, feature, name) {
+        document.getElementById('revokeRequestId').value = id;
+        document.getElementById('revokeTitle').textContent = 'Revoke Access?';
+        document.getElementById('revokeMsg').textContent = 'Revoke \u2018' + feature + '\u2019 for ' + name + '?';
+        document.getElementById('revokeConfirmBtn').onclick = function() {
+            document.getElementById('revokeForm').submit();
+        };
+        document.getElementById('revokeModal').style.display = 'flex';
+    }
+    function closeRevokeModal() {
+        document.getElementById('revokeModal').style.display = 'none';
+    }
+    </script>
 
     <!-- Js Path -->
     <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
@@ -724,13 +767,69 @@ if ($is_super_admin) {
     }
 
     function filterOverview() {
+        ovCurrentPage = 1;
+        renderOverview();
+    }
+
+    var ovCurrentPage = 1;
+
+    function renderOverview() {
         var search = (document.getElementById('overview-search').value || '').toLowerCase();
         var role   = (document.getElementById('overview-filter-role').value || '').toLowerCase();
-        document.querySelectorAll('.overview-row').forEach(function(row) {
+        var rpp    = 5;
+        var rows   = Array.from(document.querySelectorAll('.overview-row'));
+
+        var matched = rows.filter(function(row) {
             var matchSearch = !search || (row.dataset.text || '').includes(search);
             var matchRole   = !role   || (row.dataset.role || '') === role;
-            row.style.display = (matchSearch && matchRole) ? '' : 'none';
+            return matchSearch && matchRole;
         });
+
+        var total      = matched.length;
+        var totalPages = Math.max(1, Math.ceil(total / rpp));
+        if (ovCurrentPage > totalPages) ovCurrentPage = totalPages;
+
+        rows.forEach(function(row) { row.style.display = 'none'; });
+        matched.forEach(function(row, i) {
+            if (i >= (ovCurrentPage - 1) * rpp && i < ovCurrentPage * rpp) {
+                row.style.display = '';
+            }
+        });
+
+        var info = document.getElementById('ov-page-info');
+        if (info) info.textContent = 'Page ' + ovCurrentPage + ' of ' + totalPages + ' (' + total + ' user' + (total !== 1 ? 's' : '') + ')';
+
+        var pagerBtns = document.getElementById('ov-pager-btns');
+        if (!pagerBtns) return;
+
+        var wrap   = 'display:inline-flex;align-items:center;border:1px solid #d1d5db;border-radius:10px;overflow:hidden;';
+        var base   = 'display:flex;align-items:center;justify-content:center;width:38px;height:38px;background:#fff;color:#9ca3af;font-size:15px;font-weight:400;cursor:pointer;text-decoration:none;border:none;border-right:1px solid #d1d5db;';
+        var active = 'display:flex;align-items:center;justify-content:center;width:38px;height:38px;background:#fff;color:#7f1d1d;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;border:none;border-right:1px solid #d1d5db;';
+        var html = '<div style="' + wrap + '">';
+        var prevDis = ovCurrentPage === 1 ? 'pointer-events:none;opacity:.35;' : '';
+        html += '<a href="#" onclick="ovGoPage(' + (ovCurrentPage - 1) + ');return false;" style="' + base + prevDis + '">&#8249;</a>';
+        for (var p = 1; p <= totalPages; p++) {
+            var isLast = (p === totalPages);
+            var s = (p === ovCurrentPage ? active : base) + (isLast ? 'border-right:none;' : '');
+            html += '<a href="#" onclick="ovGoPage(' + p + ');return false;" style="' + s + '"' + (p === ovCurrentPage ? ' aria-current="page"' : '') + '>' + p + '</a>';
+        }
+        var nextDis = ovCurrentPage === totalPages ? 'pointer-events:none;opacity:.35;' : '';
+        html += '<a href="#" onclick="ovGoPage(' + (ovCurrentPage + 1) + ');return false;" style="' + base + 'border-right:none;' + nextDis + '">&#8250;</a>';
+        html += '</div>';
+        pagerBtns.innerHTML = html;
+    }
+
+    function ovGoPage(p) {
+        var rpp     = 5;
+        var search  = (document.getElementById('overview-search').value || '').toLowerCase();
+        var role    = (document.getElementById('overview-filter-role').value || '').toLowerCase();
+        var matched = Array.from(document.querySelectorAll('.overview-row')).filter(function(row) {
+            return (!search || (row.dataset.text || '').includes(search)) &&
+                   (!role   || (row.dataset.role || '') === role);
+        });
+        var totalPages = Math.max(1, Math.ceil(matched.length / rpp));
+        ovCurrentPage  = Math.min(Math.max(1, p), totalPages);
+        renderOverview();
     }
 
     function openAccessModal(data) {

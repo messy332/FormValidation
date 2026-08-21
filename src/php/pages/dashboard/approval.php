@@ -334,7 +334,15 @@ function executeAction() {
     form.append('admin_message', adminMsg); // optional message to include in the email
 
     fetch('../../db/db_approval.php', { method: 'POST', body: form })
-        .then(function(r) { return r.json(); })
+        .then(function(r) {
+            var contentType = r.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                return r.text().then(function(text) {
+                    throw new Error('Server returned non-JSON: ' + text.substring(0, 200));
+                });
+            }
+            return r.json();
+        })
         .then(function(data) {
             if (data.status === 'success') {
                 showToast(data.message, action === 'approve' ? 'success' : 'reject');
@@ -343,7 +351,10 @@ function executeAction() {
                 showToast(data.message || 'Something went wrong.', 'error');
             }
         })
-        .catch(function() { showToast('Request failed.', 'error'); });
+        .catch(function(err) {
+            console.error('Approval action failed:', err);
+            showToast('Request failed: ' + (err.message || 'Unknown error'), 'error');
+        });
 }
 
 // Show a short toast notification at the bottom right

@@ -1,4 +1,4 @@
-# ToyLand Seed Credentials
+# Prem Fitness Gym
 
 ## Default Admin Account
 

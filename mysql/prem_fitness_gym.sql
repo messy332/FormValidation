@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 16, 2026 at 02:43 AM
+-- Generation Time: Aug 23, 2026 at 12:39 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -50,19 +50,22 @@ INSERT INTO `access_requests` (`id`, `user_id`, `username`, `full_name`, `role`,
 (1, '2026-0004', 'Juan_1', NULL, 'user', 'activity_logs', NULL, 'rejected', 'Parmindr_1', '2026-07-27 10:06:32', '2026-06-23 17:39:54', '2026-07-27 08:06:32'),
 (2, '2026-0004', 'Juan_1', NULL, 'user', 'user_management', 'Hi', 'rejected', 'Parmindr_1', '2026-06-23 19:47:37', '2026-06-23 17:40:29', '2026-06-23 17:47:37'),
 (3, '2026-0003', 'Maia_1', NULL, 'admin', 'activity_logs', 'I need to acccess this', 'approved', 'Parmindr_1', '2026-07-27 10:01:41', '2026-07-10 01:45:30', '2026-07-27 08:01:41'),
-(4, '2026-0001', 'Parmindr_1', 'Parminder Cristoria', 'super_admin', 'activity_logs', 'Granted directly by super admin.', 'approved', 'Parmindr_1', '2026-07-30 16:22:45', '2026-07-30 14:22:45', '2026-07-30 14:22:45'),
-(5, '2026-0001', 'Parmindr_1', 'Parminder Cristoria', 'super_admin', 'database_management', 'Granted directly by super admin.', 'approved', 'Parmindr_1', '2026-07-30 16:22:57', '2026-07-30 14:22:57', '2026-07-30 14:22:57'),
-(6, '2026-0004', 'Juan_1', 'Parminder Luna', 'admin', 'database_management', 'Granted directly by super admin.', 'approved', 'Parmindr_1', '2026-07-30 16:23:04', '2026-07-30 14:23:04', '2026-07-30 14:23:04'),
 (7, '2026-0003', 'Maia_1', NULL, 'user', 'account_approvals', 'i need this', 'rejected', 'Parmindr_1', '2026-08-07 12:03:35', '2026-07-30 15:09:42', '2026-08-07 10:03:35'),
 (8, '2026-0003', 'Maia_1', NULL, 'user', 'trash', 'sdsd', 'rejected', 'Parmindr_1', '2026-08-07 12:03:44', '2026-07-30 15:09:57', '2026-08-07 10:03:44'),
 (9, '2026-0003', 'Maia_1', NULL, 'user', 'database_management', 'edsjdkjakdjad', 'rejected', 'Parmindr_1', '2026-08-07 11:38:43', '2026-07-30 15:10:04', '2026-08-07 09:38:43'),
-(10, '2026-0003', 'Maia_1', NULL, 'user', 'promotion_requests', 'sdsds', 'pending', NULL, NULL, '2026-07-30 15:10:25', '2026-07-30 15:10:25'),
+(10, '2026-0003', 'Maia_1', NULL, 'user', 'promotion_requests', 'sdsds', 'rejected', 'Admin_1', '2026-08-16 10:27:48', '2026-07-30 15:10:25', '2026-08-16 08:27:48'),
 (11, '2026-0003', 'Maia_1', NULL, 'user', 'settings', NULL, 'pending', NULL, NULL, '2026-07-30 15:10:47', '2026-07-30 15:10:47'),
 (12, '2026-0004', 'Juan_1', NULL, 'admin', 'access_requests', 'Granted directly by super admin.', 'rejected', 'Parmindr_1', '2026-08-07 12:12:43', '2026-08-06 02:07:04', '2026-08-07 10:12:43'),
-(13, '2026-0004', 'Juan_1', 'Parminder Luna', '2026-0004', 'delete_user', 'This User is no longer in this system.', 'pending', 'Parmindr_1', '2026-08-07 12:03:40', '2026-08-07 00:14:29', '2026-08-07 10:03:40'),
-(14, '2026-0004', 'Juan_1', 'Maia Cristoria', '2026-0003', 'delete_user', 'This user is no longer in the gym', 'approved', 'Parmindr_1', '2026-08-07 15:32:02', '2026-08-07 00:14:53', '2026-08-07 13:32:02'),
-(15, '2026-0004', 'Juan_1', 'Jonna Cepeda', '2026-0002', 'delete_user', 'Just Delete', 'rejected', 'Parmindr_1', '2026-08-07 15:31:46', '2026-08-07 12:24:56', '2026-08-07 13:31:46'),
-(16, '2026-0003', 'Maia_1', NULL, 'user', 'user_management', 'I need to have an access', 'pending', NULL, NULL, '2026-08-08 01:24:47', '2026-08-08 01:24:47');
+(13, '2026-0004', 'Juan_1', 'Parminder Luna', '2026-0004', 'delete_user', 'This User is no longer in this system.', 'approved', 'Admin_1', '2026-08-21 18:47:30', '2026-08-07 00:14:29', '2026-08-21 16:47:30'),
+(14, '2026-0004', 'Juan_1', 'Maia Cristoria', '2026-0003', 'delete_user', 'This user is no longer in the gym', 'approved', 'Admin_1', '2026-08-21 18:51:07', '2026-08-07 00:14:53', '2026-08-21 16:51:07'),
+(15, '2026-0004', 'Juan_1', 'Jonna Cepeda', '2026-0002', 'delete_user', 'Just Delete', 'approved', 'Admin_1', '2026-08-16 10:30:28', '2026-08-07 12:24:56', '2026-08-16 08:30:28'),
+(16, '2026-0003', 'Maia_1', NULL, 'user', 'user_management', 'I need to have an access', 'pending', NULL, NULL, '2026-08-08 01:24:47', '2026-08-08 01:24:47'),
+(17, '2026-0002', 'Jonna_1', 'Jonna Cepeda', 'user', 'user_management', 'Granted directly by super admin.', 'approved', 'Admin_1', '2026-08-16 10:28:15', '2026-08-16 08:28:15', '2026-08-16 08:28:15'),
+(18, '2026-0006', 'James_1', 'James Chris', 'user', 'access_requests', 'Granted directly by super admin.', 'approved', 'Admin_1', '2026-08-16 11:02:28', '2026-08-16 09:02:28', '2026-08-16 09:02:28'),
+(19, '2026-0006', 'James_1', 'James Chris', 'user', 'access_requests', 'Granted directly by super admin.', 'approved', 'Admin_1', '2026-08-19 04:59:03', '2026-08-19 02:59:03', '2026-08-19 02:59:03'),
+(21, '2026-0004', 'Juan_1', 'James Chris', '2026-0006', 'delete_user', 'You should be elaminate', 'rejected', 'Admin_1', '2026-08-21 18:47:18', '2026-08-19 03:12:34', '2026-08-21 16:47:18'),
+(22, '2026-0004', 'Juan_1', NULL, 'admin', 'activity_logs', 'Grant me this access', 'pending', NULL, NULL, '2026-08-19 03:13:28', '2026-08-19 03:13:28'),
+(25, '2026-0013', 'Marthena_1', 'Maia Cristoria — Monthly', '2', 'delete_payment', 'DSdsdsdsddwd', 'pending', NULL, NULL, '2026-08-21 17:28:49', '2026-08-21 17:28:49');
 
 -- --------------------------------------------------------
 
@@ -589,7 +592,153 @@ INSERT INTO `activity_logs` (`id`, `user_id`, `username`, `user_role`, `action`,
 (492, 2026, 'toyland_admin', 'super_admin', 'User Logout', 'Logged out', 'logout', 'toyland_admin logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-15 15:11:37', NULL),
 (493, 2026, 'Juan_1', 'admin', 'User Login', 'Logged in successfully', 'login', 'Juan_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-15 15:28:12', NULL),
 (494, 2026, 'Juan_1', 'admin', 'User Logout', 'Logged out', 'logout', 'Juan_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-15 15:36:46', NULL),
-(495, 2026, 'toyland_admin', 'super_admin', 'User Logout', 'Logged out', 'logout', 'toyland_admin logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-15 15:55:05', NULL);
+(495, 2026, 'toyland_admin', 'super_admin', 'User Logout', 'Logged out', 'logout', 'toyland_admin logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-15 15:55:05', NULL),
+(496, 2026, 'toyland_admin', 'super_admin', 'User Logout', 'Logged out', 'logout', 'toyland_admin logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 03:09:41', NULL),
+(497, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 03:10:12', NULL),
+(498, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 03:11:16', NULL),
+(499, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:01:15', NULL),
+(500, 2026, 'Admin_1', 'super_admin', 'User Blocked', 'User account suspended', 'update', 'Admin_1 blocked user ID: 2026-0005', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:23:53', NULL),
+(501, 2026, 'Admin_1', 'super_admin', 'User Deleted', 'User soft deleted', 'delete', 'Admin_1 deleted user ID: 2026-0004', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:24:05', NULL),
+(502, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:24:10', NULL),
+(503, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:26:00', NULL),
+(504, 2026, 'Admin_1', 'super_admin', 'User Unblocked', 'User account restored', 'update', 'Admin_1 unblocked user ID: 2026-0002', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:28:21', NULL),
+(505, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:28:32', NULL),
+(506, 2026, 'Jonna_1', 'user', 'User Login', 'Logged in successfully', 'login', 'Jonna_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:29:17', NULL),
+(507, 2026, 'Jonna_1', 'user', 'User Logout', 'Logged out', 'logout', 'Jonna_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:29:46', NULL),
+(508, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:29:55', NULL),
+(509, 2026, 'Admin_1', 'super_admin', 'Promotion Request Approval', 'Approved promotion of Jonna_1 to admin', 'approved', 'Reviewed promotion request ID 4 for user Jonna_1 (2026-0002). Action: approved', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:30:50', NULL),
+(510, 2026, 'Admin_1', 'super_admin', 'Password Changed', 'Changed account password', 'update', 'Admin_1 changed their password', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:32:56', NULL),
+(511, 2026, 'Admin_1', 'super_admin', 'Role Change Direct', 'Directly changed user Jonna_1 role to super_admin', 'update', 'Admin changed user ID 2026-0002 (Jonna_1) role to super_admin', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:56:03', NULL),
+(512, 2026, 'Admin_1', 'super_admin', 'User Updated', 'User profile edited', 'update', 'Admin_1 updated user ID: 2026-0002', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:57:35', NULL),
+(513, 2026, 'Admin_1', 'super_admin', 'User Added', 'New user registered by admin', 'insert', 'Admin_1 added new user: James_1', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 08:58:41', NULL),
+(514, 2026, 'Admin_1', 'super_admin', 'Role Change Direct', 'Directly changed user James_1 role to admin', 'update', 'Admin changed user ID 2026-0006 (James_1) role to admin', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 09:04:14', NULL),
+(515, 2026, 'Admin_1', 'super_admin', 'Role Change Direct', 'Directly changed user James_1 role to user', 'update', 'Admin changed user ID 2026-0006 (James_1) role to user', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 09:04:33', NULL),
+(516, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 09:06:31', NULL),
+(517, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 10:46:36', NULL),
+(518, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-16 10:51:24', NULL),
+(519, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 02:31:33', NULL),
+(520, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 02:46:53', NULL),
+(521, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 02:47:29', NULL),
+(522, 2026, 'Admin_1', 'super_admin', 'User Deleted', 'User soft deleted', 'delete', 'Admin_1 deleted user ID: 2026-0002', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 02:47:40', NULL),
+(523, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 02:47:49', NULL),
+(524, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 02:48:19', NULL),
+(525, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 02:52:56', NULL),
+(526, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 02:55:29', NULL),
+(527, 2026, 'Admin_1', 'super_admin', 'Account Approved', 'Account approved by admin', 'approve', 'Admin_1 approved account ID: 2026-0006', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 02:57:07', NULL),
+(528, 2026, 'Admin_1', 'super_admin', 'Role Change Direct', 'Directly changed user James_1 role to user', 'update', 'Admin changed user ID 2026-0006 (James_1) role to user', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 02:59:50', NULL),
+(529, 2026, 'Admin_1', 'super_admin', 'User Restored', 'User account restored from archive', 'restore', 'Admin_1 restored user ID: 2026-0004', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:10:37', NULL),
+(530, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:10:43', NULL),
+(531, 2026, 'Juan_1', 'admin', 'User Login', 'Logged in successfully', 'login', 'Juan_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:11:02', NULL),
+(532, 2026, 'Juan_1', 'admin', 'Delete Request Submitted', 'Admin requested user deletion', 'delete', 'Juan_1 requested deletion of user ID: 2026-0006', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:12:34', NULL),
+(533, 2026, 'Juan_1', 'admin', 'Promotion Request Submit', 'Submitted a promotion request to super_admin', 'register', 'User Juan_1 requested a promotion from admin to super_admin. Reason: Can you rant me this access', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:13:55', NULL),
+(534, 2026, 'Juan_1', 'admin', 'User Logout', 'Logged out', 'logout', 'Juan_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:16:06', NULL),
+(535, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:17:56', NULL),
+(536, 2026, 'Admin_1', 'super_admin', 'User Created (Approved)', 'New user added and approved directly by super admin', 'insert', 'Admin_1 created and approved account for user: Maiduaid_5', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:20:23', NULL),
+(537, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:21:35', NULL),
+(538, 2026, 'Juan_1', 'admin', 'User Login', 'Logged in successfully', 'login', 'Juan_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:21:52', NULL),
+(539, 2026, 'Juan_1', 'admin', 'User Logout', 'Logged out', 'logout', 'Juan_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:22:08', NULL),
+(540, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:22:41', NULL),
+(541, 2026, 'Admin_1', 'super_admin', 'User Deleted', 'User soft deleted', 'delete', 'Admin_1 deleted user ID: 2026-0006', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:23:00', NULL),
+(542, 2026, 'Admin_1', 'super_admin', 'User Updated', 'User profile edited', 'update', 'Admin_1 updated user ID: 2026-0004', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:23:10', NULL),
+(543, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:23:15', NULL),
+(544, 2026, 'Juan_1', 'user', 'User Login', 'Logged in successfully', 'login', 'Juan_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:23:30', NULL),
+(545, 2026, 'Juan_1', 'user', 'User Logout', 'Logged out', 'logout', 'Juan_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-19 03:26:18', NULL),
+(546, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 07:19:10', NULL),
+(547, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 07:22:17', NULL),
+(548, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 07:22:40', NULL),
+(549, 2026, 'Admin_1', 'super_admin', 'User Unblocked', 'User account restored', 'update', 'Admin_1 unblocked user ID: 2026-0005', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 07:25:13', NULL),
+(550, 2026, 'Admin_1', 'super_admin', 'User Blocked', 'User account suspended', 'update', 'Admin_1 blocked user ID: 2026-0005', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 07:25:20', NULL),
+(551, 2026, 'Admin_1', 'super_admin', 'User Unblocked', 'User account restored', 'update', 'Admin_1 unblocked user ID: 2026-0005', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 07:25:23', NULL),
+(552, 2026, 'Admin_1', 'super_admin', 'User Blocked', 'User account suspended', 'update', 'Admin_1 blocked user ID: 2026-0004', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 07:25:42', NULL),
+(553, 2026, 'Admin_1', 'super_admin', 'User Unblocked', 'User account restored', 'update', 'Admin_1 unblocked user ID: 2026-0004', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 07:26:27', NULL),
+(554, 2026, 'Admin_1', 'super_admin', 'User Blocked', 'User account suspended', 'update', 'Admin_1 blocked user ID: 2026-0005', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 07:30:23', NULL),
+(555, 2026, 'Admin_1', 'super_admin', 'User Unblocked', 'User account restored', 'update', 'Admin_1 unblocked user ID: 2026-0005', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 07:31:01', NULL),
+(556, 2026, 'Admin_1', 'super_admin', 'User Blocked', 'User account suspended', 'update', 'Admin_1 blocked user ID: 2026-0007', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 08:32:35', NULL),
+(557, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 10:22:15', NULL),
+(558, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 10:23:17', NULL);
+INSERT INTO `activity_logs` (`id`, `user_id`, `username`, `user_role`, `action`, `description`, `action_type`, `action_description`, `ip_address`, `user_agent`, `browser`, `device`, `operating_system`, `created_at`, `logout_at`) VALUES
+(559, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 10:23:58', NULL),
+(560, 2026, 'Admin_1', 'super_admin', 'User Updated', 'User profile edited', 'update', 'Admin_1 updated user ID: 2026-0004', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 10:26:03', NULL),
+(561, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 10:26:11', NULL),
+(562, 2026, 'Juan_1', 'user', 'User Login', 'Logged in successfully', 'login', 'Juan_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 10:26:29', NULL),
+(563, 2026, 'Juan_1', 'user', 'User Logout', 'Logged out', 'logout', 'Juan_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 10:27:44', NULL),
+(564, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 10:27:59', NULL),
+(565, 2026, 'Admin_1', 'super_admin', 'User Updated', 'User profile edited', 'update', 'Admin_1 updated user ID: 2026-0008', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 10:28:31', NULL),
+(566, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 11:14:46', NULL),
+(567, 2026, 'Juan_1', 'user', 'User Login', 'Logged in successfully', 'login', 'Juan_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 11:15:02', NULL),
+(568, 2026, 'Juan_1', 'user', 'User Logout', 'Logged out', 'logout', 'Juan_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 11:15:23', NULL),
+(569, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 11:15:35', NULL),
+(570, 2026, 'Admin_1', 'super_admin', 'User Updated', 'User profile edited', 'update', 'Admin_1 updated user ID: 2026-0004', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-20 14:35:25', NULL),
+(571, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 02:47:39', NULL),
+(572, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 02:47:46', NULL),
+(573, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 02:48:35', NULL),
+(574, 2026, 'Admin_1', 'super_admin', 'User Updated', 'User profile edited', 'update', 'Admin_1 updated user ID: 2026-0005', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 02:49:20', NULL),
+(575, 2026, 'Admin_1', 'super_admin', 'User Updated', 'User profile edited', 'update', 'Admin_1 updated user ID: 2026-0004', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 02:49:29', NULL),
+(576, 2026, 'Admin_1', 'super_admin', 'User Updated', 'User profile edited', 'update', 'Admin_1 updated user ID: 2026-0008', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 02:49:40', NULL),
+(577, 2026, 'Admin_1', 'super_admin', 'User Updated', 'User profile edited', 'update', 'Admin_1 updated user ID: 2026-0008', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 02:49:49', NULL),
+(578, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 02:50:00', NULL),
+(579, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 03:02:53', NULL),
+(580, 2026, 'Admin_1', 'super_admin', 'Account Approved', 'Account approved by admin', 'approve', 'Admin_1 approved account ID: 2026-0009', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 03:09:50', NULL),
+(581, 2026, 'Admin_1', 'super_admin', 'User Created (Approved)', 'New user added and approved directly by super admin', 'insert', 'Admin_1 created and approved account for user: James_3', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 03:25:19', NULL),
+(582, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 15:14:42', NULL),
+(583, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 15:54:24', NULL),
+(584, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:17:42', NULL),
+(585, 2026, 'Admin_1', 'super_admin', 'User Created (Approved)', 'New user added and approved directly by super admin', 'insert', 'Admin_1 created and approved account for user: Fruits_1', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:24:24', NULL),
+(586, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:38:03', NULL),
+(587, 2026, 'Admin_1', 'super_admin', 'Account Rejected', 'Account rejected by admin', 'reject', 'Admin_1 rejected account ID: 2026-0008', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:38:18', NULL),
+(588, 2026, 'Admin_1', 'super_admin', 'Account Rejected', 'Account rejected by admin', 'reject', 'Admin_1 rejected account ID: 2026-0007', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:40:29', NULL),
+(589, 2026, 'Admin_1', 'super_admin', 'Account Approved', 'Account approved by admin', 'approve', 'Admin_1 approved account ID: 2026-0012', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:40:53', NULL),
+(590, 2026, 'Admin_1', 'super_admin', 'User Updated', 'User profile edited', 'update', 'Admin_1 updated user ID: 2026-0013', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:45:58', NULL),
+(591, 2026, 'Admin_1', 'super_admin', 'User Updated', 'User profile edited', 'update', 'Admin_1 updated user ID: 2026-0013', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:46:18', NULL),
+(592, 2026, 'Admin_1', 'super_admin', 'Delete Request Rejected', 'Super admin rejected admin delete request', 'update', 'Admin_1 rejected delete request ID: 21', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:47:18', NULL),
+(593, 2026, 'Admin_1', 'super_admin', 'Delete Request Approved', 'Super admin approved admin delete request', 'delete', 'Admin_1 approved deletion of user ID: 2026-0004', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:47:30', NULL),
+(594, 2026, 'Admin_1', 'super_admin', 'Delete Request Approved', 'Super admin approved admin delete request', 'delete', 'Admin_1 approved deletion of user ID: 2026-0003', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:51:07', NULL),
+(595, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:53:30', NULL),
+(596, 2026, 'Marthena_1', 'user', 'User Login', 'Logged in successfully', 'login', 'Marthena_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:54:44', NULL),
+(597, 2026, 'Marthena_1', 'user', 'User Logout', 'Logged out', 'logout', 'Marthena_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:57:39', NULL),
+(598, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:58:31', NULL),
+(599, 2026, 'Admin_1', 'super_admin', 'Role Change Direct', 'Directly changed user Marthena_1 role to admin', 'update', 'Admin changed user ID 2026-0013 (Marthena_1) role to admin', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 16:59:49', NULL),
+(600, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:00:37', NULL),
+(601, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:01:12', NULL),
+(602, 2026, 'Admin_1', 'super_admin', 'Password Changed', 'Changed account password', 'update', 'Admin_1 changed their password', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:05:44', NULL),
+(603, 2026, 'Admin_1', 'super_admin', 'Password Changed', 'Changed account password', 'update', 'Admin_1 changed their password', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:06:57', NULL),
+(604, 2026, 'Admin_1', 'super_admin', 'Password Changed', 'Changed account password', 'update', 'Admin_1 changed their password', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:07:43', NULL),
+(605, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:08:20', NULL),
+(606, 2026, 'Marthena_1', 'admin', 'User Login', 'Logged in successfully', 'login', 'Marthena_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:09:55', NULL),
+(607, 2026, 'Marthena_1', 'admin', 'User Logout', 'Logged out', 'logout', 'Marthena_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:10:51', NULL),
+(608, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:11:04', NULL),
+(609, 2026, 'Admin_1', 'super_admin', 'User Updated', 'User profile edited', 'update', 'Admin_1 updated user ID: 2026-0013', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:11:19', NULL),
+(610, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:11:26', NULL),
+(611, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:13:00', NULL),
+(612, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:13:10', NULL),
+(613, 2026, 'Marthena_1', 'admin', 'User Login', 'Logged in successfully', 'login', 'Marthena_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:13:34', NULL),
+(614, 2026, 'Marthena_1', 'admin', 'User Logout', 'Logged out', 'logout', 'Marthena_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:19:52', NULL),
+(615, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:20:02', NULL),
+(616, 2026, 'Admin_1', 'super_admin', 'Account Approved', 'Account approved by admin', 'approve', 'Admin_1 approved account ID: 2026-0014', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:20:35', NULL),
+(617, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:23:49', NULL),
+(618, 2026, 'Marthena_1', 'admin', 'User Login', 'Logged in successfully', 'login', 'Marthena_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:24:04', NULL),
+(619, 2026, 'Marthena_1', 'admin', 'User Logout', 'Logged out', 'logout', 'Marthena_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:26:34', NULL),
+(620, 2026, 'Marthena_1', 'admin', 'User Login', 'Logged in successfully', 'login', 'Marthena_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:28:20', NULL),
+(621, 2026, 'Marthena_1', 'admin', 'User Logout', 'Logged out', 'logout', 'Marthena_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:30:41', NULL),
+(622, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:30:50', NULL),
+(623, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:32:52', NULL),
+(624, 2026, 'Admin_2', 'user', 'User Login', 'Logged in successfully', 'login', 'Admin_2 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:33:11', NULL),
+(625, 2026, 'Admin_2', 'user', 'User Logout', 'Logged out', 'logout', 'Admin_2 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:35:16', NULL),
+(626, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:35:27', NULL),
+(627, 2026, 'Admin_1', 'super_admin', 'Role Revoked', 'Revoked role of Maiduaid_5 from admin to Member', 'update', 'Super Admin revoked user ID 2026-0008 (Maiduaid_5) from admin to user', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 17:57:18', NULL),
+(628, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', 'Edge', 'Desktop', 'Windows', '2026-08-21 18:07:45', NULL),
+(629, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-22 02:30:58', NULL),
+(630, 2026, 'Admin_1', 'super_admin', 'Password Changed', 'Changed account password', 'update', 'Admin_1 changed their password', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-22 02:31:20', NULL),
+(631, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-22 02:31:35', NULL),
+(632, 2026, 'Admin_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Admin_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-22 02:32:23', NULL),
+(633, 2026, 'Admin_1', 'super_admin', 'Profile Updated', 'Updated personal information', 'update', 'Admin_1 updated their profile', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-22 02:32:58', NULL),
+(634, 2026, 'Admin_1', 'super_admin', 'User Created (Approved)', 'New user added and approved directly by super admin', 'insert', 'Admin_1 created and approved account for user: Super_1', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-22 02:35:01', NULL),
+(635, 2026, 'Admin_1', 'super_admin', 'Role Change', 'Changed role of Super_1 to super_admin', 'update', 'Super Admin changed user ID 2026-0015 (Super_1) from user to super_admin', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-22 02:35:33', NULL),
+(636, 2026, 'Admin_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Admin_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-22 02:35:40', NULL),
+(637, 2026, 'Super_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Super_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-22 02:35:56', NULL),
+(638, 2026, 'Super_1', 'super_admin', 'User Blocked', 'User account suspended', 'update', 'Super_1 blocked user ID: 2026-0001', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-22 02:36:07', NULL),
+(639, 2026, 'Super_1', 'super_admin', 'User Logout', 'Logged out', 'logout', 'Super_1 logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-22 02:38:23', NULL),
+(640, 2026, 'Super_1', 'super_admin', 'User Login', 'Logged in successfully', 'login', 'Super_1 logged in from Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', 'Chrome', 'Desktop', 'Windows', '2026-08-22 02:38:56', NULL);
 
 -- --------------------------------------------------------
 
@@ -610,28 +759,52 @@ CREATE TABLE `admin_privileges` (
   `can_manage_trash` tinyint(1) NOT NULL DEFAULT 0,
   `can_manage_settings` tinyint(1) NOT NULL DEFAULT 0,
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `updated_by` varchar(10) DEFAULT NULL
+  `updated_by` varchar(10) DEFAULT NULL,
+  `can_manage_users_view` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_users_add` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_users_edit` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_users_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `can_view_logs_view` tinyint(1) NOT NULL DEFAULT 0,
+  `can_view_logs_add` tinyint(1) NOT NULL DEFAULT 0,
+  `can_view_logs_edit` tinyint(1) NOT NULL DEFAULT 0,
+  `can_view_logs_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `can_approve_accounts_view` tinyint(1) NOT NULL DEFAULT 0,
+  `can_approve_accounts_add` tinyint(1) NOT NULL DEFAULT 0,
+  `can_approve_accounts_edit` tinyint(1) NOT NULL DEFAULT 0,
+  `can_approve_accounts_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_access_view` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_access_add` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_access_edit` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_access_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_promotions_view` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_promotions_add` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_promotions_edit` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_promotions_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_privileges_view` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_privileges_add` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_privileges_edit` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_privileges_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_database_view` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_database_add` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_database_edit` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_database_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_trash_view` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_trash_add` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_trash_edit` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_trash_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_settings_view` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_settings_add` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_settings_edit` tinyint(1) NOT NULL DEFAULT 0,
+  `can_manage_settings_delete` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `admin_privileges`
 --
 
-INSERT INTO `admin_privileges` (`id`, `admin_id`, `can_manage_users`, `can_view_activity_logs`, `can_approve_accounts`, `can_manage_access_requests`, `can_manage_promotions`, `can_manage_deletions`, `can_manage_database`, `can_manage_trash`, `can_manage_settings`, `updated_at`, `updated_by`) VALUES
-(1, '2026-0003', 1, 1, 0, 0, 0, 0, 0, 0, 0, '2026-06-20 05:02:07', 'Parmindr_1'),
-(2, '2026-0004', 0, 0, 0, 0, 0, 0, 0, 0, 0, '2026-08-07 00:19:03', 'Parmindr_1');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `attempt`
---
-
-CREATE TABLE `attempt` (
-  `id` int(250) NOT NULL,
-  `ip` varchar(250) NOT NULL,
-  `login_time` bigint(40) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+INSERT INTO `admin_privileges` (`id`, `admin_id`, `can_manage_users`, `can_view_activity_logs`, `can_approve_accounts`, `can_manage_access_requests`, `can_manage_promotions`, `can_manage_deletions`, `can_manage_database`, `can_manage_trash`, `can_manage_settings`, `updated_at`, `updated_by`, `can_manage_users_view`, `can_manage_users_add`, `can_manage_users_edit`, `can_manage_users_delete`, `can_view_logs_view`, `can_view_logs_add`, `can_view_logs_edit`, `can_view_logs_delete`, `can_approve_accounts_view`, `can_approve_accounts_add`, `can_approve_accounts_edit`, `can_approve_accounts_delete`, `can_manage_access_view`, `can_manage_access_add`, `can_manage_access_edit`, `can_manage_access_delete`, `can_manage_promotions_view`, `can_manage_promotions_add`, `can_manage_promotions_edit`, `can_manage_promotions_delete`, `can_manage_privileges_view`, `can_manage_privileges_add`, `can_manage_privileges_edit`, `can_manage_privileges_delete`, `can_manage_database_view`, `can_manage_database_add`, `can_manage_database_edit`, `can_manage_database_delete`, `can_manage_trash_view`, `can_manage_trash_add`, `can_manage_trash_edit`, `can_manage_trash_delete`, `can_manage_settings_view`, `can_manage_settings_add`, `can_manage_settings_edit`, `can_manage_settings_delete`) VALUES
+(1, '2026-0003', 1, 1, 0, 0, 0, 0, 0, 0, 0, '2026-06-20 05:02:07', 'Parmindr_1', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+(2, '2026-0004', 0, 0, 0, 0, 0, 0, 0, 0, 0, '2026-08-07 00:19:03', 'Parmindr_1', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 -- --------------------------------------------------------
 
@@ -664,7 +837,7 @@ INSERT INTO `class_enrollments` (`id`, `user_id`, `class_id`, `status`, `enrolle
 (10, '2026-0004', 3, 'cancelled', '2026-07-16 12:00:24'),
 (11, '2026-0004', 6, 'cancelled', '2026-07-16 12:30:38'),
 (12, '2026-0004', 7, 'active', '2026-07-16 12:40:10'),
-(13, '2026-0004', 2, 'active', '2026-07-16 12:40:11'),
+(13, '2026-0004', 2, 'cancelled', '2026-07-16 12:40:11'),
 (14, '2026-0004', 5, 'active', '2026-07-16 12:40:20'),
 (15, '2026-0004', 1, 'active', '2026-07-16 12:40:21'),
 (16, '2026-0004', 9, 'cancelled', '2026-07-16 12:43:42'),
@@ -678,7 +851,10 @@ INSERT INTO `class_enrollments` (`id`, `user_id`, `class_id`, `status`, `enrolle
 (24, '2026-0003', 8, 'active', '2026-08-06 23:48:22'),
 (25, '2026-0003', 4, 'active', '2026-08-06 23:57:21'),
 (26, '2026-0002', 1, 'cancelled', '2026-08-08 09:03:53'),
-(27, '2026-0002', 1, 'active', '2026-08-08 09:03:59');
+(27, '2026-0002', 1, 'active', '2026-08-08 09:03:59'),
+(28, '2026-0004', 2, 'active', '2026-08-19 11:24:47'),
+(29, '2026-0013', 6, 'active', '2026-08-22 00:56:03'),
+(30, '2026-0014', 6, 'active', '2026-08-22 01:33:47');
 
 -- --------------------------------------------------------
 
@@ -705,7 +881,7 @@ CREATE TABLE `gym_classes` (
 --
 
 INSERT INTO `gym_classes` (`id`, `class_name`, `coach_name`, `schedule_day`, `schedule_time`, `schedule_end_time`, `description`, `max_slots`, `is_active`, `deleted_at`, `created_at`) VALUES
-(1, 'Morning Cardio', 'Coach Prem', 'Monday', '06:00:00', '07:00:00', 'High-energy cardio to kick off your week', 25, 1, NULL, '2026-07-11 22:23:56'),
+(1, 'Morning Cardio', 'Coach Prem', 'Monday', '06:00:00', '07:00:00', 'High-energy cardio to kick off your week', 25, 0, '2026-08-16 17:01:46', '2026-07-11 22:23:56'),
 (2, 'Strength Training', 'Coach Prem', 'Wednesday', '07:00:00', '08:00:00', 'Full-body strength and conditioning', 15, 1, NULL, '2026-07-11 22:23:56'),
 (3, 'Yoga & Stretch', 'Coach Prem', 'Friday', '08:00:00', '09:00:00', 'Flexibility and mindfulness session', 12, 1, NULL, '2026-07-11 22:23:56'),
 (4, 'HIIT Blast', 'Coach Prem', 'Saturday', '06:30:00', '07:30:00', 'Intense interval training for fat loss', 18, 1, NULL, '2026-07-11 22:23:56'),
@@ -736,30 +912,7 @@ CREATE TABLE `login_attempts` (
 --
 
 INSERT INTO `login_attempts` (`id`, `ip_address`, `username`, `success`, `user_agent`, `attempt_time`) VALUES
-(1, '::1', 'Parmindr_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 10:35:10'),
-(2, '::1', 'Parmindr_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 13:05:56'),
-(3, '::1', 'Maia_1', 0, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 13:37:43'),
-(4, '::1', 'Maia_1', 0, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 13:37:46'),
-(5, '::1', 'Parmindr_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 13:38:56'),
-(6, '::1', 'Parmindr_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '2026-08-14 14:03:15'),
-(7, '::1', 'Parmindr_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 15:02:45'),
-(8, '::1', 'Maia_1', 0, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 15:21:00'),
-(9, '::1', 'Juan_1', 0, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 15:21:58'),
-(10, '::1', 'Parmindr_1', 0, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 15:22:36'),
-(11, '::1', 'Parmindr_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 15:23:26'),
-(12, '::1', 'Maia_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 15:29:39'),
-(13, '::1', 'Parmindr_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 15:32:21'),
-(14, '::1', 'Maia_1', 0, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 15:35:43'),
-(15, '::1', 'Parmindr_1', 0, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 15:36:40'),
-(16, '::1', 'Parmindr_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 15:36:48'),
-(17, '::1', 'Parmindr_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0', '2026-08-14 15:56:47'),
-(18, '::1', 'dsd', 0, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '2026-08-15 14:07:15'),
-(19, '::1', 'dsd', 0, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '2026-08-15 14:07:15'),
-(20, '::1', 'dsd', 0, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '2026-08-15 14:07:16'),
-(21, '::1', 'Parmindr_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '2026-08-15 14:07:53'),
-(22, '::1', 'Maia_1', 0, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '2026-08-15 15:28:00'),
-(23, '::1', 'Juan_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '2026-08-15 15:28:12'),
-(24, '::1', 'Parmindr_1', 0, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '2026-08-15 15:37:03');
+(172, '::1', 'Super_1', 1, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36', '2026-08-22 02:38:56');
 
 -- --------------------------------------------------------
 
@@ -786,7 +939,7 @@ CREATE TABLE `payments` (
 
 INSERT INTO `payments` (`id`, `user_id`, `plan_name`, `amount`, `status`, `paid_at`, `due_date`, `created_at`, `is_deleted`, `deleted_at`) VALUES
 (2, '2026-0003', 'Monthly', 5000.00, 'unpaid', NULL, '2026-07-29', '2026-07-29 17:36:34', 0, NULL),
-(3, '2026-0003', 'Monthly', 5000.00, 'unpaid', NULL, '2026-07-29', '2026-07-30 23:17:57', 0, NULL);
+(3, '2026-0003', 'Monthly', 5000.00, 'unpaid', NULL, '2026-07-29', '2026-07-30 23:17:57', 1, '2026-08-16 17:01:51');
 
 -- --------------------------------------------------------
 
@@ -818,13 +971,6 @@ CREATE TABLE `pending_registrations` (
   `submitted_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `pending_registrations`
---
-
-INSERT INTO `pending_registrations` (`id`, `first_name`, `middle_initial`, `last_name`, `ex_name`, `sex`, `birthdate`, `age`, `purok`, `barangay`, `city`, `province`, `country`, `zip_code`, `email_address`, `username`, `password`, `auth1`, `auth2`, `auth3`, `submitted_at`) VALUES
-('2026-0006', 'Maria', 'S', 'Salome', 'Sr', 'Female', '2000-05-09', 26, 'Purok-2', 'Tolosa', 'Cabadbaran', 'Agusan Del Nort', 'Philippines', '8605', 'jonnareecepeda@gmail.com', 'Maria_1', '$2y$10$dEHJvRgwOdAgPUPZrZZ0zuMKLycp1aP8u8MXhCBA5sU9mptg19jaW', '$2y$10$5lOAMtoSDse4k530fq/reOeN4iHYytGaxQpHX06pDH3JtdL/ND2rq', '$2y$10$1LRxd61.bLtAC6HzmS6FSet3qp28qVAOyCYQCDagth0LwN9VTM5n.', '$2y$10$2uSD1vGpQEHAzTARiAsAyud8hOzwBTDK6ZCoi2oxx6o/gbEIaRJvq', '2026-08-13 20:57:19');
-
 -- --------------------------------------------------------
 
 --
@@ -854,7 +1000,8 @@ INSERT INTO `promotion_requests` (`id`, `user_id`, `username`, `full_name`, `cur
 (1, '2026-0003', 'Maia_1', NULL, 'admin', 'super_admin', 'i want this role', 'rejected', 'Parmindr_1', '2026-08-07 12:03:50', '2026-07-30 00:38:34', '2026-08-07 10:03:50'),
 (2, '2026-0004', 'Juan_1', NULL, 'user', 'admin', 'Aiuiuiuiuiu787878', 'approved', 'Juan_1', '2026-08-07 14:50:41', '2026-07-30 01:00:37', '2026-08-07 12:50:41'),
 (3, '2026-0003', 'Maia_1', NULL, 'user', 'super_admin', 'kjkjdkjskdjskdjwioeuiwueiwq', 'pending', 'Parmindr_1', '2026-08-07 12:16:56', '2026-07-30 15:11:14', '2026-08-07 10:16:56'),
-(4, '2026-0002', 'Jonna_1', NULL, 'user', 'admin', 'I need this figures', 'pending', NULL, NULL, '2026-08-08 00:59:47', '2026-08-08 00:59:47');
+(4, '2026-0002', 'Jonna_1', NULL, 'user', 'admin', 'I need this figures', 'approved', 'Admin_1', '2026-08-16 10:30:50', '2026-08-08 00:59:47', '2026-08-16 08:30:50'),
+(5, '2026-0004', 'Juan_1', NULL, 'admin', 'super_admin', 'Can you rant me this access', 'pending', NULL, NULL, '2026-08-19 03:13:55', '2026-08-19 03:13:55');
 
 -- --------------------------------------------------------
 
@@ -900,11 +1047,21 @@ CREATE TABLE `signup` (
 --
 
 INSERT INTO `signup` (`id`, `first_name`, `middle_initial`, `last_name`, `ex_name`, `sex`, `birthdate`, `age`, `purok`, `barangay`, `city`, `province`, `country`, `zip_code`, `email_address`, `username`, `password`, `auth1`, `auth2`, `auth3`, `role`, `status`, `force_setup`, `reviewed_by`, `approved_by`, `reviewed_time`, `approval_time`, `is_deleted`, `deleted_time`, `created_time`) VALUES
-('2026-0001', 'Parminder', 'C', 'Cristoria', '', 'Female', '2005-04-19', 21, 'Purok-1', 'Mabini', 'Cabadbaran', 'Agusan Del Nort', 'Philippines', '8605', 'parminder.cristoria@csucc.edu.ph', 'Admin_1', '$2y$10$vBmtoOp6F/OCXXO9ZkyQn.utTRT4Jkyivz04.E4F8sGKoL2y0xA8C', '$2y$10$kl5nqds0hxHERrmSSbysHemhXTmrVyhQdeJ/mRrvYcqTxMQqGafNm', '$2y$10$hRP9PUK73dfNUL7pLZCwL.o/iXG9itMX1vHrwoAA85VcJCD49V4.C', '$2y$10$7DnfoubsTm72j93Xim/VIOMO8Jp2jFRmAvj8CYWTnCDOmA7q2CIZ6', 'super_admin', 'approved', 0, NULL, NULL, NULL, NULL, 0, NULL, '2026-06-19 09:34:06'),
-('2026-0002', 'Jonna', '', 'Cepeda', '', 'Female', '2005-04-19', 21, 'Purok-1', 'Jobongga', 'Cbr', 'Adn', 'Philippines', '8605', 'jonna.cepeda@gmail.com', 'Jonna_1', '$2y$10$EEp7AgT90AoBBHX10zLHVePSC.nugER3oab0rOi1qJgCLbq.oT/uO', '$2y$10$UiNg6YhnBaeninlADOrgtOV7hVCDCcw.quoRsHdlAeOKEugvqkUhi', '$2y$10$QwroOv52CHall1gNneWGded6sd/bwQx79Cl.kUoaECEQ8XiYMzyem', '$2y$10$bF6d7lsWHPzd9Jyg7WEKiODq7orOO2e0ftzw0058RH6upsknHTGoq', 'user', 'blocked', 0, 'Parmindr_1', NULL, '2026-08-07 11:27:45', NULL, 0, NULL, '2026-06-19 10:09:21'),
-('2026-0003', 'Maia', '', 'Cristoria', '', 'Female', '2005-05-10', 21, 'Purok-2', 'Jobongga', 'Cbr', 'Adn', 'Philippines', '8605', 'deleted_2026-0003@deleted.local', 'Maia_1', '$2y$10$avOEOioEUaEs68eHiVcduuhjiKOq/6W2Oa8co97gT4isfWnj4uqFC', '$2y$10$UXEeUh..4j9QZhYlXhQdj.q7qMdKfaslqz31YK0iHcl89h4X7jdla', '$2y$10$/7TCsUx/JvP1UmR7LNcSJOFQjFQmvVIogYulzIG3FzveVHyjKB46O', '$2y$10$M.QPbDabwwDvryz5YbPohuJu678W3HB7weV34PFETNsu0uXp5O4nK', 'user', 'approved', 0, 'Parmindr_1', 'Parmindr_1', '2026-06-19 04:50:13', '2026-06-19 04:50:13', 1, '2026-08-14 15:37:25', '2026-06-19 10:22:09'),
-('2026-0004', 'Parminder', '', 'Luna', '', 'Male', '2005-01-01', 21, 'Purok-1', 'Bayabas', 'Cbr', 'Adn', 'Philippines', '8605', 'marissacristoria5@gmail.com', 'Juan_1', '$2y$10$01ciCdUrbo1ReilNM3jpPuo.8e7VjWpiL2ubMZdcd3BrdfXaV7SaS', '$2y$10$68x5KbPTgN8.KBzoqzvn.Oq30IoOFzb.lBVjafSc1IA8XrmdnwBEq', '$2y$10$68loqCZm39cGovECmKsC4us3hohE6EXitkrzeEaHT9/jGK7n4z6Li', '$2y$10$bTDJdvGygDqAJwzYsfbEt.PKkY8YlffeVqvn2VONsKO.4eFKYovZe', 'admin', 'approved', 0, NULL, NULL, NULL, NULL, 0, NULL, '2026-06-20 20:59:14'),
-('2026-0005', 'Marissa', '', 'Cristoria', '', 'Female', '1980-09-28', 45, 'Purok-2', 'Mabini', 'Cabadbaran', 'Agusan Del Nort', 'Philippines', '8605', 'parparcristoria902@gmail.com', 'Marissa_5', '$2y$10$Kkvyj4mb.iR3oy1lDiglI.SemRvkLAs5myKjWoxOqIUI4nr0g7ma.', '$2y$10$c/O5DJ9DxvGfCfEEagNdweKZdNCMEODLYS5Th0zUh97k6u4c0QaPK', '$2y$10$cHtoIN1cbMXIEJ3mQnTqmuqKCeueazxyUdywnuLgcnbvRCbnr9gKW', '$2y$10$fh6trBl4cGLWrfe1VJLcFeYSKq8vvI14ZQ5Nkpw4S156a4iICVdru', 'user', 'pending', 0, NULL, NULL, NULL, NULL, 0, NULL, '2026-08-13 20:12:39');
+('2026-0001', 'Parminder', 'C', 'Cristoria', '', 'Female', '2005-04-19', 21, 'Purok-1', 'Mabini', 'Cabadbaran', 'Agusan Del Nort', 'Philippines', '8605', 'admin@csucc.edu.ph', 'Admin_1', '$2y$10$ZQb37ukTAOJOUGmKupV3jupvy1Wrz4iuua2MOze0jrhUMZ7WSSa.W', '$2y$10$RtPIjQWMDa5lgZjD2vbxxuFgjhkCiFBb1tRXxpx4T0eXfDvxETqbq', '$2y$10$aN.AIzWkdaruocsGu4IMaO4CvJrxiel5Z8TKwUj9w9ZZfXzqAqtu.', '$2y$10$zudWjybS1vRIfXZPP4A1genHeF8GQ4l7etyrNQu2uSe2HmdbEip3.', 'super_admin', 'blocked', 0, NULL, NULL, NULL, NULL, 0, NULL, '2026-06-19 09:34:06'),
+('2026-0002', 'Jonna', '', 'Cepeda', '', 'Female', '2005-04-19', 21, 'Purok-1', 'Jobongga', 'Cbr', 'Adn', 'Philippines', '8605', 'jonna.cepeda@gmail.com', 'Jonna_1', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$UiNg6YhnBaeninlADOrgtOV7hVCDCcw.quoRsHdlAeOKEugvqkUhi', '$2y$10$QwroOv52CHall1gNneWGded6sd/bwQx79Cl.kUoaECEQ8XiYMzyem', '$2y$10$bF6d7lsWHPzd9Jyg7WEKiODq7orOO2e0ftzw0058RH6upsknHTGoq', 'admin', 'approved', 0, 'Parmindr_1', NULL, '2026-08-07 11:27:45', NULL, 1, '2026-08-19 04:47:40', '2026-06-19 10:09:21'),
+('2026-0003', 'Maia', '', 'Cristoria', '', 'Female', '2005-05-10', 21, 'Purok-2', 'Jobongga', 'Cbr', 'Adn', 'Philippines', '8605', 'deleted_2026-0003@deleted.local', 'Maia_1', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$UXEeUh..4j9QZhYlXhQdj.q7qMdKfaslqz31YK0iHcl89h4X7jdla', '$2y$10$/7TCsUx/JvP1UmR7LNcSJOFQjFQmvVIogYulzIG3FzveVHyjKB46O', '$2y$10$M.QPbDabwwDvryz5YbPohuJu678W3HB7weV34PFETNsu0uXp5O4nK', 'user', 'approved', 0, 'Parmindr_1', 'Parmindr_1', '2026-06-19 04:50:13', '2026-06-19 04:50:13', 1, '2026-08-14 15:37:25', '2026-06-19 10:22:09'),
+('2026-0004', 'Parminder', '', 'Luna', '', 'Male', '2005-01-01', 21, 'Purok-1', 'Bayabas', 'Cbr', 'Adn', 'Philippines', '8605', 'dwdsffs5@gmail.com', 'Juan_1', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$68x5KbPTgN8.KBzoqzvn.Oq30IoOFzb.lBVjafSc1IA8XrmdnwBEq', '$2y$10$68loqCZm39cGovECmKsC4us3hohE6EXitkrzeEaHT9/jGK7n4z6Li', '$2y$10$bTDJdvGygDqAJwzYsfbEt.PKkY8YlffeVqvn2VONsKO.4eFKYovZe', 'admin', 'approved', 0, NULL, NULL, NULL, NULL, 1, '2026-08-21 18:47:30', '2026-06-20 20:59:14'),
+('2026-0005', 'Marissa', '', 'Cristoria', '', 'Female', '1980-09-28', 45, 'Purok-2', 'Mabini', 'Cabadbaran', 'Agusan Del Nort', 'Philippines', '8605', 'sasasad2@gmail.com', 'Marissa_5', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$c/O5DJ9DxvGfCfEEagNdweKZdNCMEODLYS5Th0zUh97k6u4c0QaPK', '$2y$10$cHtoIN1cbMXIEJ3mQnTqmuqKCeueazxyUdywnuLgcnbvRCbnr9gKW', '$2y$10$fh6trBl4cGLWrfe1VJLcFeYSKq8vvI14ZQ5Nkpw4S156a4iICVdru', 'user', 'approved', 0, NULL, NULL, NULL, NULL, 0, NULL, '2026-08-13 20:12:39'),
+('2026-0006', 'James', 'E', 'Chris', 'Sr', 'Male', '2005-10-02', 20, 'Purok-2', 'Tolosa', 'Cbr', 'Adn', 'Philippines', '8605', 'rixm1798@gmail.com', 'James_1', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$zV1.fIPHiUh25dMS8LJty.ubTzM/O7ipmk7XLWuCAf1O/toImL30m', '$2y$10$DReYkwt5ooMKcvtNsg0jF.Gc/w.ZIqZZ/9zyp/al7cvVUxOeiwYC2', '$2y$10$fSs2KN6GzGhbcU/Aq6ms0.sZDRrSr6n1fGmUf0WRwG/aQZkCiRaSy', 'user', 'pending', 0, NULL, NULL, NULL, NULL, 1, '2026-08-19 05:23:00', '2026-08-16 16:58:41'),
+('2026-0007', 'Maria', 'S', 'Salome', 'Sr', 'Female', '2000-05-09', 26, 'Purok-2', 'Tolosa', 'Cabadbaran', 'Agusan Del Nort', 'Philippines', '8605', 'jonnareecepeda@gmail.com', 'Maria_1', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$5lOAMtoSDse4k530fq/reOeN4iHYytGaxQpHX06pDH3JtdL/ND2rq', '$2y$10$1LRxd61.bLtAC6HzmS6FSet3qp28qVAOyCYQCDagth0LwN9VTM5n.', '$2y$10$2uSD1vGpQEHAzTARiAsAyud8hOzwBTDK6ZCoi2oxx6o/gbEIaRJvq', 'user', 'blocked', 0, 'Admin_1', 'Admin_1', '2026-08-19 04:56:56', '2026-08-19 04:56:56', 0, NULL, '2026-08-19 10:56:56'),
+('2026-0008', 'Swqw', 'A', 'Swwqwq', '', 'Male', '2004-01-01', 22, 'Fewq', 'Sqeq', 'Dasas', 'As', 'Seqe', '2123', 'farmtrack.noreply@gmail.com', 'Maiduaid_5', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$1PsWXBz9DNlqqZJVQRu5S.ys261XgSYjpHpPLgToYk9rl/ZOObj1y', '$2y$10$3F8MWizdwHUe1a4PxdxmDuGzEkCnEwte7mPFTYV08gWaBEFE84JsW', '$2y$10$itnQq7axAtdyrPqql0jdseKKQnRUgkfsyuAWd/3vzhFUld0PDcbGO', 'user', 'approved', 0, 'Admin_1', 'Admin_1', '2026-08-19 05:20:17', '2026-08-19 05:20:17', 0, NULL, '2026-08-19 11:20:17'),
+('2026-0009', 'Parminder', '', 'Cristoria', '', 'Female', '2005-05-10', 21, 'Purok-1', 'Jobongga', 'Cbr', 'Adn', 'Philippines', '8605', 'parmindercristoria@gmail.com', 'Par_1', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$Rv9lNbgCh78cIfqHhIyRbeYZ3NFvW5TxMta9SMA.vqPtb2ugL68.y', '$2y$10$poW.0.OXBd1Ov95uYmT5XukMdoYWGx2a6gkadi0FAgylOubZXr/6e', '$2y$10$ZuDt/F/d0qS7i3rrml5APePqWTTKifGlP4WbH6vl3Vnw138fQe6KG', 'user', 'approved', 0, 'Admin_1', 'Admin_1', '2026-08-21 05:09:44', '2026-08-21 05:09:44', 0, NULL, '2026-08-21 11:09:44'),
+('2026-0010', 'James', 'D', 'Chris', '', 'Female', '2000-03-03', 26, 'Purok-4', 'Tolosa', 'Cbr', 'Adn', 'Philippines', '8605', 'fruitsd11@gmail.com', 'James_3', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$OijAYj0lCtP0TOFEX7qY1OFtumU0SJt7d21GwyIh4QDEnQH4BbCby', '$2y$10$RASldNs8j/4o6YkMMc8RYuZaxjPJFBKKtYxzYav.MlGCDBA1ZW.Dq', '$2y$10$u888bwYjaowfV27ENdF/v.qQRi0N0XkvrUcpm7hift9TubBy0aU42', 'user', 'approved', 0, 'Admin_1', 'Admin_1', '2026-08-21 05:25:00', '2026-08-21 05:25:00', 0, NULL, '2026-08-21 11:25:00'),
+('2026-0011', 'James', 'S', 'Chris', '', 'Male', '2000-03-03', 26, 'Dd', 'Tolosa', 'Cbr', 'Adn', 'Philippines', '8605', 'parparcristoria902@gmail.com', 'James_2', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$bg/Nq6.27cqfnNjDlJMCBec3j66e.Hrdm5QIyTe61YViX9yZHTSuy', '$2y$10$l3benOQ6rGQoao3DwHn0iuBBNP6XEuYfjh4XkE4RSELj8dWtQVew2', '$2y$10$CS/ma18kenwSot6dAFuPQeSHffcCw/VZkPoFFbz82AyiIdPXd988K', 'user', 'approved', 0, 'Admin_1', 'Admin_1', '2026-08-21 06:10:11', '2026-08-21 06:10:11', 0, NULL, '2026-08-21 12:10:11'),
+('2026-0012', 'Joseh', 'D', 'Dele', 'Sr', 'Male', '2000-03-03', 26, 'Purok-1', 'Tolosa', 'Cbr', 'Adn', 'Philippines', '8605', 't96016304@gmail.com', 'Fruits_1', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$HUix/335/GpHl5CBH33sn.860iAU6P5uGCfv9aNg1nM15KDFFwLBe', '$2y$10$kp1CE64bbSW252KwSFUH2es.D.Z2hAOnDvB1qTl4l8PN22B8IVoPa', '$2y$10$HFjVOxHKf8xLfBc6Y1Dq..Q5Nymf8WAb864T5VZ636S8AGCocLBIe', 'user', 'approved', 0, 'Admin_1', 'Admin_1', '2026-08-21 18:24:19', '2026-08-21 18:24:19', 0, NULL, '2026-08-22 00:24:19'),
+('2026-0013', 'Maia', 'T', 'Cristoria', 'III', 'Female', '2008-05-10', 18, 'Purok-1', 'Mahaba', 'Cbr', 'Adn', 'Philippines', '8605', 'gfgg@gmail.com', 'Marthena_1', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$RLgikpaCFrwUA9MZlyWMYewvmtwLTmKTVX2eq6CymfORNu8oCIUS.', '$2y$10$mqJNeq.MqslgjDpGuOXz/ObHEP9SuQHuO50kkGXN1vxz3DprOwuvm', '$2y$10$S5DqVI3FsjbdDyHgfGYkSO7xAyx1pBUFn6W4AE/JNLFHg71ME3MI6', 'admin', 'approved', 0, 'Admin_1', 'Admin_1', '2026-08-21 18:40:47', '2026-08-21 18:40:47', 0, NULL, '2026-08-22 00:40:47'),
+('2026-0014', 'Jup', 'T', 'Da', '', 'Male', '2005-02-02', 21, 'Purok-1', 'Jobongga', 'Cbr', 'Adn', 'Philippines', '8605', 'marissacristoria5@gmail.com', 'Admin_2', '$2y$10$jh2mQjTgVTVj/1ELUB8mJu7.SzfbztUgtTMSa4miJLXXgMBQqQUnW', '$2y$10$/8lcurWGLfZtI7j6B/h6deQmpoC.klnPiEVVZ/56/zgHVw4WyLqCy', '$2y$10$gXRlZcK.rA8NGHWiASk4Je9z20cxzWQx27fdfPHVRX17tu4//NSj.', '$2y$10$RxXTJmy2ngJIwWtt8tt86Ol9aOeglwouq8YswT.wBsbsva3OZCYhe', 'user', 'approved', 0, 'Admin_1', 'Admin_1', '2026-08-21 19:20:35', '2026-08-21 19:20:35', 0, NULL, '2026-08-22 01:20:35'),
+('2026-0015', 'Super', '', 'Admin', '', 'Male', '2005-04-19', 21, 'Purok-2', 'Mabini', 'Cabdabaran', 'Agusan Del Nort', 'Philippines', '8605', 'parminder.cristoria@csucc.edu.ph', 'Super_1', '$2y$10$U8VVhWXR3oNXksR0owaVf.j01oO2QEcz8zWJF6oh.gnK.1Ep4R3NS', '$2y$10$.y9rb.iE38O6/vx9VegT7uNPa8R0a2vrZOAFSYpUdJjdZEwS8yPfi', '$2y$10$FHxlSV5hJVpmnBHbWCIK4.naQmIGj4s.2B8JngE9reVAJ39EbYHCS', '$2y$10$rwqT20vFTS.WQz0OB7I/NONaow6wowlLh7HVa5WFK5gD7Fei8wnsC', 'super_admin', 'approved', 0, 'Admin_1', 'Admin_1', '2026-08-22 04:35:01', '2026-08-22 04:35:01', 0, NULL, '2026-08-22 10:35:01');
 
 --
 -- Triggers `signup`
@@ -949,7 +1106,10 @@ INSERT INTO `weight_logs` (`id`, `user_id`, `weight_kg`, `logged_at`) VALUES
 (4, '2026-0004', 20.00, '2026-07-30 08:10:21'),
 (5, '2026-0003', 50.00, '2026-07-30 15:44:36'),
 (6, '2026-0003', 23.00, '2026-08-06 10:17:48'),
-(7, '2026-0002', 60.00, '2026-08-08 09:04:17');
+(7, '2026-0002', 60.00, '2026-08-08 09:04:17'),
+(8, '2026-0004', 25.00, '2026-08-19 11:25:04'),
+(9, '2026-0013', 50.00, '2026-08-22 00:55:59'),
+(10, '2026-0014', 60.00, '2026-08-22 01:33:53');
 
 --
 -- Indexes for dumped tables
@@ -995,9 +1155,7 @@ ALTER TABLE `gym_classes`
 --
 ALTER TABLE `login_attempts`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_ip_time` (`ip_address`,`attempt_time`) COMMENT 'For counting recent attempts from IP',
-  ADD KEY `idx_username_time` (`username`,`attempt_time`) COMMENT 'For counting attempts per username',
-  ADD KEY `idx_success` (`success`) COMMENT 'For filtering failed attempts';
+  ADD KEY `idx_ip_time` (`ip_address`,`attempt_time`);
 
 --
 -- Indexes for table `payments`
@@ -1043,13 +1201,13 @@ ALTER TABLE `weight_logs`
 -- AUTO_INCREMENT for table `access_requests`
 --
 ALTER TABLE `access_requests`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT for table `activity_logs`
 --
 ALTER TABLE `activity_logs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=496;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=641;
 
 --
 -- AUTO_INCREMENT for table `admin_privileges`
@@ -1061,7 +1219,7 @@ ALTER TABLE `admin_privileges`
 -- AUTO_INCREMENT for table `class_enrollments`
 --
 ALTER TABLE `class_enrollments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
 
 --
 -- AUTO_INCREMENT for table `gym_classes`
@@ -1073,7 +1231,7 @@ ALTER TABLE `gym_classes`
 -- AUTO_INCREMENT for table `login_attempts`
 --
 ALTER TABLE `login_attempts`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Unique attempt ID', AUTO_INCREMENT=25;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Unique attempt ID', AUTO_INCREMENT=173;
 
 --
 -- AUTO_INCREMENT for table `payments`
@@ -1085,13 +1243,13 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `promotion_requests`
 --
 ALTER TABLE `promotion_requests`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `weight_logs`
 --
 ALTER TABLE `weight_logs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- Constraints for dumped tables

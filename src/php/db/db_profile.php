@@ -164,15 +164,32 @@ function sendSettingsPasswordChangedEmail(string $toEmail): void {
         $mail->addAddress($toEmail);
         $mail->isHTML(true);
         $mail->Subject = "Password Changed Successfully - $gymName";
-        $mail->Body    = "
-<div style='font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:8px;'>
-  <h2 style='color:#7f1d1d;margin-bottom:8px;'>Password Changed</h2>
-  <p style='color:#374151;'>Your password for <strong>{$gymName}</strong> has been changed successfully.</p>
-  <p style='color:#374151;'>The change was made on <strong>" . date('F j, Y \a\t g:i A') . "</strong>.</p>
-  <p style='color:#6b7280;font-size:.85rem;'>If you did not make this change, please contact support immediately.</p>
-  <hr style='border:none;border-top:1px solid #e5e7eb;margin:16px 0;'>
-  <p style='color:#9ca3af;font-size:.75rem;'>&copy; " . date('Y') . " {$gymName}.</p>
-</div>";
+        $mail->Body    = "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'></head>
+<body style='margin:0;padding:0;background:#f3f4f6;font-family:Arial,sans-serif;'>
+<table width='100%' cellpadding='0' cellspacing='0' style='background:#f3f4f6;padding:40px 0;'>
+  <tr><td align='center'>
+    <table width='560' cellpadding='0' cellspacing='0' style='background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.08);'>
+      <tr><td style='background:#7f1d1d;padding:28px 32px;text-align:center;'>
+        <h1 style='margin:0;color:#fff;font-size:22px;font-weight:700;'>{$gymName}</h1>
+        <p style='margin:6px 0 0;color:#fca5a5;font-size:13px;'>Security Notification</p>
+      </td></tr>
+      <tr><td style='padding:32px 32px 8px;'>
+        <h2 style='margin:0 0 8px;font-size:20px;color:#111827;'>Password Changed</h2>
+        <p style='margin:0;font-size:14px;color:#374151;line-height:1.7;'>Your password for <strong>{$gymName}</strong> has been changed successfully.</p>
+        <p style='margin:12px 0 0;font-size:14px;color:#374151;line-height:1.7;'>The change was made on <strong>" . date('F j, Y \a\t g:i A') . "</strong>.</p>
+      </td></tr>
+      <tr><td style='padding:8px 32px 24px;'>
+        <div style='background:#f9fafb;border-left:4px solid #7f1d1d;border-radius:6px;padding:14px 16px;'>
+          <p style='margin:0;font-size:13px;color:#374151;line-height:1.6;'>If you did not make this change, please contact support immediately.</p>
+        </div>
+      </td></tr>
+      <tr><td style='background:#f9fafb;border-top:1px solid #e5e7eb;padding:20px 32px;text-align:center;'>
+        <p style='margin:0;font-size:12px;color:#9ca3af;'>&copy; " . date('Y') . " {$gymName}. All rights reserved.</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body></html>";
         $mail->AltBody = "Your password for {$gymName} was changed on " . date('F j, Y \a\t g:i A') . ". If you did not do this, contact support immediately.";
         $mail->send();
     } catch (\Exception $e) {

@@ -44,7 +44,9 @@ function getClientIP() {
     foreach (['HTTP_CLIENT_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR'] as $key) {
         if (!empty($_SERVER[$key])) {
             $ip = trim(explode(',', $_SERVER[$key])[0]);
-            if (filter_var($ip, FILTER_VALIDATE_IP)) return $ip;
+            if (filter_var($ip, FILTER_VALIDATE_IP)) {
+                return $ip === '::1' ? '127.0.0.1' : $ip;
+            }
         }
     }
     return '0.0.0.0';

@@ -259,7 +259,8 @@ function renderTable(logs) {
         var roleBadge = '<span style="' + rs + 'padding:1px 8px;border-radius:999px;font-size:10px;font-weight:700;display:inline-block;margin-top:4px;">' + rl + '</span>';
 
         // Source with icons
-        var ip  = esc(l.ip_address || '-');
+        var ipValue = l.ip_address === '::1' ? '127.0.0.1' : (l.ip_address || '-');
+        var ip  = esc(ipValue);
         var br  = esc(l.browser    || 'Unknown');
         var src = '<div style="display:flex;align-items:center;gap:5px;font-size:12px;color:#374151;margin-bottom:3px;">'
                 +   '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> ' + ip
@@ -359,7 +360,7 @@ function viewLog(id) {
                 ['Action Type',     l.action_type],
                 ['Description',     l.description],
                 ['Action Details',  l.action_description],
-                ['IP Address',      l.ip_address],
+                ['IP Address',      l.ip_address === '::1' ? '127.0.0.1' : l.ip_address],
                 ['Browser',         l.browser],
                 ['Device',          l.device],
                 ['OS',              l.operating_system],

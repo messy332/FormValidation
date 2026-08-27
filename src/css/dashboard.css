@@ -564,14 +564,6 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
   margin-right: 5px;
 }
 
-button[onclick="closeClassModal()"]::before,
-button[onclick="closePaymentModal()"]::before,
-button[onclick="closeRestoreModal()"]::before,
-button[onclick="closePermanentDeleteModal()"]:not(#permanentDeleteClose)::before {
-  content: "×";
-  margin-right: 5px;
-}
-
 button[onclick^="viewClass"],
 button[onclick^="viewPayment"],
 button[onclick^="openViewModal"],
@@ -605,11 +597,12 @@ button[onclick^="openBlockModal"]::before {
 
 button[onclick^="askDelete"]::before,
 button[onclick^="askDeleteRequest"]::before,
+button[onclick^="openDeleteModal"]::before,
 button[onclick^="openRevokeModal"]::before {
   content: "×";
 }
 
-button[onclick^="openAdd"],
+button[onclick="openAdd()"],
 button[onclick^="openGrantModal"],
 button[onclick^="openReviewModal"],
 #confirmActionBtn,
@@ -625,11 +618,6 @@ button[onclick^="openReviewModal"],
   gap: 5px;
 }
 
-button[onclick^="openAdd"]::before,
-button[onclick^="openGrantModal"]::before {
-  content: "+";
-}
-
 button[onclick^="openReviewModal"]::before,
 #confirmActionBtn::before,
 #restoreClassBtn::before,
@@ -643,9 +631,12 @@ button[onclick^="openReviewModal"]::before,
   content: "×";
 }
 
-#cancelLogout::before,
-#logoutBtn::before {
+#cancelLogout::before {
   content: "↪";
+}
+
+#confirmLogout::before {
+  content: "✓";
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━ ADD MODAL SCROLLBAR ━━━━━━━━━━━━━━━━━━━━ */

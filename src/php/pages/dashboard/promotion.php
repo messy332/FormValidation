@@ -116,7 +116,8 @@ function roleBadge($role) {
                                             <?php if ($u['role'] !== 'user'): ?>
                                                 <button type="button"
                                                     onclick="openRevokeConfirm('<?php echo esc($u['id']); ?>','<?php echo esc(addslashes($uName)); ?>','<?php echo esc($u['role']); ?>')"
-                                                    style="padding:7px 16px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">
+                                                    style="display:inline-flex;align-items:center;gap:5px;padding:7px 16px;border:1px solid #dc2626;border-radius:8px;background:#dc2626;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
+                                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h12m0 0l-4-4m4 4l-4 4M20 5v14"/></svg>
                                                     Revoke
                                                 </button>
                                             <?php else: ?>
@@ -200,7 +201,7 @@ function roleBadge($role) {
             <form method="post" style="display:inline;">
                 <input type="hidden" name="action" value="revoke_role">
                 <input type="hidden" name="target_user_id" id="revokeUserId">
-                <button type="submit" class="btn-primary" style="background:#dc2626;">Revoke</button>
+                <button type="submit" class="btn-primary" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#dc2626;"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h12m0 0l-4-4m4 4l-4 4M20 5v14"/></svg>Revoke</button>
             </form>
         </div>
     </div>

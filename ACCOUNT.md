@@ -8,7 +8,7 @@
 | Password | `Super#123` |
 | Security Answer (all 3 questions) | `Password` |
 
-## Default Member Account
+## Member Account
 
 | Field | Value |
 |-------|-------|

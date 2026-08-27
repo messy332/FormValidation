@@ -327,8 +327,8 @@ if ($is_super_admin) {
                             </table>
                         </div>
                     </div>
-                    <div id="req-pager" style="margin-top:0;padding:10px 16px;background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 14px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                        <span id="req-page-info" style="font-size:12px;color:#6b7280;"></span>
+                    <div id="req-pager" style="margin-top:0;padding:10px 16px;background:#fff;border:1px solid transparent;border-top:none;border-radius:0 0 14px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;box-shadow:inset 0 2px 3px -2px rgba(69,10,10,.7),0 0 3px 1px rgba(69,10,10,.25);">
+                        <span id="req-page-info" style="font-size:12px;color:#450a0a;"></span>
                         <div id="req-pager-btns" style="display:flex;align-items:center;gap:0;"></div>
                     </div>
                 </section>

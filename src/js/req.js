@@ -286,9 +286,9 @@ var roleLabels = { user: 'Member', admin: 'Admin', super_admin: 'Super Admin' };
         var pagerBtns = document.getElementById('req-pager-btns');
         if (!pagerBtns) return;
 
-        var wrap   = 'display:inline-flex;align-items:center;border:1px solid #d1d5db;border-radius:10px;overflow:hidden;';
-        var base   = 'display:flex;align-items:center;justify-content:center;width:38px;height:38px;background:#fff;color:#9ca3af;font-size:15px;font-weight:400;cursor:pointer;text-decoration:none;border:none;border-right:1px solid #d1d5db;';
-        var active = 'display:flex;align-items:center;justify-content:center;width:38px;height:38px;background:#fff;color:#7f1d1d;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;border:none;border-right:1px solid #d1d5db;';
+        var wrap   = 'display:inline-flex;align-items:center;border:1px solid transparent;border-radius:10px;overflow:hidden;box-shadow:0 0 3px 1px rgba(69,10,10,.45);';
+        var base   = 'display:flex;align-items:center;justify-content:center;width:38px;height:38px;background:#fff;color:#450a0a;font-size:15px;font-weight:400;cursor:pointer;text-decoration:none;border:none;border-right:1px solid transparent;box-shadow:inset -2px 0 3px -2px rgba(69,10,10,.7);';
+        var active = 'display:flex;align-items:center;justify-content:center;width:38px;height:38px;background:#fff;color:#450a0a;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;border:none;border-right:1px solid transparent;box-shadow:inset -2px 0 3px -2px rgba(69,10,10,.7);';
         var html = '<div style="' + wrap + '">';
         var prevDis = reqCurrentPage === 1 ? 'pointer-events:none;opacity:.35;' : '';
         html += '<a href="#" onclick="reqGoPage(' + (reqCurrentPage-1) + ');return false;" style="' + base + prevDis + '">&#8249;</a>';

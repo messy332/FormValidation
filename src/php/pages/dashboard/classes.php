@@ -103,12 +103,12 @@ $can_delete_class = $grants->can('gym_classes', 'delete');
                         </tbody>
                     </table>
                 </div>
-            </div>
 
-            <!-- Pagination -->
-            <div id="pagination" class="table-footer" style="margin-top:16px;">
-                <span id="page-info" class="pagination-info"></span>
-                <div id="page-btns" style="display:flex;gap:6px;"></div>
+                <!-- Pagination -->
+                <div id="pagination" class="table-footer">
+                    <span id="page-info" class="pagination-info"></span>
+                    <div id="page-btns" style="display:flex;gap:6px;"></div>
+                </div>
             </div>
 
             <?php require_once __DIR__ . '/../../components/footer/footer.php'; ?>

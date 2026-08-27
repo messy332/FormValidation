@@ -132,8 +132,8 @@ function sbLink($href, $label, $svgPath, $current, $badge = null) {
             </div>
             <div class="modal-body">
                 <div class="modal-icon">&#9888;</div>
-                <h4 style="font-size:16px;font-weight:700;color:#1a1a1a;margin-bottom:10px;text-align:center;">Logout now?</h4>
-                <p style="margin:0;color:#6b7280;">Are you sure you want to logout from your account?</p>
+                <h4 style="font-size:16px;font-weight:700;color:#450a0a;margin-bottom:10px;text-align:center;">Logout now?</h4>
+                <p style="margin:0;color:#450a0a;">Are you sure you want to logout from your account?</p>
             </div>
             <div class="modal-footer">
                 <button id="cancelLogout" type="button" class="btn-ghost">Cancel</button>

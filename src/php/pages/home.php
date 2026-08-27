@@ -42,11 +42,12 @@ header('Expires: 0');
 
     <!-- Hero Section -->
     <section id="home" class="relative h-screen overflow-hidden mt-14">
-        <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black z-10"></div>
         <div class="absolute inset-0">
             <img src="https://img.freepik.com/premium-photo/focused-young-man-lifting-weights-gym-determination-his-eyes_260899-7669.jpg"
                 class="w-full h-full object-cover" alt="Gym Hero">
         </div>
+        <div class="absolute inset-0 bg-black/60 z-10"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black z-10"></div>
         <div class="relative z-20 flex flex-col justify-center items-center text-center h-full px-4">
             <h1 class="text-6xl md:text-8xl font-black uppercase tracking-wider text-white mb-4">
                 PREM <span class="text-red-600">FITNESS</span>

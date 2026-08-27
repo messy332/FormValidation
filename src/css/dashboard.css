@@ -341,8 +341,8 @@ body {
 
 /* ━━━━━━━━━━━━━━━━━━━━ BADGES ━━━━━━━━━━━━━━━━━━━━ */
 .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-.badge-active, .badge-status-paid { background: #dcfce7; color: #15803d; }
-.badge-inactive, .badge-status-overdue { background: #fef2f2; color: #dc2626; }
+.badge-active, .badge-status-paid { background: #dcfce7; color: #15803d; border-radius: 999px; padding: 3px 10px; }
+.badge-inactive, .badge-status-overdue { background: #fef2f2; color: #dc2626; border-radius: 999px; padding: 3px 10px; }
 .badge-status-unpaid { background: #fefce8; color: #a16207; }
 .badge-role-super { background: #fef3c7; color: #92400e; }
 .badge-role-admin { background: #dbeafe; color: #1e40af; }
@@ -550,6 +550,102 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
 #tb-dropdown > div[style*="border-top"] {
   border-top-color: transparent !important;
   box-shadow: inset 0 2px 3px -2px rgba(69, 10, 10, 0.7);
+}
+
+#restoreClassBtn::before,
+#restorePaymentConfirmBtn::before,
+#restoreConfirmBtn::before {
+  content: "↻";
+  margin-right: 5px;
+}
+
+#permanentDeleteConfirmBtn::before {
+  content: "×";
+  margin-right: 5px;
+}
+
+button[onclick="closeClassModal()"]::before,
+button[onclick="closePaymentModal()"]::before,
+button[onclick="closeRestoreModal()"]::before,
+button[onclick="closePermanentDeleteModal()"]:not(#permanentDeleteClose)::before {
+  content: "×";
+  margin-right: 5px;
+}
+
+button[onclick^="viewClass"],
+button[onclick^="viewPayment"],
+button[onclick^="openViewModal"],
+button[onclick^="editClass"],
+button[onclick^="editPayment"],
+button[onclick^="openEditModal"],
+button[onclick^="openBlockModal"],
+button[onclick^="askDelete"],
+button[onclick^="askDeleteRequest"],
+button[onclick^="openRevokeModal"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+button[onclick^="viewClass"]::before,
+button[onclick^="viewPayment"]::before,
+button[onclick^="openViewModal"]::before {
+  content: "◉";
+}
+
+button[onclick^="editClass"]::before,
+button[onclick^="editPayment"]::before,
+button[onclick^="openEditModal"]::before {
+  content: "✎";
+}
+
+button[onclick^="openBlockModal"]::before {
+  content: "⊘";
+}
+
+button[onclick^="askDelete"]::before,
+button[onclick^="askDeleteRequest"]::before,
+button[onclick^="openRevokeModal"]::before {
+  content: "×";
+}
+
+button[onclick^="openAdd"],
+button[onclick^="openGrantModal"],
+button[onclick^="openReviewModal"],
+#confirmActionBtn,
+#deleteConfirmBtn,
+#restoreClassBtn,
+#restorePaymentConfirmBtn,
+#restoreConfirmBtn,
+#permanentDeleteConfirmBtn,
+#cancelLogout,
+#logoutBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+button[onclick^="openAdd"]::before,
+button[onclick^="openGrantModal"]::before {
+  content: "+";
+}
+
+button[onclick^="openReviewModal"]::before,
+#confirmActionBtn::before,
+#restoreClassBtn::before,
+#restorePaymentConfirmBtn::before,
+#restoreConfirmBtn::before {
+  content: "✓";
+}
+
+#deleteConfirmBtn::before,
+#permanentDeleteConfirmBtn::before {
+  content: "×";
+}
+
+#cancelLogout::before,
+#logoutBtn::before {
+  content: "↪";
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━ ADD MODAL SCROLLBAR ━━━━━━━━━━━━━━━━━━━━ */

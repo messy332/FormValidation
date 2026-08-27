@@ -727,6 +727,41 @@ try {
             exit;
         }
 
+        // ── Permanently delete an archived user ──────────────────────────
+        if ($action === 'permanentDelete') {
+            if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+                echo json_encode(['status' => 'error', 'message' => 'Only a super admin can permanently delete users.']);
+                exit;
+            }
+            if (empty($user_id)) {
+                echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
+                exit;
+            }
+
+            $pdo_conn->beginTransaction();
+            $stmt = $pdo_conn->prepare(
+                "DELETE FROM signup WHERE id = :id AND is_deleted = 1"
+            );
+            $stmt->bindValue(':id', $user_id);
+            $stmt->execute();
+
+            if ($stmt->rowCount() > 0) {
+                // Remove legacy deletion-request rows that refer to this user.
+                $requestStmt = $pdo_conn->prepare(
+                    "DELETE FROM access_requests
+                     WHERE (requested_feature = 'delete_user' AND role = :target_id)
+                        OR user_id = :requester_id"
+                );
+                $requestStmt->execute([':target_id' => $user_id, ':requester_id' => $user_id]);
+                $pdo_conn->commit();
+                echo json_encode(['status' => 'success', 'message' => 'User permanently deleted.']);
+            } else {
+                $pdo_conn->rollBack();
+                echo json_encode(['status' => 'error', 'message' => 'User not found in the archive.']);
+            }
+            exit;
+        }
+
         echo json_encode(['status' => 'error', 'message' => 'Unknown action.']);
         exit;
     }

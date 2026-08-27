@@ -286,6 +286,25 @@ header('Expires: 0');
                     </div>
                 </div>
 
+                <!-- Permanent Delete Confirm Modal -->
+                <div id="permanentDeleteModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+                    <div style="background:#fff;border-radius:12px;width:90%;max-width:380px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+                        <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+                            <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Permanent Delete</span>
+                            <button id="permanentDeleteClose" onclick="closePermanentDeleteModal()" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
+                        </div>
+                        <div style="padding:24px 20px;text-align:center;">
+                            <div style="width:60px;height:60px;border-radius:50%;background:#fee2e2;border:2px solid #dc2626;color:#dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;font-weight:700;">!</div>
+                            <h3 style="font-size:17px;font-weight:700;color:#450a0a;margin-bottom:8px;">Delete Permanently?</h3>
+                            <p id="permanentDeleteMsg" style="font-size:13px;color:#450a0a;margin-bottom:24px;"></p>
+                            <div style="display:flex;gap:12px;">
+                                <button onclick="closePermanentDeleteModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#450a0a;border:1px solid #450a0a;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                                <button id="permanentDeleteConfirmBtn" style="flex:1;padding:10px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Delete Permanently</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Footer -->
                 <?php require_once __DIR__ . '/../../components/footer/footer.php' ?>
 
@@ -303,6 +322,13 @@ header('Expires: 0');
         var allDeletedUsers = [];
         var allArchivedClasses = [];
         var allArchivedPayments = [];
+
+        function archiveActionIcon(type) {
+            if (type === 'delete') {
+                return '<svg class="archive-action-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18m-2 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2m-6 5v6m4-6v6"/></svg>';
+            }
+            return '<svg class="archive-action-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9M4.582 9H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2M19.419 15H15"/></svg>';
+        }
         var pendingRestoreId = null;
 
         // Fetch deleted users from database
@@ -371,7 +397,10 @@ header('Expires: 0');
                     + '<td style="padding:12px 16px;"><span style="background:#e0e7ff;color:#3730a3;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:600;">' + roleLabel + '</span></td>'
                     + '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + deletedDate + '</td>'
                     + '<td style="padding:12px 16px;text-align:center;">'
-                    + '<button onclick="openRestoreModal(\'' + escAttr(u.id) + '\',\'' + escAttr(u.first_name + ' ' + u.last_name) + '\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Restore</button>'
+                    + '<div style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;">'
+                    + '<button onclick="openRestoreModal(\'' + escAttr(u.id) + '\',\'' + escAttr(u.first_name + ' ' + u.last_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('restore') + 'Restore</button>'
+                    + '<button onclick="openPermanentDeleteModal(\'' + escAttr(u.id) + '\',\'' + escAttr(u.first_name + ' ' + u.last_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('delete') + 'Delete Permanently</button>'
+                    + '</div>'
                     + '</td>'
                     + '</tr>';
             });
@@ -447,6 +476,40 @@ header('Expires: 0');
                         showToast(data.message || 'Failed to restore user.', 'error');
                     }
                 });
+        }
+
+        var pendingPermanentDeleteId = null;
+
+        function openPermanentDeleteModal(userId, name) {
+            pendingPermanentDeleteId = userId;
+            document.getElementById('permanentDeleteMsg').textContent = 'Permanently delete "' + name + '"? This cannot be undone.';
+            document.getElementById('permanentDeleteConfirmBtn').onclick = executePermanentDelete;
+            document.getElementById('permanentDeleteModal').style.display = 'flex';
+        }
+
+        function closePermanentDeleteModal() {
+            document.getElementById('permanentDeleteModal').style.display = 'none';
+            pendingPermanentDeleteId = null;
+        }
+
+        function executePermanentDelete() {
+            if (!pendingPermanentDeleteId) return;
+            var form = new FormData();
+            form.append('action', 'permanentDelete');
+            form.append('user_id', pendingPermanentDeleteId);
+
+            fetch('../../db/db_users.php', { method: 'POST', body: form })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.status === 'success') {
+                        closePermanentDeleteModal();
+                        showToast('User permanently deleted.', 'success');
+                        fetchDeletedUsers();
+                    } else {
+                        showToast(data.message || 'Failed to permanently delete user.', 'error');
+                    }
+                })
+                .catch(function() { showToast('Failed to permanently delete user.', 'error'); });
         }
 
         // Helper: Escape HTML
@@ -579,7 +642,7 @@ header('Expires: 0');
                     '</td>' +
                     '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
                     '<td style="padding:12px 16px;text-align:center;">' +
-                        '<button onclick="openPaymentModal(' + p.id + ',\'' + escAttr(name + ' - ' + p.plan_name) + '\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Restore</button>' +
+                        '<button onclick="openPaymentModal(' + p.id + ',\'' + escAttr(name + ' - ' + p.plan_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('restore') + 'Restore</button>' +
                     '</td></tr>';
             });
             tbody.innerHTML = html;
@@ -697,7 +760,7 @@ header('Expires: 0');
                     '<td style="padding:12px 16px;">' + c.max_slots + '</td>' +
                     '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
                     '<td style="padding:12px 16px;text-align:center;">' +
-                        '<button onclick="openClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Restore</button>' +
+                        '<button onclick="openClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('restore') + 'Restore</button>' +
                     '</td></tr>';
             });
             tbody.innerHTML = html;

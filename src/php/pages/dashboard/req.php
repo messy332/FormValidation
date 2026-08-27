@@ -318,7 +318,7 @@ if ($is_super_admin) {
                                             <td style="padding:14px 16px;text-align:center;">
                                                 <button type="button"
                                                     onclick="openRevokeModal(<?php echo esc($request['id']); ?>, '<?php echo esc(addslashes(featureLabel($request['requested_feature'], $featureMap))); ?>', '<?php echo esc(addslashes($request['full_name'] ?: $request['username'])); ?>')"
-                                                    style="padding:8px 14px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">Revoke</button>
+                                                    style="padding:8px 14px;border:1px solid #dc2626;border-radius:8px;background:#dc2626;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Revoke</button>
                                             </td>
                                         </tr>
                                         <?php endforeach; ?>

@@ -1,15 +1,14 @@
-<div class="relative flex flex-col sm:flex-row sm:justify-between sm:items-center bg-gray-300 z-10 p-4 sm:p-3 gap:10">
-    <nav class="name flex flex-col sm:flex-row sm:items-center ml-4 sm:ml-6 md:ml-4 w-full">
+<div class="fixed top-0 left-0 right-0 bg-gray-300 z-50 px-8 py-3">
+    <div class="flex items-center">
         <h2 class="logo-name ml-0 sm:ml-4 font-normal text-xl sm:text-2xl text-red-900">Prem Fitness Gym</h2>
-        <div class="flex mt-2 sm:mt-0 flex flex-col sm:flex-row gap-5 sm:gap-6 md:mr-7 sm:mr-7 sm:ml-auto">
-            <a href="#"
-                class="flex bg-red-950 px-8 py-2 rounded-lg text-center border border-red-950 hover:bg-red-900 hover:border border-red-200 focus:ring-2 focus: ring-red-950 transition duration-300">
-                HOME
-            </a>
-            <a href="../db/db_logout.php"
-                class="flex bg-red-950 px-6 py-2 rounded-lg text-center border border-red-950 hover:bg-red-900 hover:border border-red-200 transition focus:ring-2 focus: ring-red-950 duration-300">
-                LOGOUT
-            </a>
-        </div>
-    </nav>
+        <nav class="flex items-center gap-8" style="margin-left: auto;">
+            <a href="#home" class="text-red-900 font-medium hover:text-red-700 transition text-sm">HOME</a>
+            <a href="#aboutus" class="text-red-900 font-medium hover:text-red-700 transition text-sm">ABOUT US</a>
+            <a href="#services" class="text-red-900 font-medium hover:text-red-700 transition text-sm">OUR SERVICES</a>
+            <a href="#team" class="text-red-900 font-medium hover:text-red-700 transition text-sm">OUR TEAM</a>
+            <a href="#contact" class="text-red-900 font-medium hover:text-red-700 transition text-sm">CONTACT US</a>
+            <a href="../pages/login.php"
+                class="text-red-900 font-medium hover:text-red-700 transition text-sm">LOGIN</a>
+        </nav>
+    </div>
 </div>

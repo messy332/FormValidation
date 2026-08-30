@@ -1,68 +1,37 @@
 <?php
 session_start();
 
-// Preserve lockout state before clearing user session
+// Preserve lockout state before destroying session
 $login_attempts = $_SESSION['login_attempts'] ?? 0;
 $lock_until = $_SESSION['lock_until'] ?? 0;
 
-// Clear user session but preserve lockout state
-unset($_SESSION['user_id']);
-unset($_SESSION['username']);
+// Log the logout before destroying the session
+if (isset($_SESSION['user_id']) && isset($_SESSION['username'])) {
+    require_once __DIR__ . '/db_connection.php';
+    require_once __DIR__ . '/db_activity_log.php';
+    logActivity(
+        $pdo_conn,
+        $_SESSION['user_id'],
+        $_SESSION['username'],
+        $_SESSION['user_role'] ?? 'user',
+        'User Logout',
+        'Logged out',
+        'logout',
+        $_SESSION['username'] . ' logged out'
+    );
+    $pdo_conn = null;
+}
 
-// Restore lockout state if it exists
+// Clear session data and regenerate ID (preserves lockout state)
+$_SESSION = [];
 if ($login_attempts > 0 || $lock_until > 0) {
     $_SESSION['login_attempts'] = $login_attempts;
     $_SESSION['lock_until'] = $lock_until;
 }
+session_regenerate_id(true);
 
-// Clear browser cache headers
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 header('Expires: 0');
-
-// Output JavaScript to clear history and prevent back navigation before redirect
-?>
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Logging out...</title>
-</head>
-<body>
-    <script>
-        // Clear browser history and prevent back navigation
-        function clearHistoryAndRedirect() {
-            // Clear session storage
-            sessionStorage.clear();
-            
-            // Clear local storage (optional)
-            localStorage.clear();
-            
-            // Replace current history state
-            history.replaceState(null, '', window.location.href);
-            
-            // Push multiple dummy states to prevent back navigation
-            for (let i = 0; i < 10; i++) {
-                history.pushState(null, '', window.location.href);
-            }
-            
-            // Redirect to login page
-            window.location.replace('../pages/login.php');
-        }
-        
-        // Execute immediately
-        clearHistoryAndRedirect();
-        
-        // Fallback: if JavaScript fails, redirect after 1 second
-        setTimeout(function() {
-            window.location.replace('../pages/login.php');
-        }, 1000);
-    </script>
-    <noscript>
-        <meta http-equiv="refresh" content="0;url=../pages/login.php">
-    </noscript>
-    <p>Logging out... Please wait.</p>
-</body>
-</html>
-<?php
+header('Location: ../pages/login.php');
 exit();
-?>

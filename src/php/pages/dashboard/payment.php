@@ -1,0 +1,87 @@
+<?php
+session_start();
+require_once __DIR__ . '/../../db/roles.php';
+requireLogin();
+header('Cache-Control: no-cache, no-store, must-revalidate');
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../../../images/logo/logo.png">
+    <link rel="stylesheet" href="../../../css/tailwind.min.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../../../css/dashboard.css?v=<?php echo time(); ?>">
+    <title>Payment Status</title>
+</head>
+<body>
+<div id="layout">
+    <?php require_once __DIR__ . '/../../components/navbar/nav_topbar.php'; ?>
+    <div id="page-body">
+        <aside id="sidebar">
+            <?php require_once __DIR__ . '/../../components/navbar/nav_dash.php'; ?>
+        </aside>
+        <main id="main-content">
+            <h2 class="page-title">Payment Status</h2>
+            <p class="page-subtitle-dark">Your current membership payment status.</p>
+
+            <!-- Payment History -->
+            <div class="pay-history-wrap">
+                <p class="pay-history-title">Payment History</p>
+                <div id="payment-history"><p style="color:#9ca3af;font-size:13px;">Loading...</p></div>
+            </div>
+
+            <?php require_once __DIR__ . '/../../components/footer/footer.php'; ?>
+        </main>
+    </div>
+</div>
+<script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
+<script>
+(function () {
+    function formatDate(d) {
+        if (!d) return '-';
+        return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    fetch('../../db/db_member_widgets.php?action=get')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            if (d.status !== 'success') return;
+            renderHistory(d.all_payments);
+        });
+
+    function renderHistory(list) {
+        var el = document.getElementById('payment-history');
+        if (!list || !list.length) {
+            el.innerHTML = '<p style="color:#9ca3af;font-size:13px;">No payment history yet.</p>';
+            return;
+        }
+        var colors = { paid: { bg: '#dcfce7', text: '#15803d' }, unpaid: { bg: '#fef9c3', text: '#a16207' }, overdue: { bg: '#fef2f2', text: '#dc2626' } };
+        var html = '<table style="width:100%;border-collapse:collapse;font-size:13px;">' +
+            '<thead><tr style="border-bottom:1px solid #e5e7eb;">' +
+                '<th style="text-align:left;padding:8px 0;color:#6b7280;font-weight:600;">Plan</th>' +
+                '<th style="text-align:left;padding:8px 0;color:#6b7280;font-weight:600;">Amount</th>' +
+                '<th style="text-align:left;padding:8px 0;color:#6b7280;font-weight:600;">Due</th>' +
+                '<th style="text-align:left;padding:8px 0;color:#6b7280;font-weight:600;">Status</th>' +
+            '</tr></thead><tbody>';
+        list.forEach(function (p) {
+            var c = colors[p.status] || colors.unpaid;
+            html +=
+                '<tr style="border-bottom:1px solid #f3f4f6;">' +
+                    '<td style="padding:10px 0;color:#111827;font-weight:500;">' + (p.plan_name || '-') + '</td>' +
+                    '<td style="padding:10px 0;color:#111827;">₱' + parseFloat(p.amount).toFixed(2) + '</td>' +
+                    '<td style="padding:10px 0;color:#6b7280;">' + formatDate(p.due_date) + '</td>' +
+                    '<td style="padding:10px 0;">' +
+                        '<span style="padding:3px 10px;background:' + c.bg + ';color:' + c.text + ';border-radius:999px;font-size:11px;font-weight:600;">' +
+                            p.status.charAt(0).toUpperCase() + p.status.slice(1) +
+                        '</span>' +
+                    '</td>' +
+                '</tr>';
+        });
+        html += '</tbody></table>';
+        el.innerHTML = html;
+    }
+})();
+</script>
+</body>
+</html>

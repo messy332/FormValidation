@@ -1,0 +1,201 @@
+<?php
+session_start();
+require_once __DIR__ . '/../../db/roles.php';
+requireLogin();
+header('Cache-Control: no-cache, no-store, must-revalidate');
+header('Pragma: no-cache');
+header('Expires: 0');
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../../../images/logo/logo.png">
+    <link rel="stylesheet" href="../../../css/tailwind.min.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../../../css/dashboard.css?v=<?php echo time(); ?>">
+    <title>Settings</title>
+</head>
+
+<body>
+    <div id="layout">
+        <?php require_once __DIR__ . '/../../components/navbar/nav_topbar.php'; ?>
+        <div id="page-body">
+            <aside id="sidebar">
+                <?php require_once __DIR__ . '/../../components/navbar/nav_dash.php' ?>
+            </aside>
+            <main id="main-content">
+                <h2 class="setting-title">Settings</h2>
+                <p class="setting-subtitle">Update your personal information and change your password.</p>
+
+                <!-- Toast -->
+                <div id="toast" class="setting-toast"></div>
+
+                <div class="setting-grid">
+
+                    <!-- Edit Profile Form -->
+                    <div class="setting-card">
+                        <div class="setting-card-header">
+                            <span>Edit Profile</span>
+                        </div>
+                        <form id="profileForm" novalidate onsubmit="submitProfile(event)" class="setting-form">
+
+                            <p class="setting-section-label">Personal Information</p>
+                            <div class="setting-row-3 setting-mb">
+                                <div>
+                                    <label class="setting-label">First Name<span class="af-required">*</span></label>
+                                    <input id="s_first" type="text" class="setting-input">
+                                    <div id="s_err_first" class="af-err"></div>
+                                </div>
+                                <div>
+                                    <label class="setting-label">Last Name<span class="af-required">*</span></label>
+                                    <input id="s_last" type="text" class="setting-input">
+                                    <div id="s_err_last" class="af-err"></div>
+                                </div>
+                                <div>
+                                    <label class="setting-label">M.I.<span class="af-required">(Optional)</span></label>
+                                    <input id="s_middle" type="text" maxlength="1" class="setting-input">
+                                    <div id="s_err_middle" class="af-err"></div>
+                                </div>
+                            </div>
+                            <div class="setting-row-3 setting-mb">
+                                <div>
+                                    <label class="setting-label">Extension<span class="af-required">(Optional)</span></label>
+                                    <input id="s_ext" type="text" placeholder="Jr., Sr...." class="setting-input">
+                                    <div id="s_err_ext" class="af-err"></div>
+                                </div>
+                                <div>
+                                    <label class="setting-label">Sex<span class="af-required">*</span></label>
+                                    <select id="s_sex" class="setting-input">
+                                        <option value="">Select</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                    </select>
+                                    <div id="s_err_sex" class="af-err"></div>
+                                </div>
+                                <div>
+                                    <label class="setting-label">Birthdate<span class="af-required">*</span></label>
+                                    <input id="s_birthdate" type="date" class="setting-input">
+                                    <div id="s_err_birthdate" class="af-err"></div>
+                                </div>
+                            </div>
+                            <div class="setting-row-2 setting-mb-lg">
+                                <div>
+                                    <label class="setting-label">Age<span class="af-required">*</span></label>
+                                    <input id="s_age" type="number" min="1" max="120" class="setting-input setting-input-ro" readonly tabindex="-1">
+                                    <div id="s_err_age" class="af-err"></div>
+                                </div>
+                                <div>
+                                    <label class="setting-label">Email<span class="af-required">*</span></label>
+                                    <input id="s_email" type="text" class="setting-input">
+                                    <div id="s_err_email" class="af-err"></div>
+                                </div>
+                            </div>
+
+                            <p class="setting-section-label">Address</p>
+                            <div class="setting-row-3 setting-mb">
+                                <div>
+                                    <label class="setting-label">Purok<span class="af-required">*</span></label>
+                                    <input id="s_purok" type="text" class="setting-input">
+                                    <div id="s_err_purok" class="af-err"></div>
+                                </div>
+                                <div>
+                                    <label class="setting-label">Barangay<span class="af-required">*</span></label>
+                                    <input id="s_barangay" type="text" class="setting-input">
+                                    <div id="s_err_barangay" class="af-err"></div>
+                                </div>
+                                <div>
+                                    <label class="setting-label">City<span class="af-required">*</span></label>
+                                    <input id="s_city" type="text" class="setting-input">
+                                    <div id="s_err_city" class="af-err"></div>
+                                </div>
+                            </div>
+                            <div class="setting-row-3 setting-mb-lg">
+                                <div>
+                                    <label class="setting-label">Province<span class="af-required">*</span></label>
+                                    <input id="s_province" type="text" class="setting-input">
+                                    <div id="s_err_province" class="af-err"></div>
+                                </div>
+                                <div>
+                                    <label class="setting-label">Country<span class="af-required">*</span></label>
+                                    <input id="s_country" type="text" class="setting-input">
+                                    <div id="s_err_country" class="af-err"></div>
+                                </div>
+                                <div>
+                                    <label class="setting-label">Zip Code<span class="af-required">*</span></label>
+                                    <input id="s_zip" type="text" class="setting-input">
+                                    <div id="s_err_zip" class="af-err"></div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="setting-submit-btn">
+                                Save Changes
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Change Password Form -->
+                    <div class="setting-card">
+                        <div class="setting-card-header">
+                            <span>Change Password</span>
+                        </div>
+                        <form id="passwordForm" novalidate onsubmit="submitPassword(event)" class="setting-form">
+                            <div class="setting-row-3 setting-mb-lg">
+                                <div>
+                                    <label class="setting-label">
+                                        Current Password<span class="af-required">*</span>
+                                    </label>
+                                    <div class="af-eye-wrap">
+                                        <input id="pw_current" type="password" class="setting-input" style="padding-right:32px;">
+                                        <button type="button" class="af-eye-btn" onclick="toggleSettingPass('pw_current', this)" tabindex="-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#6b7280" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7-1.274 4.057-5.065 7-9.542 7"/></svg>
+                                        </button>
+                                    </div>
+                                    <div id="pw_err_current" class="af-err"></div>
+                                </div>
+                                <div>
+                                    <label class="setting-label">
+                                        New Password<span class="af-required">*</span>
+                                    </label>
+                                    <div class="af-eye-wrap">
+                                        <input id="pw_new" type="password" class="setting-input" style="padding-right:32px;">
+                                        <button type="button" class="af-eye-btn" onclick="toggleSettingPass('pw_new', this)" tabindex="-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#6b7280" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7-1.274 4.057-5.065 7-9.542 7"/></svg>
+                                        </button>
+                                    </div>
+                                    <div id="pw_err_new" class="af-err"></div>
+                                    <div id="pw_pass_strength" class="setting-pass-feedback"></div>
+                                </div>
+                                <div>
+                                    <label class="setting-label">
+                                        Confirm New Password<span class="af-required">*</span>
+                                    </label>
+                                    <div class="af-eye-wrap">
+                                        <input id="pw_confirm" type="password" class="setting-input" style="padding-right:32px;">
+                                        <button type="button" class="af-eye-btn" onclick="toggleSettingPass('pw_confirm', this)" tabindex="-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#6b7280" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7-1.274 4.057-5.065 7-9.542 7"/></svg>
+                                        </button>
+                                    </div>
+                                    <div id="pw_err_confirm" class="af-err"></div>
+                                    <div id="pw_pass_match" class="setting-pass-feedback"></div>
+                                </div>
+                            </div>
+                            <button type="submit" class="setting-submit-btn">
+                                Change Password
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <?php require_once __DIR__ . '/../../components/footer/footer.php' ?>
+            </main>
+        </div>
+    </div>
+
+    <script src="../../../js/validation/validation.js?v=<?php echo time(); ?>"></script>
+    <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
+    <script src="../../../js/setting_validation.js?v=<?php echo time(); ?>"></script>
+</body>
+
+</html>

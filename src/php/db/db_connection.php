@@ -1,16 +1,21 @@
 <?php
-$servername = 'mysql:host=localhost;dbname=prem_fitness_gym';
-$username = 'prem';
-$password = 'Reeparm#1010';
-$charset = 'charset=utf8mb4';
-
+// PDO connection to the mysql
+// Database connection details
+$servername = 'mysql:host=localhost;dbname=prem_fitness_gym';  // Where our database is located
+$db_user = 'prem';                                             // Username to access database
+$db_pass = 'Reeparm#1010';                                    // Password to access database
+$charset = 'charset=utf8mb4';                                 // Text encoding (supports emojis and special characters)
 try {
-    // Php data object connection 
-    $pdo_conn = new PDO("$servername;$charset", $username, $password);
-    $pdo_conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); // Handle to thrown an error
-    $pdo_conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC); // Handle when fetching the data no duplicate
-    $pdo_conn->setAttribute(PDO::ATTR_EMULATE_PREPARES,false); // Use the real prepared statement secure
+    // Database connection using PDO (PHP Data Objects)
+    $pdo_conn = new PDO("$servername;$charset", $db_user, $db_pass);
+    //  Errors visible instead of hiding them
+    $pdo_conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    // Return data as associative arrays (key-value pairs)
+    $pdo_conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    // Use real prepared statements for maximum security
+    // This prevents hackers from injecting malicious SQL code
+    $pdo_conn->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
 } catch (PDOException $e) {
-  throw $e;
-  }
-?>
+    // Catch the Error
+    throw $e;
+}

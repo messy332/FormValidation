@@ -109,8 +109,25 @@ function afCheckExistence(fieldId, errId, checkParam, existsMsg, flagSetter) {
     if (!inp) return;
     var val = inp.value.trim();
     if (!val) { afClearErr(fieldId, errId); flagSetter(false); return; }
+
+    // Password uniqueness uses a dedicated GET endpoint in db_users.php
+    // (bcrypt hashes are non-deterministic; must use password_verify server-side)
+    if (checkParam === 'check_password') {
+        fetch('../../db/db_users.php?check_password=1&password=' + encodeURIComponent(val))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data && data.exists) {
+                    afShowErr(fieldId, errId, existsMsg); flagSetter(true);
+                } else {
+                    afClearErr(fieldId, errId); flagSetter(false);
+                }
+            })
+            .catch(function() { afClearErr(fieldId, errId); flagSetter(false); });
+        return;
+    }
+
     var fd = new FormData();
-    fd.append(fieldId === 'af_email' ? 'email' : fieldId === 'af_username' ? 'username' : 'password', val);
+    fd.append(fieldId === 'af_email' ? 'email' : 'username', val);
     fd.append(checkParam, '1');
     fetch('../../db/db_register.php', { method: 'POST', body: fd })
         .then(function(r) { return r.json(); })

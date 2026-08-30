@@ -11,6 +11,24 @@ require_once __DIR__ . '/db_connection.php';
 
 try {
 
+    // ── GET: check if a plain-text password is already in use ────────────
+    // Fetches all bcrypt hashes and runs password_verify() — needed because
+    // bcrypt hashes are non-deterministic and cannot be compared with SQL alone.
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['check_password'])) {
+        $plain = trim($_GET['password'] ?? '');
+        if ($plain === '') {
+            echo json_encode(['status' => 'success', 'exists' => false]);
+            exit;
+        }
+        $stmt = $pdo_conn->query("SELECT password FROM signup WHERE is_deleted = 0");
+        $exists = false;
+        while ($hash = $stmt->fetchColumn()) {
+            if (password_verify($plain, $hash)) { $exists = true; break; }
+        }
+        echo json_encode(['status' => 'success', 'exists' => $exists]);
+        exit;
+    }
+
     // ── GET: fetch next auto-generated user ID ────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['next_id'])) {
         $stmt = $pdo_conn->query("
@@ -188,6 +206,15 @@ try {
                 exit;
             }
 
+            // Check if the plain-text password is already used by any existing account
+            $pwStmt = $pdo_conn->query("SELECT password FROM signup WHERE is_deleted = 0");
+            while ($existingHash = $pwStmt->fetchColumn()) {
+                if (password_verify($password, $existingHash)) {
+                    echo json_encode(['status' => 'error', 'message' => 'This password is already in use. Please choose a unique password.']);
+                    exit;
+                }
+            }
+
             // Check for duplicate email or username in both signup and pending_registrations
             // Check email separately
             $chkEmailSignup   = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email AND is_deleted = 0");
@@ -356,6 +383,15 @@ try {
             // If a new password was provided, update it separately
             $new_password = trim($_POST['password'] ?? '');
             if (!empty($new_password)) {
+                // Prevent setting the same password that is already in use
+                $curPwStmt = $pdo_conn->prepare("SELECT password FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+                $curPwStmt->bindValue(':id', $user_id);
+                $curPwStmt->execute();
+                $curHash = $curPwStmt->fetchColumn();
+                if ($curHash && password_verify($new_password, $curHash)) {
+                    echo json_encode(['status' => 'error', 'message' => 'New password must be different from the current password.']);
+                    exit;
+                }
                 $hashed = password_hash($new_password, PASSWORD_DEFAULT);
                 $pwStmt = $pdo_conn->prepare(
                     "UPDATE signup SET password = :password WHERE id = :id AND is_deleted = 0"

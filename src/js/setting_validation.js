@@ -1,5 +1,6 @@
 var sEmailTaken = false;
 var originalEmail = "";
+var pwPasswordTaken = false;
 
 // ── Field error helper ────────────────────────────────────────────────────
 function sShowErr(inputId, errId, msg) {
@@ -451,6 +452,27 @@ document.addEventListener('DOMContentLoaded', function() {
     if (pwNewInp) {
         pwNewInp.addEventListener('input', pwCheckPass);
         pwNewInp.addEventListener('focus', pwCheckPass);
+        // Check if new password is already used by another account on blur
+        pwNewInp.addEventListener('blur', function() {
+            var val = pwNewInp.value.trim();
+            if (!val) { pwPasswordTaken = false; sClearErr('pw_new', 'pw_err_new'); return; }
+            fetch('../../db/db_profile.php?check_password=1&password=' + encodeURIComponent(val))
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data && data.exists) {
+                        pwPasswordTaken = true;
+                        sShowErr('pw_new', 'pw_err_new', 'This password is already in use. Please choose a unique password.');
+                        document.getElementById('pw_pass_strength').textContent = '';
+                    } else {
+                        pwPasswordTaken = false;
+                    }
+                })
+                .catch(function() { pwPasswordTaken = false; });
+        });
+        pwNewInp.addEventListener('input', function() {
+            pwPasswordTaken = false;
+            sClearErr('pw_new', 'pw_err_new');
+        });
     }
     if (pwConfirmInp) {
         pwConfirmInp.addEventListener('input', pwCheckPassMatch);
@@ -575,6 +597,13 @@ function submitPassword(e) {
             firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
             setTimeout(function() { firstEl.focus(); }, 300);
         }
+        return;
+    }
+
+    if (pwPasswordTaken) {
+        sShowErr('pw_new', 'pw_err_new', 'This password is already in use. Please choose a unique password.');
+        var pwEl = document.getElementById('pw_new');
+        if (pwEl) { pwEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); pwEl.focus(); }
         return;
     }
 

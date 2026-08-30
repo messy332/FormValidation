@@ -11,6 +11,25 @@ require_once __DIR__ . '/db_connection.php';
 
 try {
 
+    // ── GET: check if a plain-text password is already used by any account ──
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['check_password'])) {
+        $plain = trim($_GET['password'] ?? '');
+        if ($plain === '') {
+            echo json_encode(['status' => 'success', 'exists' => false]);
+            exit;
+        }
+        // Exclude the current user so they can keep their own password (handled by reuse check later)
+        $stmt = $pdo_conn->prepare("SELECT password FROM signup WHERE is_deleted = 0 AND id != :id");
+        $stmt->bindValue(':id', $_SESSION['user_id']);
+        $stmt->execute();
+        $exists = false;
+        while ($hash = $stmt->fetchColumn()) {
+            if (password_verify($plain, $hash)) { $exists = true; break; }
+        }
+        echo json_encode(['status' => 'success', 'exists' => $exists]);
+        exit;
+    }
+
     // ── GET profile data ──────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['get'])) {
         $stmt = $pdo_conn->prepare(
@@ -105,6 +124,23 @@ try {
             exit;
         }
 
+        // Prevent password reuse
+        if (password_verify($new, $row['password'])) {
+            echo json_encode(['status' => 'error', 'message' => 'New password must be different from your current password.']);
+            exit;
+        }
+
+        // Check if the new password is already used by another account
+        $allStmt = $pdo_conn->prepare("SELECT password FROM signup WHERE is_deleted = 0 AND id != :id");
+        $allStmt->bindValue(':id', $_SESSION['user_id']);
+        $allStmt->execute();
+        while ($existingHash = $allStmt->fetchColumn()) {
+            if (password_verify($new, $existingHash)) {
+                echo json_encode(['status' => 'error', 'message' => 'This password is already in use by another account. Please choose a unique password.']);
+                exit;
+            }
+        }
+
         // Update to new hashed password
         $hashed = password_hash($new, PASSWORD_DEFAULT);
         $stmt = $pdo_conn->prepare("UPDATE signup SET password = :pw WHERE id = :id");
@@ -133,9 +169,14 @@ try {
     echo json_encode(['status' => 'error', 'message' => 'Invalid request.']);
 
 } catch (PDOException $e) {
-    // Duplicate entry (email_address unique constraint)
+    // Duplicate entry — parse the constraint name to give a precise field message
     if ($e->getCode() === '23000' || strpos($e->getMessage(), '1062') !== false) {
-        echo json_encode(['status' => 'error', 'field' => 'email', 'message' => 'Email address is already in use.']);
+        $msg = $e->getMessage();
+        if (strpos($msg, 'username') !== false) {
+            echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username is already in use.']);
+        } else {
+            echo json_encode(['status' => 'error', 'field' => 'email', 'message' => 'Email address is already in use.']);
+        }
     } else {
         echo json_encode(['status' => 'error', 'message' => 'An error occurred. Please try again.']);
     }

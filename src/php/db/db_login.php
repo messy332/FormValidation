@@ -185,7 +185,7 @@ try {
 
         // Query database for user credentials (secure prepared statement)
         // role, status, is_deleted columns added — role for RBAC, status to block pending/rejected accounts, is_deleted to detect archived users
-        $sql = "SELECT `id`, `username`, `password`, `role`, `status`, `is_deleted` FROM `signup` WHERE BINARY username = :username LIMIT 1";
+        $sql = "SELECT `id`, `username`, `password`, `role`, `status`, `is_deleted`, `force_setup` FROM `signup` WHERE BINARY username = :username LIMIT 1";
         $stmt = $pdo_conn->prepare($sql);
         $stmt->bindValue(':username', $username, PDO::PARAM_STR);
         $stmt->execute();
@@ -278,7 +278,7 @@ try {
                 // Log successful attempt for rate limiting
                 RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, true);
                 
-                $response = ['status' => 'success', 'message' => 'Login successful', 'user_id' => $row['id']];
+                $response = ['status' => 'success', 'message' => 'Login successful', 'user_id' => $row['id'], 'force_setup' => !empty($row['force_setup'])];
             } else {
                 // Invalid password - enforce lockout if active, then increment attempts
                 if ($is_locked) {

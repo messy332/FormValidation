@@ -168,36 +168,21 @@ try {
         $action  = trim($_POST['action']  ?? '');
         $user_id = trim($_POST['user_id'] ?? '');
 
-        // ── Add new user (delegates to same insert logic as registration) ──
+        // ── Add new user (minimal: ID, username, temp password, role) ──────
         if ($action === 'add') {
             // Only super_admin can add users
             if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
                 exit;
             }
-            $id             = htmlspecialchars(trim($_POST['id']             ?? ''));
-            $first_name     = htmlspecialchars(trim($_POST['first_name']     ?? ''));
-            $middle_initial = htmlspecialchars(trim($_POST['middle_initial'] ?? ''));
-            $last_name      = htmlspecialchars(trim($_POST['last_name']      ?? ''));
-            $ex_name        = htmlspecialchars(trim($_POST['extension_name'] ?? ''));
-            $sex            = htmlspecialchars(trim($_POST['sex']            ?? ''));
-            $birthdate      = htmlspecialchars(trim($_POST['birthdate']      ?? ''));
-            $age            = htmlspecialchars(trim($_POST['age']            ?? ''));
-            $purok          = htmlspecialchars(trim($_POST['purok']          ?? ''));
-            $barangay       = htmlspecialchars(trim($_POST['barangay']       ?? ''));
-            $city           = htmlspecialchars(trim($_POST['city']           ?? ''));
-            $province       = htmlspecialchars(trim($_POST['province']       ?? ''));
-            $country        = htmlspecialchars(trim($_POST['country']        ?? ''));
-            $zipcode        = htmlspecialchars(trim($_POST['zipcode']        ?? ''));
-            $email          = htmlspecialchars(trim($_POST['email']          ?? ''));
-            $username       = htmlspecialchars(trim($_POST['username']       ?? ''));
-            $password       = trim($_POST['password']  ?? '');
-            $re_password    = trim($_POST['re_password'] ?? '');
-            $auth1          = trim($_POST['auth1'] ?? '');
-            $auth2          = trim($_POST['auth2'] ?? '');
-            $auth3          = trim($_POST['auth3'] ?? '');
+            $id          = htmlspecialchars(trim($_POST['id']       ?? ''));
+            $username    = htmlspecialchars(trim($_POST['username']  ?? ''));
+            $password    = trim($_POST['password']    ?? '');
+            $re_password = trim($_POST['re_password'] ?? '');
+            $role        = trim($_POST['role']        ?? 'user');
+            $email       = htmlspecialchars(trim($_POST['email']     ?? ''));
 
-            if (empty($id) || empty($first_name) || empty($last_name) || empty($email) || empty($username) || empty($password)) {
+            if (empty($id) || empty($username) || empty($password) || empty($email)) {
                 echo json_encode(['status' => 'error', 'message' => 'Required fields are missing.']);
                 exit;
             }
@@ -205,6 +190,10 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Passwords do not match.']);
                 exit;
             }
+
+            // Validate role
+            $allowedRoles = ['user', 'admin', 'super_admin'];
+            if (!in_array($role, $allowedRoles)) $role = 'user';
 
             // Check if the plain-text password is already used by any existing account
             $pwStmt = $pdo_conn->query("SELECT password FROM signup WHERE is_deleted = 0");
@@ -215,91 +204,68 @@ try {
                 }
             }
 
-            // Check for duplicate email or username in both signup and pending_registrations
-            // Check email separately
-            $chkEmailSignup   = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email AND is_deleted = 0");
+            // Check email uniqueness
+            $chkEmailSignup  = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE email_address = :email AND is_deleted = 0");
             $chkEmailSignup->execute([':email' => $email]);
-            $chkEmailPending  = $pdo_conn->prepare("SELECT COUNT(*) FROM pending_registrations WHERE email_address = :email");
+            $chkEmailPending = $pdo_conn->prepare("SELECT COUNT(*) FROM pending_registrations WHERE email_address = :email");
             $chkEmailPending->execute([':email' => $email]);
-            $emailExists = (int)$chkEmailSignup->fetchColumn() > 0 || (int)$chkEmailPending->fetchColumn() > 0;
-
-            // Check username separately
-            $chkUserSignup    = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE BINARY username = :username AND is_deleted = 0");
-            $chkUserSignup->execute([':username' => $username]);
-            $chkUserPending   = $pdo_conn->prepare("SELECT COUNT(*) FROM pending_registrations WHERE BINARY username = :username");
-            $chkUserPending->execute([':username' => $username]);
-            $usernameExists = (int)$chkUserSignup->fetchColumn() > 0 || (int)$chkUserPending->fetchColumn() > 0;
-
-            if ($emailExists && $usernameExists) {
-                echo json_encode(['status' => 'error', 'message' => 'Email and username already exist.']);
-                exit;
-            }
-            if ($emailExists) {
+            if ((int)$chkEmailSignup->fetchColumn() > 0 || (int)$chkEmailPending->fetchColumn() > 0) {
                 echo json_encode(['status' => 'error', 'message' => 'Email already exists.']);
                 exit;
             }
-            if ($usernameExists) {
+
+            // Check username uniqueness
+            $chkUserSignup  = $pdo_conn->prepare("SELECT COUNT(*) FROM signup WHERE BINARY username = :username AND is_deleted = 0");
+            $chkUserSignup->execute([':username' => $username]);
+            $chkUserPending = $pdo_conn->prepare("SELECT COUNT(*) FROM pending_registrations WHERE BINARY username = :username");
+            $chkUserPending->execute([':username' => $username]);
+            if ((int)$chkUserSignup->fetchColumn() > 0 || (int)$chkUserPending->fetchColumn() > 0) {
                 echo json_encode(['status' => 'error', 'message' => 'Username already exists.']);
                 exit;
             }
 
-            $hpass  = password_hash($password, PASSWORD_DEFAULT);
-            $hauth1 = password_hash($auth1,    PASSWORD_DEFAULT);
-            $hauth2 = password_hash($auth2,    PASSWORD_DEFAULT);
-            $hauth3 = password_hash($auth3,    PASSWORD_DEFAULT);
-
+            $hpass         = password_hash($password, PASSWORD_DEFAULT);
+            // Placeholder hashes for security questions — user sets these in settings on first login
+            $placeholder   = password_hash('__SETUP_REQUIRED__' . $id, PASSWORD_DEFAULT);
             $approved_by   = $_SESSION['username'] ?? 'super_admin';
             $approved_time = date('Y-m-d H:i:s');
 
-            // Insert directly into signup as approved — super_admin bypasses the approval queue
+            // Insert with force_setup=1 so user is gated to settings on first login
             $stmt = $pdo_conn->prepare(
                 "INSERT INTO `signup`
                     (`id`,`first_name`,`middle_initial`,`last_name`,`ex_name`,`sex`,
                      `birthdate`,`age`,`purok`,`barangay`,`city`,`province`,`country`,`zip_code`,
                      `email_address`,`username`,`password`,`auth1`,`auth2`,`auth3`,
-                     `role`,`status`,`reviewed_by`,`approved_by`,`reviewed_time`,`approval_time`)
+                     `role`,`status`,`force_setup`,`reviewed_by`,`approved_by`,`reviewed_time`,`approval_time`)
                  VALUES
-                    (:id,:first_name,:middle_initial,:last_name,:ex_name,:sex,
-                     :birthdate,:age,:purok,:barangay,:city,:province,:country,:zip_code,
-                     :email_address,:username,:password,:auth1,:auth2,:auth3,
-                     'user','approved',:reviewed_by,:approved_by,:reviewed_time,:approval_time)"
+                    (:id,'','','','','unknown',
+                     '2000-01-01',0,'','','','','','',
+                     :email,:username,:password,:auth1,:auth2,:auth3,
+                     :role,'approved',1,:reviewed_by,:approved_by,:reviewed_time,:approval_time)"
             );
-            $stmt->bindValue(':id',             $id);
-            $stmt->bindValue(':first_name',     $first_name);
-            $stmt->bindValue(':middle_initial', $middle_initial);
-            $stmt->bindValue(':last_name',      $last_name);
-            $stmt->bindValue(':ex_name',        $ex_name);
-            $stmt->bindValue(':sex',            $sex);
-            $stmt->bindValue(':birthdate',      $birthdate);
-            $stmt->bindValue(':age',            $age);
-            $stmt->bindValue(':purok',          $purok);
-            $stmt->bindValue(':barangay',       $barangay);
-            $stmt->bindValue(':city',           $city);
-            $stmt->bindValue(':province',       $province);
-            $stmt->bindValue(':country',        $country);
-            $stmt->bindValue(':zip_code',       $zipcode);
-            $stmt->bindValue(':email_address',  $email);
-            $stmt->bindValue(':username',       $username);
-            $stmt->bindValue(':password',       $hpass);
-            $stmt->bindValue(':auth1',          $hauth1);
-            $stmt->bindValue(':auth2',          $hauth2);
-            $stmt->bindValue(':auth3',          $hauth3);
-            $stmt->bindValue(':reviewed_by',    $approved_by);
-            $stmt->bindValue(':approved_by',    $approved_by);
-            $stmt->bindValue(':reviewed_time',  $approved_time);
-            $stmt->bindValue(':approval_time',  $approved_time);
+            $stmt->bindValue(':id',           $id);
+            $stmt->bindValue(':email',        $email);
+            $stmt->bindValue(':username',     $username);
+            $stmt->bindValue(':password',     $hpass);
+            $stmt->bindValue(':auth1',        $placeholder);
+            $stmt->bindValue(':auth2',        $placeholder);
+            $stmt->bindValue(':auth3',        $placeholder);
+            $stmt->bindValue(':role',         $role);
+            $stmt->bindValue(':reviewed_by',  $approved_by);
+            $stmt->bindValue(':approved_by',  $approved_by);
+            $stmt->bindValue(':reviewed_time',$approved_time);
+            $stmt->bindValue(':approval_time',$approved_time);
             $stmt->execute();
 
-            // Log before flush — DB must be done before we close the connection
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
-                $_SESSION['user_role'] ?? 'super_admin', 'User Created (Approved)', 'New user added and approved directly by super admin',
-                'insert', ($_SESSION['username'] ?? 'Super Admin') . ' created and approved account for user: ' . $username);
+                $_SESSION['user_role'] ?? 'super_admin', 'User Created', 'New account created — requires first-time setup',
+                'insert', ($_SESSION['username'] ?? 'Super Admin') . ' created account for user: ' . $username);
 
             // Flush JSON to browser immediately, then send email in background
-            $response = json_encode(['status' => 'success', 'message' => 'Account created and approved. A notification email has been sent to the user.']);
+            $response = json_encode(['status' => 'success', 'message' => 'Account created. A notification email has been sent to the user.']);
             flushResponseAndContinue($response);
-            sendApprovalEmailFromUsers($email, $first_name . ' ' . $last_name, $username);
+            sendApprovalEmailFromUsers($email, $username, $username, $password);
             exit;
         }
 
@@ -828,7 +794,7 @@ function flushResponseAndContinue(string $json): void {
 }
 
 // ── Email helper: approval notification sent when super_admin adds a user directly ──
-function sendApprovalEmailFromUsers($to_email, $full_name, $username) {
+function sendApprovalEmailFromUsers($to_email, $full_name, $username, $plain_password = '') {
     require_once __DIR__ . '/../lib/PHPMailer/PHPMailer.php';
     require_once __DIR__ . '/../lib/PHPMailer/SMTP.php';
     require_once __DIR__ . '/../lib/PHPMailer/Exception.php';
@@ -843,28 +809,39 @@ function sendApprovalEmailFromUsers($to_email, $full_name, $username) {
     <table width="560" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.08);">
       <tr><td style="background:#7f1d1d;padding:28px 32px;text-align:center;">
         <h1 style="margin:0;color:#fff;font-size:22px;font-weight:700;">' . htmlspecialchars($gym_name) . '</h1>
-        <p style="margin:6px 0 0;color:#fca5a5;font-size:13px;">Account Approval Notification</p>
+        <p style="margin:6px 0 0;color:#fca5a5;font-size:13px;">Account Created &amp; Approved</p>
       </td></tr>
       <tr><td style="padding:32px 32px 8px;">
-        <h2 style="margin:0 0 8px;font-size:20px;color:#111827;">Account Approved!</h2>
+        <h2 style="margin:0 0 8px;font-size:20px;color:#111827;">Your Account is Ready!</h2>
         <p style="margin:0;font-size:15px;color:#374151;">Hello <strong>' . htmlspecialchars($full_name) . '</strong>,</p>
         <p style="margin:12px 0 0;font-size:14px;color:#6b7280;line-height:1.7;">
-          Your account at <strong>' . htmlspecialchars($gym_name) . '</strong> has been created and approved by the administration. You can now log in and start your fitness journey!
+          Your account at <strong>' . htmlspecialchars($gym_name) . '</strong> has been created and approved by the administration. Use the temporary credentials below to log in.
         </p>
       </td></tr>
-      <tr><td style="padding:8px 32px 24px;">
+      <tr><td style="padding:8px 32px 16px;">
         <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:18px 20px;">
           <p style="margin:0 0 4px;font-size:12px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.05em;">Your Login Credentials</p>
           <table cellpadding="0" cellspacing="0" style="margin-top:10px;width:100%;">
             <tr>
-              <td style="font-size:13px;color:#6b7280;padding:4px 0;width:90px;">Username</td>
-              <td style="font-size:14px;font-weight:700;color:#111827;padding:4px 0;">: ' . htmlspecialchars($username) . '</td>
+              <td style="font-size:13px;color:#6b7280;padding:5px 0;width:130px;">Username</td>
+              <td style="font-size:14px;font-weight:700;color:#111827;padding:5px 0;">: ' . htmlspecialchars($username) . '</td>
             </tr>
             <tr>
-              <td style="font-size:13px;color:#6b7280;padding:4px 0;">Email</td>
-              <td style="font-size:14px;color:#111827;padding:4px 0;">: ' . htmlspecialchars($to_email) . '</td>
+              <td style="font-size:13px;color:#6b7280;padding:5px 0;">Email</td>
+              <td style="font-size:14px;color:#111827;padding:5px 0;">: ' . htmlspecialchars($to_email) . '</td>
+            </tr>
+            <tr>
+              <td style="font-size:13px;color:#6b7280;padding:5px 0;">Temporary Password</td>
+              <td style="font-size:14px;font-weight:700;color:#7f1d1d;padding:5px 0;letter-spacing:.04em;">: ' . htmlspecialchars($plain_password) . '</td>
             </tr>
           </table>
+        </div>
+      </td></tr>
+      <tr><td style="padding:0 32px 24px;">
+        <div style="background:#fef9c3;border:1px solid #fde047;border-radius:8px;padding:14px 16px;">
+          <p style="margin:0;font-size:13px;color:#713f12;line-height:1.6;">
+            <strong>Important:</strong> This is a temporary password. Upon first login you will be required to complete your profile, <strong>change this password</strong>, and set up security questions before you can access any features.
+          </p>
         </div>
       </td></tr>
       <tr><td style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:20px 32px;text-align:center;">
@@ -888,9 +865,9 @@ function sendApprovalEmailFromUsers($to_email, $full_name, $username) {
         $mail->addAddress($to_email, $full_name);
         $mail->CharSet = 'UTF-8';
         $mail->isHTML(true);
-        $mail->Subject = 'Account Approved! - ' . $gym_name;
+        $mail->Subject = 'Account Created - ' . $gym_name;
         $mail->Body    = $html;
-        $mail->AltBody = 'Hello ' . $full_name . ', your account at ' . $gym_name . ' has been created and approved. Your username is: ' . $username . '.';
+        $mail->AltBody = 'Hello ' . $full_name . ', your account at ' . $gym_name . ' has been created. Username: ' . $username . ' | Temporary Password: ' . $plain_password . '. Please change your password upon first login.';
         $mail->send();
     } catch (Exception $e) {
         error_log('Approval email failed for ' . $to_email . ': ' . $mail->ErrorInfo);

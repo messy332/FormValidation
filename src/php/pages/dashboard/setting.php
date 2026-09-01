@@ -29,6 +29,12 @@ header('Expires: 0');
                 <h2 class="setting-title">Settings</h2>
                 <p class="setting-subtitle">Update your personal information and change your password.</p>
 
+                <!-- Force-setup banner (shown only when setup is incomplete) -->
+                <div id="setupBanner" style="display:none;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:#92400e;line-height:1.6;">
+                    <strong>Account Setup Required.</strong> Please complete all three sections below — Profile, Change Password, and Security Questions — before you can access other features.
+                    <div id="setupChecklist" style="margin-top:8px;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;font-weight:600;"></div>
+                </div>
+
                 <!-- Toast -->
                 <div id="toast" class="setting-toast"></div>
 
@@ -186,6 +192,55 @@ header('Expires: 0');
                             </button>
                         </form>
                     </div>
+                </div>
+
+                <!-- Security Questions Card (one-time setup, locked after save) -->
+                <div class="setting-card" id="securityCard" style="margin-top:20px;">
+                    <div class="setting-card-header">
+                        <span>Security Questions</span>
+                        <span id="securityLockedBadge" style="display:none;font-size:11px;font-weight:600;background:#dcfce7;color:#166534;padding:2px 10px;border-radius:20px;">Locked</span>
+                    </div>
+                    <div id="securityLockedNotice" style="display:none;padding:12px 0 4px;font-size:13px;color:#6b7280;">
+                        Security questions have been set and cannot be changed.
+                    </div>
+                    <form id="securityForm" novalidate onsubmit="submitSecurity(event)" class="setting-form">
+                        <p style="font-size:12px;color:#6b7280;margin-bottom:12px;">These answers are used to verify your identity when recovering your account. Once saved, they cannot be edited.</p>
+                        <div class="setting-row-3 setting-mb-lg">
+                            <div>
+                                <label class="setting-label">Q1. What is the name of your companion?<span class="af-required">*</span></label>
+                                <div class="af-eye-wrap">
+                                    <input id="sq_auth1" type="password" class="setting-input" style="padding-right:32px;" placeholder="Your answer">
+                                    <button type="button" class="af-eye-btn" onclick="toggleSettingPass('sq_auth1', this)" tabindex="-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#6b7280" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7-1.274 4.057-5.065 7-9.542 7"/></svg>
+                                    </button>
+                                </div>
+                                <div id="sq_err_auth1" class="af-err"></div>
+                            </div>
+                            <div>
+                                <label class="setting-label">Q2. What is your first school's name?<span class="af-required">*</span></label>
+                                <div class="af-eye-wrap">
+                                    <input id="sq_auth2" type="password" class="setting-input" style="padding-right:32px;" placeholder="Your answer">
+                                    <button type="button" class="af-eye-btn" onclick="toggleSettingPass('sq_auth2', this)" tabindex="-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#6b7280" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7-1.274 4.057-5.065 7-9.542 7"/></svg>
+                                    </button>
+                                </div>
+                                <div id="sq_err_auth2" class="af-err"></div>
+                            </div>
+                            <div>
+                                <label class="setting-label">Q3. What is your favorite childhood book?<span class="af-required">*</span></label>
+                                <div class="af-eye-wrap">
+                                    <input id="sq_auth3" type="password" class="setting-input" style="padding-right:32px;" placeholder="Your answer">
+                                    <button type="button" class="af-eye-btn" onclick="toggleSettingPass('sq_auth3', this)" tabindex="-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#6b7280" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7-1.274 4.057-5.065 7-9.542 7"/></svg>
+                                    </button>
+                                </div>
+                                <div id="sq_err_auth3" class="af-err"></div>
+                            </div>
+                        </div>
+                        <button type="submit" class="setting-submit-btn" id="securitySubmitBtn">
+                            Save Security Questions
+                        </button>
+                    </form>
                 </div>
 
                 <?php require_once __DIR__ . '/../../components/footer/footer.php' ?>

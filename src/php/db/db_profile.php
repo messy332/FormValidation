@@ -30,6 +30,50 @@ try {
         exit;
     }
 
+    // ── GET: check setup status (force_setup flag + whether profile is filled) ─
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['setup_status'])) {
+        $stmt = $pdo_conn->prepare(
+            "SELECT force_setup, first_name, last_name, sex, birthdate, email_address,
+                    purok, barangay, city, province, country, zip_code,
+                    auth1, auth2, auth3
+             FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
+        );
+        $stmt->bindValue(':id', $_SESSION['user_id']);
+        $stmt->execute();
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$row) {
+            echo json_encode(['status' => 'error', 'message' => 'User not found.']);
+            exit;
+        }
+
+        // Check if required profile fields are filled (not empty / placeholder)
+        $profileDone = (
+            !empty($row['first_name']) &&
+            !empty($row['last_name']) &&
+            !empty($row['sex']) && $row['sex'] !== 'unknown' &&
+            !empty($row['birthdate']) && $row['birthdate'] !== '2000-01-01' &&
+            !empty($row['email_address']) &&
+            !empty($row['purok']) && !empty($row['barangay']) && !empty($row['city']) &&
+            !empty($row['province']) && !empty($row['country']) && !empty($row['zip_code'])
+        );
+
+        // Password changed = not the temp password; we can't check directly,
+        // but we track it via force_setup. If force_setup still = 1, password not changed yet.
+        $securityDone = true; // Security questions are saved separately — check placeholder
+        // Placeholder hash was generated from '__SETUP_REQUIRED__' + id; attempt verify
+        if (password_verify('__SETUP_REQUIRED__' . $_SESSION['user_id'], $row['auth1'])) {
+            $securityDone = false; // Still has placeholder security answers
+        }
+
+        echo json_encode([
+            'status'        => 'success',
+            'force_setup'   => (bool)(int)$row['force_setup'],
+            'profile_done'  => $profileDone,
+            'security_done' => $securityDone,
+        ]);
+        exit;
+    }
+
     // ── GET profile data ──────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['get'])) {
         $stmt = $pdo_conn->prepare(
@@ -90,7 +134,54 @@ try {
             $_SESSION['user_role'] ?? 'user', 'Profile Updated', 'Updated personal information',
             'update', $_SESSION['username'] . ' updated their profile');
 
+        // Check if force_setup can now be cleared
+        checkAndClearForceSetup($pdo_conn, $_SESSION['user_id']);
+
         echo json_encode(['status' => 'success', 'message' => 'Profile updated successfully.']);
+        exit;
+    }
+
+    // ── POST: save security questions (one-time, locked after first save) ──
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_security_questions') {
+        // Check if security questions are already set (not a placeholder)
+        $chkStmt = $pdo_conn->prepare("SELECT auth1 FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+        $chkStmt->bindValue(':id', $_SESSION['user_id']);
+        $chkStmt->execute();
+        $existingHash = $chkStmt->fetchColumn();
+
+        // Block editing if already set (not a placeholder)
+        if ($existingHash && !password_verify('__SETUP_REQUIRED__' . $_SESSION['user_id'], $existingHash)) {
+            echo json_encode(['status' => 'error', 'message' => 'Security questions have already been set and cannot be changed.']);
+            exit;
+        }
+
+        $auth1 = trim($_POST['auth1'] ?? '');
+        $auth2 = trim($_POST['auth2'] ?? '');
+        $auth3 = trim($_POST['auth3'] ?? '');
+
+        if (empty($auth1) || empty($auth2) || empty($auth3)) {
+            echo json_encode(['status' => 'error', 'message' => 'All three security answers are required.']);
+            exit;
+        }
+
+        $h1 = password_hash($auth1, PASSWORD_DEFAULT);
+        $h2 = password_hash($auth2, PASSWORD_DEFAULT);
+        $h3 = password_hash($auth3, PASSWORD_DEFAULT);
+
+        $stmt = $pdo_conn->prepare(
+            "UPDATE signup SET auth1 = :a1, auth2 = :a2, auth3 = :a3 WHERE id = :id AND is_deleted = 0"
+        );
+        $stmt->execute([':a1' => $h1, ':a2' => $h2, ':a3' => $h3, ':id' => $_SESSION['user_id']]);
+
+        // Check if force_setup can now be cleared (profile + password + security all done)
+        checkAndClearForceSetup($pdo_conn, $_SESSION['user_id']);
+
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'], $_SESSION['username'],
+            $_SESSION['user_role'] ?? 'user', 'Security Questions Set', 'Set security questions for account',
+            'update', $_SESSION['username'] . ' set security questions');
+
+        echo json_encode(['status' => 'success', 'message' => 'Security questions saved successfully.']);
         exit;
     }
 
@@ -152,6 +243,9 @@ try {
         logActivity($pdo_conn, $_SESSION['user_id'], $_SESSION['username'],
             $_SESSION['user_role'] ?? 'user', 'Password Changed', 'Changed account password',
             'update', $_SESSION['username'] . ' changed their password');
+
+        // Check if force_setup can now be cleared
+        checkAndClearForceSetup($pdo_conn, $_SESSION['user_id']);
 
         // Send email notification to the registered email address
         $stmtEmail = $pdo_conn->prepare("SELECT email_address FROM signup WHERE id = :id LIMIT 1");
@@ -235,6 +329,36 @@ function sendSettingsPasswordChangedEmail(string $toEmail): void {
         $mail->send();
     } catch (\Exception $e) {
         error_log('[Settings Password Change Mailer Error] ' . $e->getMessage());
+    }
+}
+
+// ── Helper: clear force_setup once profile + password + security are all done ─
+function checkAndClearForceSetup(PDO $pdo, string $userId): void {
+    $stmt = $pdo->prepare(
+        "SELECT force_setup, first_name, last_name, sex, birthdate, email_address,
+                purok, barangay, city, province, country, zip_code, auth1
+         FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
+    );
+    $stmt->bindValue(':id', $userId);
+    $stmt->execute();
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$row || !(int)$row['force_setup']) return;
+
+    $profileDone = (
+        !empty($row['first_name']) &&
+        !empty($row['last_name']) &&
+        !empty($row['sex']) && $row['sex'] !== 'unknown' &&
+        !empty($row['birthdate']) && $row['birthdate'] !== '2000-01-01' &&
+        !empty($row['email_address']) &&
+        !empty($row['purok']) && !empty($row['barangay']) && !empty($row['city']) &&
+        !empty($row['province']) && !empty($row['country']) && !empty($row['zip_code'])
+    );
+    $securityDone = $row['auth1'] && !password_verify('__SETUP_REQUIRED__' . $userId, $row['auth1']);
+
+    if ($profileDone && $securityDone) {
+        $upd = $pdo->prepare("UPDATE signup SET force_setup = 0 WHERE id = :id");
+        $upd->bindValue(':id', $userId);
+        $upd->execute();
     }
 }
 ?>

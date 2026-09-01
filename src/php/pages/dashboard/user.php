@@ -7,6 +7,7 @@ header('Pragma: no-cache');
 header('Expires: 0');
 
 require_once __DIR__ . '/../../db/db_connection.php';
+requireSetupComplete($pdo_conn);
 require_once __DIR__ . '/../../lib/Grants.php';
 $grants = new Grants($pdo_conn, $_SESSION['user_id'] ?? '', $_SESSION['user_role'] ?? 'user');
 
@@ -141,86 +142,44 @@ $can_delete       = $grants->can('user_management', 'delete');
     </div>
 </div>
 
-<div id="addModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 0;">
-    <div class="modal-box add-modal-scroll" style="width:95%;max-width:700px;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);margin:auto;max-height:90vh;overflow-y:auto;">
+<div id="addModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:24px 0;">
+    <div class="modal-box" style="width:95%;max-width:480px;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);margin:auto;">
         <!-- Header -->
         <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-radius:10px 10px 0 0;">
-            <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Registration Form</span>
+            <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Add New Account</span>
             <button onclick="closeAddModal()" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
         </div>
 
         <div style="padding:16px 20px 20px;">
+            <!-- Info notice -->
+            <div style="background:#fef9c3;border:1px solid #fde047;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#713f12;line-height:1.6;">
+                <strong>Note:</strong> The account will be created with a temporary password. Upon first login, the user will be required to complete their profile, change their password, and set up security questions before accessing any features.
+            </div>
+
             <form id="addForm" onsubmit="submitAdd(event)" novalidate>
 
-                <!-- ── Personal Details ── -->
-                <p class="af-section">Personal Details</p>
-                <!-- Row 1: ID | First Name | Middle Initial | Last Name -->
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:10px;">
-                    <div>
-                        <label class="af-label">ID No.<span class="af-required">*</span></label>
-                        <input id="af_id" class="af-input-ro" type="text" readonly tabindex="-1" placeholder="xxxx-xxxx">
-                    </div>
-                    <div>
-                        <label class="af-label">First Name<span class="af-required">*</span></label>
-                        <input id="af_first" class="af-input" type="text" placeholder="ex., Juan">
-                        <div id="af_err_first" class="af-err"></div>
-                    </div>
-                    <div>
-                        <label class="af-label">Middle Initial<span class="af-optional">(Optional)</span></label>
-                        <input id="af_middle" class="af-input" type="text" maxlength="1" placeholder="ex., X.">
-                        <div id="af_err_middle" class="af-err"></div>
-                    </div>
-                    <div>
-                        <label class="af-label">Last Name<span class="af-required">*</span></label>
-                        <input id="af_last" class="af-input" type="text" placeholder="ex., Carlos">
-                        <div id="af_err_last" class="af-err"></div>
-                    </div>
-                </div>
-                <!-- Row 2: Extension | Sex | Birthdate | Age -->
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
-                    <div>
-                        <label class="af-label">Extension Name<span class="af-optional">(Optional)</span></label>
-                        <input id="af_ext" class="af-input" type="text" placeholder="ex., Jr., Sr., I-X">
-                        <div id="af_err_ext" class="af-err"></div>
-                    </div>
-                    <div>
-                        <label class="af-label">Sex<span class="af-required">*</span></label>
-                        <select id="af_sex" class="af-input" style="appearance:auto;">
-                            <option value="">Select Sex</option>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                        </select>
-                        <div id="af_err_sex" class="af-err"></div>
-                    </div>
-                    <div>
-                        <label class="af-label">Birthdate<span class="af-required">*</span></label>
-                        <input id="af_birthdate" class="af-input" type="date" onchange="afCalcAge()">
-                        <div id="af_err_birthdate" class="af-err"></div>
-                    </div>
-                    <div>
-                        <label class="af-label">Age<span class="af-required">*</span></label>
-                        <input id="af_age" class="af-input-ro" type="text" readonly tabindex="-1" style="caret-color:transparent;">
-                    </div>
-                </div>
+                <!-- ── Account Info ── -->
+                <p class="af-section">Account Information</p>
 
-                <!-- ── Credentials ── -->
-                <p class="af-section">Credentials</p>
-                <!-- Row: Email | Username | Password | Re-enter Password -->
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
+                <!-- Row 1: ID No. | Username -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
                     <div>
-                        <label class="af-label">Email Address<span class="af-required">*</span></label>
-                        <input id="af_email" class="af-input" type="text" placeholder="ex., xxxxxxx@gmail.com">
-                        <div id="af_err_email" class="af-err"></div>
+                        <label class="af-label">ID No.</label>
+                        <input id="af_id" class="af-input-ro" type="text" readonly tabindex="-1" placeholder="Auto-generated">
                     </div>
                     <div>
                         <label class="af-label">Username<span class="af-required">*</span></label>
-                        <input id="af_username" class="af-input" type="text" placeholder="ex., Xxxxx_1">
+                        <input id="af_username" class="af-input" type="text" placeholder="ex., Xxxxx_1" autocomplete="off">
                         <div id="af_err_username" class="af-err"></div>
                     </div>
+                </div>
+
+                <!-- Row 2: Temp Password | Re-type -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
                     <div>
-                        <label class="af-label">Password<span class="af-required">*</span></label>
+                        <label class="af-label">Temporary Password<span class="af-required">*</span></label>
                         <div class="af-eye-wrap">
-                            <input id="af_password" class="af-input" type="password" style="padding-right:30px;" oninput="afCheckPass()">
+                            <input id="af_password" class="af-input" type="password" style="padding-right:30px;" oninput="afCheckPass()" autocomplete="new-password">
                             <button type="button" class="af-eye-btn" id="af_tog_pass">
                                 <img id="af_eye_pass" src="../../../images/icons/eye-slash.png" style="width:18px;height:18px;" alt="toggle">
                             </button>
@@ -229,9 +188,9 @@ $can_delete       = $grants->can('user_management', 'delete');
                         <div id="af_err_password" class="af-err"></div>
                     </div>
                     <div>
-                        <label class="af-label">Re-enter Password<span class="af-required">*</span></label>
+                        <label class="af-label">Re-type Password<span class="af-required">*</span></label>
                         <div class="af-eye-wrap">
-                            <input id="af_repassword" class="af-input" type="password" style="padding-right:30px;" oninput="afCheckPassMatch()">
+                            <input id="af_repassword" class="af-input" type="password" style="padding-right:30px;" oninput="afCheckPassMatch()" autocomplete="new-password">
                             <button type="button" class="af-eye-btn" id="af_tog_repass">
                                 <img id="af_eye_repass" src="../../../images/icons/eye-slash.png" style="width:18px;height:18px;" alt="toggle">
                             </button>
@@ -241,83 +200,30 @@ $can_delete       = $grants->can('user_management', 'delete');
                     </div>
                 </div>
 
-                <!-- ── Address Information ── -->
-                <p class="af-section">Address Information</p>
-                <!-- Row 1: Purok | Barangay | Municipality | Province -->
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:10px;">
+                <!-- Row 3: Assigned Role | Email -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
                     <div>
-                        <label class="af-label">Purok/Street<span class="af-required">*</span></label>
-                        <input id="af_purok" class="af-input" type="text" placeholder="ex., Purok-x">
-                        <div id="af_err_purok" class="af-err"></div>
-                    </div>
-                    <div>
-                        <label class="af-label">Barangay<span class="af-required">*</span></label>
-                        <input id="af_barangay" class="af-input" type="text" placeholder="ex., Xxxxx">
-                        <div id="af_err_barangay" class="af-err"></div>
-                    </div>
-                    <div>
-                        <label class="af-label">Municipality/City<span class="af-required">*</span></label>
-                        <input id="af_city" class="af-input" type="text" placeholder="ex., Xxxxx">
-                        <div id="af_err_city" class="af-err"></div>
+                        <label class="af-label">Assigned Role<span class="af-required">*</span></label>
+                        <select id="af_role" class="af-input" style="appearance:auto;">
+                            <option value="">Select Role</option>
+                            <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
+                            <option value="super_admin">Super Admin</option>
+                            <option value="admin">Admin</option>
+                            <?php endif; ?>
+                            <option value="user">Member</option>
+                        </select>
+                        <div id="af_err_role" class="af-err"></div>
                     </div>
                     <div>
-                        <label class="af-label">Province<span class="af-required">*</span></label>
-                        <input id="af_province" class="af-input" type="text" placeholder="ex., Xxxxx">
-                        <div id="af_err_province" class="af-err"></div>
-                    </div>
-                </div>
-                <!-- Row 2: Country (half) | Zip Code (half) -->
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-                    <div>
-                        <label class="af-label">Country<span class="af-required">*</span></label>
-                        <input id="af_country" class="af-input" type="text" placeholder="ex., Xxxxx">
-                        <div id="af_err_country" class="af-err"></div>
-                    </div>
-                    <div>
-                        <label class="af-label">Zip Code<span class="af-required">*</span></label>
-                        <input id="af_zip" class="af-input" type="text" placeholder="ex., xxxx">
-                        <div id="af_err_zip" class="af-err"></div>
-                    </div>
-                </div>
-
-                <!-- ── Security Questions ── -->
-                <p class="af-section">Security Questions</p>
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;align-items:end;">
-                    <div style="display:flex;flex-direction:column;">
-                        <label class="af-label" style="min-height:2.6em;">Q1. What is the name of your companion?<span class="af-required">*</span></label>
-                        <div class="af-eye-wrap">
-                            <input id="af_auth1" class="af-input" type="password" style="padding-right:30px;" placeholder="ex., Xxxxx">
-                            <button type="button" class="af-eye-btn" id="af_tog_auth1">
-                                <img src="../../../images/icons/eye-slash.png" style="width:18px;height:18px;" alt="toggle">
-                            </button>
-                        </div>
-                        <div id="af_err_auth1" class="af-err"></div>
-                    </div>
-                    <div style="display:flex;flex-direction:column;">
-                        <label class="af-label" style="min-height:2.6em;">Q2. First school's name?<span class="af-required">*</span></label>
-                        <div class="af-eye-wrap">
-                            <input id="af_auth2" class="af-input" type="password" style="padding-right:30px;" placeholder="ex., Xxxxx">
-                            <button type="button" class="af-eye-btn" id="af_tog_auth2">
-                                <img src="../../../images/icons/eye-slash.png" style="width:18px;height:18px;" alt="toggle">
-                            </button>
-                        </div>
-                        <div id="af_err_auth2" class="af-err"></div>
-                    </div>
-                    <div style="display:flex;flex-direction:column;">
-                        <label class="af-label" style="min-height:2.6em;">Q3. Favorite childhood book?<span class="af-required">*</span></label>
-                        <div class="af-eye-wrap">
-                            <input id="af_auth3" class="af-input" type="password" style="padding-right:30px;" placeholder="ex., Xxxxx">
-                            <button type="button" class="af-eye-btn" id="af_tog_auth3">
-                                <img src="../../../images/icons/eye-slash.png" style="width:18px;height:18px;" alt="toggle">
-                            </button>
-                        </div>
-                        <div id="af_err_auth3" class="af-err"></div>
+                        <label class="af-label">Email Address<span class="af-required">*</span></label>
+                        <input id="af_email" class="af-input" type="text" placeholder="ex., xxxxx@gmail.com" autocomplete="off">
+                        <div id="af_err_email" class="af-err"></div>
                     </div>
                 </div>
 
                 <div style="display:flex;gap:10px;">
                     <button type="button" onclick="closeAddModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid black;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
-                    <button type="submit" style="flex:1;padding:10px;background:#7f1d1d;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Register User</button>
+                    <button type="submit" style="flex:1;padding:10px;background:#7f1d1d;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Create Account</button>
                 </div>
             </form>
         </div>

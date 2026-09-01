@@ -5,6 +5,9 @@ requireLogin();
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 header('Expires: 0');
+// Gate: redirect to settings if account setup is not complete
+require_once __DIR__ . '/../../db/db_connection.php';
+requireSetupComplete($pdo_conn);
 $username = htmlspecialchars($_SESSION['username'] ?? 'User');
 $role     = $_SESSION['user_role'] ?? 'user';
 $is_admin = getRoleLevel($role) >= ROLE_ADMIN;

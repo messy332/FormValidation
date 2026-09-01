@@ -226,7 +226,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     clearFormInputs();
                     // Then restore or hide back the forgot password
                     try { sessionStorage.removeItem('forgot_visible'); } catch (e) { }
-                    window.location.replace("../pages/dashboard/dashboard.php");
+                    // If account requires first-time setup, redirect to settings
+                    if (result.force_setup) {
+                        window.location.replace("../pages/dashboard/setting.php");
+                    } else {
+                        window.location.replace("../pages/dashboard/dashboard.php");
+                    }
                 }
 
                 // Pending response — account awaiting admin approval

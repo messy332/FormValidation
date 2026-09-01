@@ -1,14 +1,13 @@
-// ── Add User Modal — full validation mirroring register.js + con_register.js ──
+// ── Add User Modal — simplified: ID, username, temp password, role, email ─
 
-var afEmailTaken    = false;
 var afUsernameTaken = false;
 var afPasswordTaken = false;
+var afEmailTaken    = false;
 
 // ── Open / Close ─────────────────────────────────────────────────────────
 function openAddModal() {
     document.getElementById('addForm').reset();
-    document.getElementById('af_id').value      = '';
-    document.getElementById('af_age').value     = '';
+    document.getElementById('af_id').value = '';
     document.getElementById('af_pass_strength').textContent = '';
     document.getElementById('af_pass_match').textContent    = '';
     // Clear all error divs
@@ -18,7 +17,7 @@ function openAddModal() {
     document.querySelectorAll('#addForm .af-input').forEach(function(el) {
         el.classList.remove('form-error');
     });
-    afEmailTaken = false; afUsernameTaken = false; afPasswordTaken = false;
+    afUsernameTaken = false; afPasswordTaken = false; afEmailTaken = false;
     // Fetch next auto-generated ID
     fetch('../../db/db_users.php?next_id=1')
         .then(function(r) { return r.json(); })
@@ -518,27 +517,83 @@ function submitAdd(e) {
         el.classList.remove('form-error');
     });
 
-    var checks = afGetChecks();
     var errors = [];
 
-    for (var i = 0; i < checks.length; i++) {
-        var rule = checks[i];
-        var inp  = document.getElementById(rule.id);
-        if (!inp) continue;
-        var val  = inp.value || '';
+    // ── Validate username ──────────────────────────────────────────────
+    var usernameChecks = afGetChecks().filter(function(c) { return c.id === 'af_username'; });
+    usernameChecks.forEach(function(rule) {
+        var inp = document.getElementById(rule.id);
+        if (!inp) return;
+        var val = inp.value || '';
         for (var j = 0; j < rule.validations.length; j++) {
             var v = rule.validations[j];
             if (!v.test(val)) {
                 errors.push({ id: rule.id, errId: rule.errId, msg: typeof v.msg === 'function' ? v.msg(val) : v.msg });
-                break; // first error per field only
+                break;
             }
+        }
+    });
+
+    // ── Validate password ──────────────────────────────────────────────
+    var pw  = (document.getElementById('af_password').value  || '');
+    var re  = (document.getElementById('af_repassword').value || '');
+    var V   = window.Validation || {};
+    var spaces_only         = V.spaces_only         || /^\s+$/;
+    var repeat_seq          = V.repeat_seq          || /(.)\1{3,}/;
+    var lead_space          = V.lead_space          || /^\s/;
+    var trailing_space      = V.trailing_space      || /\s$/;
+    var disable_spaces      = V.disable_spaces      || /\s/;
+    var consecutive_letters = V.consecutive_letters || /(.)\1\1/;
+    var reserved_word       = V.reserved_word       || /^(password|admin|user)$/i;
+
+    if (!pw) {
+        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Input field required.' });
+    } else if (spaces_only.test(pw)) {
+        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Cannot be whitespace.' });
+    } else if (disable_spaces.test(pw)) {
+        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Cannot contain space.' });
+    } else if (pw.length < 8 || pw.length > 20) {
+        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Password must be 8-20 characters.' });
+    } else if (!/[A-Z]/.test(pw)) {
+        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Must contain an uppercase letter.' });
+    } else if (!/[a-z]/.test(pw)) {
+        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Must contain a lowercase letter.' });
+    } else if (!/\d/.test(pw)) {
+        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Must contain a digit.' });
+    } else if (!/[\W_]/.test(pw)) {
+        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Must contain a special character.' });
+    }
+
+    if (!re) {
+        errors.push({ id: 'af_repassword', errId: 'af_err_repassword', msg: 'Input field required.' });
+    } else if (pw && re !== pw) {
+        errors.push({ id: 'af_repassword', errId: 'af_err_repassword', msg: 'Passwords do not match.' });
+    }
+
+    // ── Validate role ──────────────────────────────────────────────────
+    var role = document.getElementById('af_role').value;
+    if (!role) errors.push({ id: 'af_role', errId: 'af_err_role', msg: 'Please select a role.' });
+
+    // ── Validate email ────────────────────────────────────────────────
+    var email = (document.getElementById('af_email').value || '').trim();
+    var emailDoubleAt = /@.*@/;
+    if (!email) {
+        errors.push({ id: 'af_email', errId: 'af_err_email', msg: 'Input field required.' });
+    } else if (!email.includes('@')) {
+        errors.push({ id: 'af_email', errId: 'af_err_email', msg: 'Missing: @ symbol.' });
+    } else if (emailDoubleAt.test(email)) {
+        errors.push({ id: 'af_email', errId: 'af_err_email', msg: 'Only one @ symbol allowed.' });
+    } else {
+        var emailDom = (email.split('@')[1] || '').toLowerCase();
+        if (emailDom !== 'gmail.com' && emailDom !== 'csucc.edu.ph') {
+            errors.push({ id: 'af_email', errId: 'af_err_email', msg: 'Invalid domain. Use gmail.com or csucc.edu.ph.' });
         }
     }
 
-    // Check duplicate flags set by blur listeners
-    if (afEmailTaken)    errors.push({ id: 'af_email',    errId: 'af_err_email',    msg: 'Email already exists.' });
+    // Duplicate flags from blur listeners
     if (afUsernameTaken) errors.push({ id: 'af_username', errId: 'af_err_username', msg: 'Username already exists.' });
     if (afPasswordTaken) errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Password already taken.' });
+    if (afEmailTaken)    errors.push({ id: 'af_email',    errId: 'af_err_email',    msg: 'Email already exists.' });
 
     if (errors.length > 0) {
         errors.forEach(function(err) { afShowErr(err.id, err.errId, err.msg); });
@@ -548,28 +603,13 @@ function submitAdd(e) {
     }
 
     var form = new FormData();
-    form.append('action',          'add');
-    form.append('id',              document.getElementById('af_id').value.trim());
-    form.append('first_name',      document.getElementById('af_first').value.trim());
-    form.append('middle_initial',  document.getElementById('af_middle').value.trim());
-    form.append('last_name',       document.getElementById('af_last').value.trim());
-    form.append('extension_name',  document.getElementById('af_ext').value.trim());
-    form.append('sex',             document.getElementById('af_sex').value);
-    form.append('birthdate',       document.getElementById('af_birthdate').value);
-    form.append('age',             document.getElementById('af_age').value);
-    form.append('purok',           document.getElementById('af_purok').value.trim());
-    form.append('barangay',        document.getElementById('af_barangay').value.trim());
-    form.append('city',            document.getElementById('af_city').value.trim());
-    form.append('province',        document.getElementById('af_province').value.trim());
-    form.append('country',         document.getElementById('af_country').value.trim());
-    form.append('zipcode',         document.getElementById('af_zip').value.trim());
-    form.append('email',           document.getElementById('af_email').value.trim());
-    form.append('username',        document.getElementById('af_username').value.trim());
-    form.append('password',        document.getElementById('af_password').value);
-    form.append('re_password',     document.getElementById('af_repassword').value);
-    form.append('auth1',           document.getElementById('af_auth1').value.trim());
-    form.append('auth2',           document.getElementById('af_auth2').value.trim());
-    form.append('auth3',           document.getElementById('af_auth3').value.trim());
+    form.append('action',      'add');
+    form.append('id',          document.getElementById('af_id').value.trim());
+    form.append('username',    document.getElementById('af_username').value.trim());
+    form.append('password',    document.getElementById('af_password').value);
+    form.append('re_password', document.getElementById('af_repassword').value);
+    form.append('role',        role);
+    form.append('email',       document.getElementById('af_email').value.trim());
 
     fetch('../../db/db_users.php', { method: 'POST', body: form })
         .then(function(r) {
@@ -584,31 +624,24 @@ function submitAdd(e) {
         .then(function(data) {
             if (data.status === 'success') {
                 closeModal('addModal');
-                showToast('Account created and approved. A notification email has been sent to the user.', 'success');
+                showToast(data.message || 'Account created successfully.', 'success');
                 fetchUsers(currentPage);
             } else {
-                // Show field-level errors for email/username conflicts instead of a generic toast
                 var msg = data.message || '';
-                var handled = false;
-                if (msg.toLowerCase().includes('email') && msg.toLowerCase().includes('username')) {
-                    afShowErr('af_email',    'af_err_email',    'Email already exists.');
+                if (msg.toLowerCase().includes('username')) {
                     afShowErr('af_username', 'af_err_username', 'Username already exists.');
-                    var emailEl = document.getElementById('af_email');
-                    if (emailEl) emailEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    handled = true;
+                    var el = document.getElementById('af_username');
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 } else if (msg.toLowerCase().includes('email')) {
                     afShowErr('af_email', 'af_err_email', 'Email already exists.');
-                    var emailEl = document.getElementById('af_email');
-                    if (emailEl) emailEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    handled = true;
-                } else if (msg.toLowerCase().includes('username')) {
-                    afShowErr('af_username', 'af_err_username', 'Username already exists.');
-                    var userEl = document.getElementById('af_username');
-                    if (userEl) userEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    handled = true;
-                }
-                if (!handled) {
-                    showToast(msg || 'Registration failed.', 'error');
+                    var el = document.getElementById('af_email');
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else if (msg.toLowerCase().includes('password')) {
+                    afShowErr('af_password', 'af_err_password', msg);
+                    var el = document.getElementById('af_password');
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    showToast(msg || 'Failed to create account.', 'error');
                 }
             }
         })
@@ -634,23 +667,11 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     bindEye('af_tog_pass',   'af_password',  'af_eye_pass');
     bindEye('af_tog_repass', 'af_repassword','af_eye_repass');
-    bindEye('af_tog_auth1',  'af_auth1',     null);
-    bindEye('af_tog_auth2',  'af_auth2',     null);
-    bindEye('af_tog_auth3',  'af_auth3',     null);
     // Edit modal eye toggles
     bindEye('ef_tog_pass',   'ef_password',  'ef_eye_pass');
     bindEye('ef_tog_repass', 'ef_repassword','ef_eye_repass');
 
-    // Blur duplicate checks
-    var emailInp = document.getElementById('af_email');
-    if (emailInp) {
-        emailInp.addEventListener('blur', function() {
-            afCheckExistence('af_email', 'af_err_email', 'check_email', 'Email already exists.', function(v) { afEmailTaken = v; });
-        });
-        emailInp.addEventListener('input', function() {
-            afEmailTaken = false; afClearErr('af_email', 'af_err_email');
-        });
-    }
+    // Blur duplicate check: username
     var userInp = document.getElementById('af_username');
     if (userInp) {
         userInp.addEventListener('blur', function() {
@@ -660,6 +681,17 @@ document.addEventListener('DOMContentLoaded', function() {
             afUsernameTaken = false; afClearErr('af_username', 'af_err_username');
         });
     }
+    // Blur duplicate check: email
+    var emailInp = document.getElementById('af_email');
+    if (emailInp) {
+        emailInp.addEventListener('blur', function() {
+            afCheckExistence('af_email', 'af_err_email', 'check_email', 'Email already exists.', function(v) { afEmailTaken = v; });
+        });
+        emailInp.addEventListener('input', function() {
+            afEmailTaken = false; afClearErr('af_email', 'af_err_email');
+        });
+    }
+    // Blur duplicate check: password
     var passInp = document.getElementById('af_password');
     if (passInp) {
         passInp.addEventListener('blur', function() {

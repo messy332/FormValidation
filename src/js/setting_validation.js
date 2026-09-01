@@ -402,20 +402,20 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(function(data) {
             if (data.status !== 'success') return;
             var u = data.user;
-            document.getElementById('s_first').value = u.first_name || '';
-            document.getElementById('s_last').value = u.last_name || '';
-            document.getElementById('s_middle').value = u.middle_initial || '';
-            document.getElementById('s_ext').value = u.ex_name || '';
-            document.getElementById('s_sex').value = u.sex || '';
-            document.getElementById('s_birthdate').value = u.birthdate || '';
-            document.getElementById('s_age').value = u.age || '';
-            document.getElementById('s_purok').value = u.purok || '';
+            document.getElementById('s_first').value    = u.first_name || '';
+            document.getElementById('s_last').value     = u.last_name || '';
+            document.getElementById('s_middle').value   = u.middle_initial || '';
+            document.getElementById('s_ext').value      = u.ex_name || '';
+            document.getElementById('s_sex').value      = (u.sex && u.sex !== 'unknown') ? u.sex : '';
+            document.getElementById('s_birthdate').value = (u.birthdate && u.birthdate !== '2000-01-01') ? u.birthdate : '';
+            document.getElementById('s_age').value      = (u.age && u.age > 0 && u.birthdate !== '2000-01-01') ? u.age : '';
+            document.getElementById('s_purok').value    = u.purok || '';
             document.getElementById('s_barangay').value = u.barangay || '';
-            document.getElementById('s_city').value = u.city || '';
+            document.getElementById('s_city').value     = u.city || '';
             document.getElementById('s_province').value = u.province || '';
-            document.getElementById('s_country').value = u.country || '';
-            document.getElementById('s_zip').value = u.zip_code || '';
-            document.getElementById('s_email').value = u.email_address || '';
+            document.getElementById('s_country').value  = u.country || '';
+            document.getElementById('s_zip').value      = u.zip_code || '';
+            document.getElementById('s_email').value    = u.email_address || '';
             
             // Save original email to skip duplicate validation check on itself
             originalEmail = (u.email_address || '').trim();
@@ -554,6 +554,8 @@ function submitProfile(e) {
             showToast(data.message, data.status);
             if (data.status === 'success') {
                 originalEmail = document.getElementById('s_email').value.trim();
+                // Reload to refresh setup banner checklist after profile save
+                setTimeout(function() { window.location.reload(); }, 1200);
             }
         }
     })
@@ -624,6 +626,8 @@ function submitPassword(e) {
             document.getElementById('passwordForm').reset();
             document.getElementById('pw_pass_strength').textContent = '';
             document.getElementById('pw_pass_match').textContent = '';
+            // Reload to refresh setup banner checklist after password change
+            setTimeout(function() { window.location.reload(); }, 1200);
         }
     })
     .catch(function() { showToast('Request failed.', 'error'); });
@@ -657,4 +661,118 @@ function toggleSettingPass(inputId, btn) {
         inp.type = 'password';
         btn.innerHTML = eyeSlash;
     }
+}
+
+// ── Force-Setup Gate ──────────────────────────────────────────────────────
+// Runs on page load: checks setup status, shows banner, locks nav if needed
+(function() {
+    fetch('../../db/db_profile.php?setup_status=1')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.status !== 'success') return;
+
+            var banner    = document.getElementById('setupBanner');
+            var checklist = document.getElementById('setupChecklist');
+
+            // Check if security questions are already locked
+            var securityDone = data.security_done;
+            applySecutityLockUI(securityDone);
+
+            if (!data.force_setup) return; // Setup already complete — nothing to gate
+
+            // Show the setup banner
+            if (banner) banner.style.display = 'block';
+
+            // Render checklist chips
+            if (checklist) {
+                function chip(label, done) {
+                    return '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;background:' +
+                        (done ? '#dcfce7;color:#166534' : '#fee2e2;color:#991b1b') +
+                        '">' + (done ? '✓' : '✗') + ' ' + label + '</span>';
+                }
+                checklist.innerHTML =
+                    chip('Profile Info', data.profile_done) +
+                    chip('Password Changed', false) + // force_setup=1 means password not changed yet
+                    chip('Security Questions', securityDone);
+            }
+
+            // Block all sidebar links except Settings and Logout
+            document.querySelectorAll('nav a.sb-link').forEach(function(link) {
+                var href = (link.getAttribute('href') || '').toLowerCase();
+                if (href === '#' || href.indexOf('setting.php') !== -1) return; // allow logout and settings
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showToast('Please complete your account setup in Settings first.', 'error');
+                });
+                link.style.opacity = '0.4';
+                link.style.cursor  = 'not-allowed';
+            });
+        })
+        .catch(function() {});
+})();
+
+// Applies the locked/unlocked UI state of the security questions form
+function applySecutityLockUI(isLocked) {
+    var badge  = document.getElementById('securityLockedBadge');
+    var notice = document.getElementById('securityLockedNotice');
+    var form   = document.getElementById('securityForm');
+    var btn    = document.getElementById('securitySubmitBtn');
+
+    if (isLocked) {
+        if (badge)  badge.style.display  = 'inline-flex';
+        if (notice) notice.style.display = 'block';
+        if (form) {
+            form.querySelectorAll('input, button[type="submit"]').forEach(function(el) {
+                el.disabled = true;
+                el.style.opacity = '0.5';
+                el.style.cursor  = 'not-allowed';
+            });
+        }
+    } else {
+        if (badge)  badge.style.display  = 'none';
+        if (notice) notice.style.display = 'none';
+    }
+}
+
+// ── Submit Security Questions ─────────────────────────────────────────────
+function submitSecurity(e) {
+    e.preventDefault();
+
+    var a1 = (document.getElementById('sq_auth1').value || '').trim();
+    var a2 = (document.getElementById('sq_auth2').value || '').trim();
+    var a3 = (document.getElementById('sq_auth3').value || '').trim();
+
+    // Clear previous errors
+    ['sq_err_auth1','sq_err_auth2','sq_err_auth3'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) { el.textContent = ''; el.classList.remove('visible'); }
+    });
+    ['sq_auth1','sq_auth2','sq_auth3'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('form-error');
+    });
+
+    var hasErr = false;
+    if (!a1) { sShowErr('sq_auth1', 'sq_err_auth1', 'Answer is required.'); hasErr = true; }
+    if (!a2) { sShowErr('sq_auth2', 'sq_err_auth2', 'Answer is required.'); hasErr = true; }
+    if (!a3) { sShowErr('sq_auth3', 'sq_err_auth3', 'Answer is required.'); hasErr = true; }
+    if (hasErr) return;
+
+    var form = new FormData();
+    form.append('action', 'save_security_questions');
+    form.append('auth1', a1);
+    form.append('auth2', a2);
+    form.append('auth3', a3);
+
+    fetch('../../db/db_profile.php', { method: 'POST', body: form })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            showToast(data.message, data.status);
+            if (data.status === 'success') {
+                applySecutityLockUI(true);
+                // Reload to refresh setup banner/checklist
+                setTimeout(function() { window.location.reload(); }, 1200);
+            }
+        })
+        .catch(function() { showToast('Request failed.', 'error'); });
 }

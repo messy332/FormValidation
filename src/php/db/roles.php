@@ -51,6 +51,25 @@ function requireLogin() {
     }
 }
 
+// Blocks access to any page except setting.php when force_setup = 1
+// Call this after requireLogin() on pages that should be gated
+function requireSetupComplete(PDO $pdo = null) {
+    if (!isset($_SESSION['user_id'])) return;
+    // Avoid blocking the settings page itself
+    $current = basename($_SERVER['PHP_SELF']);
+    if ($current === 'setting.php') return;
+    // Check force_setup flag
+    if ($pdo === null) return; // can't check without DB connection
+    $stmt = $pdo->prepare("SELECT force_setup FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+    $stmt->bindValue(':id', $_SESSION['user_id']);
+    $stmt->execute();
+    $forceSetup = (int)$stmt->fetchColumn();
+    if ($forceSetup) {
+        header("Location: setting.php");
+        exit;
+    }
+}
+
 // Blocks access with a 403 if the user's role is below the required level
 // Always call requireLogin() first (this function does it internally)
 function requireMinRole($requiredRole) {

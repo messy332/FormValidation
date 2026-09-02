@@ -230,7 +230,7 @@ try {
             $approved_by   = $_SESSION['username'] ?? 'super_admin';
             $approved_time = date('Y-m-d H:i:s');
 
-            // Keep the password entered by the administrator; no forced setup is required.
+            // Require the new account to complete its profile setup before using features.
             $stmt = $pdo_conn->prepare(
                 "INSERT INTO `signup`
                     (`id`,`first_name`,`middle_initial`,`last_name`,`ex_name`,`sex`,
@@ -243,7 +243,7 @@ try {
                      '2000-01-01',0,'','','','','','',
                      :email,:username,:password,:auth1,:auth2,:auth3,
                      1,2,3,
-                     :role,'approved',0,:reviewed_by,:approved_by,:reviewed_time,:approval_time)"
+                     :role,'approved',1,:reviewed_by,:approved_by,:reviewed_time,:approval_time)"
             );
             $stmt->bindValue(':id',           $id);
             $stmt->bindValue(':email',        $email);

@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/../../db/roles.php';
 requireLogin();
+requireSetupComplete($pdo_conn);
 header('Cache-Control: no-cache, no-store, must-revalidate');
 ?>
 <!DOCTYPE html>

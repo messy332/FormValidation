@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/../../db/roles.php';
 requireLogin();
+requireSetupComplete($pdo_conn);
 requireMinRole('super_admin');
 require_once __DIR__ . '/../../db/db_connection.php';
 header('Cache-Control: no-cache, no-store, must-revalidate');

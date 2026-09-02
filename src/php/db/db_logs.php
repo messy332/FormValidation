@@ -3,10 +3,16 @@
 // Handles: fetching paginated + filtered logs, and fetching a single log detail
 
 session_start();
-require_once __DIR__ . '/roles.php';
-requireLogin(); // all logged-in users
+header('Content-Type: application/json'); // set before any redirect so AJAX always gets JSON
 
-header('Content-Type: application/json');
+require_once __DIR__ . '/roles.php';
+
+// For AJAX endpoints, return JSON instead of redirecting to login page
+if (!isset($_SESSION['username'])) {
+    echo json_encode(['status' => 'error', 'message' => 'Session expired. Please log in again.']);
+    exit;
+}
+
 require_once __DIR__ . '/db_connection.php';
 
 try {

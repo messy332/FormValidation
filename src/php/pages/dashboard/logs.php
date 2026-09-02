@@ -214,6 +214,10 @@ function fetchLogs(page) {
     fetch('../../db/db_logs.php' + params)
         .then(function(r) { return r.json(); })
         .then(function(data) {
+            if (data.status === 'error' && data.message && data.message.toLowerCase().includes('session')) {
+                window.location.href = '../../pages/login.php';
+                return;
+            }
             if (data.status !== 'success') { showToast('Failed to load logs.', 'error'); return; }
             renderTable(data.logs);
             renderPagination(data.page, data.total_pages);
@@ -352,6 +356,10 @@ function viewLog(id) {
     fetch('../../db/db_logs.php?get=1&id=' + encodeURIComponent(id))
         .then(function(r) { return r.json(); })
         .then(function(data) {
+            if (data.status === 'error' && data.message && data.message.toLowerCase().includes('session')) {
+                window.location.href = '../../pages/login.php';
+                return;
+            }
             if (data.status !== 'success') { showToast('Log not found.', 'error'); return; }
             var l = data.log;
             var rows = [

@@ -26,7 +26,12 @@ header('Expires: 0');
                 <?php require_once __DIR__ . '/../../components/navbar/nav_dash.php' ?>
             </aside>
             <main id="main-content">
-                <h2 class="setting-title">Settings</h2>
+                <h2 class="setting-title" style="display:flex;align-items:center;gap:8px;">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:#450a0a;flex-shrink:0;">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065zM15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    Settings
+                </h2>
                 <p class="setting-subtitle">Update your personal information and change your password.</p>
 
                 <!-- Force-setup banner (shown only when setup is incomplete) -->

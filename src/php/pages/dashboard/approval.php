@@ -40,7 +40,15 @@ $can_reject  = $grants->can('account_approvals', 'reject');
         </aside>
 
         <main id="main-content">
-            <h2 class="page-title">User Account Approvals</h2>
+            <h2 class="page-title" style="display:flex;align-items:center;gap:10px;">
+                User Account Approvals
+                <span id="approval-notif-badge" title="Pending approvals" style="display:none;align-items:center;gap:5px;background:#fef2f2;border:1px solid #fca5a5;border-radius:20px;padding:3px 10px 3px 7px;font-size:12px;font-weight:700;color:#dc2626;">
+                    <svg width="14" height="14" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                    <span id="approval-notif-count">0</span> pending
+                </span>
+            </h2>
             <p class="page-subtitle">Review and approve or reject pending member registrations.</p>
 
             <!-- Toolbar: Filters -->
@@ -190,6 +198,17 @@ function fetchPending(page) {
             if (data.status !== 'success') return;
             renderTable(data.users);
             renderPagination(data.page, data.total_pages, data.total);
+            // Update notification badge
+            var badge = document.getElementById('approval-notif-badge');
+            var countEl = document.getElementById('approval-notif-count');
+            if (badge && countEl) {
+                if (data.total > 0) {
+                    countEl.textContent = data.total;
+                    badge.style.display = 'inline-flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
         })
         .catch(function() { showToast('Failed to load data.', 'error'); });
 }

@@ -86,6 +86,7 @@ if ($_role === 'admin') {
                     <option value="">All Actions</option>
                     <option value="login">Login</option>
                     <option value="logout">Logout</option>
+                    <option value="view">Page Viewed</option>
                     <?php if (($_SESSION['user_role'] ?? '') !== 'user'): ?>
                     <option value="register">Register</option>
                     <option value="insert">Add User</option>
@@ -175,6 +176,9 @@ var currentFilters = { search: '', role: '', action_type: '', date_from: '', dat
 
 document.addEventListener('DOMContentLoaded', function() {
     fetchLogs(1);
+    setInterval(function() {
+        fetchLogs(currentPage);
+    }, 15000);
 });
 
 // Collect filter values and reload from page 1

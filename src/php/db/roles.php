@@ -49,6 +49,11 @@ function requireLogin() {
         header("Location: ../../pages/login.php");
         exit;
     }
+
+    global $pdo_conn;
+    require_once __DIR__ . '/db_connection.php';
+    require_once __DIR__ . '/db_activity_log.php';
+    logPageView($pdo_conn);
 }
 
 // Blocks access to any page except setting.php when force_setup = 1

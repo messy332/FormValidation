@@ -94,4 +94,28 @@ function logActivity($pdo, $user_id, $username, $user_role, $action, $descriptio
         error_log('Activity log insert failed: ' . $e->getMessage());
     }
 }
+
+/**
+ * Record an authenticated dashboard page visit.
+ * AJAX handlers are intentionally excluded so polling does not flood the log.
+ */
+function logPageView($pdo) {
+    $script = str_replace('\\', '/', $_SERVER['SCRIPT_FILENAME'] ?? '');
+    if (strpos($script, '/pages/') === false || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+        return;
+    }
+
+    $page = basename($script, '.php');
+    $username = $_SESSION['username'] ?? 'unknown';
+    logActivity(
+        $pdo,
+        $_SESSION['user_id'] ?? 0,
+        $username,
+        $_SESSION['user_role'] ?? 'user',
+        'Page Viewed',
+        'Opened ' . $page,
+        'view',
+        $username . ' viewed the ' . $page . ' page'
+    );
+}
 ?>

@@ -275,9 +275,6 @@ try {
                     $row['username'] . ' logged in from ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown agent')
                 );
                 
-                // Log successful attempt for rate limiting
-                RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, true);
-                
                 $response = ['status' => 'success', 'message' => 'Login successful', 'user_id' => $row['id'], 'force_setup' => !empty($row['force_setup'])];
             } else {
                 // Invalid password - enforce lockout if active, then increment attempts

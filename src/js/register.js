@@ -200,10 +200,10 @@ document.addEventListener("DOMContentLoaded", () => {
         hasDigit: (password) => /\d/.test(password),
         hasSpecial: (password) => /[\W_]/.test(password),
         hasSpace: (password) => /\s/.test(password),
-        isValidLength: (password) => password.length >= 8 && password.length <= 20,
+        isValidLength: (password) => password.length >= 8 && password.length <= 72,
         getPasswordProblems: function (password) {
             const problems = [];
-            if (!this.isValidLength(password)) problems.push('8-20 characters');
+            if (!this.isValidLength(password)) problems.push('8-72 characters');
             if (this.hasSpace(password)) problems.push('no spaces');
             if (!this.hasUpper(password)) problems.push('uppercase letter');
             if (!this.hasLower(password)) problems.push('lowercase letter');

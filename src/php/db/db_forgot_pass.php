@@ -60,6 +60,37 @@ try {
         exit;
     }
 
+    // STEP 1.5: Fetch the user's chosen security questions (called after OTP is verified)
+    if ($action === 'get_questions') {
+        if (empty($_SESSION['otp_verified']) || empty($_SESSION['fp_id'])) {
+            echo json_encode(['status' => 'error', 'message' => 'Unauthorized.']);
+            exit;
+        }
+        $stmt = $pdo_conn->prepare(
+            "SELECT s.sq1_id, s.sq2_id, s.sq3_id,
+                    q1.question AS q1_text, q2.question AS q2_text, q3.question AS q3_text
+             FROM signup s
+             LEFT JOIN security_questions q1 ON q1.id = s.sq1_id
+             LEFT JOIN security_questions q2 ON q2.id = s.sq2_id
+             LEFT JOIN security_questions q3 ON q3.id = s.sq3_id
+             WHERE s.id = :id LIMIT 1"
+        );
+        $stmt->bindValue(':id', $_SESSION['fp_id'], PDO::PARAM_STR);
+        $stmt->execute();
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$row) {
+            echo json_encode(['status' => 'error', 'message' => 'User not found.']);
+            exit;
+        }
+        echo json_encode([
+            'status' => 'success',
+            'q1' => $row['q1_text'] ?? 'Security question 1',
+            'q2' => $row['q2_text'] ?? 'Security question 2',
+            'q3' => $row['q3_text'] ?? 'Security question 3',
+        ]);
+        exit;
+    }
+
     // STEP 2: Verify OTP
     if ($action === 'verify_otp') {
         $otpInput = trim($_POST['otp'] ?? '');

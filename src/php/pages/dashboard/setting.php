@@ -212,8 +212,17 @@ header('Expires: 0');
                         <p style="font-size:12px;color:#6b7280;margin-bottom:12px;">These answers are used to verify your identity when recovering your account. Once saved, they cannot be edited.</p>
                         <div class="setting-row-3 setting-mb-lg">
                             <div>
-                                <label class="setting-label">Q1. What is the name of your companion?<span class="af-required">*</span></label>
-                                <div class="af-eye-wrap">
+                                <label class="setting-label">Question 1<span class="af-required">*</span></label>
+                                <select id="sq1_id" class="setting-input" onchange="syncSettingQuestions()">
+                                    <option value="">Select a question</option>
+                                    <option value="1">What is the name of your first pet?</option>
+                                    <option value="2">What is the name of the elementary school you attended?</option>
+                                    <option value="3">What is your mother's maiden name?</option>
+                                    <option value="4">What was the make and model of your first car?</option>
+                                    <option value="5">What is the name of the city where you were born?</option>
+                                </select>
+                                <div id="sq_err_sq1" class="af-err"></div>
+                                <div class="af-eye-wrap" style="margin-top:6px;">
                                     <input id="sq_auth1" type="password" class="setting-input" style="padding-right:32px;" placeholder="Your answer">
                                     <button type="button" class="af-eye-btn" onclick="toggleSettingPass('sq_auth1', this)" tabindex="-1">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#6b7280" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7-1.274 4.057-5.065 7-9.542 7"/></svg>
@@ -222,8 +231,17 @@ header('Expires: 0');
                                 <div id="sq_err_auth1" class="af-err"></div>
                             </div>
                             <div>
-                                <label class="setting-label">Q2. What is your first school's name?<span class="af-required">*</span></label>
-                                <div class="af-eye-wrap">
+                                <label class="setting-label">Question 2<span class="af-required">*</span></label>
+                                <select id="sq2_id" class="setting-input" onchange="syncSettingQuestions()">
+                                    <option value="">Select a question</option>
+                                    <option value="1">What is the name of your first pet?</option>
+                                    <option value="2">What is the name of the elementary school you attended?</option>
+                                    <option value="3">What is your mother's maiden name?</option>
+                                    <option value="4">What was the make and model of your first car?</option>
+                                    <option value="5">What is the name of the city where you were born?</option>
+                                </select>
+                                <div id="sq_err_sq2" class="af-err"></div>
+                                <div class="af-eye-wrap" style="margin-top:6px;">
                                     <input id="sq_auth2" type="password" class="setting-input" style="padding-right:32px;" placeholder="Your answer">
                                     <button type="button" class="af-eye-btn" onclick="toggleSettingPass('sq_auth2', this)" tabindex="-1">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#6b7280" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7-1.274 4.057-5.065 7-9.542 7"/></svg>
@@ -232,8 +250,17 @@ header('Expires: 0');
                                 <div id="sq_err_auth2" class="af-err"></div>
                             </div>
                             <div>
-                                <label class="setting-label">Q3. What is your favorite childhood book?<span class="af-required">*</span></label>
-                                <div class="af-eye-wrap">
+                                <label class="setting-label">Question 3<span class="af-required">*</span></label>
+                                <select id="sq3_id" class="setting-input" onchange="syncSettingQuestions()">
+                                    <option value="">Select a question</option>
+                                    <option value="1">What is the name of your first pet?</option>
+                                    <option value="2">What is the name of the elementary school you attended?</option>
+                                    <option value="3">What is your mother's maiden name?</option>
+                                    <option value="4">What was the make and model of your first car?</option>
+                                    <option value="5">What is the name of the city where you were born?</option>
+                                </select>
+                                <div id="sq_err_sq3" class="af-err"></div>
+                                <div class="af-eye-wrap" style="margin-top:6px;">
                                     <input id="sq_auth3" type="password" class="setting-input" style="padding-right:32px;" placeholder="Your answer">
                                     <button type="button" class="af-eye-btn" onclick="toggleSettingPass('sq_auth3', this)" tabindex="-1">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#6b7280" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7-1.274 4.057-5.065 7-9.542 7"/></svg>
@@ -242,6 +269,19 @@ header('Expires: 0');
                                 <div id="sq_err_auth3" class="af-err"></div>
                             </div>
                         </div>
+                        <script>
+                        function syncSettingQuestions() {
+                            const selects = ['sq1_id', 'sq2_id', 'sq3_id'].map(id => document.getElementById(id));
+                            const chosen = selects.map(s => s ? s.value : '');
+                            selects.forEach((sel, i) => {
+                                if (!sel) return;
+                                Array.from(sel.options).forEach(opt => {
+                                    if (opt.value === '') return;
+                                    opt.disabled = chosen.some((v, j) => j !== i && v === opt.value);
+                                });
+                            });
+                        }
+                        </script>
                         <button type="submit" class="setting-submit-btn" id="securitySubmitBtn">
                             Save Security Questions
                         </button>

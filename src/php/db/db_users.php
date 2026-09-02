@@ -230,18 +230,20 @@ try {
             $approved_by   = $_SESSION['username'] ?? 'super_admin';
             $approved_time = date('Y-m-d H:i:s');
 
-            // Insert with force_setup=1 so user is gated to settings on first login
+            // Keep the password entered by the administrator; no forced setup is required.
             $stmt = $pdo_conn->prepare(
                 "INSERT INTO `signup`
                     (`id`,`first_name`,`middle_initial`,`last_name`,`ex_name`,`sex`,
                      `birthdate`,`age`,`purok`,`barangay`,`city`,`province`,`country`,`zip_code`,
                      `email_address`,`username`,`password`,`auth1`,`auth2`,`auth3`,
+                     `sq1_id`,`sq2_id`,`sq3_id`,
                      `role`,`status`,`force_setup`,`reviewed_by`,`approved_by`,`reviewed_time`,`approval_time`)
                  VALUES
                     (:id,'','','','','unknown',
                      '2000-01-01',0,'','','','','','',
                      :email,:username,:password,:auth1,:auth2,:auth3,
-                     :role,'approved',1,:reviewed_by,:approved_by,:reviewed_time,:approval_time)"
+                     1,2,3,
+                     :role,'approved',0,:reviewed_by,:approved_by,:reviewed_time,:approval_time)"
             );
             $stmt->bindValue(':id',           $id);
             $stmt->bindValue(':email',        $email);

@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.addEventListener('click', () => {
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
-            if (icon) icon.src = show ? "../../images/icons/eye.png" : "../../images/icons/eye-slash.png";
+            if (icon) icon.src = show ? "../../images/icons/eye-slash.png" : "../../images/icons/eye.png";
         });
     };
     // Bind toggle functionality for security questions
@@ -631,6 +631,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 ]
             },
             {
+                id: 'sq1_id', el: document.getElementById('sq1_id'),
+                validations: [
+                    { test: (val) => val && val !== '', msg: 'Please select a security question.' },
+                ]
+            },
+            {
+                id: 'sq2_id', el: document.getElementById('sq2_id'),
+                validations: [
+                    { test: (val) => val && val !== '', msg: 'Please select a security question.' },
+                ]
+            },
+            {
+                id: 'sq3_id', el: document.getElementById('sq3_id'),
+                validations: [
+                    { test: (val) => val && val !== '', msg: 'Please select a security question.' },
+                ]
+            },
+            {
                 id: 'authentication1', el: auth1El,
                 validations: [
                     { test: (val) => val && val.length > 0, msg: 'Input field required.' },
@@ -904,6 +922,27 @@ document.addEventListener("DOMContentLoaded", () => {
             // Focus on the first error field
             errors[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             setTimeout(() => errors[0].el.focus(), 300);
+            return;
+        }
+
+        // Check that each security question is unique
+        const sq1 = document.getElementById('sq1_id')?.value;
+        const sq2 = document.getElementById('sq2_id')?.value;
+        const sq3 = document.getElementById('sq3_id')?.value;
+        if (sq1 && sq2 && sq3 && (sq1 === sq2 || sq2 === sq3 || sq1 === sq3)) {
+            const dupEl = document.getElementById('sq1_id');
+            if (dupEl) {
+                dupEl.classList.add('form-error');
+                let errorDiv = dupEl.parentElement.querySelector('.error-message-sq1_id');
+                if (!errorDiv) {
+                    errorDiv = document.createElement('div');
+                    errorDiv.className = 'error-message-sq1_id error-message';
+                    dupEl.parentElement.appendChild(errorDiv);
+                }
+                errorDiv.textContent = 'Each security question must be different.';
+                errorDiv.classList.remove('hidden');
+                dupEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
             return;
         }
 

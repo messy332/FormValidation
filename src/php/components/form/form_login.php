@@ -14,7 +14,7 @@
         <!-- Eye Toggle Button -->
         <button type="button" id="togglePassword" name="togglePassword"
             class="toggle-button sm:ml-[100px] lg:ml-[170px] md:ml-[150px] text-red-950 text-sm">
-            <span><img class="h-[25px] w-[25px] ml-[20px]" src="../../images/icons/eye-slash.png" alt="Toggle visibility"></span>
+            <span><img class="h-[25px] w-[25px] ml-[20px]" src="../../images/icons/eye.png" alt="Toggle visibility"></span>
         </button>
         <input type="password" id="password" name="password" autocomplete="current-password"
             class="w-full px-3 py-1 border shadow-xl rounded-lg -mt-1 border-2 border-red-950 focus:outline-none focus:ring-1 focus:shadow-lg focus:ring-red-950" />
@@ -26,9 +26,9 @@
         </p>
     </div>
     <button type="submit"
-        class="w-1/2 sm:w-full bg-red-900 text-white py-2 rounded-lg hover:bg-red-950 focus:ring-2 focus:ring-red-900 transition">
-        <img src="../../images/icons/arrow-right.png" class="icon-login w-6 h-6 md:ml-[70px] absolute flex invert" alt="arrow icon">
-        <div class="login md:ml-[20px]">Login</div>
+        class="w-1/2 sm:w-full bg-red-900 text-white py-2 rounded-lg hover:bg-red-950 focus:ring-2 focus:ring-red-900 transition relative flex items-center justify-center gap-2">
+        <img src="../../images/icons/arrow-right.png" class="w-5 h-5 invert" alt="">
+        <span>Login</span>
     </button>
     <!-- Display the lock message timer - positioned below login button -->
     <div id="lock-message" class="w-full text-center " style="display: none;"></div>

@@ -64,7 +64,7 @@
                 focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-2 focus:ring-red-950 focus:border-red-950 w-full h-[42px]" 
                 placeholder="Enter New Password">
                 <button type="button" id="togglePassword" class="absolute right-2 top-[11px] text-red-950">
-                    <img class="h-6 w-6" id="eyeIcon" src="../../images/icons/eye-slash.png" alt="Toggle visibility">
+                    <img class="h-6 w-6" id="eyeIcon" src="../../images/icons/eye.png" alt="Toggle visibility">
                 </button>
             </div>
         </div>
@@ -76,7 +76,7 @@
                 focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-2 focus:ring-red-950 focus:border-red-950 w-full h-[42px]"
                  placeholder="Re-enter Password">
                 <button type="button" id="togglePassword1" class="absolute right-2 top-[11px] text-red-950">
-                    <img class="h-6 w-6" id="eyeIcon1" src="../../images/icons/eye-slash.png" alt="Toggle visibility">
+                    <img class="h-6 w-6" id="eyeIcon1" src="../../images/icons/eye.png" alt="Toggle visibility">
                 </button>
             </div>
         </div>

@@ -115,11 +115,13 @@ try {
                     (`id`,`first_name`,`middle_initial`,`last_name`,`ex_name`,`sex`,
                      `birthdate`,`age`,`purok`,`barangay`,`city`,`province`,`country`,`zip_code`,
                      `email_address`,`username`,`password`,`auth1`,`auth2`,`auth3`,
+                     `sq1_id`,`sq2_id`,`sq3_id`,
                      `role`,`status`,`reviewed_by`,`approved_by`,`reviewed_time`,`approval_time`)
                  VALUES
                     (:id,:first_name,:middle_initial,:last_name,:ex_name,:sex,
                      :birthdate,:age,:purok,:barangay,:city,:province,:country,:zip_code,
                      :email_address,:username,:password,:auth1,:auth2,:auth3,
+                     :sq1_id,:sq2_id,:sq3_id,
                      'user','approved',:reviewed_by,:approved_by,:reviewed_time,:approval_time)"
             );
             $insert->bindValue(':id',             $pending['id']);
@@ -142,6 +144,9 @@ try {
             $insert->bindValue(':auth1',          $pending['auth1']);
             $insert->bindValue(':auth2',          $pending['auth2']);
             $insert->bindValue(':auth3',          $pending['auth3']);
+            $insert->bindValue(':sq1_id',         (int)($pending['sq1_id'] ?? 1), PDO::PARAM_INT);
+            $insert->bindValue(':sq2_id',         (int)($pending['sq2_id'] ?? 2), PDO::PARAM_INT);
+            $insert->bindValue(':sq3_id',         (int)($pending['sq3_id'] ?? 3), PDO::PARAM_INT);
             $insert->bindValue(':reviewed_by',    $reviewed_by);
             $insert->bindValue(':approved_by',    $reviewed_by);
             $insert->bindValue(':reviewed_time',  $reviewed_time);

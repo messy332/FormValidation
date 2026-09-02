@@ -35,13 +35,19 @@ function registrationErrors(array $data, $includeAddress) {
             elseif (mb_strlen($data[$field]) > $limit) $errors[$field] = "Maximum {$limit} characters allowed.";
         }
         foreach (['auth1', 'auth2', 'auth3'] as $field) if ($data[$field] === '' || mb_strlen($data[$field]) > 64) $errors[$field] = 'Enter an answer of up to 64 characters.';
+        $validQids = ['1','2','3','4','5'];
+        foreach (['sq1_id','sq2_id','sq3_id'] as $field) if (!in_array($data[$field], $validQids, true)) $errors[$field] = 'Please select a valid security question.';
+        if (empty($errors['sq1_id']) && empty($errors['sq2_id']) && empty($errors['sq3_id'])) {
+            $ids = [$data['sq1_id'], $data['sq2_id'], $data['sq3_id']];
+            if (count($ids) !== count(array_unique($ids))) $errors['sq1_id'] = 'Each security question must be different.';
+        }
     }
     return $errors;
 }
 
 function readRegistrationData($includeAddress) {
     $fields = ['first_name', 'middle_initial', 'last_name', 'extension_name', 'sex', 'birthdate', 'email', 'username', 'password', 're_password'];
-    if ($includeAddress) $fields = array_merge($fields, ['purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'auth1', 'auth2', 'auth3']);
+    if ($includeAddress) $fields = array_merge($fields, ['purok', 'barangay', 'city', 'province', 'country', 'zipcode', 'auth1', 'auth2', 'auth3', 'sq1_id', 'sq2_id', 'sq3_id']);
     return array_combine($fields, array_map('postValue', $fields));
 }
 
@@ -63,6 +69,7 @@ try {
         province varchar(15) NOT NULL, country varchar(15) NOT NULL, zip_code varchar(10) NOT NULL,
         email_address varchar(45) NOT NULL, username varchar(10) NOT NULL, password varchar(255) NOT NULL,
         auth1 varchar(255) NOT NULL, auth2 varchar(255) NOT NULL, auth3 varchar(255) NOT NULL,
+        sq1_id int NOT NULL DEFAULT 1, sq2_id int NOT NULL DEFAULT 2, sq3_id int NOT NULL DEFAULT 3,
         submitted_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
     if (isset($_POST['check_email']) || isset($_POST['check_username'])) {
@@ -88,8 +95,8 @@ try {
     $pdo_conn->beginTransaction();
     $sequence = $pdo_conn->query("SELECT GREATEST(COALESCE((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM signup WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0), COALESCE((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0)) + 1 AS next_sequence FOR UPDATE")->fetchColumn();
     $id = date('Y') . '-' . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT); $birthdate = new DateTime($data['birthdate']);
-    $insert = $pdo_conn->prepare('INSERT INTO pending_registrations (id, first_name, middle_initial, last_name, ex_name, sex, birthdate, age, purok, barangay, city, province, country, zip_code, email_address, username, password, auth1, auth2, auth3) VALUES (:id, :first_name, :middle_initial, :last_name, :extension_name, :sex, :birthdate, :age, :purok, :barangay, :city, :province, :country, :zipcode, :email, :username, :password, :auth1, :auth2, :auth3)');
-    $insert->execute([':id' => $id, ':first_name' => $data['first_name'], ':middle_initial' => $data['middle_initial'], ':last_name' => $data['last_name'], ':extension_name' => $data['extension_name'], ':sex' => $data['sex'], ':birthdate' => $data['birthdate'], ':age' => $birthdate->diff(new DateTime('today'))->y, ':purok' => $data['purok'], ':barangay' => $data['barangay'], ':city' => $data['city'], ':province' => $data['province'], ':country' => $data['country'], ':zipcode' => $data['zipcode'], ':email' => $data['email'], ':username' => $data['username'], ':password' => password_hash($data['password'], PASSWORD_DEFAULT), ':auth1' => password_hash($data['auth1'], PASSWORD_DEFAULT), ':auth2' => password_hash($data['auth2'], PASSWORD_DEFAULT), ':auth3' => password_hash($data['auth3'], PASSWORD_DEFAULT)]);
+    $insert = $pdo_conn->prepare('INSERT INTO pending_registrations (id, first_name, middle_initial, last_name, ex_name, sex, birthdate, age, purok, barangay, city, province, country, zip_code, email_address, username, password, auth1, auth2, auth3, sq1_id, sq2_id, sq3_id) VALUES (:id, :first_name, :middle_initial, :last_name, :extension_name, :sex, :birthdate, :age, :purok, :barangay, :city, :province, :country, :zipcode, :email, :username, :password, :auth1, :auth2, :auth3, :sq1_id, :sq2_id, :sq3_id)');
+    $insert->execute([':id' => $id, ':first_name' => $data['first_name'], ':middle_initial' => $data['middle_initial'], ':last_name' => $data['last_name'], ':extension_name' => $data['extension_name'], ':sex' => $data['sex'], ':birthdate' => $data['birthdate'], ':age' => $birthdate->diff(new DateTime('today'))->y, ':purok' => $data['purok'], ':barangay' => $data['barangay'], ':city' => $data['city'], ':province' => $data['province'], ':country' => $data['country'], ':zipcode' => $data['zipcode'], ':email' => $data['email'], ':username' => $data['username'], ':password' => password_hash($data['password'], PASSWORD_DEFAULT), ':auth1' => password_hash($data['auth1'], PASSWORD_DEFAULT), ':auth2' => password_hash($data['auth2'], PASSWORD_DEFAULT), ':auth3' => password_hash($data['auth3'], PASSWORD_DEFAULT), ':sq1_id' => (int)$data['sq1_id'], ':sq2_id' => (int)$data['sq2_id'], ':sq3_id' => (int)$data['sq3_id']]);
     $pdo_conn->commit(); unset($_SESSION['registration_data']); CsrfToken::regenerate(); respond(['status' => 'success', 'message' => 'Registration submitted. Awaiting admin approval.']);
 } catch (PDOException $e) {
     if (isset($pdo_conn) && $pdo_conn->inTransaction()) $pdo_conn->rollBack(); error_log('Registration error: ' . $e->getMessage()); respond(['status' => 'error', 'message' => 'Unable to complete registration. Please try again.'], 500);

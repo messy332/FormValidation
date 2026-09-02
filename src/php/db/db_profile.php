@@ -59,11 +59,9 @@ try {
 
         // Password changed = not the temp password; we can't check directly,
         // but we track it via force_setup. If force_setup still = 1, password not changed yet.
-        $securityDone = true; // Security questions are saved separately — check placeholder
-        // Placeholder hash was generated from '__SETUP_REQUIRED__' + id; attempt verify
-        if (password_verify('__SETUP_REQUIRED__' . $_SESSION['user_id'], $row['auth1'])) {
-            $securityDone = false; // Still has placeholder security answers
-        }
+        // Security questions are saved separately — check for placeholder hash
+        // auth1 being NULL means questions were never set; placeholder hash = not yet done
+        $securityDone = !empty($row['auth1']) && !password_verify('__SETUP_REQUIRED__' . $_SESSION['user_id'], $row['auth1']);
 
         echo json_encode([
             'status'        => 'success',
@@ -155,12 +153,24 @@ try {
             exit;
         }
 
-        $auth1 = trim($_POST['auth1'] ?? '');
-        $auth2 = trim($_POST['auth2'] ?? '');
-        $auth3 = trim($_POST['auth3'] ?? '');
+        $auth1  = trim($_POST['auth1'] ?? '');
+        $auth2  = trim($_POST['auth2'] ?? '');
+        $auth3  = trim($_POST['auth3'] ?? '');
+        $sq1_id = (int)($_POST['sq1_id'] ?? 0);
+        $sq2_id = (int)($_POST['sq2_id'] ?? 0);
+        $sq3_id = (int)($_POST['sq3_id'] ?? 0);
 
+        $validQids = [1, 2, 3, 4, 5];
         if (empty($auth1) || empty($auth2) || empty($auth3)) {
             echo json_encode(['status' => 'error', 'message' => 'All three security answers are required.']);
+            exit;
+        }
+        if (!in_array($sq1_id, $validQids) || !in_array($sq2_id, $validQids) || !in_array($sq3_id, $validQids)) {
+            echo json_encode(['status' => 'error', 'message' => 'Please select a valid security question for each field.']);
+            exit;
+        }
+        if ($sq1_id === $sq2_id || $sq2_id === $sq3_id || $sq1_id === $sq3_id) {
+            echo json_encode(['status' => 'error', 'message' => 'Each security question must be different.']);
             exit;
         }
 
@@ -169,9 +179,13 @@ try {
         $h3 = password_hash($auth3, PASSWORD_DEFAULT);
 
         $stmt = $pdo_conn->prepare(
-            "UPDATE signup SET auth1 = :a1, auth2 = :a2, auth3 = :a3 WHERE id = :id AND is_deleted = 0"
+            "UPDATE signup SET auth1 = :a1, auth2 = :a2, auth3 = :a3,
+             sq1_id = :sq1, sq2_id = :sq2, sq3_id = :sq3
+             WHERE id = :id AND is_deleted = 0"
         );
-        $stmt->execute([':a1' => $h1, ':a2' => $h2, ':a3' => $h3, ':id' => $_SESSION['user_id']]);
+        $stmt->execute([':a1' => $h1, ':a2' => $h2, ':a3' => $h3,
+                        ':sq1' => $sq1_id, ':sq2' => $sq2_id, ':sq3' => $sq3_id,
+                        ':id' => $_SESSION['user_id']]);
 
         // Check if force_setup can now be cleared (profile + password + security all done)
         checkAndClearForceSetup($pdo_conn, $_SESSION['user_id']);

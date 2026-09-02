@@ -188,6 +188,22 @@ document.getElementById('btn-step2')?.addEventListener('click', async () => {
             infoBox.style.display = 'block';
         }
 
+        // Fetch the user's chosen security questions and populate labels
+        try {
+            const qfd = new FormData();
+            qfd.append('action', 'get_questions');
+            const qres    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: qfd });
+            const qresult = await qres.json();
+            if (qresult.status === 'success') {
+                const q1el = document.getElementById('sec-q1-text');
+                const q2el = document.getElementById('sec-q2-text');
+                const q3el = document.getElementById('sec-q3-text');
+                if (q1el) q1el.textContent = qresult.q1;
+                if (q2el) q2el.textContent = qresult.q2;
+                if (q3el) q3el.textContent = qresult.q3;
+            }
+        } catch (_) { /* non-fatal, labels stay as 'Loading...' */ }
+
         goToStep(3);
     } catch (e) {
         setError('otp-feedback', 'Error: ' + e.message);

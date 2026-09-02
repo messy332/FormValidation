@@ -722,7 +722,7 @@ function applySecutityLockUI(isLocked) {
         if (badge)  badge.style.display  = 'inline-flex';
         if (notice) notice.style.display = 'block';
         if (form) {
-            form.querySelectorAll('input, button[type="submit"]').forEach(function(el) {
+            form.querySelectorAll('input, select, button[type="submit"]').forEach(function(el) {
                 el.disabled = true;
                 el.style.opacity = '0.5';
                 el.style.cursor  = 'not-allowed';
@@ -738,28 +738,43 @@ function applySecutityLockUI(isLocked) {
 function submitSecurity(e) {
     e.preventDefault();
 
-    var a1 = (document.getElementById('sq_auth1').value || '').trim();
-    var a2 = (document.getElementById('sq_auth2').value || '').trim();
-    var a3 = (document.getElementById('sq_auth3').value || '').trim();
+    var sq1 = (document.getElementById('sq1_id').value || '').trim();
+    var sq2 = (document.getElementById('sq2_id').value || '').trim();
+    var sq3 = (document.getElementById('sq3_id').value || '').trim();
+    var a1  = (document.getElementById('sq_auth1').value || '').trim();
+    var a2  = (document.getElementById('sq_auth2').value || '').trim();
+    var a3  = (document.getElementById('sq_auth3').value || '').trim();
 
     // Clear previous errors
-    ['sq_err_auth1','sq_err_auth2','sq_err_auth3'].forEach(function(id) {
+    ['sq_err_sq1','sq_err_sq2','sq_err_sq3','sq_err_auth1','sq_err_auth2','sq_err_auth3'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) { el.textContent = ''; el.classList.remove('visible'); }
     });
-    ['sq_auth1','sq_auth2','sq_auth3'].forEach(function(id) {
+    ['sq1_id','sq2_id','sq3_id','sq_auth1','sq_auth2','sq_auth3'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.classList.remove('form-error');
     });
 
     var hasErr = false;
-    if (!a1) { sShowErr('sq_auth1', 'sq_err_auth1', 'Answer is required.'); hasErr = true; }
-    if (!a2) { sShowErr('sq_auth2', 'sq_err_auth2', 'Answer is required.'); hasErr = true; }
-    if (!a3) { sShowErr('sq_auth3', 'sq_err_auth3', 'Answer is required.'); hasErr = true; }
+    if (!sq1) { sShowErr('sq1_id', 'sq_err_sq1', 'Please select a question.'); hasErr = true; }
+    if (!sq2) { sShowErr('sq2_id', 'sq_err_sq2', 'Please select a question.'); hasErr = true; }
+    if (!sq3) { sShowErr('sq3_id', 'sq_err_sq3', 'Please select a question.'); hasErr = true; }
+    if (!a1)  { sShowErr('sq_auth1', 'sq_err_auth1', 'Answer is required.'); hasErr = true; }
+    if (!a2)  { sShowErr('sq_auth2', 'sq_err_auth2', 'Answer is required.'); hasErr = true; }
+    if (!a3)  { sShowErr('sq_auth3', 'sq_err_auth3', 'Answer is required.'); hasErr = true; }
     if (hasErr) return;
+
+    // Check uniqueness of selected questions
+    if (sq1 === sq2 || sq2 === sq3 || sq1 === sq3) {
+        sShowErr('sq1_id', 'sq_err_sq1', 'Each security question must be different.');
+        return;
+    }
 
     var form = new FormData();
     form.append('action', 'save_security_questions');
+    form.append('sq1_id', sq1);
+    form.append('sq2_id', sq2);
+    form.append('sq3_id', sq3);
     form.append('auth1', a1);
     form.append('auth2', a2);
     form.append('auth3', a3);

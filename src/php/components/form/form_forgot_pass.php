@@ -142,45 +142,45 @@
     <div class="flex flex-col gap-3">
         <!-- Q1 -->
         <div>
-            <label for="auth1" class="block text-sm font-semibold text-slate-700">
-                Q1. What is the name of your companion?<span class="text-red-700">*</span>
+            <label class="block text-sm font-semibold text-slate-700" id="sec-q1-label">
+                Q1. <span id="sec-q1-text">Loading...</span><span class="text-red-700">*</span>
             </label>
             <div class="relative flex items-center">
                 <input id="auth1" name="auth1" type="password"
                     class="fp-input-eye border-2 border-red-950 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
-                    placeholder="Re-enter answer">
+                    placeholder="Your answer">
                 <button type="button" class="absolute right-2 toggle-vis" data-target="auth1" data-eye="eye1" tabindex="-1">
-                    <img id="eye1" src="../../images/icons/eye-slash.png" class="h-5 w-5" alt="toggle">
+                    <img id="eye1" src="../../images/icons/eye.png" class="h-5 w-5" alt="toggle">
                 </button>
             </div>
             <div class="field-error" id="auth1-feedback"></div>
         </div>
         <!-- Q2 -->
         <div>
-            <label for="auth2" class="block text-sm font-semibold text-slate-700">
-                Q2. First school's name?<span class="text-red-700">*</span>
+            <label class="block text-sm font-semibold text-slate-700" id="sec-q2-label">
+                Q2. <span id="sec-q2-text">Loading...</span><span class="text-red-700">*</span>
             </label>
             <div class="relative flex items-center">
                 <input id="auth2" name="auth2" type="password"
                     class="fp-input-eye border-2 border-red-950 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
-                    placeholder="Re-enter answer">
+                    placeholder="Your answer">
                 <button type="button" class="absolute right-2 toggle-vis" data-target="auth2" data-eye="eye2" tabindex="-1">
-                    <img id="eye2" src="../../images/icons/eye-slash.png" class="h-5 w-5" alt="toggle">
+                    <img id="eye2" src="../../images/icons/eye.png" class="h-5 w-5" alt="toggle">
                 </button>
             </div>
             <div class="field-error" id="auth2-feedback"></div>
         </div>
         <!-- Q3 -->
         <div>
-            <label for="auth3" class="block text-sm font-semibold text-slate-700">
-                Q3. Favorite childhood book?<span class="text-red-700">*</span>
+            <label class="block text-sm font-semibold text-slate-700" id="sec-q3-label">
+                Q3. <span id="sec-q3-text">Loading...</span><span class="text-red-700">*</span>
             </label>
             <div class="relative flex items-center">
                 <input id="auth3" name="auth3" type="password"
                     class="fp-input-eye border-2 border-red-950 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
-                    placeholder="Re-enter answer">
+                    placeholder="Your answer">
                 <button type="button" class="absolute right-2 toggle-vis" data-target="auth3" data-eye="eye3" tabindex="-1">
-                    <img id="eye3" src="../../images/icons/eye-slash.png" class="h-5 w-5" alt="toggle">
+                    <img id="eye3" src="../../images/icons/eye.png" class="h-5 w-5" alt="toggle">
                 </button>
             </div>
             <div class="field-error" id="auth3-feedback"></div>

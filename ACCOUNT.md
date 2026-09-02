@@ -12,16 +12,15 @@
 
 | Field | Value |
 |-------|-------|
-| Username | `User_1` |
-| Password | `User#123` |
+| Username | `User_1, Bianca_2` |
+| Password | `Username#123, Member#123` |
 | Security Answer (all 3 questions) | `Password` |
 
 ## Admin Account
 
 | Field | Value |
 |-------|-------|
-| Username | `Admin_7` |
+| Username | `Admin_1` |
 | Password | `Admin#123` |
 | Security Answer (all 3 questions) | `Password` |
-> **Note:** Change the password immediately after first login.
 

@@ -22,12 +22,17 @@ try {
             echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'Input field is required.']);
             exit;
         }
-        $stmt = $pdo_conn->prepare("SELECT `id`, `email_address` FROM `signup` WHERE `id` = :id LIMIT 1");
+        $stmt = $pdo_conn->prepare("SELECT `id`, `email_address`, `status` FROM `signup` WHERE `id` = :id LIMIT 1");
         $stmt->bindValue(':id', $inputId, PDO::PARAM_STR);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$row) {
             echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'ID number not found.']);
+            exit;
+        }
+        if ($row['status'] === 'blocked') {
+            unset($_SESSION['fp_id'], $_SESSION['fp_email'], $_SESSION['fp_otp_hash'], $_SESSION['otp_sent_at'], $_SESSION['otp_expires'], $_SESSION['otp_verified']);
+            echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'Your account has been blocked. Please contact support.']);
             exit;
         }
         // Rate-limit: prevent resend within 60 s
@@ -66,6 +71,13 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Unauthorized.']);
             exit;
         }
+        $statusStmt = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+        $statusStmt->execute([':id' => $_SESSION['fp_id']]);
+        if ($statusStmt->fetchColumn() === 'blocked') {
+            unset($_SESSION['fp_id'], $_SESSION['fp_email'], $_SESSION['otp_verified'], $_SESSION['otp_expires']);
+            echo json_encode(['status' => 'error', 'message' => 'Your account has been blocked. Please contact support.']);
+            exit;
+        }
         $stmt = $pdo_conn->prepare(
             "SELECT s.sq1_id, s.sq2_id, s.sq3_id,
                     q1.question AS q1_text, q2.question AS q2_text, q3.question AS q3_text
@@ -96,6 +108,13 @@ try {
         $otpInput = trim($_POST['otp'] ?? '');
         if (!isset($_SESSION['fp_otp_hash'], $_SESSION['otp_expires'], $_SESSION['fp_id'])) {
             echo json_encode(['status' => 'error', 'message' => 'Session expired. Please start again.']);
+            exit;
+        }
+        $statusStmt = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+        $statusStmt->execute([':id' => $_SESSION['fp_id']]);
+        if ($statusStmt->fetchColumn() === 'blocked') {
+            unset($_SESSION['fp_id'], $_SESSION['fp_email'], $_SESSION['fp_otp_hash'], $_SESSION['otp_expires'], $_SESSION['otp_verified']);
+            echo json_encode(['status' => 'error', 'message' => 'Your account has been blocked. Please contact support.']);
             exit;
         }
         
@@ -166,6 +185,13 @@ try {
     if ($action === 'verify_security') {
         if (empty($_SESSION['otp_verified']) || empty($_SESSION['fp_id'])) {
             echo json_encode(['status' => 'error', 'message' => 'Unauthorized. Complete OTP verification first.']);
+            exit;
+        }
+        $statusStmt = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+        $statusStmt->execute([':id' => $_SESSION['fp_id']]);
+        if ($statusStmt->fetchColumn() === 'blocked') {
+            unset($_SESSION['fp_id'], $_SESSION['fp_email'], $_SESSION['otp_verified'], $_SESSION['otp_expires'], $_SESSION['sec_attempts']);
+            echo json_encode(['status' => 'error', 'message' => 'Your account has been blocked. Please contact support.']);
             exit;
         }
         

@@ -80,6 +80,7 @@ try {
 
     // POST — approve or reject
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        requireNotSuspended($pdo_conn);
         $action        = trim($_POST['action']        ?? '');
         $user_id       = trim($_POST['user_id']       ?? '');
         $admin_message = trim($_POST['admin_message'] ?? '');

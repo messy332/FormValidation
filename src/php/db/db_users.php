@@ -175,6 +175,7 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
                 exit;
             }
+            requireNotSuspended($pdo_conn);
             $id          = htmlspecialchars(trim($_POST['id']       ?? ''));
             $username    = htmlspecialchars(trim($_POST['username']  ?? ''));
             $password    = trim($_POST['password']    ?? '');
@@ -194,6 +195,15 @@ try {
             // Validate role
             $allowedRoles = ['user', 'admin', 'super_admin'];
             if (!in_array($role, $allowedRoles)) $role = 'user';
+
+            // Each super_admin may have only one active super_admin child.
+            // A blocked or deleted child frees the creator's slot.
+            if ($role === 'super_admin') {
+                if (!hasSuperAdminCreationSlot($pdo_conn)) {
+                    echo json_encode(['status' => 'error', 'message' => 'You can have only one active Super Admin created by you.']);
+                    exit;
+                }
+            }
 
             // Check if the plain-text password is already used by any existing account
             $pwStmt = $pdo_conn->query("SELECT password FROM signup WHERE is_deleted = 0");
@@ -273,6 +283,7 @@ try {
 
         // ── Edit existing user ────────────────────────────────────────────
         if ($action === 'edit') {
+            requireNotSuspended($pdo_conn);
             if (empty($user_id)) {
                 echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
                 exit;
@@ -283,11 +294,20 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
                 exit;
             }
+            $targetStmt = $pdo_conn->prepare("SELECT role, status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+            $targetStmt->execute([':id' => $user_id]);
+            $targetAccount = $targetStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$targetAccount) {
+                echo json_encode(['status' => 'error', 'message' => 'User not found.']);
+                exit;
+            }
+            if ($targetAccount['status'] === 'blocked') {
+                echo json_encode(['status' => 'error', 'message' => 'Blocked users cannot be edited.']);
+                exit;
+            }
             // Admin cannot edit a super_admin account
             if ($sessionRole === 'admin') {
-                $chkRole = $pdo_conn->prepare("SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
-                $chkRole->execute([':id' => $user_id]);
-                $targetRole = $chkRole->fetchColumn();
+                $targetRole = $targetAccount['role'];
                 if ($targetRole === 'super_admin') {
                     echo json_encode(['status' => 'error', 'message' => 'Admins cannot edit Super Admin accounts.']);
                     exit;
@@ -317,6 +337,14 @@ try {
             if (!in_array($role, $allowedRoles))                                     $role   = 'user';
             if (!in_array($status, ['pending', 'approved', 'rejected', 'blocked'])) $status = 'pending';
 
+            $currentRoleStmt = $pdo_conn->prepare("SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+            $currentRoleStmt->execute([':id' => $user_id]);
+            $currentRole = $currentRoleStmt->fetchColumn();
+            if ($role === 'super_admin' && $currentRole !== 'super_admin' && !hasSuperAdminCreationSlot($pdo_conn)) {
+                echo json_encode(['status' => 'error', 'message' => 'You can have only one active Super Admin created by you.']);
+                exit;
+            }
+
             $stmt = $pdo_conn->prepare(
                 "UPDATE signup SET
                     first_name = :first_name, last_name = :last_name,
@@ -324,8 +352,9 @@ try {
                     sex = :sex, birthdate = :birthdate, age = :age,
                     purok = :purok, barangay = :barangay, city = :city,
                     province = :province, country = :country, zip_code = :zip_code,
-                    email_address = :email_address, username = :username,
-                    role = :role, status = :status
+                          email_address = :email_address, username = :username,
+                          role = :role, status = :status,
+                          approved_by = CASE WHEN :assigned_role = 'super_admin' THEN :creator ELSE approved_by END
                  WHERE id = :id AND is_deleted = 0"
             );
             $stmt->bindValue(':first_name',     $first_name);
@@ -345,6 +374,8 @@ try {
             $stmt->bindValue(':username',       $username);
             $stmt->bindValue(':role',           $role);
             $stmt->bindValue(':status',         $status);
+            $stmt->bindValue(':assigned_role',  $role);
+            $stmt->bindValue(':creator',        $_SESSION['username'] ?? '');
             $stmt->bindValue(':id',             $user_id);
             $stmt->execute();
 

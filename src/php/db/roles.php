@@ -85,4 +85,37 @@ function requireMinRole($requiredRole) {
         exit;
     }
 }
+
+/**
+ * Abort with a JSON error if the currently logged-in user is blocked/suspended.
+ * Call this before any write/edit operation so suspended accounts cannot mutate data.
+ *
+ * @param PDO $pdo  Active database connection
+ */
+function requireNotSuspended(PDO $pdo): void {
+    if (!isset($_SESSION['user_id'])) return; // requireLogin() already guards this
+    $stmt = $pdo->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+    $stmt->bindValue(':id', $_SESSION['user_id']);
+    $stmt->execute();
+    $status = $stmt->fetchColumn();
+    if ($status === 'blocked') {
+        header('Content-Type: application/json');
+        echo json_encode(['status' => 'error', 'message' => 'Your account is suspended. You cannot perform this action.']);
+        exit;
+    }
+}
+
+function hasSuperAdminCreationSlot(PDO $pdo): bool {
+    if (($_SESSION['user_role'] ?? '') !== 'super_admin') return false;
+
+    $stmt = $pdo->prepare(
+        "SELECT COUNT(*) FROM signup
+         WHERE role = 'super_admin'
+           AND approved_by = :creator
+           AND status != 'blocked'
+           AND is_deleted = 0"
+    );
+    $stmt->execute([':creator' => $_SESSION['username'] ?? '']);
+    return (int)$stmt->fetchColumn() === 0;
+}
 ?>

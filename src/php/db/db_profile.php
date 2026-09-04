@@ -94,6 +94,7 @@ try {
 
     // ── POST: update personal info ────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_profile') {
+        requireNotSuspended($pdo_conn);
         $first_name     = htmlspecialchars(trim($_POST['first_name']     ?? ''));
         $last_name      = htmlspecialchars(trim($_POST['last_name']      ?? ''));
         $middle_initial = htmlspecialchars(trim($_POST['middle_initial'] ?? ''));
@@ -141,6 +142,7 @@ try {
 
     // ── POST: save security questions (one-time, locked after first save) ──
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_security_questions') {
+        requireNotSuspended($pdo_conn);
         // Check if security questions are already set (not a placeholder)
         $chkStmt = $pdo_conn->prepare("SELECT auth1 FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
         $chkStmt->bindValue(':id', $_SESSION['user_id']);
@@ -201,6 +203,7 @@ try {
 
     // ── POST: change password ─────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'change_password') {
+        requireNotSuspended($pdo_conn);
         $current  = trim($_POST['current_password']  ?? '');
         $new      = trim($_POST['new_password']      ?? '');
         $confirm  = trim($_POST['confirm_password']  ?? '');

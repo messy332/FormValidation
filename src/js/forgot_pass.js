@@ -176,7 +176,7 @@ document.getElementById('btn-step2')?.addEventListener('click', async () => {
         }
         // OTP verified — go to security questions
         clearInterval(otpTimerInterval);
-        clearErrors('auth1-feedback', 'auth2-feedback', 'auth3-feedback', 'sec-general-feedback');
+        clearErrors('sq1-feedback', 'sq2-feedback', 'sq3-feedback', 'auth1-feedback', 'auth2-feedback', 'auth3-feedback', 'sec-general-feedback');
 
         // Show user info box above security questions
         const infoBox = document.getElementById('sec-user-info');
@@ -195,12 +195,11 @@ document.getElementById('btn-step2')?.addEventListener('click', async () => {
             const qres    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: qfd });
             const qresult = await qres.json();
             if (qresult.status === 'success') {
-                const q1el = document.getElementById('sec-q1-text');
-                const q2el = document.getElementById('sec-q2-text');
-                const q3el = document.getElementById('sec-q3-text');
-                if (q1el) q1el.textContent = qresult.q1;
-                if (q2el) q2el.textContent = qresult.q2;
-                if (q3el) q3el.textContent = qresult.q3;
+                ['sq1_id', 'sq2_id', 'sq3_id'].forEach((id, index) => {
+                    const select = document.getElementById(id);
+                    const storedId = qresult[`sq${index + 1}_id`];
+                    if (select && storedId) select.dataset.storedQuestion = storedId;
+                });
             }
         } catch (_) { /* non-fatal, labels stay as 'Loading...' */ }
 
@@ -251,13 +250,19 @@ document.getElementById('otp-resend-btn')?.addEventListener('click', async () =>
 
 // ── STEP 3: Verify Security Questions ────────────────────────────────────────
 document.getElementById('btn-step3')?.addEventListener('click', async () => {
-    clearErrors('auth1-feedback', 'auth2-feedback', 'auth3-feedback', 'sec-general-feedback');
+    clearErrors('sq1-feedback', 'sq2-feedback', 'sq3-feedback', 'auth1-feedback', 'auth2-feedback', 'auth3-feedback', 'sec-general-feedback');
 
+    const q1 = document.getElementById('sq1_id')?.value || '';
+    const q2 = document.getElementById('sq2_id')?.value || '';
+    const q3 = document.getElementById('sq3_id')?.value || '';
     const a1 = document.getElementById('auth1')?.value.trim() || '';
     const a2 = document.getElementById('auth2')?.value.trim() || '';
     const a3 = document.getElementById('auth3')?.value.trim() || '';
 
     let hasErr = false;
+    if (!q1) { setError('sq1-feedback', 'Please select a security question.'); hasErr = true; }
+    if (!q2) { setError('sq2-feedback', 'Please select a security question.'); hasErr = true; }
+    if (!q3) { setError('sq3-feedback', 'Please select a security question.'); hasErr = true; }
     if (!a1) { setError('auth1-feedback', 'Input field is required.'); hasErr = true; }
     if (!a2) { setError('auth2-feedback', 'Input field is required.'); hasErr = true; }
     if (!a3) { setError('auth3-feedback', 'Input field is required.'); hasErr = true; }
@@ -270,6 +275,9 @@ document.getElementById('btn-step3')?.addEventListener('click', async () => {
     try {
         const fd = new FormData();
         fd.append('action', 'verify_security');
+        fd.append('sq1_id', q1);
+        fd.append('sq2_id', q2);
+        fd.append('sq3_id', q3);
         fd.append('auth1', a1);
         fd.append('auth2', a2);
         fd.append('auth3', a3);
@@ -278,6 +286,9 @@ document.getElementById('btn-step3')?.addEventListener('click', async () => {
 
         if (result.status === 'error') {
             if (result.errors) {
+                if (result.errors.sq1_id) setError('sq1-feedback', result.errors.sq1_id);
+                if (result.errors.sq2_id) setError('sq2-feedback', result.errors.sq2_id);
+                if (result.errors.sq3_id) setError('sq3-feedback', result.errors.sq3_id);
                 if (result.errors.auth1) setError('auth1-feedback', result.errors.auth1);
                 if (result.errors.auth2) setError('auth2-feedback', result.errors.auth2);
                 if (result.errors.auth3) setError('auth3-feedback', result.errors.auth3);

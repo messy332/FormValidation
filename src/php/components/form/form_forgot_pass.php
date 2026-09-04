@@ -142,9 +142,16 @@
     <div class="flex flex-col gap-3">
         <!-- Q1 -->
         <div>
-            <label class="block text-sm font-semibold text-slate-700" id="sec-q1-label">
-                Q1. <span id="sec-q1-text">Loading...</span><span class="text-red-700">*</span>
-            </label>
+            <label for="sq1_id" class="block text-sm font-semibold text-slate-700">Q1<span class="text-red-700">*</span></label>
+            <select id="sq1_id" name="sq1_id" class="border-2 border-red-950 rounded-lg focus:outline-none focus:ring ring-red-950 w-full p-1">
+                <option value="">Select a question</option>
+                <option value="1">What is the name of your first pet?</option>
+                <option value="2">What is the name of the elementary school you attended?</option>
+                <option value="3">What is your mother's maiden name?</option>
+                <option value="4">What was the make and model of your first car?</option>
+                <option value="5">What is the name of the city where you were born?</option>
+            </select>
+            <div class="field-error" id="sq1-feedback"></div>
             <div class="relative flex items-center">
                 <input id="auth1" name="auth1" type="password"
                     class="fp-input-eye border-2 border-red-950 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
@@ -157,9 +164,16 @@
         </div>
         <!-- Q2 -->
         <div>
-            <label class="block text-sm font-semibold text-slate-700" id="sec-q2-label">
-                Q2. <span id="sec-q2-text">Loading...</span><span class="text-red-700">*</span>
-            </label>
+            <label for="sq2_id" class="block text-sm font-semibold text-slate-700">Q2<span class="text-red-700">*</span></label>
+            <select id="sq2_id" name="sq2_id" class="border-2 border-red-950 rounded-lg focus:outline-none focus:ring ring-red-950 w-full p-1">
+                <option value="">Select a question</option>
+                <option value="1">What is the name of your first pet?</option>
+                <option value="2">What is the name of the elementary school you attended?</option>
+                <option value="3">What is your mother's maiden name?</option>
+                <option value="4">What was the make and model of your first car?</option>
+                <option value="5">What is the name of the city where you were born?</option>
+            </select>
+            <div class="field-error" id="sq2-feedback"></div>
             <div class="relative flex items-center">
                 <input id="auth2" name="auth2" type="password"
                     class="fp-input-eye border-2 border-red-950 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
@@ -172,9 +186,16 @@
         </div>
         <!-- Q3 -->
         <div>
-            <label class="block text-sm font-semibold text-slate-700" id="sec-q3-label">
-                Q3. <span id="sec-q3-text">Loading...</span><span class="text-red-700">*</span>
-            </label>
+            <label for="sq3_id" class="block text-sm font-semibold text-slate-700">Q3<span class="text-red-700">*</span></label>
+            <select id="sq3_id" name="sq3_id" class="border-2 border-red-950 rounded-lg focus:outline-none focus:ring ring-red-950 w-full p-1">
+                <option value="">Select a question</option>
+                <option value="1">What is the name of your first pet?</option>
+                <option value="2">What is the name of the elementary school you attended?</option>
+                <option value="3">What is your mother's maiden name?</option>
+                <option value="4">What was the make and model of your first car?</option>
+                <option value="5">What is the name of the city where you were born?</option>
+            </select>
+            <div class="field-error" id="sq3-feedback"></div>
             <div class="relative flex items-center">
                 <input id="auth3" name="auth3" type="password"
                     class="fp-input-eye border-2 border-red-950 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"

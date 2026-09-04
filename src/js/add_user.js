@@ -820,6 +820,10 @@ function openEditModal(userId) {
         .then(function(data) {
             if (data.status !== 'success') { showToast('User not found.', 'error'); return; }
             var u = data.user;
+            if (u.status === 'blocked') {
+                showToast('Blocked users cannot be edited.', 'error');
+                return;
+            }
 
             // Clear previous errors
             document.querySelectorAll('#editForm .af-err').forEach(function(el) {
@@ -1061,8 +1065,8 @@ function renderTable(users) {
             +       'style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">View</button>'
             // Edit
             + ((!window.userGrants || window.userGrants.canEdit)
-                ? '<button onclick="openEditModal(\'' + esc(u.id) + '\')" title="Edit" '
-                +   'style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Edit</button>'
+                ? '<button ' + (isBlocked ? 'disabled ' : '') + 'onclick="openEditModal(\'' + esc(u.id) + '\')" title="' + (isBlocked ? 'Blocked users cannot be edited' : 'Edit') + '" '
+                +   'style="background:' + (isBlocked ? '#9ca3af' : '#16a34a') + ';color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:' + (isBlocked ? 'not-allowed' : 'pointer') + ';opacity:' + (isBlocked ? '0.7' : '1') + ';">Edit</button>'
                 : '')
             // Block / Unblock
             + ((!window.userGrants || window.userGrants.canBlock)

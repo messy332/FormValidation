@@ -84,9 +84,9 @@ try {
         }
         echo json_encode([
             'status' => 'success',
-            'q1' => $row['q1_text'] ?? 'Security question 1',
-            'q2' => $row['q2_text'] ?? 'Security question 2',
-            'q3' => $row['q3_text'] ?? 'Security question 3',
+            'sq1_id' => (string)$row['sq1_id'],
+            'sq2_id' => (string)$row['sq2_id'],
+            'sq3_id' => (string)$row['sq3_id'],
         ]);
         exit;
     }
@@ -186,10 +186,16 @@ try {
             exit;
         }
         
+        $sq1_id = trim($_POST['sq1_id'] ?? '');
+        $sq2_id = trim($_POST['sq2_id'] ?? '');
+        $sq3_id = trim($_POST['sq3_id'] ?? '');
         $auth1  = trim($_POST['auth1'] ?? '');
         $auth2  = trim($_POST['auth2'] ?? '');
         $auth3  = trim($_POST['auth3'] ?? '');
         $errors = [];
+        foreach (['sq1_id' => $sq1_id, 'sq2_id' => $sq2_id, 'sq3_id' => $sq3_id] as $field => $questionId) {
+            if (!in_array($questionId, ['1', '2', '3', '4', '5'], true)) $errors[$field] = 'Please select a valid security question.';
+        }
         if ($auth1 === '') $errors['auth1'] = 'Input field is required.';
         if ($auth2 === '') $errors['auth2'] = 'Input field is required.';
         if ($auth3 === '') $errors['auth3'] = 'Input field is required.';
@@ -197,12 +203,16 @@ try {
             echo json_encode(['status' => 'error', 'errors' => $errors]);
             exit;
         }
-        $stmt = $pdo_conn->prepare("SELECT `id`, `username`, `auth1`, `auth2`, `auth3` FROM `signup` WHERE `id` = :id LIMIT 1");
+        $stmt = $pdo_conn->prepare("SELECT `id`, `username`, `auth1`, `auth2`, `auth3`, `sq1_id`, `sq2_id`, `sq3_id` FROM `signup` WHERE `id` = :id LIMIT 1");
         $stmt->bindValue(':id', $_SESSION['fp_id'], PDO::PARAM_STR);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$row) {
             echo json_encode(['status' => 'error', 'message' => 'User not found.']);
+            exit;
+        }
+        if ($sq1_id !== (string)$row['sq1_id'] || $sq2_id !== (string)$row['sq2_id'] || $sq3_id !== (string)$row['sq3_id']) {
+            echo json_encode(['status' => 'error', 'message' => 'Please select the security questions registered for this account.']);
             exit;
         }
         $m1 = password_verify($auth1, $row['auth1']);

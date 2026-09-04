@@ -25,6 +25,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Assign / change a user's role directly
     if ($action === 'change_role_direct') {
+        // Block suspended accounts from performing any edits
+        $suspChk = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+        $suspChk->execute([':id' => $_SESSION['user_id'] ?? '']);
+        if ($suspChk->fetchColumn() === 'blocked') {
+            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'Your account is suspended. You cannot perform this action.'];
+            header('Location: ' . $_SERVER['PHP_SELF']); exit;
+        }
         $target_user_id = trim($_POST['target_user_id'] ?? '');
         $new_role       = trim($_POST['new_role'] ?? '');
 
@@ -53,8 +60,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: ' . $_SERVER['PHP_SELF']); exit;
         }
 
-        $stmt = $pdo_conn->prepare("UPDATE signup SET role = :role WHERE id = :id AND is_deleted = 0");
+        if ($new_role === 'super_admin' && !hasSuperAdminCreationSlot($pdo_conn)) {
+            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'You can have only one active Super Admin created by you.'];
+            header('Location: ' . $_SERVER['PHP_SELF']); exit;
+        }
+
+        $stmt = $pdo_conn->prepare(
+            "UPDATE signup SET role = :role,
+                    approved_by = CASE WHEN :assigned_role = 'super_admin' THEN :creator ELSE approved_by END
+             WHERE id = :id AND is_deleted = 0"
+        );
         $stmt->bindValue(':role', $new_role);
+        $stmt->bindValue(':assigned_role', $new_role);
+        $stmt->bindValue(':creator', $_SESSION['username'] ?? '');
         $stmt->bindValue(':id', $target_user_id);
         $stmt->execute();
 
@@ -75,6 +93,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Revoke: demote user back to Member
     if ($action === 'revoke_role') {
+        // Block suspended accounts from performing any edits
+        $suspChk = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+        $suspChk->execute([':id' => $_SESSION['user_id'] ?? '']);
+        if ($suspChk->fetchColumn() === 'blocked') {
+            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'Your account is suspended. You cannot perform this action.'];
+            header('Location: ' . $_SERVER['PHP_SELF']); exit;
+        }
         $target_user_id = trim($_POST['target_user_id'] ?? '');
 
         if (empty($target_user_id)) {

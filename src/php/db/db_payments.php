@@ -49,6 +49,7 @@ try {
 
     // ── ADD payment ──────────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'add') {
+        requireNotSuspended($pdo_conn);
         if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
             echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
         }
@@ -72,6 +73,7 @@ try {
 
     // ── EDIT payment ─────────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'edit') {
+        requireNotSuspended($pdo_conn);
         $d  = json_decode(file_get_contents('php://input'), true);
         $id = (int)($d['id'] ?? 0);
         if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }

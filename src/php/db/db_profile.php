@@ -302,7 +302,7 @@ function sendSettingsPasswordChangedEmail(string $toEmail): void {
 
     $gymName      = 'Prem Fitness Gym';
     $mailUsername = 'parmindercristoria@gmail.com';
-    $mailPassword = 'twyo ttcc wsyr dpok';
+    $mailPassword = str_replace(' ', '', 'twyo ttcc wsyr dpok');
     $mail         = new PHPMailer\PHPMailer\PHPMailer(true);
     try {
         $mail->isSMTP();

@@ -104,7 +104,7 @@ function sendPasswordChangedEmail(string $toEmail): array {
     date_default_timezone_set('Asia/Manila');
     $gymName      = 'Prem Fitness Gym';
     $mailUsername = 'parmindercristoria@gmail.com';
-    $mailPassword = 'twyo ttcc wsyr dpok';
+    $mailPassword = str_replace(' ', '', 'twyo ttcc wsyr dpok');
     $mail         = new PHPMailer\PHPMailer\PHPMailer(true);
     try {
         $mail->isSMTP();

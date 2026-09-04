@@ -296,7 +296,7 @@ function sendOtpEmail(string $toEmail, string $otp): array {
 
     $gymName      = 'Prem Fitness Gym';
     $mailUsername = 'parmindercristoria@gmail.com'; // your Gmail address
-    $mailPassword = 'twyo ttcc wsyr dpok';           // your Gmail app password
+    $mailPassword = str_replace(' ', '', 'twyo ttcc wsyr dpok'); // Gmail app password
     $mail         = new PHPMailer\PHPMailer\PHPMailer(true);
     try {
         $mail->isSMTP();

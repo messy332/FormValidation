@@ -269,6 +269,10 @@ try {
             $stmt->bindValue(':approval_time',$approved_time);
             $stmt->execute();
 
+            if ($role === 'super_admin') {
+                blockPreviousSuperAdmin($pdo_conn);
+            }
+
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                 $_SESSION['user_role'] ?? 'super_admin', 'User Created', 'New account created — requires first-time setup',

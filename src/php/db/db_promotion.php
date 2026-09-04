@@ -76,6 +76,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bindValue(':id', $target_user_id);
         $stmt->execute();
 
+        if ($new_role === 'super_admin') {
+            blockPreviousSuperAdmin($pdo_conn);
+        }
+
         require_once __DIR__ . '/db_activity_log.php';
         logActivity($pdo_conn,
             $_SESSION['user_id'] ?? 0,

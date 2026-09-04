@@ -118,4 +118,14 @@ function hasSuperAdminCreationSlot(PDO $pdo): bool {
     $stmt->execute([':creator' => $_SESSION['username'] ?? '']);
     return (int)$stmt->fetchColumn() === 0;
 }
+
+function blockPreviousSuperAdmin(PDO $pdo): void {
+    if (($_SESSION['user_role'] ?? '') !== 'super_admin' || empty($_SESSION['user_id'])) return;
+
+    $stmt = $pdo->prepare(
+        "UPDATE signup SET status = 'blocked'
+         WHERE id = :id AND role = 'super_admin' AND is_deleted = 0"
+    );
+    $stmt->execute([':id' => $_SESSION['user_id']]);
+}
 ?>

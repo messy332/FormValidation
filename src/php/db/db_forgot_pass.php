@@ -211,15 +211,18 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'User not found.']);
             exit;
         }
-        if ($sq1_id !== (string)$row['sq1_id'] || $sq2_id !== (string)$row['sq2_id'] || $sq3_id !== (string)$row['sq3_id']) {
-            echo json_encode(['status' => 'error', 'message' => 'Please select the security questions registered for this account.']);
-            exit;
-        }
-        $m1 = password_verify($auth1, $row['auth1']);
-        $m2 = password_verify($auth2, $row['auth2']);
-        $m3 = password_verify($auth3, $row['auth3']);
+        $questionMatches = [
+            $sq1_id === (string)$row['sq1_id'],
+            $sq2_id === (string)$row['sq2_id'],
+            $sq3_id === (string)$row['sq3_id'],
+        ];
+        $answerMatches = [
+            $questionMatches[0] && password_verify($auth1, $row['auth1']),
+            $questionMatches[1] && password_verify($auth2, $row['auth2']),
+            $questionMatches[2] && password_verify($auth3, $row['auth3']),
+        ];
         
-        $correctCount = (int)$m1 + (int)$m2 + (int)$m3;
+        $correctCount = (int)$answerMatches[0] + (int)$answerMatches[1] + (int)$answerMatches[2];
         
         // Require at least 2 out of 3 correct
         if ($correctCount >= 2) {
@@ -233,11 +236,16 @@ try {
             exit;
         }
         
-        // Less than 2 correct
+        // Less than 2 complete question-and-answer pairs correct.
         $fieldErrors = [];
-        if (!$m1) $fieldErrors['auth1'] = 'Incorrect answer.';
-        if (!$m2) $fieldErrors['auth2'] = 'Incorrect answer.';
-        if (!$m3) $fieldErrors['auth3'] = 'Incorrect answer.';
+        foreach ([1, 2, 3] as $index) {
+            $position = $index - 1;
+            if (!$questionMatches[$position]) {
+                $fieldErrors['sq' . $index . '_id'] = 'Select the question registered for this account.';
+            } elseif (!$answerMatches[$position]) {
+                $fieldErrors['auth' . $index] = 'Incorrect answer.';
+            }
+        }
         echo json_encode([
             'status' => 'error',
             'errors' => $fieldErrors,

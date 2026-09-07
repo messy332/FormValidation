@@ -82,9 +82,14 @@
             <label for="fp-id" class="block text-sm font-semibold text-slate-700">
                 ID No.<span class="text-red-700">*</span>
             </label>
-            <input id="fp-id" name="fp-id" type="text"
-                class="fp-input border-2 border-red-950 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
-                placeholder="xxxx-xxxx">
+            <div class="relative flex items-center">
+                <input id="fp-id" name="fp-id" type="password"
+                    class="fp-input-eye border-2 border-red-950 rounded-lg focus:outline-none focus:border-none focus:ring ring-red-950 w-full"
+                    placeholder="xxxx-xxxx">
+                <button type="button" class="absolute right-2 toggle-vis" data-target="fp-id" data-eye="fp-id-eye" tabindex="-1" aria-label="Show ID number">
+                    <img id="fp-id-eye" src="../../images/icons/eye.png" class="h-5 w-5" alt="">
+                </button>
+            </div>
             <div class="field-error" id="fp-id-feedback"></div>
         </div>
         <button type="button" id="btn-step1"

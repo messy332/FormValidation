@@ -734,7 +734,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ── Quick Access meta labels ───────────────────────────────────────
     var qaDel = document.getElementById('qa-del-meta');
     var qaArc = document.getElementById('qa-arc-meta');
-    var qaReq = document.getElementById('qa-req-meta');
+
 
     if (qaDel) {
         var fd = new FormData();
@@ -762,20 +762,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 var day = now.getDate();
                 qaArc.textContent = count + ' records · ' + month + ' ' + day;
             }).catch(function() { qaArc.textContent = '—'; });
-    }
-
-    if (qaReq) {
-        var fr = new FormData();
-        fr.append('action', 'getPending');
-        fetch('../../db/db_req.php', { method: 'POST', body: fr })
-            .then(function(r) { return r.json(); })
-            .then(function(d) {
-                var count = (d.requests && d.requests.length) || 0;
-                var now = new Date();
-                var month = now.toLocaleString('en-US', { month: 'short' });
-                var day = now.getDate() - 1;
-                qaReq.textContent = count + ' open · ' + month + ' ' + day;
-            }).catch(function() { qaReq.textContent = '—'; });
     }
 
     // ── Right panel: recent deleted requests as activity feed ─────────

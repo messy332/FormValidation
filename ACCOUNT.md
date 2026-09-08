@@ -6,6 +6,9 @@
 |-------|-------|
 | Username | `Super_1` |
 | Password | `Super#123` |
+
+| Username | `Cristy_1` |
+| Password | `Cristoria#123` |
 | Security Answer (all 3 questions) | `Password` |
 
 ## Member Account

@@ -201,10 +201,10 @@ $can_delete       = $grants->can('user_management', 'delete');
                 </div>
 
                 <!-- Row 3: Assigned Role | Email -->
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
                     <div>
                         <label class="af-label">Assigned Role<span class="af-required">*</span></label>
-                        <select id="af_role" class="af-input" style="appearance:auto;">
+                        <select id="af_role" class="af-input" style="appearance:auto;" onchange="afUpdateRoleFeatures()">
                             <option value="">Select Role</option>
                             <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
                             <option value="super_admin">Super Admin</option>
@@ -218,6 +218,24 @@ $can_delete       = $grants->can('user_management', 'delete');
                         <label class="af-label">Email Address<span class="af-required">*</span></label>
                         <input id="af_email" class="af-input" type="text" placeholder="ex., xxxxx@gmail.com" autocomplete="off">
                         <div id="af_err_email" class="af-err"></div>
+                    </div>
+                </div>
+
+                <!-- Access Control & Features -->
+                <div id="af_access_wrap" style="display:none;margin-bottom:16px;">
+                    <button type="button" id="af_access_toggle"
+                        onclick="afToggleAccess()"
+                        style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.04em;">
+                        <span style="display:flex;align-items:center;gap:6px;">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
+                            Access Control &amp; Features
+                        </span>
+                        <svg id="af_access_chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="transition:transform .2s;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div id="af_access_body" style="display:none;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 8px 8px;padding:12px;background:#fff;">
+                        <div id="af_access_content"></div>
                     </div>
                 </div>
 

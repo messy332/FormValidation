@@ -18,6 +18,10 @@ function openAddModal() {
         el.classList.remove('form-error');
     });
     afUsernameTaken = false; afPasswordTaken = false; afEmailTaken = false;
+    // Reset access panel
+    document.getElementById('af_access_wrap').style.display = 'none';
+    document.getElementById('af_access_body').style.display = 'none';
+    document.getElementById('af_access_content').innerHTML = '';
     // Fetch next auto-generated ID
     fetch('../../db/db_users.php?next_id=1')
         .then(function(r) { return r.json(); })
@@ -1353,4 +1357,152 @@ function esc(str) {
         .replace(/>/g,  '&gt;')
         .replace(/"/g,  '&quot;')
         .replace(/'/g,  '&#39;');
+}
+
+// ── Role Features Panel ───────────────────────────────────────────────────
+var AF_ROLE_FEATURES = {
+    super_admin: {
+        label: 'Super Admin',
+        description: 'Full unrestricted access to all system features and administration tools.',
+        sections: [
+            {
+                title: 'Management',
+                features: [
+                    { name: 'User Management', perms: ['View', 'Add', 'Edit', 'Block/Unblock', 'Delete'] },
+                    { name: 'Gym Classes', perms: ['View', 'Add', 'Edit', 'Delete'] },
+                    { name: 'Payment Management', perms: ['View', 'Edit', 'Delete'] },
+                    { name: 'User Approvals', perms: ['View', 'Approve', 'Reject'] },
+                    { name: 'Activity Logs', perms: ['View All'] }
+                ]
+            },
+            {
+                title: 'Administration',
+                features: [
+                    { name: 'Deletion Requests', perms: ['View', 'Approve', 'Reject'] },
+                    { name: 'Role Management', perms: ['View', 'Promote', 'Demote'] },
+                    { name: 'Archive', perms: ['View', 'Restore', 'Purge'] },
+                    { name: 'Database', perms: ['View', 'Manage'] }
+                ]
+            },
+            {
+                title: 'System',
+                features: [
+                    { name: 'Settings', perms: ['View', 'Modify'] },
+                    { name: 'Profile', perms: ['View', 'Edit'] }
+                ]
+            }
+        ]
+    },
+    admin: {
+        label: 'Admin',
+        description: 'Manages members and day-to-day operations. No access to system administration.',
+        sections: [
+            {
+                title: 'Management',
+                features: [
+                    { name: 'User Management', perms: ['View', 'Edit', 'Block/Unblock', 'Delete'] },
+                    { name: 'Gym Classes', perms: ['View', 'Edit', 'Delete'] },
+                    { name: 'Payment Management', perms: ['View', 'Edit', 'Delete'] },
+                    { name: 'User Approvals', perms: ['View', 'Approve', 'Reject'] },
+                    { name: 'Activity Logs', perms: ['View All'] }
+                ]
+            },
+            {
+                title: 'Account',
+                features: [
+                    { name: 'Profile', perms: ['View', 'Edit'] },
+                    { name: 'Settings', perms: ['View', 'Modify'] }
+                ]
+            }
+        ],
+        restricted: ['Deletion Requests', 'Role Management', 'Archive', 'Database']
+    },
+    user: {
+        label: 'Member',
+        description: 'Standard gym member with access to personal features only.',
+        sections: [
+            {
+                title: 'Gym',
+                features: [
+                    { name: 'My Class', perms: ['View', 'Enroll'] },
+                    { name: 'My Progress', perms: ['View'] },
+                    { name: 'Payment Status', perms: ['View'] }
+                ]
+            },
+            {
+                title: 'Account',
+                features: [
+                    { name: 'Activity Logs', perms: ['View Own'] },
+                    { name: 'Profile', perms: ['View', 'Edit'] },
+                    { name: 'Settings', perms: ['View', 'Modify'] }
+                ]
+            }
+        ],
+        restricted: ['User Management', 'Gym Classes (Admin)', 'Payment Management', 'User Approvals', 'Deletion Requests', 'Role Management', 'Archive', 'Database']
+    }
+};
+
+function afUpdateRoleFeatures() {
+    var role = document.getElementById('af_role').value;
+    var wrap = document.getElementById('af_access_wrap');
+    var content = document.getElementById('af_access_content');
+    var body = document.getElementById('af_access_body');
+    var chevron = document.getElementById('af_access_chevron');
+
+    if (!role) {
+        wrap.style.display = 'none';
+        return;
+    }
+
+    var data = AF_ROLE_FEATURES[role];
+    if (!data) { wrap.style.display = 'none'; return; }
+
+    var html = '';
+
+    // Role badge + description
+    var badgeColor = role === 'super_admin' ? '#7f1d1d' : role === 'admin' ? '#1e3a5f' : '#065f46';
+    html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">'
+          +   '<span style="background:' + badgeColor + ';color:#fff;font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;letter-spacing:.04em;white-space:nowrap;">' + esc(data.label) + '</span>'
+          +   '<span style="font-size:12px;color:#6b7280;">' + esc(data.description) + '</span>'
+          + '</div>';
+
+    // Sections
+    data.sections.forEach(function(section) {
+        html += '<p style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px;">' + esc(section.title) + '</p>';
+        section.features.forEach(function(feat) {
+            html += '<div style="display:flex;align-items:flex-start;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f3f4f6;">'
+                  +   '<span style="font-size:12px;font-weight:600;color:#374151;min-width:140px;">' + esc(feat.name) + '</span>'
+                  +   '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;flex:1;">';
+            feat.perms.forEach(function(p) {
+                html += '<span style="font-size:10px;padding:2px 4px;border-radius:12px;background:#dcfce7;color:#166534;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(p) + '</span>';
+            });
+            html += '</div></div>';
+        });
+    });
+
+    // Restricted features
+    if (data.restricted && data.restricted.length) {
+        html += '<p style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px;">No Access</p>';
+        html += '<div style="display:flex;flex-wrap:wrap;gap:4px;">';
+        data.restricted.forEach(function(r) {
+            html += '<span style="font-size:10px;padding:2px 8px;border-radius:12px;background:#fee2e2;color:#991b1b;font-weight:600;">' + esc(r) + '</span>';
+        });
+        html += '</div>';
+    }
+
+    content.innerHTML = html;
+    wrap.style.display = 'block';
+    // Auto-open when role is selected
+    body.style.display = 'block';
+    body.style.maxHeight = '220px';
+    body.style.overflowY = 'auto';
+    chevron.style.transform = 'rotate(180deg)';
+}
+
+function afToggleAccess() {
+    var body = document.getElementById('af_access_body');
+    var chevron = document.getElementById('af_access_chevron');
+    var open = body.style.display !== 'none';
+    body.style.display = open ? 'none' : 'block';
+    chevron.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)';
 }

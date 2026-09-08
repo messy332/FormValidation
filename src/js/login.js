@@ -151,9 +151,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Login Form Submission
     const form = document.getElementById("form-log");  // Get the login form
+    console.log("Form element found:", form ? "YES" : "NO", form);
     if (form) {
         // Add event listener for form submission
         form.addEventListener("submit", async (event) => {
+            console.log("Form submit event fired!");
             // Prevent from submitting the form without passing the error validation
             event.preventDefault();
             // Clear any previous error messages
@@ -162,6 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const formData = new FormData(form);
             const uname = (formData.get('username') || '').toString().trim();  // Get username, remove spaces
             const pword = (formData.get('password') || '').toString().trim();  // Get password, remove spaces
+            console.log("Form data:", {uname, pword, hasCSRF: formData.has('csrf_token')});
             // Step 4: Check if fields are empty (client-side validation)
             let hasClientError = false;
 
@@ -184,11 +187,13 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             //  Send login data to server for authentication
             try {
+                console.log("Sending fetch to db_login.php...");
                 // Make an HTTP request to our login PHP script
                 const response = await fetch("../db/db_login.php", {  // Send to login processing file
                     method: "POST",                                   // Use POST for security (data not in URL)
                     body: formData                                    // Send username and password data
                 });
+                console.log("Response received:", response.status);
                 // Check if the server responded successfully
                 if (!response.ok) {                                   // If HTTP status is not 200-299
                     const text = await response.text();              // Get error details from server
@@ -196,6 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 // Parse the server's JSON response
                 const result = await response.json();                // Convert JSON string to JavaScript object
+                console.log("Login response:", result);
                 // Step 8: Check if server wants us to show "Forgot Password" link
                 // This happens after multiple failed login attempts 2 failed
                 if (result.show_reset) {
@@ -203,15 +209,49 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 // Error response
                 if (result.status === "error") {
-                    if (result.invalid_field === 'username') {
-                        setFieldError('username', 'Invalid username.');
-                    } else if (result.invalid_field === 'password') {
-                        setFieldError('password', 'Invalid password.');
+                    //  loop the error message of username and the password
+                    if (Array.isArray(result.messages)) {
+                        let mapped = false;
+                        for (let i = 0; i < result.messages.length; i++) {
+                            const msg = String(result.messages[i] || '');
+                            // This check if the username is valid
+                            if (/user\s*name|username/i.test(msg)) {
+                                setFieldError('username', msg);
+                                mapped = true;
+                            }
+                            // This check if the Password is valid
+                            if (/pass\s*word|password/i.test(msg)) {
+                                setFieldError('password', msg);
+                                mapped = true;
+                            }
+                        }
+                        // This fall if no match at the upper conditions show one error or both error depend on the conditions
+                        if (!mapped) {
+                            setFieldError('username', 'Username is invalid.');
+                            setFieldError('password', 'Password is invalid.');
+                        }
                     } else {
-                        // fallback — generic message on both
                         const msg = String(result.message || 'Invalid username or password');
-                        setFieldError('username', msg);
-                        setFieldError('password', msg);
+                        // Handle specific error messages from server
+                        if (msg === 'Invalid username') {
+                            setFieldError('username', msg);
+                        } else if (msg === 'Invalid password') {
+                            setFieldError('password', msg);
+                        } else {
+                            // Fallback for other messages - check if they mention username or password
+                            const mentionsUser = /user\s*name|username/i.test(msg);
+                            const mentionsPass = /pass\s*word|password/i.test(msg);
+                            // It is either the username is invalid or the password is invalid it only display one error
+                            if (mentionsUser && !mentionsPass) {
+                                setFieldError('username', msg);
+                            } else if (mentionsPass && !mentionsUser) {
+                                setFieldError('password', msg);
+                            } else {
+                                // Generic message - show on both fields
+                                setFieldError('username', 'Username is invalid.');
+                                setFieldError('password', 'Password is invalid.');
+                            }
+                        }
                     }
                     return;
                 }
@@ -226,84 +266,21 @@ document.addEventListener("DOMContentLoaded", () => {
                     clearFormInputs();
                     // Then restore or hide back the forgot password
                     try { sessionStorage.removeItem('forgot_visible'); } catch (e) { }
-                    // If account requires first-time setup, redirect to settings
-                    if (result.force_setup) {
-                        window.location.replace("../pages/dashboard/setting.php");
-                    } else {
-                        window.location.replace("../pages/dashboard/dashboard.php");
-                    }
-                }
-
-                // Pending response — account awaiting admin approval
-                if (result.status === "pending") {
-                    showPendingModal();
-                    return;
-                }
-
-                // Rejected response — account was denied by admin
-                if (result.status === "rejected") {
-                    setFieldError('username', result.message);
-                    return;
+                    window.location.replace("../pages/dashboard/dashboard.php");
                 }
             } catch (error) {
-                showAlertModal("Error", error.message);
+                alert("Error: " + error.message);
             }
         });
     }
 
-    // ── Alert Modal Helper ──────────────────────────────────────
-    function showAlertModal(title, message) {
-        var existing = document.getElementById('_alertModal');
-        if (existing) existing.remove();
-        var html =
-            '<div id="_alertModal" class="alert-modal-backdrop open" onclick="if(event.target===this)this.remove()">' +
-            '  <div class="alert-modal-box">' +
-            '    <div class="alert-modal-header">' +
-            '      <h3 class="alert-modal-title">' + title + '</h3>' +
-            '      <button type="button" class="alert-modal-close" onclick="document.getElementById(\'_alertModal\').remove()">&times;</button>' +
-            '    </div>' +
-            '    <div class="alert-modal-body">' +
-            '      <div class="alert-modal-icon">&#9888;</div>' +
-            '      <p class="alert-modal-msg">' + message + '</p>' +
-            '    </div>' +
-            '    <div class="alert-modal-footer">' +
-            '      <button type="button" class="alert-modal-btn" onclick="document.getElementById(\'_alertModal\').remove()">OK</button>' +
-            '    </div>' +
-            '  </div>' +
-            '</div>';
-        document.body.insertAdjacentHTML('beforeend', html);
-    }
-
-    // This prevent from navigation back
+    // Keep normal browser navigation behavior; do not trap history since it triggers browser warnings.
     function preventBackNavigation() {
-        history.replaceState(null, '', window.location.href);
-        for (let i = 0; i < 5; i++) {
-            history.pushState(null, '', window.location.href);
-        }
-        window.addEventListener('popstate', function () {
-            // Always push state back — if locked, also re-enforce the lockout UI
-            history.pushState(null, '', window.location.href);
-            const isLocked = sessionStorage.getItem('login_locked') === '1';
-            if (isLocked) {
-                checkLockoutStatus();
-            }
-        });
         document.addEventListener('keydown', function (e) {
             if ((e.altKey && (e.keyCode === 37 || e.keyCode === 39)) ||
                 (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))) {
                 e.preventDefault();
                 return false;
-            }
-        });
-        window.addEventListener('pageshow', function (e) {
-            // Page restored from bfcache — re-check lockout so timer is not bypassed
-            if (e.persisted) {
-                const isLocked = sessionStorage.getItem('login_locked') === '1';
-                if (isLocked) {
-                    checkLockoutStatus();
-                } else {
-                    window.location.reload(true);
-                }
             }
         });
     }
@@ -341,9 +318,10 @@ document.addEventListener("DOMContentLoaded", () => {
                                 </svg>
                             </div>
                         </div>
-                        <h3 style="font-size:20px;font-weight:800;color:#111827;margin-bottom:10px;">Registration successful!</h3>
+                        <h3 style="font-size:20px;font-weight:800;color:#111827;margin-bottom:10px;">Wait a moment!</h3>
                         <p style="font-size:14px;color:#6b7280;margin-bottom:20px;line-height:1.6;">
-                          Your account is awaiting approval. Please check back within 24–48 hours.
+                            Thank you for registering with <strong>Prem Fitness Gym</strong>. Your account is currently
+                            <strong>pending for administration approval</strong>. This process usually takes 24–48 hours.
                         </p>
                         <!-- Info box -->
                         <div style="background:#fee2e2;border-radius:8px;padding:12px 16px;display:flex;align-items:flex-start;gap:10px;text-align:left;margin-bottom:24px;">
@@ -368,12 +346,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('registered') === '1') {
         showPendingModal();
-        // Clean up the URL so refreshing doesn't re-show the modal
-        history.replaceState(null, '', window.location.pathname);
     }
 
     // Apply back navigation prevention
     preventBackNavigation();
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) window.location.reload(true);
+    });
     // how long those the lockout time
     checkLockoutStatus();
     // After the lockout of the page it will back
@@ -407,12 +386,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (passwordInput) {
         passwordInput.addEventListener('input', saveFormInputs);
     }
-    // Prevents users from navigating away via links during lockout
-    function activateStrongBackTrap() {
-        // Push an extra history entry so the back button stays on this page
-        history.pushState({ locked: true }, '', window.location.href);
+    let activeLockoutInterval = null;
 
-        // Block all link clicks during lockout
+    // Prevents users from navigating back; redirects to login page instead
+    function activateStrongBackTrap() {
+        // Do not trap browser history; it triggers browser warnings and breaks normal navigation.
         document.addEventListener('click', function (e) {
             const isLocked = sessionStorage.getItem('login_locked') === '1';
             if (isLocked) {
@@ -420,13 +398,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (link && link.href) {
                     e.preventDefault();
                     e.stopPropagation();
+                    alert('Account is locked. Please wait for the timer to expire.');
                     return false;
                 }
             }
         }, true);
     }
-
-    let activeLockoutInterval = null;
 
     async function checkLockoutStatus() {
         try {
@@ -434,6 +411,16 @@ document.addEventListener("DOMContentLoaded", () => {
             const result = await response.json();
             // Ref. on the db_login.php json
             if (result.status === 'locked') {
+                const remainingSeconds = Number(result.remaining) || 0;
+                if (remainingSeconds <= 0) {
+                    try {
+                        sessionStorage.removeItem('login_locked');
+                        sessionStorage.removeItem('err_username');
+                        sessionStorage.removeItem('err_password');
+                    } catch (e) { }
+                    return;
+                }
+
                 const lockMsg = document.getElementById('lock-message'); // Ref. to the form_login.php id to display the timer
                 const loginBtn = document.querySelector('#form-log button[type="submit"]'); // This is the html button on the form_login.php type
                 const usernameInput = document.getElementById('username');
@@ -471,17 +458,55 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (lockMsg) {
                     lockMsg.style.display = 'block';
                     lockMsg.classList.add('visible');
-                    lockMsg.textContent = 'Account locked ' + formatSS(result.remaining) + '.';
+                    lockMsg.textContent = 'Account locked ' + formatSS(remainingSeconds) + '.';
                 }
                 // Show forgot password if there is 2 consecutive error
                 if (result.show_reset) {
                     ensureForgotVisible();
                 }
                 activateStrongBackTrap();
-                startCountdown(result.remaining); // Timer will start
-            } else if (result.show_reset) {
-                // Not locked but show forgot password
-                ensureForgotVisible(); // Stay visible even the timer is done
+                startCountdown(remainingSeconds); // Timer will start
+            } else {
+                try {
+                    sessionStorage.removeItem('login_locked');
+                    sessionStorage.removeItem('err_username');
+                    sessionStorage.removeItem('err_password');
+                } catch (e) { }
+
+                const lockMsg = document.getElementById('lock-message');
+                const loginBtn = document.querySelector('#form-log button[type="submit"]');
+                const usernameInput = document.getElementById('username');
+                const passwordInput = document.getElementById('password');
+                const eyeIcon = document.getElementById('togglePassword');
+                const overlay = document.getElementById('lock-overlay');
+
+                if (lockMsg) {
+                    lockMsg.textContent = '';
+                    lockMsg.classList.remove('visible');
+                    lockMsg.style.display = 'none';
+                }
+                if (loginBtn) loginBtn.disabled = false;
+                if (usernameInput) {
+                    usernameInput.disabled = false;
+                    usernameInput.style.caretColor = '';
+                    usernameInput.style.cursor = 'text';
+                    usernameInput.removeAttribute('tabindex');
+                }
+                if (passwordInput) {
+                    passwordInput.disabled = false;
+                    passwordInput.style.caretColor = '';
+                    passwordInput.style.cursor = 'text';
+                    passwordInput.removeAttribute('tabindex');
+                }
+                if (eyeIcon) eyeIcon.disabled = false;
+                if (overlay) {
+                    overlay.style.display = 'none';
+                    overlay.style.pointerEvents = 'none';
+                }
+
+                if (result.show_reset) {
+                    ensureForgotVisible();
+                }
             }
         } catch (error) { // Error handling
             console.error('Error checking lockout status:', error);
@@ -545,7 +570,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // This stored in the session that this account or the web is currently locked
         try { sessionStorage.setItem('login_locked', '1'); } catch (e) { }
-        activateStrongBackTrap(); //Prevent user from pressing the back button
         ensureForgotVisible(); // this insured that the forgot password link is visible
         return elements; // reuse the elements
     }
@@ -599,14 +623,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Starts and controls the countdown timer during account lockout
     function startCountdown(remaining) {
+        remaining = Math.max(0, Number(remaining) || 0);
+        if (remaining <= 0) {
+            try {
+                sessionStorage.removeItem('login_locked');
+            } catch (e) { }
+            return;
+        }
+
         if (activeLockoutInterval) {
             clearInterval(activeLockoutInterval);
             activeLockoutInterval = null;
         }
 
-        remaining = Math.max(0, Number(remaining) || 0);
         const elements = lockoutElements(remaining);
-
         activeLockoutInterval = setInterval(() => {
             remaining = Math.max(0, remaining - 1);
 

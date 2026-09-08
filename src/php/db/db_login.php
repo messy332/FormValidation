@@ -11,41 +11,55 @@ require_once __DIR__ . '/../lib/AccessControl.php';
 require_once __DIR__ . '/../lib/RateLimit.php';
 require_once __DIR__ . '/../lib/CsrfToken.php';
 
+function resetExpiredLockout() {
+    if (!isset($_SESSION['lock_until'])) {
+        $_SESSION['login_attempts'] = 0;
+        $_SESSION['lock_until'] = 0;
+        return;
+    }
+
+    $lockUntil = (int) ($_SESSION['lock_until'] ?? 0);
+    if ($lockUntil > 0 && time() >= $lockUntil) {
+        $_SESSION['login_attempts'] = 0;
+        $_SESSION['lock_until'] = 0;
+    }
+}
+
 try {
     // Check lockout status due to failed attempt
     if ($_SERVER["REQUEST_METHOD"] === "GET" && isset($_GET['check_lockout'])) {
-        if (!isset($_SESSION['login_attempts'])) $_SESSION['login_attempts'] = 0;
-        if (!isset($_SESSION['lock_until'])) $_SESSION['lock_until'] = 0;
-
-        $current_time = time();
-        $lock_until = $_SESSION['lock_until'];
-        $attempts = $_SESSION['login_attempts'];
-
-        // Auto-clear expired lockout — keep attempt count so escalation continues
-        if ($current_time >= $lock_until && $lock_until > 0) {
-            $_SESSION['lock_until'] = 0;
-            $lock_until = 0;
-        }
-
-        if ($current_time < $lock_until) {
-            $remaining = $lock_until - $current_time;
+        // Step 1: Initialize security counters if they don't exist yet
+        // These track how many times user failed to login and when they're locked until
+        if (!isset($_SESSION['login_attempts'])) $_SESSION['login_attempts'] = 0;           // Start with 0 failed attempts
+        if (!isset($_SESSION['lock_until'])) $_SESSION['lock_until'] = 0;                   // Start with no lockout time
+        resetExpiredLockout();                                                                // Clear stale lockout data once the timer expires
+        // Get current time and lockout information
+        $current_time = time();                                                             // Get current Unix timestamp
+        $lock_until = $_SESSION['lock_until'];                                              // Get the timestamp when lockout should end
+        $attempts = $_SESSION['login_attempts'];                                            // Get how many times user has failed to login
+        // Step 3: Determine if user is currently locked out
+        if ($current_time < $lock_until) {                                                  // If current time is before lockout end time
+            // Calculate how much time is left
+            $remaining = $lock_until - $current_time;                                       // Seconds remaining in lockout
+            // Send lockout information to the browser
             echo json_encode([
-                'status'     => 'locked',
-                'message'    => "Too many attempts. Try again in {$remaining} seconds.",
-                'remaining'  => $remaining,
-                'attempts'   => $attempts,
-                'show_reset' => ($attempts >= 2)
+                'status' => 'locked',                                                      // Account is locked
+                'message' => "Too many attempts. Try again in {$remaining} seconds.",  
+                'remaining' => $remaining,                                                 // Seconds left in lockout
+                'attempts' => $attempts,                                                   // Total failed attempts
+                'show_reset' => ($attempts >= 2)                                          // Show "Forgot Password" link?
             ]);
         } else {
+            // USER IS NOT LOCKED: They can try to login
             echo json_encode([
-                'status'     => 'unlocked',
-                'message'    => 'Login form is available',
-                'remaining'  => 0,
-                'attempts'   => $attempts,
-                'show_reset' => ($attempts >= 2)
+                'status' => 'unlocked',                                         // Account is not locked
+                'message' => 'Login form is available',   
+                'remaining' => 0,                                              // No time remaining in lockout
+                'attempts' => $attempts,                                       // Total failed attempts (for reference)
+                'show_reset' => ($attempts >= 2)                               // Show "Forgot Password" if they've failed before
             ]);
         }
-        exit;
+        exit;  // Stop processing
     }
 
     // Check the session status if currently login
@@ -95,14 +109,13 @@ try {
             $pdo_conn = null;
         }
 
-        // Clear user session — only preserve lockout if it is still actively running
+        // Clear user session but preserve lockout state
         $_SESSION = [];                                                         // Wipe out ALL session data (logout the user)
-        // Only carry over lockout state if the timer is still counting down
-        if ($lock_until > 0 && time() < $lock_until) {
-            $_SESSION['login_attempts'] = $login_attempts;
-            $_SESSION['lock_until'] = $lock_until;
+        // Restore lockout state if it exists
+        if ($login_attempts > 0 || $lock_until > 0) {                           // If there were previous failed attempts or lockout
+            $_SESSION['login_attempts'] = $login_attempts;                      // Put back the failed attempt count
+            $_SESSION['lock_until'] = $lock_until;                              // Put back the lockout end time
         }
-        // Expired or no lockout — start clean
         // Regenerate session ID to prevent fixation and invalidate old session
         session_regenerate_id(true);                         // Create new session ID, destroy old one (security)
         // Clear browser cache headers
@@ -125,14 +138,20 @@ try {
         // Initialize security counters
         if (!isset($_SESSION['login_attempts'])) $_SESSION['login_attempts'] = 0;
         if (!isset($_SESSION['lock_until'])) $_SESSION['lock_until'] = 0;
-        // Auto-clear expired lockout before checking — keep attempt count for escalation
-        if (time() >= $_SESSION['lock_until'] && $_SESSION['lock_until'] > 0) {
-            $_SESSION['lock_until'] = 0;
+        resetExpiredLockout();
+        // Check if account is currently locked
+        if (time() < $_SESSION['lock_until']) {
+            $remaining = $_SESSION['lock_until'] - time();
+            $attempts = $_SESSION['login_attempts'];
+            $show_reset = ($attempts >= 2);
+            echo json_encode([
+                'status' => 'locked',
+                'message' => "Too many attempts. Try again in {$remaining} seconds.",
+                'remaining' => $remaining,
+                'show_reset' => $show_reset
+            ]);
+            exit;
         }
-        // Check if account is currently locked — but only block if credentials are wrong.
-        // We defer the lockout enforcement to after credential verification so a user
-        // with correct credentials is never locked out of their own account.
-        $is_locked = (time() < $_SESSION['lock_until']);
         // Validate required input fields
         $required_fields = ['username', 'password'];
         $missing = [];
@@ -155,7 +174,10 @@ try {
             echo json_encode(failedLoginResponse());
             exit;
         }
-        // If locked, only enforce after we know credentials are wrong (see below)
+        if (!RateLimit::checkLoginAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0', $username)) {
+            echo json_encode(['status' => 'locked', 'message' => 'Too many login attempts. Please try again later.', 'show_reset' => true]);
+            exit;
+        }
         // First check pending_registrations — users awaiting admin approval
         $pending_sql = "SELECT `username`, `password` FROM `pending_registrations` WHERE BINARY username = :username LIMIT 1";
         $pending_stmt = $pdo_conn->prepare($pending_sql);
@@ -165,18 +187,10 @@ try {
             $pending_row = $pending_stmt->fetch(PDO::FETCH_ASSOC);
             if (password_verify($password, $pending_row['password'])) {
                 // Correct credentials but still awaiting admin approval
-                $_SESSION['login_attempts'] = 0;
-                $_SESSION['lock_until'] = 0;
                 echo json_encode(['status' => 'pending', 'message' => 'Your account is pending approval.']);
                 exit;
             } else {
-                // Wrong password for a pending account — enforce lockout now, then count as failed attempt
-                if ($is_locked) {
-                    $remaining = $_SESSION['lock_until'] - time();
-                    $attempts = $_SESSION['login_attempts'];
-                    echo json_encode(['status' => 'locked', 'message' => "Too many attempts. Try again in {$remaining} seconds.", 'remaining' => $remaining, 'show_reset' => ($attempts >= 2)]);
-                    exit;
-                }
+                // Wrong password for a pending account — count as failed attempt
                 $_SESSION['login_attempts']++;
                 echo json_encode(failedLoginResponse('password'));
                 exit;
@@ -185,7 +199,7 @@ try {
 
         // Query database for user credentials (secure prepared statement)
         // role, status, is_deleted columns added — role for RBAC, status to block pending/rejected accounts, is_deleted to detect archived users
-        $sql = "SELECT `id`, `username`, `password`, `role`, `status`, `is_deleted`, `force_setup` FROM `signup` WHERE BINARY username = :username LIMIT 1";
+        $sql = "SELECT `id`, `username`, `password`, `role`, `status`, `is_deleted` FROM `signup` WHERE BINARY username = :username LIMIT 1";
         $stmt = $pdo_conn->prepare($sql);
         $stmt->bindValue(':username', $username, PDO::PARAM_STR);
         $stmt->execute();
@@ -195,12 +209,6 @@ try {
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             // Check if user has been deleted/archived — do not reveal password details
             if (!empty($row['is_deleted'])) {
-                if ($is_locked) {
-                    $remaining = $_SESSION['lock_until'] - time();
-                    $attempts = $_SESSION['login_attempts'];
-                    echo json_encode(['status' => 'locked', 'message' => "Too many attempts. Try again in {$remaining} seconds.", 'remaining' => $remaining, 'show_reset' => ($attempts >= 2)]);
-                    exit;
-                }
                 $_SESSION['login_attempts']++;
                 RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, false);
                 echo json_encode([
@@ -213,20 +221,17 @@ try {
             if (password_verify($password, $row['password'])) {
                 // Check account approval status before allowing login
                 if ($row['status'] === 'pending') {
-                    $_SESSION['login_attempts'] = 0;
-                    $_SESSION['lock_until'] = 0;
+                    // Account registered but not yet approved by admin
                     echo json_encode(['status' => 'pending', 'message' => 'Your account is pending approval.']);
                     exit;
                 }
                 if ($row['status'] === 'rejected') {
-                    $_SESSION['login_attempts'] = 0;
-                    $_SESSION['lock_until'] = 0;
+                    // Account was reviewed and denied by admin
                     echo json_encode(['status' => 'rejected', 'message' => 'Your account has been rejected. Please contact support.']);
                     exit;
                 }
                 if ($row['status'] === 'blocked') {
-                    $_SESSION['login_attempts'] = 0;
-                    $_SESSION['lock_until'] = 0;
+                    // Account has been blocked by an administrator
                     echo json_encode(['status' => 'rejected', 'message' => 'Your account has been blocked. Please contact support.']);
                     exit;
                 }
@@ -258,10 +263,6 @@ try {
                 $_SESSION['lock_until'] = 0;
                 $_SESSION['login_time'] = time();
                 
-                // Log successful attempt to login_attempts table
-                RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0', $username, true);
-                RateLimit::resetIp($pdo_conn, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
-
                 // Log the successful login to activity_logs
                 require_once __DIR__ . '/db_activity_log.php';
                 logActivity(
@@ -275,27 +276,18 @@ try {
                     $row['username'] . ' logged in from ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown agent')
                 );
                 
-                $response = ['status' => 'success', 'message' => 'Login successful', 'user_id' => $row['id'], 'force_setup' => !empty($row['force_setup'])];
+                // Log successful attempt for rate limiting
+                RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, true);
+                
+                $response = ['status' => 'success', 'message' => 'Login successful', 'user_id' => $row['id']];
             } else {
-                // Invalid password - enforce lockout if active, then increment attempts
-                if ($is_locked) {
-                    $remaining = $_SESSION['lock_until'] - time();
-                    $attempts = $_SESSION['login_attempts'];
-                    echo json_encode(['status' => 'locked', 'message' => "Too many attempts. Try again in {$remaining} seconds.", 'remaining' => $remaining, 'show_reset' => ($attempts >= 2)]);
-                    exit;
-                }
+                // Invalid password - increment attempts and apply security measures
                 $_SESSION['login_attempts']++;
                 RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, false);
                 $response = failedLoginResponse('password');
             }
         } else {
-            // Invalid username - enforce lockout if active, then increment attempts
-            if ($is_locked) {
-                $remaining = $_SESSION['lock_until'] - time();
-                $attempts = $_SESSION['login_attempts'];
-                echo json_encode(['status' => 'locked', 'message' => "Too many attempts. Try again in {$remaining} seconds.", 'remaining' => $remaining, 'show_reset' => ($attempts >= 2)]);
-                exit;
-            }
+            // Invalid username - increment attempts and apply security measures
             $_SESSION['login_attempts']++;
             RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, false);
             $response = failedLoginResponse('username');
@@ -344,11 +336,12 @@ function failedLoginResponse($invalid_field = null)
             'show_reset' => $show_reset
         ];
     }
+    // Do not reveal whether a username exists.
+    $message = 'Invalid username or password';
     return [
-        'status'        => 'error',
-        'message'       => 'Invalid username or password',
-        'invalid_field' => $invalid_field,   // 'username', 'password', or null
-        'show_reset'    => $show_reset
+        'status' => 'error',
+        'message' => $message,
+        'show_reset' => $show_reset
     ];
 }
 ?>

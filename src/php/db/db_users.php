@@ -267,11 +267,9 @@ try {
             $stmt->bindValue(':approved_by',  $approved_by);
             $stmt->bindValue(':reviewed_time',$approved_time);
             $stmt->bindValue(':approval_time',$approved_time);
-            $stmt->execute();
 
-            if ($role === 'super_admin') {
-                blockPreviousSuperAdmin($pdo_conn);
-            }
+
+            $stmt->execute();
 
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
@@ -664,6 +662,13 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
                 exit;
             }
+
+            // Prevent blocking yourself
+            if ($user_id === ($_SESSION['user_id'] ?? '')) {
+                echo json_encode(['status' => 'error', 'message' => 'You cannot block your own account.']);
+                exit;
+            }
+
             $stmt = $pdo_conn->prepare(
                 "UPDATE signup SET status = 'blocked' WHERE id = :id AND is_deleted = 0 AND status != 'blocked'"
             );
@@ -688,6 +693,19 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
                 exit;
             }
+
+            // If unblocking a super_admin, ensure no other super_admin is already active
+            $targetRoleStmt = $pdo_conn->prepare(
+                "SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
+            );
+            $targetRoleStmt->execute([':id' => $user_id]);
+            $targetRole = $targetRoleStmt->fetchColumn();
+
+            if ($targetRole === 'super_admin' && !hasSuperAdminCreationSlot($pdo_conn, $user_id)) {
+                echo json_encode(['status' => 'error', 'message' => 'Another Super Admin is already active. Block them first before unblocking this one.']);
+                exit;
+            }
+
             // Unblock restores the account to 'approved' status
             $stmt = $pdo_conn->prepare(
                 "UPDATE signup SET status = 'approved' WHERE id = :id AND is_deleted = 0 AND status = 'blocked'"

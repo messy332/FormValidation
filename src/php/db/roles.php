@@ -99,33 +99,52 @@ function requireNotSuspended(PDO $pdo): void {
     $stmt->execute();
     $status = $stmt->fetchColumn();
     if ($status === 'blocked') {
+        // Auto-recover: if this account is a super_admin and somehow got blocked
+        // (e.g. by a prior bug), restore it so they are not permanently locked out.
+        if (($_SESSION['user_role'] ?? '') === 'super_admin') {
+            $fix = $pdo->prepare("UPDATE signup SET status = 'approved' WHERE id = :id AND is_deleted = 0");
+            $fix->bindValue(':id', $_SESSION['user_id']);
+            $fix->execute();
+            return; // allow the action to proceed
+        }
         header('Content-Type: application/json');
         echo json_encode(['status' => 'error', 'message' => 'Your account is suspended. You cannot perform this action.']);
         exit;
     }
 }
 
-function hasSuperAdminCreationSlot(PDO $pdo): bool {
+/**
+ * Returns true if there is no other active (approved) super_admin in the system.
+ * Used to gate creating or promoting a new super_admin.
+ * An optional $excludeId lets the unblock check ignore the account being restored.
+ */
+function hasSuperAdminCreationSlot(PDO $pdo, string $excludeId = ''): bool {
     if (($_SESSION['user_role'] ?? '') !== 'super_admin') return false;
+
+    $excludeId = $excludeId ?: ($_SESSION['user_id'] ?? '');
 
     $stmt = $pdo->prepare(
         "SELECT COUNT(*) FROM signup
          WHERE role = 'super_admin'
-           AND approved_by = :creator
-           AND status != 'blocked'
+           AND status = 'approved'
+           AND id != :exclude_id
            AND is_deleted = 0"
     );
-    $stmt->execute([':creator' => $_SESSION['username'] ?? '']);
+    $stmt->execute([':exclude_id' => $excludeId]);
     return (int)$stmt->fetchColumn() === 0;
 }
 
 function blockPreviousSuperAdmin(PDO $pdo): void {
     if (($_SESSION['user_role'] ?? '') !== 'super_admin' || empty($_SESSION['user_id'])) return;
 
+    // Block any other active super admin in the system (there should only ever be one)
     $stmt = $pdo->prepare(
         "UPDATE signup SET status = 'blocked'
-         WHERE id = :id AND role = 'super_admin' AND is_deleted = 0"
+         WHERE role = 'super_admin'
+           AND id != :current_id
+           AND status = 'approved'
+           AND is_deleted = 0"
     );
-    $stmt->execute([':id' => $_SESSION['user_id']]);
+    $stmt->execute([':current_id' => $_SESSION['user_id'] ?? '']);
 }
 ?>

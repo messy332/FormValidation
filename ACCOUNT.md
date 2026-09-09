@@ -1,29 +1,51 @@
 # Prem Fitness Gym
 
-## Default Super Admin Account
+## Default Super Admin Accounts
 
-| Field | Value |
-|-------|-------|
-| Username | `Super_1` |
-| Password | `Super#123` |
+| Field    | Value                        |
+|----------|------------------------------|
+| Username | `Super_1`                    |
+| Password | `Super#123`                  |
+| Status   | `approved`                   |
 
-| Username | `Cristy_1` |
-| Password | `Cristoria#123` |
-| Security Answer (all 3 questions) | `Password` |
+| Field    | Value                        |
+|----------|------------------------------|
+| Username | `Admin_1`                    |
+| Password | `Admin#123`                  |
+| Status   | `blocked` ⚠️ Cannot login    |
 
-## Member Account
+> Note: `Admin_1` is a super_admin account but is currently **blocked**. Unblock it via the Super_1 account to restore access.
 
-| Field | Value |
-|-------|-------|
-| Username | `User_1, Bianca_2` |
-| Password | `User#123, Member#123` |
-| Security Answer (all 3 questions) | `Password`,  `Marissa`  |
+## Admin Accounts
 
-## Admin Account
+| Field    | Value                        |
+|----------|------------------------------|
+| Username | `Marthena_1`                 |
+| Password | `User#123`                   |
+| Status   | `approved`                   |
 
-| Field | Value |
-|-------|-------|
-| Username | `Admin_1` |
-| Password | `Admin#123` |
-| Security Answer (all 3 questions) | `Password` |
+## Member Accounts
 
+| Field    | Value                             |
+|----------|-----------------------------------|
+| Username | `User_1`                          |
+| Password | `User#123`                        |
+| Status   | `approved`                        |
+
+| Field    | Value                             |
+|----------|-----------------------------------|
+| Username | `Marissa_5`                       |
+| Password | `User#123`                        |
+| Status   | `approved`                        |
+
+## Blocked / Deleted Accounts (Cannot Login)
+
+| Username    | Reason                  |
+|-------------|-------------------------|
+| `Admin_1`   | `super_admin`, blocked  |
+| `Jonna_1`   | `admin`, deleted        |
+| `Maia_1`    | `user`, deleted         |
+| `Juan_1`    | `admin`, deleted        |
+| `Maria_1`   | `user`, blocked         |
+| `James_1`   | `user`, deleted         |
+| `Admin_2`   | `user`, blocked         |

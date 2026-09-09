@@ -46,7 +46,7 @@ $next_id = $row['next_id'] ?? '';
         <div>
             <label for="first_name" class="block -mt-1 text-sm font-semibold text-slate-700">First Name<span class="text-red-700 font-2xl">*</span></label>
             <input id="first_name" name="first_name" type="text" class="border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none focus:shadow-md
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Juan">
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Parminder">
         </div>
 
         <div>
@@ -58,7 +58,7 @@ $next_id = $row['next_id'] ?? '';
         <div>
             <label for="last_name" class="block -mt-1 text-sm font-semibold text-slate-700">Last Name<span class="text-red-700 font-2xl">*</span></label>
             <input id="last_name" name="last_name" type="text" class="border-2 border-red-950 p-1 shadow-2xl rounded-lg focus:outline-none focus:shadow-md 
-            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Carlos">
+            shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Cristoria">
         </div>
     </div>
 

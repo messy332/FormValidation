@@ -276,9 +276,10 @@ try {
                     $row['username'] . ' logged in from ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown agent')
                 );
                 
-                // Log successful attempt for rate limiting
-                RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, true);
-                
+                // Log successful attempt for rate limiting and clear prior failed attempts for this user/IP pair
+                RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0', $username, true);
+                RateLimit::resetUserAttempts($pdo_conn, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0', $username);
+
                 $response = ['status' => 'success', 'message' => 'Login successful', 'user_id' => $row['id']];
             } else {
                 // Invalid password - increment attempts and apply security measures

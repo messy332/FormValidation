@@ -15,14 +15,25 @@ class RateLimit {
      * Returns false if the IP should be blocked.
      */
     public static function checkLoginAttempt($pdo, $ipAddress, $username = null): bool {
+        if (empty($username)) {
+            return true;
+        }
+
         $since = date('Y-m-d H:i:s', time() - self::$window);
         $stmt = $pdo->prepare(
             "SELECT COUNT(*) FROM `login_attempts`
-             WHERE `ip_address` = :ip AND `success` = 0 AND `attempt_time` >= :since"
+             WHERE `ip_address` = :ip
+               AND `username` = :username
+               AND `success` = 0
+               AND `attempt_time` >= :since"
         );
-        $stmt->execute([':ip' => $ipAddress, ':since' => $since]);
+        $stmt->execute([
+            ':ip' => $ipAddress,
+            ':username' => $username,
+            ':since' => $since,
+        ]);
         $count = (int) $stmt->fetchColumn();
-        return $count < 9; // block after 9 failed attempts in window
+        return $count < 9; // block after 9 failed attempts in window for this username/IP pair
     }
 
     /**
@@ -44,15 +55,33 @@ class RateLimit {
     /**
      * Get how many more failed attempts are allowed before lockout.
      */
-    public static function getAttemptsRemaining($pdo, $ipAddress): int {
+    public static function getAttemptsRemaining($pdo, $ipAddress, $username = null): int {
         $since = date('Y-m-d H:i:s', time() - self::$window);
-        $stmt = $pdo->prepare(
-            "SELECT COUNT(*) FROM `login_attempts`
-             WHERE `ip_address` = :ip AND `success` = 0 AND `attempt_time` >= :since"
-        );
-        $stmt->execute([':ip' => $ipAddress, ':since' => $since]);
+        $query = "SELECT COUNT(*) FROM `login_attempts`
+                  WHERE `ip_address` = :ip AND `success` = 0 AND `attempt_time` >= :since";
+        $params = [':ip' => $ipAddress, ':since' => $since];
+
+        if (!empty($username)) {
+            $query .= " AND `username` = :username";
+            $params[':username'] = $username;
+        }
+
+        $stmt = $pdo->prepare($query);
+        $stmt->execute($params);
         $count = (int) $stmt->fetchColumn();
         return max(0, 9 - $count);
+    }
+
+    public static function resetUserAttempts($pdo, $ipAddress, $username): int {
+        $stmt = $pdo->prepare(
+            "DELETE FROM `login_attempts`
+             WHERE `ip_address` = :ip AND `username` = :username"
+        );
+        $stmt->execute([
+            ':ip' => $ipAddress,
+            ':username' => $username,
+        ]);
+        return $stmt->rowCount();
     }
 
     /**

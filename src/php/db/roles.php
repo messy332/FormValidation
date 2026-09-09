@@ -114,23 +114,27 @@ function requireNotSuspended(PDO $pdo): void {
 }
 
 /**
- * Returns true if there is no other active (approved) super_admin in the system.
- * Used to gate creating or promoting a new super_admin.
- * An optional $excludeId lets the unblock check ignore the account being restored.
+ * Returns true if there is no other active (approved) super_admin in the system,
+ * excluding both the currently logged-in user and an optional extra ID (used by
+ * the unblock action to ignore the account being restored).
  */
 function hasSuperAdminCreationSlot(PDO $pdo, string $excludeId = ''): bool {
     if (($_SESSION['user_role'] ?? '') !== 'super_admin') return false;
 
-    $excludeId = $excludeId ?: ($_SESSION['user_id'] ?? '');
+    $selfId    = $_SESSION['user_id'] ?? '';
+    $excludeId = $excludeId ?: $selfId;
 
+    // Count approved super admins that are neither the logged-in user nor the
+    // account being created/unblocked. If any exist, the slot is taken.
     $stmt = $pdo->prepare(
         "SELECT COUNT(*) FROM signup
          WHERE role = 'super_admin'
            AND status = 'approved'
+           AND id != :self_id
            AND id != :exclude_id
            AND is_deleted = 0"
     );
-    $stmt->execute([':exclude_id' => $excludeId]);
+    $stmt->execute([':self_id' => $selfId, ':exclude_id' => $excludeId]);
     return (int)$stmt->fetchColumn() === 0;
 }
 

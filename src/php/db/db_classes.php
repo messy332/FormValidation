@@ -339,6 +339,22 @@ try {
         exit;
     }
 
+    // ── PERMANENT DELETE class ───────────────────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'permanentDelete') {
+        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
+        $d = json_decode(file_get_contents('php://input'), true);
+        $id = (int)($d['id'] ?? 0);
+        if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
+        // Remove enrollments first to avoid orphaned records
+        $pdo_conn->prepare("DELETE FROM class_enrollments WHERE class_id=:id")->execute([':id' => $id]);
+        $stmt = $pdo_conn->prepare("DELETE FROM gym_classes WHERE id=:id AND is_active=0");
+        $stmt->execute([':id' => $id]);
+        echo json_encode(['status' => 'success', 'message' => 'Class permanently deleted.']);
+        exit;
+    }
+
     echo json_encode(['status' => 'error', 'message' => 'Invalid action']);
 } catch (PDOException $e) {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);

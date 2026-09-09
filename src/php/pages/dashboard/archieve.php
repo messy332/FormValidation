@@ -217,6 +217,44 @@ header('Expires: 0');
                     </div>
                 </div>
 
+                <!-- Permanent Delete Class Modal -->
+                <div id="permDeleteClassModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+                    <div style="background:#fff;border-radius:12px;width:90%;max-width:380px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+                        <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+                            <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Delete Class Permanently</span>
+                            <button onclick="closePermDeleteClassModal()" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
+                        </div>
+                        <div style="padding:24px 20px;text-align:center;">
+                            <div style="width:60px;height:60px;border-radius:50%;background:#fee2e2;border:2px solid #dc2626;color:#dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;font-weight:700;">!</div>
+                            <h3 style="font-size:17px;font-weight:700;color:#450a0a;margin-bottom:8px;">Delete Permanently?</h3>
+                            <p id="permDeleteClassMsg" style="font-size:13px;color:#450a0a;margin-bottom:24px;"></p>
+                            <div style="display:flex;gap:12px;">
+                                <button onclick="closePermDeleteClassModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#450a0a;border:1px solid #450a0a;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                                <button id="permDeleteClassConfirmBtn" style="flex:1;padding:10px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Delete Permanently</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Permanent Delete Payment Modal -->
+                <div id="permDeletePaymentModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+                    <div style="background:#fff;border-radius:12px;width:90%;max-width:380px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+                        <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+                            <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Delete Payment Permanently</span>
+                            <button onclick="closePermDeletePaymentModal()" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
+                        </div>
+                        <div style="padding:24px 20px;text-align:center;">
+                            <div style="width:60px;height:60px;border-radius:50%;background:#fee2e2;border:2px solid #dc2626;color:#dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;font-weight:700;">!</div>
+                            <h3 style="font-size:17px;font-weight:700;color:#450a0a;margin-bottom:8px;">Delete Permanently?</h3>
+                            <p id="permDeletePaymentMsg" style="font-size:13px;color:#450a0a;margin-bottom:24px;"></p>
+                            <div style="display:flex;gap:12px;">
+                                <button onclick="closePermDeletePaymentModal()" style="flex:1;padding:10px;background:#f3f4f6;color:#450a0a;border:1px solid #450a0a;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+                                <button id="permDeletePaymentConfirmBtn" style="flex:1;padding:10px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Delete Permanently</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Restore Class Modal -->
                 <div id="restoreClassModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
                     <div style="background:#e5e7eb;border-radius:12px;width:90%;max-width:380px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
@@ -642,7 +680,10 @@ header('Expires: 0');
                     '</td>' +
                     '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
                     '<td style="padding:12px 16px;text-align:center;">' +
+                        '<div style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;">' +
                         '<button onclick="openPaymentModal(' + p.id + ',\'' + escAttr(name + ' - ' + p.plan_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('restore') + 'Restore</button>' +
+                        '<button onclick="openPermDeletePaymentModal(' + p.id + ',\'' + escAttr(name + ' - ' + p.plan_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('delete') + 'Delete Permanently</button>' +
+                        '</div>' +
                     '</td></tr>';
             });
             tbody.innerHTML = html;
@@ -760,7 +801,10 @@ header('Expires: 0');
                     '<td style="padding:12px 16px;">' + c.max_slots + '</td>' +
                     '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
                     '<td style="padding:12px 16px;text-align:center;">' +
+                        '<div style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;">' +
                         '<button onclick="openClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('restore') + 'Restore</button>' +
+                        '<button onclick="openPermDeleteClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('delete') + 'Delete Permanently</button>' +
+                        '</div>' +
                     '</td></tr>';
             });
             tbody.innerHTML = html;
@@ -829,6 +873,58 @@ header('Expires: 0');
             if (!t) return '-';
             var p = t.split(':'), h = parseInt(p[0]), m = p[1];
             return (h % 12 || 12) + ':' + m + ' ' + (h >= 12 ? 'PM' : 'AM');
+        }
+
+        /* -------- PERMANENT DELETE - CLASSES -------- */
+        var pendingPermDeleteClassId = null;
+        function openPermDeleteClassModal(id, name) {
+            pendingPermDeleteClassId = id;
+            document.getElementById('permDeleteClassMsg').textContent = 'Permanently delete "' + name + '"? This cannot be undone.';
+            document.getElementById('permDeleteClassConfirmBtn').onclick = executePermDeleteClass;
+            document.getElementById('permDeleteClassModal').style.display = 'flex';
+        }
+        function closePermDeleteClassModal() {
+            document.getElementById('permDeleteClassModal').style.display = 'none';
+            pendingPermDeleteClassId = null;
+        }
+        function executePermDeleteClass() {
+            if (!pendingPermDeleteClassId) return;
+            fetch('../../db/db_classes.php?action=permanentDelete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: pendingPermDeleteClassId })
+            })
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                showToast(d.message, d.status === 'success' ? 'success' : 'error');
+                if (d.status === 'success') { closePermDeleteClassModal(); fetchDeletedClasses(); }
+            });
+        }
+
+        /* -------- PERMANENT DELETE - PAYMENTS -------- */
+        var pendingPermDeletePaymentId = null;
+        function openPermDeletePaymentModal(id, desc) {
+            pendingPermDeletePaymentId = id;
+            document.getElementById('permDeletePaymentMsg').textContent = 'Permanently delete payment for "' + desc + '"? This cannot be undone.';
+            document.getElementById('permDeletePaymentConfirmBtn').onclick = executePermDeletePayment;
+            document.getElementById('permDeletePaymentModal').style.display = 'flex';
+        }
+        function closePermDeletePaymentModal() {
+            document.getElementById('permDeletePaymentModal').style.display = 'none';
+            pendingPermDeletePaymentId = null;
+        }
+        function executePermDeletePayment() {
+            if (!pendingPermDeletePaymentId) return;
+            fetch('../../db/db_payments.php?action=permanentDelete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: pendingPermDeletePaymentId })
+            })
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                showToast(d.message, d.status === 'success' ? 'success' : 'error');
+                if (d.status === 'success') { closePermDeletePaymentModal(); fetchDeletedPayments(); }
+            });
         }
     </script>
 

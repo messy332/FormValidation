@@ -268,6 +268,20 @@ try {
         exit;
     }
 
+    // ── PERMANENT DELETE payment ─────────────────────────────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'permanentDelete') {
+        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
+        $d  = json_decode(file_get_contents('php://input'), true);
+        $id = (int)($d['id'] ?? 0);
+        if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
+        $stmt = $pdo_conn->prepare("DELETE FROM payments WHERE id=:id AND is_deleted=1");
+        $stmt->execute([':id' => $id]);
+        echo json_encode(['status' => 'success', 'message' => 'Payment permanently deleted.']);
+        exit;
+    }
+
     echo json_encode(['status' => 'error', 'message' => 'Invalid action']);
 } catch (PDOException $e) {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);

@@ -60,8 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: ' . $_SERVER['PHP_SELF']); exit;
         }
 
-        if ($new_role === 'super_admin' && !hasSuperAdminCreationSlot($pdo_conn)) {
-            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'You can have only one active Super Admin created by you.'];
+        if ($new_role === 'super_admin' && !canActivateSuperAdmin($pdo_conn)) {
+            $_SESSION['promo_flash'] = ['type' => 'error', 'message' => 'The maximum limit of 2 active Super Admin accounts has been reached.'];
             header('Location: ' . $_SERVER['PHP_SELF']); exit;
         }
 

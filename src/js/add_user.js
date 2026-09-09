@@ -1327,7 +1327,17 @@ function executeBlock() {
         .then(function(r) { return r.json(); })
         .then(function(data) {
             showToast(data.message || 'Done.', data.status === 'success' ? 'success' : 'error');
-            if (data.status === 'success') fetchUsers(currentPage);
+            if (data.status === 'success') {
+                if (data.force_logout) {
+                    // Current super admin was auto-blocked after handing over to another.
+                    // Show the message briefly then redirect to login.
+                    setTimeout(function() {
+                        window.location.href = '../../db/db_logout.php';
+                    }, 2000);
+                } else {
+                    fetchUsers(currentPage);
+                }
+            }
         });
 }
 

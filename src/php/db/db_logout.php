@@ -11,7 +11,8 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['username'])) {
     require_once __DIR__ . '/db_activity_log.php';
 
     // If this is a super_admin logging out and another approved super_admin
-    // already exists, auto-block this account so only one is ever active.
+    // already exists, auto-block this account on logout so the active count
+    // stays within the max-2 limit when this session ends.
     if (($_SESSION['user_role'] ?? '') === 'super_admin') {
         $chk = $pdo_conn->prepare(
             "SELECT COUNT(*) FROM signup
@@ -23,8 +24,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['username'])) {
         $chk->execute([':id' => $_SESSION['user_id']]);
         if ((int)$chk->fetchColumn() > 0) {
             $blk = $pdo_conn->prepare(
-                "UPDATE signup SET status = 'blocked'
-                 WHERE id = :id AND is_deleted = 0"
+                "UPDATE signup SET status = 'blocked' WHERE id = :id AND is_deleted = 0"
             );
             $blk->execute([':id' => $_SESSION['user_id']]);
         }

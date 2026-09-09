@@ -88,25 +88,14 @@ function requireMinRole($requiredRole) {
 
 /**
  * Abort with a JSON error if the currently logged-in user is blocked/suspended.
- * Call this before any write/edit operation so suspended accounts cannot mutate data.
- *
- * @param PDO $pdo  Active database connection
  */
 function requireNotSuspended(PDO $pdo): void {
-    if (!isset($_SESSION['user_id'])) return; // requireLogin() already guards this
+    if (!isset($_SESSION['user_id'])) return;
     $stmt = $pdo->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
     $stmt->bindValue(':id', $_SESSION['user_id']);
     $stmt->execute();
     $status = $stmt->fetchColumn();
     if ($status === 'blocked') {
-        // Auto-recover: if this account is a super_admin and somehow got blocked
-        // (e.g. by a prior bug), restore it so they are not permanently locked out.
-        if (($_SESSION['user_role'] ?? '') === 'super_admin') {
-            $fix = $pdo->prepare("UPDATE signup SET status = 'approved' WHERE id = :id AND is_deleted = 0");
-            $fix->bindValue(':id', $_SESSION['user_id']);
-            $fix->execute();
-            return; // allow the action to proceed
-        }
         header('Content-Type: application/json');
         echo json_encode(['status' => 'error', 'message' => 'Your account is suspended. You cannot perform this action.']);
         exit;
@@ -114,41 +103,42 @@ function requireNotSuspended(PDO $pdo): void {
 }
 
 /**
- * Returns true if there is no other active (approved) super_admin in the system,
- * excluding both the currently logged-in user and an optional extra ID (used by
- * the unblock action to ignore the account being restored).
+ * Returns the count of ACTIVE (approved, non-deleted) super admins.
  */
-function hasSuperAdminCreationSlot(PDO $pdo, string $excludeId = ''): bool {
-    if (($_SESSION['user_role'] ?? '') !== 'super_admin') return false;
-
-    $selfId    = $_SESSION['user_id'] ?? '';
-    $excludeId = $excludeId ?: $selfId;
-
-    // Count approved super admins that are neither the logged-in user nor the
-    // account being created/unblocked. If any exist, the slot is taken.
-    $stmt = $pdo->prepare(
+function countActiveSuperAdmins(PDO $pdo): int {
+    $stmt = $pdo->query(
         "SELECT COUNT(*) FROM signup
          WHERE role = 'super_admin'
            AND status = 'approved'
-           AND id != :self_id
-           AND id != :exclude_id
            AND is_deleted = 0"
     );
-    $stmt->execute([':self_id' => $selfId, ':exclude_id' => $excludeId]);
-    return (int)$stmt->fetchColumn() === 0;
+    return (int)$stmt->fetchColumn();
+}
+
+/**
+ * Returns true if active super admin count is below the max of 2.
+ * Pass $excludeId when checking an unblock so that account is not counted yet.
+ */
+function canActivateSuperAdmin(PDO $pdo, string $excludeId = ''): bool {
+    $sql = "SELECT COUNT(*) FROM signup
+            WHERE role = 'super_admin'
+              AND status = 'approved'
+              AND is_deleted = 0";
+    if ($excludeId !== '') {
+        $stmt = $pdo->prepare($sql . " AND id != :exclude_id");
+        $stmt->execute([':exclude_id' => $excludeId]);
+    } else {
+        $stmt = $pdo->query($sql);
+    }
+    return (int)$stmt->fetchColumn() < 2;
+}
+
+// Alias kept so existing callers still work
+function hasSuperAdminCreationSlot(PDO $pdo, string $excludeId = ''): bool {
+    return canActivateSuperAdmin($pdo, $excludeId);
 }
 
 function blockPreviousSuperAdmin(PDO $pdo): void {
-    if (($_SESSION['user_role'] ?? '') !== 'super_admin' || empty($_SESSION['user_id'])) return;
-
-    // Block any other active super admin in the system (there should only ever be one)
-    $stmt = $pdo->prepare(
-        "UPDATE signup SET status = 'blocked'
-         WHERE role = 'super_admin'
-           AND id != :current_id
-           AND status = 'approved'
-           AND is_deleted = 0"
-    );
-    $stmt->execute([':current_id' => $_SESSION['user_id'] ?? '']);
+    // No longer used — max-2 rule replaces the old single-slot logic.
 }
 ?>

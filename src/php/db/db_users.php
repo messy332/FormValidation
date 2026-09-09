@@ -196,11 +196,10 @@ try {
             $allowedRoles = ['user', 'admin', 'super_admin'];
             if (!in_array($role, $allowedRoles)) $role = 'user';
 
-            // Each super_admin may have only one active super_admin child.
-            // A blocked or deleted child frees the creator's slot.
+            // Max 2 active super admins allowed.
             if ($role === 'super_admin') {
-                if (!hasSuperAdminCreationSlot($pdo_conn)) {
-                    echo json_encode(['status' => 'error', 'message' => 'You can have only one active Super Admin created by you.']);
+                if (!canActivateSuperAdmin($pdo_conn)) {
+                    echo json_encode(['status' => 'error', 'message' => 'The maximum limit of 2 active Super Admin accounts has been reached.']);
                     exit;
                 }
             }
@@ -342,8 +341,8 @@ try {
             $currentRoleStmt = $pdo_conn->prepare("SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
             $currentRoleStmt->execute([':id' => $user_id]);
             $currentRole = $currentRoleStmt->fetchColumn();
-            if ($role === 'super_admin' && $currentRole !== 'super_admin' && !hasSuperAdminCreationSlot($pdo_conn)) {
-                echo json_encode(['status' => 'error', 'message' => 'You can have only one active Super Admin created by you.']);
+            if ($role === 'super_admin' && $currentRole !== 'super_admin' && !canActivateSuperAdmin($pdo_conn)) {
+                echo json_encode(['status' => 'error', 'message' => 'The maximum limit of 2 active Super Admin accounts has been reached.']);
                 exit;
             }
 
@@ -694,14 +693,21 @@ try {
                 exit;
             }
 
-            // Check the role of the account being unblocked
+            // Get the role of the account being unblocked
             $targetRoleStmt = $pdo_conn->prepare(
                 "SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
             );
             $targetRoleStmt->execute([':id' => $user_id]);
             $targetRole = $targetRoleStmt->fetchColumn();
 
-            // Unblock restores the account to 'approved' status
+            // If unblocking a super_admin, enforce max-2 active rule.
+            // Exclude the target ID so it is not counted in the current active total.
+            if ($targetRole === 'super_admin' && !canActivateSuperAdmin($pdo_conn, $user_id)) {
+                echo json_encode(['status' => 'error', 'message' => 'Cannot unblock: the maximum limit of 2 active Super Admin accounts has been reached. Suspend another Super Admin first.']);
+                exit;
+            }
+
+            // Restore the account to approved
             $stmt = $pdo_conn->prepare(
                 "UPDATE signup SET status = 'approved' WHERE id = :id AND is_deleted = 0 AND status = 'blocked'"
             );
@@ -713,11 +719,7 @@ try {
                 logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                     $_SESSION['user_role'] ?? 'admin', 'User Unblocked', 'User account restored',
                     'update', ($_SESSION['username'] ?? 'Admin') . ' unblocked user ID: ' . $user_id);
-
-                $msg = ($targetRole === 'super_admin')
-                    ? 'Super Admin unblocked. Your account will be suspended when you log out.'
-                    : 'User unblocked.';
-                echo json_encode(['status' => 'success', 'message' => $msg]);
+                echo json_encode(['status' => 'success', 'message' => 'User unblocked.']);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'User not found or not blocked.']);
             }

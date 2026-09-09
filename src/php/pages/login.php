@@ -107,9 +107,10 @@ header('Expires: 0');                                         // Proxy servers
 
         <!-- Footer Path -->
         <?php require_once __DIR__ . '/../components/footer/footer.php' ?>
-        
-        <!-- Java Script Path -->
-        <script src="../../js/login.js?v=<?php echo time(); ?>"></script>
+
+    </div> <!-- /#login-wrapper -->
+
+    <!-- Java Script Path -->
+    <script src="../../js/login.js?v=<?php echo time(); ?>"></script>
 </body>
-</div>
 </html>

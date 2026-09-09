@@ -56,17 +56,17 @@ header('Expires: 0');
                             <div class="setting-row-3 setting-mb">
                                 <div>
                                     <label class="setting-label">First Name<span class="af-required">*</span></label>
-                                    <input id="s_first" type="text" class="setting-input">
+                                    <input id="s_first" type="text" class="setting-input" placeholder="ex., Parminder">
                                     <div id="s_err_first" class="af-err"></div>
                                 </div>
                                 <div>
                                     <label class="setting-label">Last Name<span class="af-required">*</span></label>
-                                    <input id="s_last" type="text" class="setting-input">
+                                    <input id="s_last" type="text" class="setting-input" placeholder="ex., Cristoria">
                                     <div id="s_err_last" class="af-err"></div>
                                 </div>
                                 <div>
                                     <label class="setting-label">M.I.<span class="af-required">(Optional)</span></label>
-                                    <input id="s_middle" type="text" maxlength="1" class="setting-input">
+                                    <input id="s_middle" type="text" maxlength="1" class="setting-input" placeholder="ex., X.">
                                     <div id="s_err_middle" class="af-err"></div>
                                 </div>
                             </div>
@@ -87,7 +87,7 @@ header('Expires: 0');
                                 </div>
                                 <div>
                                     <label class="setting-label">Birthdate<span class="af-required">*</span></label>
-                                    <input id="s_birthdate" type="date" class="setting-input">
+                                    <input id="s_birthdate" type="date" class="setting-input" placeholder="mm/dd/yyyy">
                                     <div id="s_err_birthdate" class="af-err"></div>
                                 </div>
                             </div>
@@ -99,7 +99,7 @@ header('Expires: 0');
                                 </div>
                                 <div>
                                     <label class="setting-label">Email<span class="af-required">*</span></label>
-                                    <input id="s_email" type="text" class="setting-input">
+                                    <input id="s_email" type="text" class="setting-input" placeholder="ex., xxxxxxx@gmail.com">
                                     <div id="s_err_email" class="af-err"></div>
                                 </div>
                             </div>
@@ -108,34 +108,34 @@ header('Expires: 0');
                             <div class="setting-row-3 setting-mb">
                                 <div>
                                     <label class="setting-label">Purok<span class="af-required">*</span></label>
-                                    <input id="s_purok" type="text" class="setting-input">
+                                    <input id="s_purok" type="text" class="setting-input" placeholder="ex., Purok-x">
                                     <div id="s_err_purok" class="af-err"></div>
                                 </div>
                                 <div>
                                     <label class="setting-label">Barangay<span class="af-required">*</span></label>
-                                    <input id="s_barangay" type="text" class="setting-input">
+                                    <input id="s_barangay" type="text" class="setting-input" placeholder="ex., Xxxxx">
                                     <div id="s_err_barangay" class="af-err"></div>
                                 </div>
                                 <div>
                                     <label class="setting-label">City<span class="af-required">*</span></label>
-                                    <input id="s_city" type="text" class="setting-input">
+                                    <input id="s_city" type="text" class="setting-input" placeholder="ex., Xxxxx">
                                     <div id="s_err_city" class="af-err"></div>
                                 </div>
                             </div>
                             <div class="setting-row-3 setting-mb-lg">
                                 <div>
                                     <label class="setting-label">Province<span class="af-required">*</span></label>
-                                    <input id="s_province" type="text" class="setting-input">
+                                    <input id="s_province" type="text" class="setting-input" placeholder="ex., Xxxxx">
                                     <div id="s_err_province" class="af-err"></div>
                                 </div>
                                 <div>
                                     <label class="setting-label">Country<span class="af-required">*</span></label>
-                                    <input id="s_country" type="text" class="setting-input">
+                                    <input id="s_country" type="text" class="setting-input" placeholder="ex., Xxxxx">
                                     <div id="s_err_country" class="af-err"></div>
                                 </div>
                                 <div>
                                     <label class="setting-label">Zip Code<span class="af-required">*</span></label>
-                                    <input id="s_zip" type="text" class="setting-input">
+                                    <input id="s_zip" type="text" class="setting-input" placeholder="ex., xxxx">
                                     <div id="s_err_zip" class="af-err"></div>
                                 </div>
                             </div>

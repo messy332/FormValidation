@@ -16,8 +16,8 @@
 | Field | Value |
 |-------|-------|
 | Username | `User_1, Bianca_2` |
-| Password | `Username#123, Member#123` |
-| Security Answer (all 3 questions) | `Password` |
+| Password | `User#123, Member#123` |
+| Security Answer (all 3 questions) | `Password`,  `Marissa`  |
 
 ## Admin Account
 

@@ -694,17 +694,12 @@ try {
                 exit;
             }
 
-            // If unblocking a super_admin, ensure no other super_admin is already active
+            // Check the role of the account being unblocked
             $targetRoleStmt = $pdo_conn->prepare(
                 "SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
             );
             $targetRoleStmt->execute([':id' => $user_id]);
             $targetRole = $targetRoleStmt->fetchColumn();
-
-            if ($targetRole === 'super_admin' && !hasSuperAdminCreationSlot($pdo_conn, $user_id)) {
-                echo json_encode(['status' => 'error', 'message' => 'Another Super Admin is already active. Block them first before unblocking this one.']);
-                exit;
-            }
 
             // Unblock restores the account to 'approved' status
             $stmt = $pdo_conn->prepare(
@@ -718,7 +713,11 @@ try {
                 logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                     $_SESSION['user_role'] ?? 'admin', 'User Unblocked', 'User account restored',
                     'update', ($_SESSION['username'] ?? 'Admin') . ' unblocked user ID: ' . $user_id);
-                echo json_encode(['status' => 'success', 'message' => 'User unblocked.']);
+
+                $msg = ($targetRole === 'super_admin')
+                    ? 'Super Admin unblocked. Your account will be suspended when you log out.'
+                    : 'User unblocked.';
+                echo json_encode(['status' => 'success', 'message' => $msg]);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'User not found or not blocked.']);
             }

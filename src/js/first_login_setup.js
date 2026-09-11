@@ -73,7 +73,19 @@
                 if (!question.value) errors['sq' + index + '_id'] = 'Please select a security question.';
                 if (!answer.value.trim()) errors['auth' + index] = 'Input field required.';
             });
-            if (questions.filter(Boolean).length === 3 && new Set(questions).size !== 3) errors.sq1_id = 'Each security question must be different.';
+            if (questions.filter(Boolean).length === 3 && new Set(questions).size !== 3) {
+                var counts = {};
+                questions.forEach(function (value, index) {
+                    if (!value) return;
+                    counts[value] = (counts[value] || 0) + 1;
+                });
+                [1, 2, 3].forEach(function (index) {
+                    var questionId = field('sq' + index + '_id').value;
+                    if (questionId && counts[questionId] > 1) {
+                        errors['sq' + index + '_id'] = 'Each security question must be different.';
+                    }
+                });
+            }
         }
         Object.keys(errors).forEach(function (name) { setError(name, errors[name]); });
         return Object.keys(errors).length === 0;

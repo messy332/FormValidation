@@ -60,7 +60,25 @@ try {
             $errors['new_password'] = 'Password must be 8-20 characters with uppercase, lowercase, number, and special character.';
         }
         if ($newPassword !== $confirmPassword) $errors['confirm_password'] = 'Passwords do not match.';
-        if (count(array_unique($questionIds)) !== 3 || array_diff($questionIds, [1, 2, 3, 4, 5])) $errors['sq1_id'] = 'Each security question must be different.';
+        $duplicateQuestionIds = [];
+        $questionIdCounts = array_count_values(array_filter($questionIds, fn($id) => $id > 0));
+        foreach ($questionIds as $index => $questionId) {
+            if ($questionId > 0 && ($questionIdCounts[$questionId] ?? 0) > 1) {
+                $duplicateQuestionIds[] = 'sq' . ($index + 1) . '_id';
+            }
+        }
+        if ($duplicateQuestionIds !== []) {
+            foreach (array_unique($duplicateQuestionIds) as $field) {
+                $errors[$field] = 'Each security question must be different.';
+            }
+        }
+        if (count(array_unique(array_filter($questionIds, fn($id) => $id > 0))) !== 3 || array_diff($questionIds, [1, 2, 3, 4, 5])) {
+            foreach ($questionIds as $index => $questionId) {
+                if ($questionId > 0 && in_array($questionId, [1, 2, 3, 4, 5], true)) {
+                    $errors['sq' . ($index + 1) . '_id'] = 'Each security question must be different.';
+                }
+            }
+        }
         foreach ($answers as $index => $answer) if ($answer === '') $errors['auth' . ($index + 1)] = 'Input field required.';
 
         $currentStmt = $pdo_conn->prepare('SELECT password, force_setup FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1');

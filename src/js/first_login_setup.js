@@ -3,7 +3,7 @@
     if (!form) return;
 
     var currentStep = 1;
-    var totalSteps = 5;
+    var totalSteps = 4;
     var panels = Array.from(form.querySelectorAll('.setup-panel'));
     var backButton = document.getElementById('setupBack');
     var nextButton = document.getElementById('setupNext');
@@ -81,8 +81,8 @@
         document.querySelectorAll('[data-connector]').forEach(function (connector) {
             connector.classList.toggle('done', Number(connector.dataset.connector) < step);
         });
-        backButton.hidden = step === 1 || step === 5;
-        nextButton.textContent = step === 4 ? 'Finish' : step === 5 ? 'Continue to Dashboard' : 'Next';
+        backButton.hidden = step === 1;
+        nextButton.textContent = step === 4 ? 'Finish' : 'Next';
     }
 
     function populateProfile() {
@@ -92,7 +92,11 @@
                 if (result.status !== 'success') return;
                 var user = result.user;
                 ['first_name', 'middle_initial', 'last_name', 'extension_name', 'sex', 'birthdate', 'age', 'email', 'purok', 'barangay', 'city', 'province', 'country', 'zip_code'].forEach(function (name) {
-                    if (field(name)) field(name).value = user[name] || '';
+                    if (!field(name)) return;
+                    var value = user[name] || '';
+                    if (name === 'birthdate' && value === '2000-01-01') value = '';
+                    if (name === 'age' && (value === 0 || value === '0')) value = '';
+                    field(name).value = value;
                 });
             });
     }
@@ -121,8 +125,7 @@
                 .then(function (response) { return response.json(); })
                 .then(function (result) {
                     if (result.status === 'success') {
-                        renderStep(5);
-                        nextButton.disabled = false;
+                        window.location.replace('dashboard.php');
                     } else {
                         Object.keys(result.errors || {}).forEach(function (name) { setError(name, result.errors[name]); });
                         nextButton.disabled = false;

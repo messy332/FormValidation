@@ -226,6 +226,7 @@ try {
             $approved_time = date('Y-m-d H:i:s');
 
             // Require the new account to complete its profile setup before using features.
+            $pdo_conn->beginTransaction();
             $stmt = $pdo_conn->prepare(
                 "INSERT INTO `signup`
                     (`id`,`first_name`,`middle_initial`,`last_name`,`ex_name`,`sex`,
@@ -256,6 +257,30 @@ try {
 
             $stmt->execute();
 
+            // The database trigger assigns the final ID during INSERT.
+            $createdStmt = $pdo_conn->prepare(
+                "SELECT id FROM signup
+                 WHERE username = :username AND email_address = :email AND is_deleted = 0
+                 LIMIT 1"
+            );
+            $createdStmt->execute([':username' => $username, ':email' => $email]);
+            $createdId = (string)$createdStmt->fetchColumn();
+            if ($createdId === '') {
+                throw new RuntimeException('The new account could not be found after creation.');
+            }
+
+            // Match first-login setup validation to the trigger-assigned ID.
+            $setupHash = password_hash('__SETUP_REQUIRED__' . $createdId, PASSWORD_DEFAULT);
+            $setupStmt = $pdo_conn->prepare(
+                "UPDATE signup SET auth1 = :auth1, auth2 = :auth2, auth3 = :auth3 WHERE id = :id"
+            );
+            $setupStmt->execute([
+                ':auth1' => $setupHash,
+                ':auth2' => $setupHash,
+                ':auth3' => $setupHash,
+                ':id' => $createdId,
+            ]);
+
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                 $_SESSION['user_role'] ?? 'super_admin', 'User Created', 'New account created — requires first-time setup',
@@ -263,14 +288,16 @@ try {
 
             $handoff = $role === 'super_admin';
             if ($handoff) {
-                replaceActiveSuperAdmin($pdo_conn, $id, (string)$_SESSION['user_id']);
-                destroyCurrentSession();
+                replaceActiveSuperAdmin($pdo_conn, $createdId, (string)$_SESSION['user_id']);
             }
+            $pdo_conn->commit();
+            if ($handoff) destroyCurrentSession();
 
             // Flush JSON to browser immediately, then send email in background
             $response = json_encode([
                 'status' => 'success',
                 'message' => 'Account created. A notification email has been sent to the user.',
+                'user_id' => $createdId,
                 'force_logout' => $handoff
             ]);
             flushResponseAndContinue($response);
@@ -827,8 +854,12 @@ try {
 
     echo json_encode(['status' => 'error', 'message' => 'Invalid request.']);
 
-} catch (PDOException $e) {
-    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+} catch (Throwable $e) {
+    if (isset($pdo_conn) && $pdo_conn instanceof PDO && $pdo_conn->inTransaction()) {
+        $pdo_conn->rollBack();
+    }
+    error_log('User management request failed: ' . $e->getMessage());
+    echo json_encode(['status' => 'error', 'message' => 'The account could not be created or updated. Please try again.']);
 } finally {
     $pdo_conn = null; // close the DB connection
 }

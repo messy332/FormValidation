@@ -120,7 +120,8 @@ function replaceActiveSuperAdmin(PDO $pdo, string $newSuperAdminId, string $curr
         throw new RuntimeException('Invalid Super Admin transition.');
     }
 
-    $pdo->beginTransaction();
+    $ownsTransaction = !$pdo->inTransaction();
+    if ($ownsTransaction) $pdo->beginTransaction();
     try {
         $target = $pdo->prepare("SELECT role FROM signup WHERE id = :id AND is_deleted = 0 FOR UPDATE");
         $target->execute([':id' => $newSuperAdminId]);
@@ -142,9 +143,9 @@ function replaceActiveSuperAdmin(PDO $pdo, string $newSuperAdminId, string $curr
              WHERE id = :id AND role = 'super_admin' AND is_deleted = 0"
         );
         $activate->execute([':id' => $newSuperAdminId]);
-        $pdo->commit();
+        if ($ownsTransaction) $pdo->commit();
     } catch (Throwable $e) {
-        if ($pdo->inTransaction()) $pdo->rollBack();
+        if ($ownsTransaction && $pdo->inTransaction()) $pdo->rollBack();
         throw $e;
     }
 }

@@ -8,6 +8,7 @@ $_tb_label   = getRoleDisplayName($_tb_role);
 $_tb_initial = strtoupper(substr($_tb_user, 0, 1));
 $_tb_page    = basename($_SERVER['PHP_SELF']);
 $_tb_is_admin = function_exists('getRoleLevel') && getRoleLevel($_tb_role) >= ROLE_ADMIN;
+$_tb_setup_locked = isset($isFirstLoginSetup) && $isFirstLoginSetup;
 ?>
 <header id="topbar">
     <button id="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar">
@@ -59,12 +60,16 @@ $_tb_is_admin = function_exists('getRoleLevel') && getRoleLevel($_tb_role) >= RO
                 oninput="if(typeof dashboardSearch==='function') dashboardSearch(this.value)">
         </div> -->
 
-        <a href="approval.php" title="Notifications" class="topbar-icon-btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;<?php echo $_tb_page === 'approval.php' ? 'background:#fde8e8;' : ''; ?>">
+        <?php if ($_tb_setup_locked): ?><span title="Notifications unavailable until setup is complete" aria-disabled="true" class="topbar-icon-btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;opacity:.45;cursor:not-allowed;pointer-events:none;">
+            <svg width="17" height="17" fill="none" stroke="#555" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+        </span><?php else: ?><a href="approval.php" title="Notifications" class="topbar-icon-btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;<?php echo $_tb_page === 'approval.php' ? 'background:#fde8e8;' : ''; ?>">
             <svg width="17" height="17" fill="none" stroke="<?php echo $_tb_page === 'approval.php' ? '#450a0a' : '#555'; ?>" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
             </svg>
             <span class="topbar-badge"></span>
-        </a>
+        </a><?php endif; ?>
 
         <a href="setting.php" title="Settings" class="topbar-icon-btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;<?php echo $_tb_page === 'setting.php' ? 'background:#fde8e8;' : ''; ?>">
             <svg width="17" height="17" fill="none" stroke="<?php echo $_tb_page === 'setting.php' ? '#450a0a' : '#555'; ?>" stroke-width="2" viewBox="0 0 24 24">

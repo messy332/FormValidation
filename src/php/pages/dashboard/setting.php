@@ -80,11 +80,16 @@ header('Expires: 0');
                         <div class="setup-panel" data-step="1">
                             <h3 class="text-font text-xl text-red-950 mb-3">Personal Information</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                                <?php foreach ([['first_name','First Name'],['middle_initial','Middle Initial'],['last_name','Last Name'],['extension_name','Extension Name'],['sex','Sex'],['birthdate','Birthdate'],['age','Age'],['email','Email']] as $field): ?>
+                                <?php foreach ([['first_name','First Name'],['middle_initial','Middle Initial'],['last_name','Last Name'],['extension_name','Extension Name'],['sex','Sex'],['birthdate','Birthdate']] as $field): ?>
                                     <div><label for="setup_<?php echo $field[0]; ?>" class="block text-sm font-semibold text-slate-700"><?php echo $field[1]; ?><span class="text-red-700">*</span></label>
                                     <?php if ($field[0] === 'sex'): ?><select id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full"><option value="" selected>Select</option><option value="Male">Male</option><option value="Female">Female</option></select>
                                     <?php else: ?><input id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" type="<?php echo $field[0] === 'birthdate' ? 'date' : ($field[0] === 'age' ? 'number' : ($field[0] === 'email' ? 'email' : 'text')); ?>" placeholder="<?php echo ['first_name'=>'ex., Parminder','middle_initial'=>'ex., C','last_name'=>'ex., Cristoria','extension_name'=>'ex., Jr.','birthdate'=>'mm/dd/yyyy','email'=>'ex., xxxxxxx@gmail.com'][$field[0]] ?? ''; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full" <?php echo $field[0] === 'age' ? 'readonly' : ''; ?>><?php endif; ?>
                                     <div class="setup-error" data-error-for="<?php echo $field[0]; ?>"></div></div>
+                                <?php endforeach; ?>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                                <?php foreach ([['age','Age'],['email','Email']] as $field): ?>
+                                    <div><label for="setup_<?php echo $field[0]; ?>" class="block text-sm font-semibold text-slate-700"><?php echo $field[1]; ?><span class="text-red-700">*</span></label><input id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" type="<?php echo $field[0] === 'age' ? 'number' : 'email'; ?>" placeholder="<?php echo $field[0] === 'email' ? 'ex., xxxxxxx@gmail.com' : ''; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full" <?php echo $field[0] === 'age' ? 'readonly' : ''; ?>><div class="setup-error" data-error-for="<?php echo $field[0]; ?>"></div></div>
                                 <?php endforeach; ?>
                             </div>
                         </div>
@@ -96,7 +101,7 @@ header('Expires: 0');
                         </div>
                         <div class="setup-panel" data-step="3" hidden>
                             <h3 class="text-font text-xl text-red-950 mb-3">Change Password</h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl"><div><label class="block text-sm font-semibold text-slate-700">New Password<span class="text-red-700">*</span></label><input id="setup_new_password" name="new_password" type="password" autocomplete="new-password" placeholder="Enter a strong password" class="border-2 border-red-950 p-1 rounded-lg w-full"><div class="setup-error" data-error-for="new_password"></div></div><div><label class="block text-sm font-semibold text-slate-700">Confirm Password<span class="text-red-700">*</span></label><input id="setup_confirm_password" name="confirm_password" type="password" autocomplete="new-password" placeholder="Re-enter your password" class="border-2 border-red-950 p-1 rounded-lg w-full"><div class="setup-error" data-error-for="confirm_password"></div></div></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div><label class="block text-sm font-semibold text-slate-700">New Password<span class="text-red-700">*</span></label><input id="setup_new_password" name="new_password" type="password" autocomplete="new-password" placeholder="Enter a strong password" class="border-2 border-red-950 p-1 rounded-lg w-full"><div class="setup-error" data-error-for="new_password"></div></div><div><label class="block text-sm font-semibold text-slate-700">Confirm Password<span class="text-red-700">*</span></label><input id="setup_confirm_password" name="confirm_password" type="password" autocomplete="new-password" placeholder="Re-enter your password" class="border-2 border-red-950 p-1 rounded-lg w-full"><div class="setup-error" data-error-for="confirm_password"></div></div></div>
                         </div>
                         <div class="setup-panel" data-step="4" hidden>
                             <h3 class="text-font text-xl text-red-950 mb-3">Security Questions</h3>
@@ -104,7 +109,7 @@ header('Expires: 0');
                                 <?php for ($i = 1; $i <= 3; $i++): ?><div><label class="block text-sm font-semibold text-slate-700">Question <?php echo $i; ?><span class="text-red-700">*</span></label><select id="setup_sq<?php echo $i; ?>_id" name="sq<?php echo $i; ?>_id" class="border-2 border-red-950 p-1 rounded-lg w-full"><option value="">Select a question</option><?php foreach ([1=>'What is the name of your first pet?',2=>'What is the name of the elementary school you attended?',3=>"What is your mother's maiden name?",4=>'What was the make and model of your first car?',5=>'What is the name of the city where you were born?'] as $id => $question): ?><option value="<?php echo $id; ?>"><?php echo $question; ?></option><?php endforeach; ?></select><input id="setup_auth<?php echo $i; ?>" name="auth<?php echo $i; ?>" type="password" placeholder="Enter your answer" class="border-2 border-red-950 p-1 rounded-lg w-full mt-2"><div class="setup-error" data-error-for="sq<?php echo $i; ?>_id"></div><div class="setup-error" data-error-for="auth<?php echo $i; ?>"></div></div><?php endfor; ?>
                             </div>
                         </div>
-                        <div class="flex justify-between mt-6"><button type="button" id="setupBack" class="bg-gray-200 text-red-950 py-2 px-8 border-2 border-red-950 rounded-lg" hidden>Back</button><button type="button" id="setupNext" class="bg-red-900 text-white py-2 px-10 rounded-lg ml-auto">Next</button></div>
+                        <div class="flex justify-between gap-4 mt-6"><button type="button" id="setupBack" class="bg-gray-200 text-red-950 py-2 px-8 border-2 border-red-950 rounded-lg" hidden>Back</button><button type="button" id="setupNext" class="bg-red-900 text-white py-2 px-10 rounded-lg ml-auto">Next</button></div>
                     </form>
                 </section>
                 <?php else: ?>

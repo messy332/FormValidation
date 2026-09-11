@@ -12,6 +12,15 @@
         return document.getElementById('setup_' + name);
     }
 
+    form.querySelectorAll('.setup-password-toggle').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var passwordField = document.getElementById(button.dataset.passwordTarget);
+            var showing = passwordField.type === 'text';
+            passwordField.type = showing ? 'password' : 'text';
+            button.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+        });
+    });
+
     function setError(name, message) {
         var input = field(name);
         var error = form.querySelector('[data-error-for="' + name + '"]');

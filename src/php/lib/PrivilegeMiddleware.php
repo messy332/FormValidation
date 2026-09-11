@@ -53,9 +53,7 @@ class PrivilegeMiddleware {
                 throw new Exception('User not found');
             }
             
-            // super_admin bypasses status check — always allowed
-            // For all other roles, account must be approved
-            if ($user['role'] !== 'super_admin' && $user['status'] !== 'approved') {
+            if ($user['status'] !== 'approved') {
                 throw new Exception('User account status: ' . $user['status']);
             }
             

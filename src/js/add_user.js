@@ -629,7 +629,11 @@ function submitAdd(e) {
             if (data.status === 'success') {
                 closeModal('addModal');
                 showToast(data.message || 'Account created successfully.', 'success');
-                fetchUsers(currentPage);
+                if (data.force_logout) {
+                    window.location.replace('../../pages/login.php');
+                } else {
+                    fetchUsers(currentPage);
+                }
             } else {
                 var msg = data.message || '';
                 if (msg.toLowerCase().includes('username')) {
@@ -929,7 +933,11 @@ function submitEdit(e) {
             if (data.status === 'success') {
                 closeModal('editModal');
                 showToast(data.message, 'success');
-                fetchUsers(currentPage);
+                if (data.force_logout) {
+                    window.location.replace('../../pages/login.php');
+                } else {
+                    fetchUsers(currentPage);
+                }
             } else {
                 var editMessage = data.message || '';
                 if (data.field === 'password' || editMessage.toLowerCase().includes('password')) {
@@ -1334,11 +1342,7 @@ function executeBlock() {
             showToast(data.message || 'Done.', data.status === 'success' ? 'success' : 'error');
             if (data.status === 'success') {
                 if (data.force_logout) {
-                    // Current super admin was auto-blocked after handing over to another.
-                    // Show the message briefly then redirect to login.
-                    setTimeout(function() {
-                        window.location.href = '../../db/db_logout.php';
-                    }, 2000);
+                    window.location.replace('../../pages/login.php');
                 } else {
                     fetchUsers(currentPage);
                 }

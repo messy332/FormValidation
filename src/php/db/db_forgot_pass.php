@@ -22,7 +22,7 @@ try {
             echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'Input field is required.']);
             exit;
         }
-        $stmt = $pdo_conn->prepare("SELECT `id`, `email_address`, `status` FROM `signup` WHERE `id` = :id LIMIT 1");
+        $stmt = $pdo_conn->prepare("SELECT `id`, `email_address`, `role`, `status` FROM `signup` WHERE `id` = :id LIMIT 1");
         $stmt->bindValue(':id', $inputId, PDO::PARAM_STR);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -32,7 +32,7 @@ try {
         }
         if ($row['status'] !== 'approved') {
             unset($_SESSION['fp_id'], $_SESSION['fp_email'], $_SESSION['fp_otp_hash'], $_SESSION['otp_sent_at'], $_SESSION['otp_expires'], $_SESSION['otp_verified']);
-            echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'Account is blocked. You cannot change your password.']);
+            echo json_encode(['status' => 'error', 'field' => 'id', 'message' => suspendedAccountMessage($row['role'], $row['status'])]);
             exit;
         }
         // Rate-limit: prevent resend within 60 s
@@ -71,11 +71,12 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Unauthorized.']);
             exit;
         }
-        $statusStmt = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+        $statusStmt = $pdo_conn->prepare("SELECT role, status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
         $statusStmt->execute([':id' => $_SESSION['fp_id']]);
-        if ($statusStmt->fetchColumn() !== 'approved') {
+        $status = $statusStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$status || $status['status'] !== 'approved') {
             unset($_SESSION['fp_id'], $_SESSION['fp_email'], $_SESSION['otp_verified'], $_SESSION['otp_expires']);
-            echo json_encode(['status' => 'error', 'message' => 'Account is blocked. You cannot change your password.']);
+            echo json_encode(['status' => 'error', 'message' => suspendedAccountMessage($status['role'] ?? '', $status['status'] ?? '')]);
             exit;
         }
         $stmt = $pdo_conn->prepare(
@@ -110,11 +111,12 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Session expired. Please start again.']);
             exit;
         }
-        $statusStmt = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+        $statusStmt = $pdo_conn->prepare("SELECT role, status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
         $statusStmt->execute([':id' => $_SESSION['fp_id']]);
-        if ($statusStmt->fetchColumn() !== 'approved') {
+        $status = $statusStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$status || $status['status'] !== 'approved') {
             unset($_SESSION['fp_id'], $_SESSION['fp_email'], $_SESSION['fp_otp_hash'], $_SESSION['otp_expires'], $_SESSION['otp_verified']);
-            echo json_encode(['status' => 'error', 'message' => 'Account is blocked. You cannot change your password.']);
+            echo json_encode(['status' => 'error', 'message' => suspendedAccountMessage($status['role'] ?? '', $status['status'] ?? '')]);
             exit;
         }
         
@@ -187,11 +189,12 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Unauthorized. Complete OTP verification first.']);
             exit;
         }
-        $statusStmt = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+        $statusStmt = $pdo_conn->prepare("SELECT role, status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
         $statusStmt->execute([':id' => $_SESSION['fp_id']]);
-        if ($statusStmt->fetchColumn() !== 'approved') {
+        $status = $statusStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$status || $status['status'] !== 'approved') {
             unset($_SESSION['fp_id'], $_SESSION['fp_email'], $_SESSION['otp_verified'], $_SESSION['otp_expires'], $_SESSION['sec_attempts']);
-            echo json_encode(['status' => 'error', 'message' => 'Account is blocked. You cannot change your password.']);
+            echo json_encode(['status' => 'error', 'message' => suspendedAccountMessage($status['role'] ?? '', $status['status'] ?? '')]);
             exit;
         }
         
@@ -286,6 +289,13 @@ try {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 } finally {
     $pdo_conn = null;
+}
+
+function suspendedAccountMessage(string $role, string $status): string {
+    if ($role === 'super_admin' && $status === 'blocked') {
+        return 'Your account has been suspended because a new Super Admin has been assigned.';
+    }
+    return 'Account is blocked. You cannot change your password.';
 }
 
 // Send OTP Email via PHPMailer

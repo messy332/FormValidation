@@ -193,14 +193,6 @@ try {
             $allowedRoles = ['user', 'admin', 'super_admin'];
             if (!in_array($role, $allowedRoles)) $role = 'user';
 
-            // Max 2 active super admins allowed.
-            if ($role === 'super_admin') {
-                if (!canActivateSuperAdmin($pdo_conn)) {
-                    echo json_encode(['status' => 'error', 'message' => 'The maximum limit of 2 active Super Admin accounts has been reached.']);
-                    exit;
-                }
-            }
-
             // Check if the plain-text password is already used by any existing account
             if (passwordIsUsed($pdo_conn, $password)) {
                 echo json_encode(['status' => 'error', 'field' => 'password', 'message' => PASSWORD_IN_USE_MESSAGE]);
@@ -269,8 +261,18 @@ try {
                 $_SESSION['user_role'] ?? 'super_admin', 'User Created', 'New account created — requires first-time setup',
                 'insert', ($_SESSION['username'] ?? 'Super Admin') . ' created account for user: ' . $username);
 
+            $handoff = $role === 'super_admin';
+            if ($handoff) {
+                replaceActiveSuperAdmin($pdo_conn, $id, (string)$_SESSION['user_id']);
+                destroyCurrentSession();
+            }
+
             // Flush JSON to browser immediately, then send email in background
-            $response = json_encode(['status' => 'success', 'message' => 'Account created. A notification email has been sent to the user.']);
+            $response = json_encode([
+                'status' => 'success',
+                'message' => 'Account created. A notification email has been sent to the user.',
+                'force_logout' => $handoff
+            ]);
             flushResponseAndContinue($response);
             sendApprovalEmailFromUsers($email, $username, $username, $password);
             exit;
@@ -331,10 +333,7 @@ try {
             $currentRoleStmt = $pdo_conn->prepare("SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
             $currentRoleStmt->execute([':id' => $user_id]);
             $currentRole = $currentRoleStmt->fetchColumn();
-            if ($role === 'super_admin' && $currentRole !== 'super_admin' && !canActivateSuperAdmin($pdo_conn)) {
-                echo json_encode(['status' => 'error', 'message' => 'The maximum limit of 2 active Super Admin accounts has been reached.']);
-                exit;
-            }
+            $handoff = $role === 'super_admin' && $currentRole !== 'super_admin';
 
             $stmt = $pdo_conn->prepare(
                 "UPDATE signup SET
@@ -395,13 +394,18 @@ try {
                 $pwStmt->execute();
             }
 
+            if ($handoff) {
+                replaceActiveSuperAdmin($pdo_conn, $user_id, (string)$_SESSION['user_id']);
+            }
+
             // Log the edit action
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                 $_SESSION['user_role'] ?? 'super_admin', 'User Updated', 'User profile edited',
                 'update', ($_SESSION['username'] ?? 'Admin') . ' updated user ID: ' . $user_id);
 
-            echo json_encode(['status' => 'success', 'message' => 'User updated.']);
+            if ($handoff) destroyCurrentSession();
+            echo json_encode(['status' => 'success', 'message' => 'User updated.', 'force_logout' => $handoff]);
             exit;
         }
  // ── Admin: submit delete request (stored in access_requests) ────────
@@ -694,10 +698,8 @@ try {
             $targetRoleStmt->execute([':id' => $user_id]);
             $targetRole = $targetRoleStmt->fetchColumn();
 
-            // If unblocking a super_admin, enforce max-2 active rule.
-            // Exclude the target ID so it is not counted in the current active total.
-            if ($targetRole === 'super_admin' && !canActivateSuperAdmin($pdo_conn, $user_id)) {
-                echo json_encode(['status' => 'error', 'message' => 'Cannot unblock: the maximum limit of active Super Admin accounts has been reached. Suspend another Super Admin first.']);
+            if ($targetRole === 'super_admin' && ($_SESSION['user_role'] ?? '') !== 'super_admin') {
+                echo json_encode(['status' => 'error', 'message' => 'Only the current Super Admin can reactivate a Super Admin account.']);
                 exit;
             }
 
@@ -709,11 +711,16 @@ try {
             $stmt->execute();
 
             if ($stmt->rowCount() > 0) {
+                $handoff = $targetRole === 'super_admin';
+                if ($handoff) {
+                    replaceActiveSuperAdmin($pdo_conn, $user_id, (string)$_SESSION['user_id']);
+                }
                 require_once __DIR__ . '/db_activity_log.php';
                 logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                     $_SESSION['user_role'] ?? 'admin', 'User Unblocked', 'User account restored',
                     'update', ($_SESSION['username'] ?? 'Admin') . ' unblocked user ID: ' . $user_id);
-                echo json_encode(['status' => 'success', 'message' => 'User unblocked.']);
+                if ($handoff) destroyCurrentSession();
+                echo json_encode(['status' => 'success', 'message' => 'User unblocked.', 'force_logout' => $handoff]);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'User not found or not blocked.']);
             }

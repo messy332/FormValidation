@@ -34,10 +34,14 @@ try {
             exit;
         }
         $user_id = (string) $_SESSION['user_id'];
-        $statusStmt = $pdo_conn->prepare('SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1');
+        $statusStmt = $pdo_conn->prepare('SELECT role, status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1');
         $statusStmt->execute([':id' => $user_id]);
-        if ($statusStmt->fetchColumn() === 'blocked') {
-            echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Account is blocked. You cannot change your password.']);
+        $status = $statusStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$status || $status['status'] !== 'approved') {
+            $message = ($status['role'] ?? '') === 'super_admin' && ($status['status'] ?? '') === 'blocked'
+                ? 'Your account has been suspended because a new Super Admin has been assigned.'
+                : 'Account is blocked. You cannot change your password.';
+            echo json_encode(['status' => 'error', 'field' => 'password', 'message' => $message]);
             exit;
         }
         // Sanitize input data

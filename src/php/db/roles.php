@@ -52,6 +52,16 @@ function requireLogin() {
 
     global $pdo_conn;
     require_once __DIR__ . '/db_connection.php';
+    $stmt = $pdo_conn->prepare("SELECT role, status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+    $stmt->execute([':id' => $_SESSION['user_id'] ?? '']);
+    $account = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$account || $account['status'] === 'blocked' || $account['role'] !== ($_SESSION['user_role'] ?? '')) {
+        $_SESSION = [];
+        session_destroy();
+        header("Location: ../../pages/login.php?suspended=1");
+        exit;
+    }
+    $_SESSION['user_role'] = $account['role'];
     require_once __DIR__ . '/db_activity_log.php';
     logPageView($pdo_conn);
 }
@@ -103,42 +113,48 @@ function requireNotSuspended(PDO $pdo): void {
 }
 
 /**
- * Returns the count of ACTIVE (approved, non-deleted) super admins.
+ * Make one account active and immediately replace the current Super Admin.
  */
-function countActiveSuperAdmins(PDO $pdo): int {
-    $stmt = $pdo->query(
-        "SELECT COUNT(*) FROM signup
-         WHERE role = 'super_admin'
-           AND status = 'approved'
-           AND is_deleted = 0"
-    );
-    return (int)$stmt->fetchColumn();
-}
-
-/**
- * Returns true if active super admin count is below the max of 2.
- * Pass $excludeId when checking an unblock so that account is not counted yet.
- */
-function canActivateSuperAdmin(PDO $pdo, string $excludeId = ''): bool {
-    $sql = "SELECT COUNT(*) FROM signup
-            WHERE role = 'super_admin'
-              AND status = 'approved'
-              AND is_deleted = 0";
-    if ($excludeId !== '') {
-        $stmt = $pdo->prepare($sql . " AND id != :exclude_id");
-        $stmt->execute([':exclude_id' => $excludeId]);
-    } else {
-        $stmt = $pdo->query($sql);
+function replaceActiveSuperAdmin(PDO $pdo, string $newSuperAdminId, string $currentSuperAdminId): void {
+    if ($newSuperAdminId === '' || $currentSuperAdminId === '' || $newSuperAdminId === $currentSuperAdminId) {
+        throw new RuntimeException('Invalid Super Admin transition.');
     }
-    return (int)$stmt->fetchColumn() < 2;
+
+    $pdo->beginTransaction();
+    try {
+        $target = $pdo->prepare("SELECT role FROM signup WHERE id = :id AND is_deleted = 0 FOR UPDATE");
+        $target->execute([':id' => $newSuperAdminId]);
+        if ($target->fetchColumn() !== 'super_admin') {
+            throw new RuntimeException('The selected account is not a Super Admin.');
+        }
+
+        $current = $pdo->prepare(
+            "UPDATE signup SET status = 'blocked'
+             WHERE id = :id AND role = 'super_admin' AND is_deleted = 0"
+        );
+        $current->execute([':id' => $currentSuperAdminId]);
+        if ($current->rowCount() !== 1) {
+            throw new RuntimeException('The current Super Admin account could not be suspended.');
+        }
+
+        $activate = $pdo->prepare(
+            "UPDATE signup SET status = 'approved'
+             WHERE id = :id AND role = 'super_admin' AND is_deleted = 0"
+        );
+        $activate->execute([':id' => $newSuperAdminId]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $e;
+    }
 }
 
-// Alias kept so existing callers still work
-function hasSuperAdminCreationSlot(PDO $pdo, string $excludeId = ''): bool {
-    return canActivateSuperAdmin($pdo, $excludeId);
-}
-
-function blockPreviousSuperAdmin(PDO $pdo): void {
-    // No longer used — max-2 rule replaces the old single-slot logic.
+function destroyCurrentSession(): void {
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+    }
+    session_destroy();
 }
 ?>

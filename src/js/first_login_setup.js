@@ -79,6 +79,29 @@
         return Object.keys(errors).length === 0;
     }
 
+    function checkPasswordReuse() {
+        var password = field('new_password').value;
+        if (!password) return Promise.resolve(true);
+        return fetch('../../db/db_profile.php?check_password=1&password=' + encodeURIComponent(password))
+            .then(function (response) { return response.json(); })
+            .then(function (result) {
+                if (result.status !== 'success') return true;
+                if (result.is_current) {
+                    setError('new_password', 'New password must be different from your current password.');
+                    return false;
+                }
+                if (result.exists) {
+                    setError('new_password', 'This password is already in use. Please change the password.');
+                    return false;
+                }
+                return true;
+            })
+            .catch(function () {
+                setError('new_password', 'Unable to check this password. Please try again.');
+                return false;
+            });
+    }
+
     function renderStep(step) {
         currentStep = step;
         panels.forEach(function (panel, index) { panel.hidden = index + 1 !== step; });
@@ -120,9 +143,32 @@
         }
     });
 
-    nextButton.addEventListener('click', function () {
+    field('new_password').addEventListener('blur', function () {
+        var password = this.value;
+        if (!password) return;
+        fetch('../../db/db_profile.php?check_password=1&password=' + encodeURIComponent(password))
+            .then(function (response) { return response.json(); })
+            .then(function (result) {
+                if (result.status !== 'success') return;
+                if (result.is_current) {
+                    setError('new_password', 'New password must be different from your current password.');
+                } else if (result.exists) {
+                    setError('new_password', 'This password is already in use. Please change the password.');
+                }
+            })
+            .catch(function () { /* Final server validation still runs on submit. */ });
+    });
+
+    nextButton.addEventListener('click', async function () {
         if (currentStep < 4) {
-            if (validateStep(currentStep)) renderStep(currentStep + 1);
+            if (!validateStep(currentStep)) return;
+            if (currentStep === 3) {
+                nextButton.disabled = true;
+                var passwordAvailable = await checkPasswordReuse();
+                nextButton.disabled = false;
+                if (!passwordAvailable) return;
+            }
+            renderStep(currentStep + 1);
             return;
         }
         if (currentStep === 4) {

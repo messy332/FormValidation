@@ -71,7 +71,7 @@ try {
             exit;
         }
         if (password_verify($newPassword, $current['password'])) $errors['new_password'] = 'New password must be different from your current password.';
-        if (!$errors && passwordIsUsed($pdo_conn, $newPassword, $userId)) $errors['new_password'] = PASSWORD_IN_USE_MESSAGE;
+        if ($newPassword !== '' && passwordIsUsed($pdo_conn, $newPassword, $userId)) $errors['new_password'] = PASSWORD_IN_USE_MESSAGE;
         if ($errors) {
             echo json_encode(['status' => 'error', 'errors' => $errors]);
             exit;
@@ -94,9 +94,16 @@ try {
             echo json_encode(['status' => 'success', 'exists' => false]);
             exit;
         }
-        // Exclude the current user so they can keep their own password (handled by reuse check later)
-        $exists = passwordIsUsed($pdo_conn, $plain, $_SESSION['user_id']);
-        echo json_encode(['status' => 'success', 'exists' => $exists]);
+        $currentStmt = $pdo_conn->prepare('SELECT password FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1');
+        $currentStmt->execute([':id' => $_SESSION['user_id']]);
+        $currentHash = $currentStmt->fetchColumn();
+        $isCurrent = $currentHash && password_verify($plain, $currentHash);
+        $exists = !$isCurrent && passwordIsUsed($pdo_conn, $plain, $_SESSION['user_id']);
+        echo json_encode([
+            'status' => 'success',
+            'exists' => $exists,
+            'is_current' => $isCurrent,
+        ]);
         exit;
     }
 

@@ -22,26 +22,28 @@ header('Expires: 0');
     <?php if ($isFirstLoginSetup): ?><link rel="stylesheet" href="../../../css/register.css?v=<?php echo time(); ?>"><?php endif; ?>
     <title>Settings</title>
     <?php if ($isFirstLoginSetup): ?><style>
-        #firstLoginWizard { background: rgba(229,231,235,.92); }
+        #firstLoginWizard { background: rgba(229,231,235,.92); padding: 12px 16px 10px; }
         #firstLoginForm { width: 100%; }
-        .fp-stepper { display:flex; align-items:flex-start; width:100%; margin:0 auto 24px; }
-        .fp-step { display:flex; flex:0 0 auto; flex-direction:column; align-items:center; min-width:72px; color:#64748b; }
-        .fp-step-circle { display:flex; align-items:center; justify-content:center; width:34px; height:34px; border:2px solid #64748b; border-radius:999px; background:#fff; color:#64748b; font-weight:700; }
-        .fp-step-label { margin-top:6px; font-size:12px; font-weight:600; text-align:center; white-space:nowrap; }
-        .fp-connector { flex:1; height:2px; margin:16px 8px 0; background:#cbd5e1; }
+        .fp-stepper { display:flex; align-items:flex-start; width:100%; margin:0 auto 12px; }
+        .fp-step { display:flex; flex:0 0 auto; flex-direction:column; align-items:center; min-width:60px; color:#64748b; }
+        .fp-step-circle { display:flex; align-items:center; justify-content:center; width:30px; height:30px; border:2px solid #64748b; border-radius:999px; background:#fff; color:#64748b; font-weight:700; }
+        .fp-step-label { margin-top:5px; font-size:11px; font-weight:600; text-align:center; white-space:nowrap; }
+        .fp-connector { flex:1; height:2px; margin:15px 6px 0; background:#cbd5e1; }
         .fp-step.active, .fp-step.done { color:#7f1d1d; }
         .fp-step.active .fp-step-circle, .fp-step.done .fp-step-circle { border-color:#7f1d1d; background:#7f1d1d; color:#fff; }
         .fp-connector.done { background:#7f1d1d; }
-        .setup-panel { padding:4px 0 8px; }
-        .setup-panel h3 { font-family:"Caprasimo",serif; font-size:1.25rem; color:#450a0a; margin-bottom:14px; }
-        .setup-panel label { display:block; margin-bottom:4px; color:#334155; font-size:.875rem; font-weight:600; }
-        .setup-panel input, .setup-panel select { width:100%; box-sizing:border-box; min-height:38px; border:2px solid #450a0a; border-radius:.5rem; padding:.25rem .5rem; background:rgba(255,255,255,.35); }
+        .setup-panel { padding:2px 0 0; }
+        .setup-panel h3 { font-family:"Caprasimo",serif; font-size:1.15rem; color:#450a0a; margin-bottom:10px; }
+        .setup-panel label { display:block; margin-bottom:3px; color:#334155; font-size:.82rem; font-weight:600; }
+        .setup-panel .grid { gap: 0.75rem; }
+        .setup-panel input, .setup-panel select { width:100%; box-sizing:border-box; min-height:36px; border:2px solid #450a0a; border-radius:.5rem; padding:.25rem .5rem; background:rgba(255,255,255,.35); }
         .setup-panel input:focus, .setup-panel select:focus { outline:none; border-color:#7f1d1d; box-shadow:0 0 0 2px rgba(127,29,29,.15); }
-        .setup-error { display:block; min-height:16px; margin-top:4px; color:#dc2626; font-size:12px; font-weight:600; }
+        .setup-error { display:block; min-height:14px; margin-top:3px; color:#dc2626; font-size:11px; font-weight:600; }
         .setup-password-toggle { position:absolute; top:50%; right:8px; display:flex; align-items:center; justify-content:center; width:24px; height:24px; padding:0; border:0; background:transparent; transform:translateY(-50%); cursor:pointer; }
         .setup-password-toggle img { width:20px; height:20px; object-fit:contain; }
         .setup-panel[hidden] { display:none; }
-        #setupBack, #setupNext { min-width:110px; min-height:40px; padding:10px 28px; border-radius:8px; font-weight:600; line-height:1.2; white-space:nowrap; }
+        #setupBack, #setupNext { min-width:122px; min-height:40px; padding:9px 22px; border-radius:8px; font-weight:600; line-height:1.2; white-space:nowrap; }
+        .setup-panel .mt-4, .setup-panel .mt-6 { margin-top: 0.75rem !important; }
         @media (max-width:640px) {
             #firstLoginWizard { padding:12px; }
             .fp-step { min-width:52px; }
@@ -106,12 +108,12 @@ header('Expires: 0');
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div><label class="block text-sm font-semibold text-slate-700">New Password<span class="text-red-700">*</span></label><div class="relative"><input id="setup_new_password" name="new_password" type="password" autocomplete="new-password" placeholder="Enter a strong password" class="border-2 border-red-950 p-1 pr-10 rounded-lg w-full"><button type="button" class="setup-password-toggle" data-password-target="setup_new_password" aria-label="Show new password"><img src="../../../images/icons/eye.png" alt=""></button></div><div class="setup-error" data-error-for="new_password"></div></div><div><label class="block text-sm font-semibold text-slate-700">Confirm Password<span class="text-red-700">*</span></label><div class="relative"><input id="setup_confirm_password" name="confirm_password" type="password" autocomplete="new-password" placeholder="Re-enter your password" class="border-2 border-red-950 p-1 pr-10 rounded-lg w-full"><button type="button" class="setup-password-toggle" data-password-target="setup_confirm_password" aria-label="Show confirm password"><img src="../../../images/icons/eye.png" alt=""></button></div><div class="setup-error" data-error-for="confirm_password"></div></div></div>
                         </div>
                         <div class="setup-panel" data-step="4" hidden>
-                            <h3 class="text-font text-xl text-red-950 mb-3">Security Questions</h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <?php for ($i = 1; $i <= 3; $i++): ?><div><label class="block text-sm font-semibold text-slate-700">Question <?php echo $i; ?><span class="text-red-700">*</span></label><select id="setup_sq<?php echo $i; ?>_id" name="sq<?php echo $i; ?>_id" class="border-2 border-red-950 p-1 rounded-lg w-full"><option value="">Select a question</option><?php foreach ([1=>'What is the name of your first pet?',2=>'What is the name of the elementary school you attended?',3=>"What is your mother's maiden name?",4=>'What was the make and model of your first car?',5=>'What is the name of the city where you were born?'] as $id => $question): ?><option value="<?php echo $id; ?>"><?php echo $question; ?></option><?php endforeach; ?></select><input id="setup_auth<?php echo $i; ?>" name="auth<?php echo $i; ?>" type="password" placeholder="Enter your answer" class="border-2 border-red-950 p-1 rounded-lg w-full mt-2"><div class="setup-error" data-error-for="sq<?php echo $i; ?>_id"></div><div class="setup-error" data-error-for="auth<?php echo $i; ?>"></div></div><?php endfor; ?>
+                            <h3 class="text-font text-xl text-red-950 mb-2">Security Questions</h3>
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                                <?php for ($i = 1; $i <= 3; $i++): ?><div class="mb-1"><label class="block text-sm font-semibold text-slate-700">Question <?php echo $i; ?><span class="text-red-700">*</span></label><select id="setup_sq<?php echo $i; ?>_id" name="sq<?php echo $i; ?>_id" class="border-2 border-red-950 p-1 rounded-lg w-full"><option value="">Select a question</option><?php foreach ([1=>'What is the name of your first pet?',2=>'What is the name of the elementary school you attended?',3=>"What is your mother's maiden name?",4=>'What was the make and model of your first car?',5=>'What is the name of the city where you were born?'] as $id => $question): ?><option value="<?php echo $id; ?>"><?php echo $question; ?></option><?php endforeach; ?></select><input id="setup_auth<?php echo $i; ?>" name="auth<?php echo $i; ?>" type="password" placeholder="Enter your answer" class="border-2 border-red-950 p-1 rounded-lg w-full mt-2"><div class="setup-error" data-error-for="sq<?php echo $i; ?>_id"></div><div class="setup-error" data-error-for="auth<?php echo $i; ?>"></div></div><?php endfor; ?>
                             </div>
                         </div>
-                        <div class="flex justify-between gap-4 mt-6"><button type="button" id="setupBack" class="bg-gray-200 text-red-950 py-2 px-8 border-2 border-red-950 rounded-lg" hidden>Back</button><button type="button" id="setupNext" class="bg-red-900 text-white py-2 px-10 rounded-lg ml-auto">Next</button></div>
+                        <div class="flex justify-between gap-4 mt-4"><button type="button" id="setupBack" class="bg-gray-200 text-red-950 py-2 px-8 border-2 border-red-950 rounded-lg" hidden>Back</button><button type="button" id="setupNext" class="bg-red-900 text-white py-2 px-10 rounded-lg ml-auto">Next</button></div>
                     </form>
                 </section>
                 <?php else: ?>

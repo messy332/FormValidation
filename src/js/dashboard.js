@@ -1,5 +1,26 @@
 let sidebarOpen = true;
 
+function showSystemMessage(message, type) {
+    var existing = document.getElementById('systemMessageModal');
+    if (existing) existing.remove();
+    var title = type === 'success' ? 'Success' : type === 'warning' ? 'Attention' : 'System Message';
+    var icon = type === 'success' ? '&#10003;' : '&#9888;';
+    var modal = document.createElement('div');
+    modal.id = 'systemMessageModal';
+    modal.className = 'modal-backdrop open';
+    modal.innerHTML = '<div class="modal-box" role="alertdialog" aria-modal="true" aria-labelledby="systemMessageTitle">' +
+        '<div class="modal-header"><h3 id="systemMessageTitle" class="modal-title">' + title + '</h3>' +
+        '<button type="button" class="modal-close" aria-label="Close">&times;</button></div>' +
+        '<div class="modal-body"><div class="modal-icon">' + icon + '</div><p>' + String(message || '') + '</p></div>' +
+        '<div class="modal-footer"><button type="button" class="btn-primary">OK</button></div></div>';
+    document.body.appendChild(modal);
+    modal.querySelector('.modal-body p').textContent = String(message || '');
+    var close = function() { modal.remove(); };
+    modal.querySelector('.modal-close').addEventListener('click', close);
+    modal.querySelector('.btn-primary').addEventListener('click', close);
+    modal.addEventListener('click', function(event) { if (event.target === modal) close(); });
+}
+
 function toggleSidebar() {
     sidebarOpen = !sidebarOpen;
     var sb = document.getElementById('sidebar');

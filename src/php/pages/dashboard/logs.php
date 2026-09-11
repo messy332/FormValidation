@@ -399,12 +399,7 @@ function closeView() {
 }
 
 function showToast(msg, type) {
-    var toast  = document.getElementById('toast');
-    var colors = { success: '#059669', error: '#dc2626' };
-    toast.style.background = colors[type] || '#374151';
-    toast.textContent      = msg;
-    toast.style.display    = 'block';
-    setTimeout(function() { toast.style.display = 'none'; }, 3000);
+    showSystemMessage(msg, type);
 }
 
 function esc(str) {

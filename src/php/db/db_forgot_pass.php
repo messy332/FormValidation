@@ -30,9 +30,9 @@ try {
             echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'ID number not found.']);
             exit;
         }
-        if ($row['status'] === 'blocked') {
+        if ($row['status'] !== 'approved') {
             unset($_SESSION['fp_id'], $_SESSION['fp_email'], $_SESSION['fp_otp_hash'], $_SESSION['otp_sent_at'], $_SESSION['otp_expires'], $_SESSION['otp_verified']);
-            echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'Your account has been blocked. Please contact support.']);
+            echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'Account is blocked. You cannot change your password.']);
             exit;
         }
         // Rate-limit: prevent resend within 60 s
@@ -73,9 +73,9 @@ try {
         }
         $statusStmt = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
         $statusStmt->execute([':id' => $_SESSION['fp_id']]);
-        if ($statusStmt->fetchColumn() === 'blocked') {
+        if ($statusStmt->fetchColumn() !== 'approved') {
             unset($_SESSION['fp_id'], $_SESSION['fp_email'], $_SESSION['otp_verified'], $_SESSION['otp_expires']);
-            echo json_encode(['status' => 'error', 'message' => 'Your account has been blocked. Please contact support.']);
+            echo json_encode(['status' => 'error', 'message' => 'Account is blocked. You cannot change your password.']);
             exit;
         }
         $stmt = $pdo_conn->prepare(
@@ -112,9 +112,9 @@ try {
         }
         $statusStmt = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
         $statusStmt->execute([':id' => $_SESSION['fp_id']]);
-        if ($statusStmt->fetchColumn() === 'blocked') {
+        if ($statusStmt->fetchColumn() !== 'approved') {
             unset($_SESSION['fp_id'], $_SESSION['fp_email'], $_SESSION['fp_otp_hash'], $_SESSION['otp_expires'], $_SESSION['otp_verified']);
-            echo json_encode(['status' => 'error', 'message' => 'Your account has been blocked. Please contact support.']);
+            echo json_encode(['status' => 'error', 'message' => 'Account is blocked. You cannot change your password.']);
             exit;
         }
         
@@ -189,9 +189,9 @@ try {
         }
         $statusStmt = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
         $statusStmt->execute([':id' => $_SESSION['fp_id']]);
-        if ($statusStmt->fetchColumn() === 'blocked') {
+        if ($statusStmt->fetchColumn() !== 'approved') {
             unset($_SESSION['fp_id'], $_SESSION['fp_email'], $_SESSION['otp_verified'], $_SESSION['otp_expires'], $_SESSION['sec_attempts']);
-            echo json_encode(['status' => 'error', 'message' => 'Your account has been blocked. Please contact support.']);
+            echo json_encode(['status' => 'error', 'message' => 'Account is blocked. You cannot change your password.']);
             exit;
         }
         

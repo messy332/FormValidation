@@ -33,7 +33,7 @@ Three roles with increasing privileges:
 | `super_admin` | 3 | Full system access |
 
 Admins have granular permissions managed via `admin_privileges`:
-- Manage users, approve accounts, view logs, manage payments, promotions, deletions, settings, and more.
+- Manage users, approve accounts, view logs, manage payments, deletions, settings, and more.
 
 ### Dashboard
 - **Admin view:** stat cards (approved, pending, suspended, logins, total users), 6 charts (registrations trend, daily logins, user status donut, role distribution, approval rate, cumulative growth)
@@ -57,7 +57,6 @@ Admins have granular permissions managed via `admin_privileges`:
 - Status tracking: `paid`, `unpaid`, `overdue`
 - Admin payment management panel
 
-### Role Management (Promotion)
 - Promote members to admin or super admin
 - Revoke roles back to member
 - Accessible only to super admin

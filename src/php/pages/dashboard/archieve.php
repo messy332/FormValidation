@@ -564,19 +564,7 @@ header('Expires: 0');
 
         // Show toast notification
         function showToast(message, type) {
-            var toast = document.createElement('div');
-            toast.style.position = 'fixed';
-            toast.style.top = '24px';
-            toast.style.right = '24px';
-            toast.style.background = type === 'success' ? '#10b981' : '#ef4444';
-            toast.style.color = '#fff';
-            toast.style.padding = '12px 20px';
-            toast.style.borderRadius = '8px';
-            toast.style.fontSize = '13px';
-            toast.style.zIndex = '9999';
-            toast.textContent = message;
-            document.body.appendChild(toast);
-            setTimeout(function() { document.body.removeChild(toast); }, 3000);
+            showSystemMessage(message, type);
         }
 
         // Initialize on page load — support ?tab= from del_req.php

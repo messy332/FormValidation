@@ -78,11 +78,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
 var weightChart = null;
 
 function toast(msg, ok) {
-    var t = document.getElementById('toast');
-    t.textContent = msg;
-    t.style.background = ok ? '#15803d' : '#dc2626';
-    t.style.display = 'block';
-    setTimeout(function () { t.style.display = 'none'; }, 3000);
+    showSystemMessage(msg, ok ? 'success' : 'error');
 }
 
 function load() {

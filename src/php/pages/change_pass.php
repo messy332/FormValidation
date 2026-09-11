@@ -16,7 +16,19 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['temp_username'])) {
 
 // Get user info for display
 $display_username = $_SESSION['temp_username'];
-$display_id = $_SESSION['user_id'];
+$display_id_value = (string) $_SESSION['user_id'];
+$display_id_parts = explode('-', $display_id_value);
+if (count($display_id_parts) > 1) {
+    $display_id = implode('-', array_map(function ($part, $index) use ($display_id_parts) {
+        if ($index === 0) return substr($part, 0, 2) . str_repeat('*', max(0, strlen($part) - 2));
+        if ($index === count($display_id_parts) - 1) return str_repeat('*', max(0, strlen($part) - 2)) . substr($part, -2);
+        return str_repeat('*', strlen($part));
+    }, $display_id_parts, array_keys($display_id_parts)));
+} else {
+    $display_id = strlen($display_id_value) > 4
+        ? substr($display_id_value, 0, 2) . str_repeat('*', strlen($display_id_value) - 4) . substr($display_id_value, -2)
+        : str_repeat('*', strlen($display_id_value));
+}
 // Prevent caching
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');

@@ -642,11 +642,7 @@ function esc(str) {
 }
 
 function showToast(msg, type) {
-    var t = document.getElementById('toast');
-    t.style.background = type === 'success' ? '#059669' : '#dc2626';
-    t.textContent = msg;
-    t.style.display = 'block';
-    setTimeout(function() { t.style.display = 'none'; }, 3000);
+    showSystemMessage(msg, type);
 }
 
 document.addEventListener('DOMContentLoaded', function() {

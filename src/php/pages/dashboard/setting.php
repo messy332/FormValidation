@@ -2,6 +2,10 @@
 session_start();
 require_once __DIR__ . '/../../db/roles.php';
 requireLogin();
+require_once __DIR__ . '/../../db/db_connection.php';
+$setupStmt = $pdo_conn->prepare('SELECT force_setup FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1');
+$setupStmt->execute([':id' => $_SESSION['user_id']]);
+$isFirstLoginSetup = (bool) $setupStmt->fetchColumn();
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 header('Expires: 0');
@@ -15,7 +19,9 @@ header('Expires: 0');
     <link rel="icon" href="../../../images/logo/logo.png">
     <link rel="stylesheet" href="../../../css/tailwind.min.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../../css/dashboard.css?v=<?php echo time(); ?>">
+    <?php if ($isFirstLoginSetup): ?><link rel="stylesheet" href="../../../css/register.css?v=<?php echo time(); ?>"><?php endif; ?>
     <title>Settings</title>
+    <?php if ($isFirstLoginSetup): ?><style>.setup-error{display:block;min-height:16px;margin-top:4px;color:#dc2626;font-size:12px;font-weight:600}.setup-panel[hidden]{display:none}</style><?php endif; ?>
 </head>
 
 <body>
@@ -32,8 +38,52 @@ header('Expires: 0');
                     </svg>
                     Settings
                 </h2>
-                <p class="setting-subtitle">Update your personal information and change your password.</p>
+                <p class="setting-subtitle"><?php echo $isFirstLoginSetup ? 'Complete your account setup to continue.' : 'Update your personal information and change your password.'; ?></p>
 
+                <?php if ($isFirstLoginSetup): ?>
+                <section id="firstLoginWizard" class="box-shadow bg-gray-200 rounded-lg border-2 border-red-950 p-4 w-full max-w-5xl mx-auto">
+                    <div class="fp-stepper" id="setupStepper">
+                        <?php foreach (['Personal', 'Address', 'Password', 'Security', 'Complete'] as $index => $label): ?>
+                            <?php if ($index > 0): ?><div class="fp-connector" data-connector="<?php echo $index; ?>"></div><?php endif; ?>
+                            <div class="fp-step<?php echo $index === 0 ? ' active' : ''; ?>" data-step-indicator="<?php echo $index + 1; ?>">
+                                <div class="fp-step-circle"><?php echo $index + 1; ?></div>
+                                <div class="fp-step-label"><?php echo $label; ?></div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <form id="firstLoginForm" novalidate>
+                        <div class="setup-panel" data-step="1">
+                            <h3 class="text-font text-xl text-red-950 mb-3">Personal Information</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <?php foreach ([['first_name','First Name'],['middle_initial','Middle Initial'],['last_name','Last Name'],['extension_name','Extension Name'],['sex','Sex'],['birthdate','Birthdate'],['age','Age'],['email','Email']] as $field): ?>
+                                    <div><label for="setup_<?php echo $field[0]; ?>" class="block text-sm font-semibold text-slate-700"><?php echo $field[1]; ?><span class="text-red-700">*</span></label>
+                                    <?php if ($field[0] === 'sex'): ?><select id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full"><option value="">Select Sex</option><option value="Male">Male</option><option value="Female">Female</option></select>
+                                    <?php else: ?><input id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" type="<?php echo $field[0] === 'birthdate' ? 'date' : ($field[0] === 'age' ? 'number' : ($field[0] === 'email' ? 'email' : 'text')); ?>" class="border-2 border-red-950 p-1 rounded-lg w-full" <?php echo $field[0] === 'age' ? 'readonly' : ''; ?>><?php endif; ?>
+                                    <div class="setup-error" data-error-for="<?php echo $field[0]; ?>"></div></div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                        <div class="setup-panel" data-step="2" hidden>
+                            <h3 class="text-font text-xl text-red-950 mb-3">Address Information</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <?php foreach (['purok','barangay','city','province','country','zip_code'] as $field): ?><div><label for="setup_<?php echo $field; ?>" class="block text-sm font-semibold text-slate-700"><?php echo ucwords(str_replace('_',' ', $field)); ?><span class="text-red-700">*</span></label><input id="setup_<?php echo $field; ?>" name="<?php echo $field; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full"><div class="setup-error" data-error-for="<?php echo $field; ?>"></div></div><?php endforeach; ?>
+                            </div>
+                        </div>
+                        <div class="setup-panel" data-step="3" hidden>
+                            <h3 class="text-font text-xl text-red-950 mb-3">Change Password</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl"><div><label class="block text-sm font-semibold text-slate-700">New Password<span class="text-red-700">*</span></label><input id="setup_new_password" name="new_password" type="password" autocomplete="new-password" class="border-2 border-red-950 p-1 rounded-lg w-full"><div class="setup-error" data-error-for="new_password"></div></div><div><label class="block text-sm font-semibold text-slate-700">Confirm Password<span class="text-red-700">*</span></label><input id="setup_confirm_password" name="confirm_password" type="password" autocomplete="new-password" class="border-2 border-red-950 p-1 rounded-lg w-full"><div class="setup-error" data-error-for="confirm_password"></div></div></div>
+                        </div>
+                        <div class="setup-panel" data-step="4" hidden>
+                            <h3 class="text-font text-xl text-red-950 mb-3">Security Questions</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <?php for ($i = 1; $i <= 3; $i++): ?><div><label class="block text-sm font-semibold text-slate-700">Question <?php echo $i; ?><span class="text-red-700">*</span></label><select id="setup_sq<?php echo $i; ?>_id" name="sq<?php echo $i; ?>_id" class="border-2 border-red-950 p-1 rounded-lg w-full"><option value="">Select a question</option><?php foreach ([1=>'What is the name of your first pet?',2=>'What is the name of the elementary school you attended?',3=>"What is your mother's maiden name?",4=>'What was the make and model of your first car?',5=>'What is the name of the city where you were born?'] as $id => $question): ?><option value="<?php echo $id; ?>"><?php echo $question; ?></option><?php endforeach; ?></select><input id="setup_auth<?php echo $i; ?>" name="auth<?php echo $i; ?>" type="password" placeholder="Your answer" class="border-2 border-red-950 p-1 rounded-lg w-full mt-2"><div class="setup-error" data-error-for="sq<?php echo $i; ?>_id"></div><div class="setup-error" data-error-for="auth<?php echo $i; ?>"></div></div><?php endfor; ?>
+                            </div>
+                        </div>
+                        <div class="setup-panel text-center" data-step="5" hidden><h3 class="text-font text-2xl text-red-950 mb-3">Account Setup Complete</h3><p class="text-slate-700">Your profile, password, and security questions are ready.</p></div>
+                        <div class="flex justify-between mt-6"><button type="button" id="setupBack" class="bg-gray-200 text-red-950 py-2 px-8 border-2 border-red-950 rounded-lg" hidden>Back</button><button type="button" id="setupNext" class="bg-red-900 text-white py-2 px-10 rounded-lg ml-auto">Next</button></div>
+                    </form>
+                </section>
+                <?php else: ?>
                 <!-- Force-setup banner (shown only when setup is incomplete) -->
                 <div id="setupBanner" style="display:none;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:#92400e;line-height:1.6;">
                     <strong>Account Setup Required.</strong> Please complete all three sections below — Profile, Change Password, and Security Questions — before you can access other features.
@@ -287,6 +337,7 @@ header('Expires: 0');
                         </button>
                     </form>
                 </div>
+                <?php endif; ?>
 
                 <?php require_once __DIR__ . '/../../components/footer/footer.php' ?>
             </main>
@@ -296,6 +347,7 @@ header('Expires: 0');
     <script src="../../../js/validation/validation.js?v=<?php echo time(); ?>"></script>
     <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
     <script src="../../../js/setting_validation.js?v=<?php echo time(); ?>"></script>
+    <?php if ($isFirstLoginSetup): ?><script src="../../../js/first_login_setup.js?v=<?php echo time(); ?>"></script><?php endif; ?>
 </body>
 
 </html>

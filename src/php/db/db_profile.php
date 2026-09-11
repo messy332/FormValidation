@@ -8,8 +8,84 @@ requireLogin();
 
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
+require_once __DIR__ . '/../lib/PasswordPolicy.php';
 
 try {
+
+    // Complete the first-login setup in one transaction so partial setup cannot
+    // clear the account gate or leave profile credentials out of sync.
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'complete_first_login_setup') {
+        requireNotSuspended($pdo_conn);
+        $userId = (string) $_SESSION['user_id'];
+        $firstName = trim($_POST['first_name'] ?? '');
+        $lastName = trim($_POST['last_name'] ?? '');
+        $middleInitial = trim($_POST['middle_initial'] ?? '');
+        $extensionName = trim($_POST['extension_name'] ?? '');
+        $sex = trim($_POST['sex'] ?? '');
+        $birthdate = trim($_POST['birthdate'] ?? '');
+        $age = (int) ($_POST['age'] ?? 0);
+        $email = trim($_POST['email'] ?? '');
+        $purok = trim($_POST['purok'] ?? '');
+        $barangay = trim($_POST['barangay'] ?? '');
+        $city = trim($_POST['city'] ?? '');
+        $province = trim($_POST['province'] ?? '');
+        $country = trim($_POST['country'] ?? '');
+        $zip = trim($_POST['zip_code'] ?? '');
+        $newPassword = trim($_POST['new_password'] ?? '');
+        $confirmPassword = trim($_POST['confirm_password'] ?? '');
+        $questionIds = [(int) ($_POST['sq1_id'] ?? 0), (int) ($_POST['sq2_id'] ?? 0), (int) ($_POST['sq3_id'] ?? 0)];
+        $answers = [trim($_POST['auth1'] ?? ''), trim($_POST['auth2'] ?? ''), trim($_POST['auth3'] ?? '')];
+        $errors = [];
+
+        foreach (['first_name' => $firstName, 'last_name' => $lastName, 'sex' => $sex, 'birthdate' => $birthdate,
+                  'email' => $email, 'purok' => $purok, 'barangay' => $barangay, 'city' => $city,
+                  'province' => $province, 'country' => $country, 'zip_code' => $zip,
+                  'new_password' => $newPassword, 'confirm_password' => $confirmPassword] as $field => $value) {
+            if ($value === '') $errors[$field] = 'Input field required.';
+        }
+        if (!in_array($sex, ['Male', 'Female'], true)) $errors['sex'] = 'Please select a valid Sex.';
+        $birth = DateTime::createFromFormat('Y-m-d', $birthdate);
+        if (!$birth || $birth->format('Y-m-d') !== $birthdate || $birth > new DateTime('today')) $errors['birthdate'] = 'Please enter a valid birthdate.';
+        if ($birth) {
+            $age = $birth->diff(new DateTime('today'))->y;
+        }
+        if ($age < 18 || $age > 120) $errors['age'] = 'Age must be between 18 and 120.';
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Enter a valid email address.';
+        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $emailStmt = $pdo_conn->prepare('SELECT 1 FROM signup WHERE email_address = :email AND id != :id AND is_deleted = 0 LIMIT 1');
+            $emailStmt->execute([':email' => $email, ':id' => $userId]);
+            if ($emailStmt->fetchColumn()) $errors['email'] = 'Email already exists.';
+        }
+        if (strlen($newPassword) < 8 || strlen($newPassword) > 20 || !preg_match('/[A-Z]/', $newPassword) || !preg_match('/[a-z]/', $newPassword) || !preg_match('/\d/', $newPassword) || !preg_match('/[\W_]/', $newPassword) || preg_match('/\s/', $newPassword)) {
+            $errors['new_password'] = 'Password must be 8-20 characters with uppercase, lowercase, number, and special character.';
+        }
+        if ($newPassword !== $confirmPassword) $errors['confirm_password'] = 'Passwords do not match.';
+        if (count(array_unique($questionIds)) !== 3 || array_diff($questionIds, [1, 2, 3, 4, 5])) $errors['sq1_id'] = 'Each security question must be different.';
+        foreach ($answers as $index => $answer) if ($answer === '') $errors['auth' . ($index + 1)] = 'Input field required.';
+
+        $currentStmt = $pdo_conn->prepare('SELECT password, force_setup FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1');
+        $currentStmt->execute([':id' => $userId]);
+        $current = $currentStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$current || !(int) $current['force_setup']) {
+            echo json_encode(['status' => 'error', 'message' => 'First-login setup is not required.']);
+            exit;
+        }
+        if (password_verify($newPassword, $current['password'])) $errors['new_password'] = 'New password must be different from your current password.';
+        if (!$errors && passwordIsUsed($pdo_conn, $newPassword, $userId)) $errors['new_password'] = PASSWORD_IN_USE_MESSAGE;
+        if ($errors) {
+            echo json_encode(['status' => 'error', 'errors' => $errors]);
+            exit;
+        }
+
+        $pdo_conn->beginTransaction();
+        $update = $pdo_conn->prepare('UPDATE signup SET first_name = :first_name, last_name = :last_name, middle_initial = :middle_initial, ex_name = :extension_name, sex = :sex, birthdate = :birthdate, age = :age, email_address = :email, purok = :purok, barangay = :barangay, city = :city, province = :province, country = :country, zip_code = :zip, password = :password, auth1 = :auth1, auth2 = :auth2, auth3 = :auth3, sq1_id = :sq1_id, sq2_id = :sq2_id, sq3_id = :sq3_id, force_setup = 0 WHERE id = :id AND is_deleted = 0 AND force_setup = 1');
+        $update->execute([
+            ':first_name' => htmlspecialchars($firstName), ':last_name' => htmlspecialchars($lastName), ':middle_initial' => htmlspecialchars($middleInitial), ':extension_name' => htmlspecialchars($extensionName), ':sex' => $sex, ':birthdate' => $birthdate, ':age' => $age, ':email' => htmlspecialchars($email), ':purok' => htmlspecialchars($purok), ':barangay' => htmlspecialchars($barangay), ':city' => htmlspecialchars($city), ':province' => htmlspecialchars($province), ':country' => htmlspecialchars($country), ':zip' => htmlspecialchars($zip), ':password' => password_hash($newPassword, PASSWORD_DEFAULT), ':auth1' => password_hash($answers[0], PASSWORD_DEFAULT), ':auth2' => password_hash($answers[1], PASSWORD_DEFAULT), ':auth3' => password_hash($answers[2], PASSWORD_DEFAULT), ':sq1_id' => $questionIds[0], ':sq2_id' => $questionIds[1], ':sq3_id' => $questionIds[2], ':id' => $userId
+        ]);
+        $pdo_conn->commit();
+        echo json_encode(['status' => 'success', 'message' => 'Account setup completed successfully.']);
+        exit;
+    }
 
     // ── GET: check if a plain-text password is already used by any account ──
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['check_password'])) {
@@ -19,13 +95,7 @@ try {
             exit;
         }
         // Exclude the current user so they can keep their own password (handled by reuse check later)
-        $stmt = $pdo_conn->prepare("SELECT password FROM signup WHERE is_deleted = 0 AND id != :id");
-        $stmt->bindValue(':id', $_SESSION['user_id']);
-        $stmt->execute();
-        $exists = false;
-        while ($hash = $stmt->fetchColumn()) {
-            if (password_verify($plain, $hash)) { $exists = true; break; }
-        }
+        $exists = passwordIsUsed($pdo_conn, $plain, $_SESSION['user_id']);
         echo json_encode(['status' => 'success', 'exists' => $exists]);
         exit;
     }
@@ -234,19 +304,13 @@ try {
 
         // Prevent password reuse
         if (password_verify($new, $row['password'])) {
-            echo json_encode(['status' => 'error', 'message' => 'New password must be different from your current password.']);
+            echo json_encode(['status' => 'error', 'field' => 'new_password', 'message' => 'New password cannot be the same as your current password.']);
             exit;
         }
 
-        // Check if the new password is already used by another account
-        $allStmt = $pdo_conn->prepare("SELECT password FROM signup WHERE is_deleted = 0 AND id != :id");
-        $allStmt->bindValue(':id', $_SESSION['user_id']);
-        $allStmt->execute();
-        while ($existingHash = $allStmt->fetchColumn()) {
-            if (password_verify($new, $existingHash)) {
-                echo json_encode(['status' => 'error', 'message' => 'This password is already in use by another account. Please choose a unique password.']);
-                exit;
-            }
+        if (passwordIsUsed($pdo_conn, $new, $_SESSION['user_id'])) {
+            echo json_encode(['status' => 'error', 'field' => 'new_password', 'message' => PASSWORD_IN_USE_MESSAGE]);
+            exit;
         }
 
         // Update to new hashed password

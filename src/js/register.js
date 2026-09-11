@@ -1111,6 +1111,17 @@ document.addEventListener("DOMContentLoaded", () => {
             return; // Stop form submission - don't continue
         }
 
+        if (window.passwordTaken) {
+            const passwordError = passwordEl.parentElement.querySelector('.error-message-password');
+            if (passwordError) {
+                passwordError.textContent = 'This password is already in use. Please choose a different password.';
+                passwordError.classList.remove('hidden');
+            }
+            passwordEl.classList.add('form-error');
+            passwordEl.focus();
+            return;
+        }
+
         // First page only store in session and redirect to second page 
         const formData = new FormData(form); // Create form data object from all form inputs
         // Add store_session parameter to formData
@@ -1129,7 +1140,21 @@ document.addEventListener("DOMContentLoaded", () => {
             } 
             
             else {
-                showAlertModal("Registration Error", result.message || "Failed to store registration data");
+                if (result.errors && result.errors.password) {
+                    let passwordError = passwordEl.parentElement.querySelector('.error-message-password');
+                    if (!passwordError) {
+                        passwordError = document.createElement('div');
+                        passwordError.className = 'error-message-password error-message';
+                        passwordEl.parentElement.appendChild(passwordError);
+                    }
+                    passwordError.textContent = result.errors.password;
+                    passwordError.classList.remove('hidden');
+                    passwordEl.classList.add('form-error');
+                    window.passwordTaken = true;
+                    passwordEl.focus();
+                } else {
+                    showAlertModal("Registration Error", result.message || "Failed to store registration data");
+                }
             }
         } catch (error) {
             showAlertModal("Error", error.message);
@@ -1254,6 +1279,17 @@ document.addEventListener("DOMContentLoaded", () => {
             errorDiv.textContent = '';
             errorDiv.classList.add('hidden');
         }
+        this.classList.remove('form-error');
+    });
+
+    // Check password uniqueness against stored password hashes.
+    document.getElementById('password').addEventListener('blur', function () {
+        checkExistence('password', this.value, 'check_password', 'This password is already in use. Please choose a different password.', 'passwordTaken');
+    });
+    document.getElementById('password').addEventListener('input', function () {
+        window.passwordTaken = false;
+        const errorDiv = this.parentElement.querySelector('.error-message-' + this.id);
+        if (errorDiv) { errorDiv.textContent = ''; errorDiv.classList.add('hidden'); }
         this.classList.remove('form-error');
     });
 

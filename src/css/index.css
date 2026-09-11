@@ -107,6 +107,22 @@ div form label {
   backdrop-filter: blur(4px);
 }
 .alert-modal-backdrop.open { display: flex; }
+.toast, #login-toast {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(90vw, 420px) !important;
+  box-sizing: border-box !important;
+  padding: 22px 24px !important;
+  border: 1px solid #450a0a !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  color: #450a0a !important;
+  text-align: center !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2) !important;
+}
 .alert-modal-box {
   background: #fff;
   border-radius: 14px;

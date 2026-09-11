@@ -1,3 +1,24 @@
+function showLoginSystemMessage(message, type) {
+    var existing = document.getElementById('loginSystemMessage');
+    if (existing) existing.remove();
+    var modal = document.createElement('div');
+    modal.id = 'loginSystemMessage';
+    modal.className = 'alert-modal-backdrop open';
+    modal.innerHTML = '<div class="alert-modal-box" role="alertdialog" aria-modal="true">' +
+        '<div class="alert-modal-header"><h3 class="alert-modal-title">' +
+        (type === 'warning' ? 'Attention' : 'System Message') + '</h3>' +
+        '<button type="button" class="alert-modal-close" aria-label="Close">&times;</button></div>' +
+        '<div class="alert-modal-body"><div class="alert-modal-icon">&#9888;</div>' +
+        '<p class="alert-modal-msg">' + String(message || '') + '</p></div>' +
+        '<div class="alert-modal-footer"><button type="button" class="alert-modal-btn">OK</button></div></div>';
+    document.body.appendChild(modal);
+    modal.querySelector('.alert-modal-msg').textContent = String(message || '');
+    var close = function() { modal.remove(); };
+    modal.querySelector('.alert-modal-close').addEventListener('click', close);
+    modal.querySelector('.alert-modal-btn').addEventListener('click', close);
+    modal.addEventListener('click', function(event) { if (event.target === modal) close(); });
+}
+
 // Wait for the entire page to load before running our code
 // This ensures all HTML elements exist before we try to use them
 document.addEventListener("DOMContentLoaded", () => {
@@ -266,10 +287,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     clearFormInputs();
                     // Then restore or hide back the forgot password
                     try { sessionStorage.removeItem('forgot_visible'); } catch (e) { }
-                    window.location.replace("../pages/dashboard/dashboard.php");
+                    window.location.replace(result.setup_required
+                        ? "../pages/dashboard/setting.php?setup=1"
+                        : "../pages/dashboard/dashboard.php");
                 }
             } catch (error) {
-                alert("Error: " + error.message);
+                showLoginSystemMessage("Error: " + error.message, 'error');
             }
         });
     }
@@ -398,7 +421,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (link && link.href) {
                     e.preventDefault();
                     e.stopPropagation();
-                    alert('Account is locked. Please wait for the timer to expire.');
+                    showLoginSystemMessage('Account is locked. Please wait for the timer to expire.', 'warning');
                     return false;
                 }
             }
@@ -665,7 +688,7 @@ function saveFormInputs() {
     if (usernameInput) {
         // It check if the user typed on the field
         if (usernameInput.value.trim() !== '') {
-            // save the username in the temporary variable and the key
+            // save the username in the variable and the key
             sessionStorage.setItem('login_username', usernameInput.value);
         } else {
             sessionStorage.removeItem('login_username');

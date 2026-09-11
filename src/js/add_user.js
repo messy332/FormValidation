@@ -596,7 +596,7 @@ function submitAdd(e) {
 
     // Duplicate flags from blur listeners
     if (afUsernameTaken) errors.push({ id: 'af_username', errId: 'af_err_username', msg: 'Username already exists.' });
-    if (afPasswordTaken) errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Password already taken.' });
+    if (afPasswordTaken) errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'This password is already in use. Please choose a different password.' });
     if (afEmailTaken)    errors.push({ id: 'af_email',    errId: 'af_err_email',    msg: 'Email already exists.' });
 
     if (errors.length > 0) {
@@ -699,7 +699,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var passInp = document.getElementById('af_password');
     if (passInp) {
         passInp.addEventListener('blur', function() {
-            afCheckExistence('af_password', 'af_err_password', 'check_password', 'Password already taken.', function(v) {
+            afCheckExistence('af_password', 'af_err_password', 'check_password', 'This password is already in use. Please choose a different password.', function(v) {
                 afPasswordTaken = v;
                 if (v) { document.getElementById('af_pass_strength').textContent = ''; }
             });
@@ -824,10 +824,6 @@ function openEditModal(userId) {
         .then(function(data) {
             if (data.status !== 'success') { showToast('User not found.', 'error'); return; }
             var u = data.user;
-            if (u.status === 'blocked') {
-                showToast('Blocked users cannot be edited.', 'error');
-                return;
-            }
 
             // Clear previous errors
             document.querySelectorAll('#editForm .af-err').forEach(function(el) {
@@ -935,7 +931,17 @@ function submitEdit(e) {
                 showToast(data.message, 'success');
                 fetchUsers(currentPage);
             } else {
-                showToast(data.message || 'Failed.', 'error');
+                var editMessage = data.message || '';
+                if (data.field === 'password' || editMessage.toLowerCase().includes('password')) {
+                    afShowErr('ef_password', 'ef_err_password', editMessage || 'This password is already in use. Please change the password.');
+                    var passwordInput = document.getElementById('ef_password');
+                    if (passwordInput) {
+                        passwordInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        passwordInput.focus();
+                    }
+                } else {
+                    showToast(editMessage || 'Failed.', 'error');
+                }
             }
         })
         .catch(function() { showToast('Request failed.', 'error'); });
@@ -1035,7 +1041,7 @@ function renderTable(users) {
         var u = users[i];
         var fullName = [u.first_name, u.middle_initial ? u.middle_initial + '.' : '', u.last_name]
             .filter(Boolean).join(' ') || '-';
-        var isBlocked   = u.status === 'blocked';
+        var isBlocked = u.status === 'blocked';
         var blockLabel  = isBlocked ? 'Unblock' : 'Block';
         var blockColor  = isBlocked ? '#059669' : '#d97706';
 
@@ -1069,8 +1075,7 @@ function renderTable(users) {
             +       'style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">View</button>'
             // Edit
             + ((!window.userGrants || window.userGrants.canEdit)
-                ? '<button ' + (isBlocked ? 'disabled ' : '') + 'onclick="openEditModal(\'' + esc(u.id) + '\')" title="' + (isBlocked ? 'Blocked users cannot be edited' : 'Edit') + '" '
-                +   'style="background:' + (isBlocked ? '#9ca3af' : '#16a34a') + ';color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:' + (isBlocked ? 'not-allowed' : 'pointer') + ';opacity:' + (isBlocked ? '0.7' : '1') + ';">Edit</button>'
+                ? '<button onclick="openEditModal(\'' + esc(u.id) + '\')" title="Edit" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Edit</button>'
                 : '')
             // Block / Unblock
             + ((!window.userGrants || window.userGrants.canBlock)
@@ -1351,12 +1356,7 @@ function closeModal(id) {
 
 // ── Toast ─────────────────────────────────────────────────────────────────
 function showToast(msg, type) {
-    var toast  = document.getElementById('toast');
-    var colors = { success: '#059669', error: '#dc2626' };
-    toast.style.background = colors[type] || '#374151';
-    toast.textContent      = msg;
-    toast.style.display    = 'block';
-    setTimeout(function() { toast.style.display = 'none'; }, 3000);
+    showSystemMessage(msg, type);
 }
 
 // ── XSS escape ────────────────────────────────────────────────────────────

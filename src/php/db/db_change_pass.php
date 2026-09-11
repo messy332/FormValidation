@@ -3,6 +3,7 @@ header('Content-Type: application/json'); // Set JSON response format
 try {
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
         require_once __DIR__ . '/../db/db_connection.php';
+            require_once __DIR__ . '/../lib/PasswordPolicy.php';
         // SECURITY CONFIGURATIONS (must match forgot password flow)
         ini_set('session.cookie_httponly', 1);
         ini_set('session.use_strict_mode', 1);  
@@ -32,17 +33,27 @@ try {
             ]);
             exit;
         }
-        $user_id = (int) $_SESSION['user_id'];
+        $user_id = (string) $_SESSION['user_id'];
+        $statusStmt = $pdo_conn->prepare('SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1');
+        $statusStmt->execute([':id' => $user_id]);
+        if ($statusStmt->fetchColumn() === 'blocked') {
+            echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Account is blocked. You cannot change your password.']);
+            exit;
+        }
         // Sanitize input data
         $password = trim($_POST['password']);
         $re_password = trim($_POST['re-password']);
         // Prevent password reuse (security measure)
         $stmt = $pdo_conn->prepare("SELECT password FROM signup WHERE id = :id");
-        $stmt->bindValue(':id', $user_id, PDO::PARAM_INT);
+        $stmt->bindValue(':id', $user_id, PDO::PARAM_STR);
         $stmt->execute();
         $currentHash = $stmt->fetch(PDO::FETCH_COLUMN);
         if ($currentHash && password_verify($password, $currentHash)) {
-            echo json_encode(['status' => 'error', 'message' => 'New password must be different from your current password.']);
+            echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'New password cannot be the same as your current password.']);
+            exit;
+        }
+        if (passwordIsUsed($pdo_conn, $password, (string) $user_id)) {
+            echo json_encode(['status' => 'error', 'field' => 'password', 'message' => PASSWORD_IN_USE_MESSAGE]);
             exit;
         }
         // Update password in database
@@ -50,7 +61,7 @@ try {
         $sql = "UPDATE `signup` SET `password` = :password WHERE `id` = :id";
         $stmt = $pdo_conn->prepare($sql);
         $stmt->bindValue(':password', $hpass, PDO::PARAM_STR);
-        $stmt->bindValue(':id', $user_id, PDO::PARAM_INT);
+            $stmt->bindValue(':id', $user_id, PDO::PARAM_STR);
         if ($stmt->execute() && $stmt->rowCount() > 0) {
             // Fetch email for notification — prefer session-stored email (set during forgot-password flow)
             // to avoid hitting a scrubbed @deleted.local address on archived accounts
@@ -74,7 +85,7 @@ try {
                 FILE_APPEND
             );
 
-            // Clear temporary session data after successful password change
+            // Clear session data after successful password change
             unset($_SESSION['user_id']);
             unset($_SESSION['temp_username']);
             unset($_SESSION['temp_email']);

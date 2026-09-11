@@ -19,7 +19,6 @@ class AccessControl {
         'view_logs'             => 'can_view_activity_logs',
         'approve_accounts'      => 'can_approve_accounts',
         'manage_access_requests' => 'can_manage_access_requests',
-        'manage_promotions'     => 'can_manage_promotions',
         'manage_deletions'      => 'can_manage_deletions',
         'manage_database'       => 'can_manage_database',
         'manage_trash'          => 'can_manage_trash',

@@ -461,7 +461,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 .then(function(data) {
                     if (data && data.exists) {
                         pwPasswordTaken = true;
-                        sShowErr('pw_new', 'pw_err_new', 'This password is already in use. Please choose a unique password.');
+                        sShowErr('pw_new', 'pw_err_new', 'This password is already in use. Please choose a different password.');
                         document.getElementById('pw_pass_strength').textContent = '';
                     } else {
                         pwPasswordTaken = false;
@@ -603,7 +603,7 @@ function submitPassword(e) {
     }
 
     if (pwPasswordTaken) {
-        sShowErr('pw_new', 'pw_err_new', 'This password is already in use. Please choose a unique password.');
+        sShowErr('pw_new', 'pw_err_new', 'This password is already in use. Please choose a different password.');
         var pwEl = document.getElementById('pw_new');
         if (pwEl) { pwEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); pwEl.focus(); }
         return;
@@ -621,6 +621,11 @@ function submitPassword(e) {
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {
+        if (data.status === 'error' && data.field === 'new_password') {
+            sShowErr('pw_new', 'pw_err_new', data.message);
+            document.getElementById('pw_new')?.focus();
+            return;
+        }
         showToast(data.message, data.status);
         if (data.status === 'success') {
             document.getElementById('passwordForm').reset();
@@ -635,14 +640,7 @@ function submitPassword(e) {
 
 // ── Toast Helper ──────────────────────────────────────────────────────────
 function showToast(msg, type) {
-    var toast = document.getElementById('toast');
-    if (!toast) return;
-    toast.style.background = type === 'success' ? '#059669' : '#dc2626';
-    toast.textContent = msg;
-    toast.style.display = 'block';
-    setTimeout(function() {
-        toast.style.display = 'none';
-    }, 3500);
+    showSystemMessage(msg, type);
 }
 
 

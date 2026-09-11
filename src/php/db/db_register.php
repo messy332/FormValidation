@@ -6,6 +6,7 @@ session_start();
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../lib/CsrfToken.php';
+require_once __DIR__ . '/../lib/PasswordPolicy.php';
 
 function respond($payload, $status = 200) { http_response_code($status); echo json_encode($payload); exit; }
 function postValue($key) { return is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : ''; }
@@ -79,8 +80,15 @@ try {
         $stmt = $pdo_conn->prepare("SELECT 1 FROM signup WHERE {$comparison} = :value UNION ALL SELECT 1 FROM pending_registrations WHERE {$comparison} = :value2 LIMIT 1");
         $stmt->execute([':value' => $value, ':value2' => $value]); respond(['status' => 'success', 'valid' => true, 'exists' => (bool) $stmt->fetchColumn()]);
     }
+    if (isset($_POST['check_password'])) {
+        $password = postValue('password');
+        respond(['status' => 'success', 'exists' => $password !== '' && passwordIsUsed($pdo_conn, $password)]);
+    }
     if (isset($_POST['store_session'])) {
         $data = readRegistrationData(false); $errors = registrationErrors($data, false);
+        if (!$errors && passwordIsUsed($pdo_conn, $data['password'])) {
+            $errors['password'] = PASSWORD_IN_USE_MESSAGE;
+        }
         if ($errors) respond(['status' => 'error', 'message' => 'Please correct the highlighted fields.', 'errors' => $errors], 422);
         $_SESSION['registration_data'] = $data; respond(['status' => 'success']);
     }
@@ -89,6 +97,9 @@ try {
     $data = array_merge($firstPage, readRegistrationData(true));
     foreach (['first_name', 'middle_initial', 'last_name', 'extension_name', 'sex', 'birthdate', 'email', 'username', 'password', 're_password'] as $field) $data[$field] = $firstPage[$field];
     $errors = registrationErrors($data, true); if ($errors) respond(['status' => 'error', 'message' => 'Please correct the highlighted fields.', 'errors' => $errors], 422);
+    if (passwordIsUsed($pdo_conn, $data['password'])) {
+        respond(['status' => 'error', 'message' => 'Please correct the highlighted fields.', 'errors' => ['password' => PASSWORD_IN_USE_MESSAGE]], 422);
+    }
     $duplicate = $pdo_conn->prepare('SELECT 1 FROM signup WHERE email_address = :email OR BINARY username = :username UNION ALL SELECT 1 FROM pending_registrations WHERE email_address = :email2 OR BINARY username = :username2 LIMIT 1');
     $duplicate->execute([':email' => $data['email'], ':username' => $data['username'], ':email2' => $data['email'], ':username2' => $data['username']]);
     if ($duplicate->fetchColumn()) respond(['status' => 'error', 'message' => 'That email address or username is already registered.'], 409);

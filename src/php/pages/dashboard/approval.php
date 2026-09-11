@@ -378,12 +378,7 @@ function executeAction() {
 
 // Show a short toast notification at the bottom right
 function showToast(msg, type) {
-    var toast  = document.getElementById('toast');
-    var colors = { success: '#059669', reject: '#dc2626', error: '#dc2626' };
-    toast.style.background = colors[type] || '#374151';
-    toast.textContent      = msg;
-    toast.style.display    = 'block';
-    setTimeout(function() { toast.style.display = 'none'; }, 3000);
+    showSystemMessage(msg, type === 'reject' ? 'error' : type);
 }
 
 // Escape special HTML characters to prevent XSS in dynamically built HTML

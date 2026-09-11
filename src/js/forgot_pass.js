@@ -95,6 +95,20 @@ function getOtpValue() {
     }).join('');
 }
 
+function maskDisplayedId(id) {
+    const value = String(id || '');
+    const parts = value.split('-');
+    if (parts.length > 1) {
+        return parts.map((part, index) => {
+            if (index === 0) return part.slice(0, 2) + '*'.repeat(Math.max(0, part.length - 2));
+            if (index === parts.length - 1) return '*'.repeat(Math.max(0, part.length - 2)) + part.slice(-2);
+            return '*'.repeat(part.length);
+        }).join('-');
+    }
+    if (value.length <= 4) return '*'.repeat(value.length);
+    return value.slice(0, 2) + '*'.repeat(value.length - 4) + value.slice(-2);
+}
+
 function clearOtpBoxes() {
     for (let i = 0; i < 6; i++) {
         const b = document.getElementById('otp-' + i);
@@ -183,7 +197,7 @@ document.getElementById('btn-step2')?.addEventListener('click', async () => {
         const dispId  = document.getElementById('sec-display-id');
         const dispUn  = document.getElementById('sec-display-username');
         if (infoBox && result.user_id) {
-            if (dispId) dispId.textContent = result.user_id;
+            if (dispId) dispId.textContent = maskDisplayedId(result.user_id);
             if (dispUn) dispUn.textContent = result.username || '';
             infoBox.style.display = 'block';
         }

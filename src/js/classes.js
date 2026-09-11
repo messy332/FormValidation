@@ -510,11 +510,7 @@ function openModal(id)  { document.getElementById(id).style.display = 'flex'; }
 function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
 function showToast(msg, type) {
-    var t = document.getElementById('toast');
-    t.textContent = msg;
-    t.style.background = type === 'error' ? '#dc2626' : '#15803d';
-    t.style.display = 'block';
-    setTimeout(function() { t.style.display = 'none'; }, 3000);
+    showSystemMessage(msg, type);
 }
 
 function esc(s) {

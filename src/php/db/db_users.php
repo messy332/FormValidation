@@ -8,6 +8,7 @@ requireMinRole('admin'); // admin and above only
 
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
+require_once __DIR__ . '/../lib/PasswordPolicy.php';
 
 try {
 
@@ -20,11 +21,7 @@ try {
             echo json_encode(['status' => 'success', 'exists' => false]);
             exit;
         }
-        $stmt = $pdo_conn->query("SELECT password FROM signup WHERE is_deleted = 0");
-        $exists = false;
-        while ($hash = $stmt->fetchColumn()) {
-            if (password_verify($plain, $hash)) { $exists = true; break; }
-        }
+        $exists = passwordIsUsed($pdo_conn, $plain);
         echo json_encode(['status' => 'success', 'exists' => $exists]);
         exit;
     }
@@ -205,12 +202,9 @@ try {
             }
 
             // Check if the plain-text password is already used by any existing account
-            $pwStmt = $pdo_conn->query("SELECT password FROM signup WHERE is_deleted = 0");
-            while ($existingHash = $pwStmt->fetchColumn()) {
-                if (password_verify($password, $existingHash)) {
-                    echo json_encode(['status' => 'error', 'message' => 'This password is already in use. Please choose a unique password.']);
-                    exit;
-                }
+            if (passwordIsUsed($pdo_conn, $password)) {
+                echo json_encode(['status' => 'error', 'field' => 'password', 'message' => PASSWORD_IN_USE_MESSAGE]);
+                exit;
             }
 
             // Check email uniqueness
@@ -302,10 +296,6 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'User not found.']);
                 exit;
             }
-            if ($targetAccount['status'] === 'blocked') {
-                echo json_encode(['status' => 'error', 'message' => 'Blocked users cannot be edited.']);
-                exit;
-            }
             // Admin cannot edit a super_admin account
             if ($sessionRole === 'admin') {
                 $targetRole = $targetAccount['role'];
@@ -389,7 +379,11 @@ try {
                 $curPwStmt->execute();
                 $curHash = $curPwStmt->fetchColumn();
                 if ($curHash && password_verify($new_password, $curHash)) {
-                    echo json_encode(['status' => 'error', 'message' => 'New password must be different from the current password.']);
+                    echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'New password cannot be the same as your current password.']);
+                    exit;
+                }
+                if (passwordIsUsed($pdo_conn, $new_password, $user_id)) {
+                    echo json_encode(['status' => 'error', 'field' => 'password', 'message' => PASSWORD_IN_USE_MESSAGE]);
                     exit;
                 }
                 $hashed = password_hash($new_password, PASSWORD_DEFAULT);
@@ -871,7 +865,7 @@ function sendApprovalEmailFromUsers($to_email, $full_name, $username, $plain_pas
         <h2 style="margin:0 0 8px;font-size:20px;color:#111827;">Your Account is Ready!</h2>
         <p style="margin:0;font-size:15px;color:#374151;">Hello <strong>' . htmlspecialchars($full_name) . '</strong>,</p>
         <p style="margin:12px 0 0;font-size:14px;color:#6b7280;line-height:1.7;">
-          Your account at <strong>' . htmlspecialchars($gym_name) . '</strong> has been created and approved by the administration. Use the temporary credentials below to log in.
+          Your account at <strong>' . htmlspecialchars($gym_name) . '</strong> has been created and approved by the administration. Use the credentials below to log in.
         </p>
       </td></tr>
       <tr><td style="padding:8px 32px 16px;">
@@ -887,7 +881,7 @@ function sendApprovalEmailFromUsers($to_email, $full_name, $username, $plain_pas
               <td style="font-size:14px;color:#111827;padding:5px 0;">: ' . htmlspecialchars($to_email) . '</td>
             </tr>
             <tr>
-              <td style="font-size:13px;color:#6b7280;padding:5px 0;">Temporary Password</td>
+              <td style="font-size:13px;color:#6b7280;padding:5px 0;">Password</td>
               <td style="font-size:14px;font-weight:700;color:#7f1d1d;padding:5px 0;letter-spacing:.04em;">: ' . htmlspecialchars($plain_password) . '</td>
             </tr>
           </table>
@@ -896,7 +890,7 @@ function sendApprovalEmailFromUsers($to_email, $full_name, $username, $plain_pas
       <tr><td style="padding:0 32px 24px;">
         <div style="background:#fef9c3;border:1px solid #fde047;border-radius:8px;padding:14px 16px;">
           <p style="margin:0;font-size:13px;color:#713f12;line-height:1.6;">
-            <strong>Important:</strong> This is a temporary password. Upon first login you will be required to complete your profile, <strong>change this password</strong>, and set up security questions before you can access any features.
+            <strong>Important:</strong> Upon first login you will be required to complete your profile, <strong>change this password</strong>, and set up security questions before you can access any features.
           </p>
         </div>
       </td></tr>
@@ -923,7 +917,7 @@ function sendApprovalEmailFromUsers($to_email, $full_name, $username, $plain_pas
         $mail->isHTML(true);
         $mail->Subject = 'Account Created - ' . $gym_name;
         $mail->Body    = $html;
-        $mail->AltBody = 'Hello ' . $full_name . ', your account at ' . $gym_name . ' has been created. Username: ' . $username . ' | Temporary Password: ' . $plain_password . '. Please change your password upon first login.';
+        $mail->AltBody = 'Hello ' . $full_name . ', your account at ' . $gym_name . ' has been created. Username: ' . $username . ' | Password: ' . $plain_password . '. Please change your password upon first login.';
         $mail->send();
     } catch (Exception $e) {
         error_log('Approval email failed for ' . $to_email . ': ' . $mail->ErrorInfo);

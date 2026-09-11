@@ -153,7 +153,7 @@ $can_delete       = $grants->can('user_management', 'delete');
         <div style="padding:16px 20px 20px;">
             <!-- Info notice -->
             <div style="background:#fef9c3;border:1px solid #fde047;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#713f12;line-height:1.6;">
-                <strong>Note:</strong> The account will be created with a temporary password. Upon first login, the user will be required to complete their profile, change their password, and set up security questions before accessing any features.
+                <strong>Note:</strong> Upon first login, the user will be required to complete their profile, change their password, and set up security questions before accessing any features.
             </div>
 
             <form id="addForm" onsubmit="submitAdd(event)" novalidate>
@@ -177,7 +177,7 @@ $can_delete       = $grants->can('user_management', 'delete');
                 <!-- Row 2: Temp Password | Re-type -->
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
                     <div>
-                        <label class="af-label">Temporary Password<span class="af-required">*</span></label>
+                        <label class="af-label">Password<span class="af-required">*</span></label>
                         <div class="af-eye-wrap">
                             <input id="af_password" class="af-input" type="password" style="padding-right:30px;" oninput="afCheckPass()" autocomplete="new-password">
                             <button type="button" class="af-eye-btn" id="af_tog_pass">

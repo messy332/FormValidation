@@ -276,6 +276,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                     return;
                 }
+                // Blocked accounts are returned as rejected by the login endpoint.
+                if (result.status === "rejected") {
+                    showLoginSystemMessage(result.message || 'Your account has been blocked. Please contact support.', 'error');
+                    return;
+                }
                 // Locked response
                 if (result.status === "locked") {
                     handleLockout(result.remaining);

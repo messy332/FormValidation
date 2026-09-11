@@ -697,7 +697,7 @@ try {
             // If unblocking a super_admin, enforce max-2 active rule.
             // Exclude the target ID so it is not counted in the current active total.
             if ($targetRole === 'super_admin' && !canActivateSuperAdmin($pdo_conn, $user_id)) {
-                echo json_encode(['status' => 'error', 'message' => 'Cannot unblock: the maximum limit of 2 active Super Admin accounts has been reached. Suspend another Super Admin first.']);
+                echo json_encode(['status' => 'error', 'message' => 'Cannot unblock: the maximum limit of active Super Admin accounts has been reached. Suspend another Super Admin first.']);
                 exit;
             }
 

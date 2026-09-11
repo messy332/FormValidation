@@ -171,7 +171,40 @@
             .catch(function () { /* Final server validation still runs on submit. */ });
     });
 
-    nextButton.addEventListener('click', async function () {
+    async function handleFinish() {
+        if (!validateStep(4)) return;
+        var data = new FormData(form);
+        data.append('action', 'complete_first_login_setup');
+        nextButton.disabled = true;
+
+        try {
+            var response = await fetch('../../db/db_profile.php', { method: 'POST', body: data });
+            var text = await response.text();
+            var result = {};
+            try {
+                result = JSON.parse(text);
+            } catch (error) {
+                result = { status: 'error', message: 'Unable to finish setup. Please try again.' };
+            }
+
+            if (result.status === 'success' || result.redirect) {
+                window.location.href = result.redirect || 'dashboard.php';
+                return;
+            }
+
+            Object.keys(result.errors || {}).forEach(function (name) { setError(name, result.errors[name]); });
+            if (result.message && Object.keys(result.errors || {}).length === 0) {
+                window.alert(result.message);
+            }
+        } catch (error) {
+            window.alert('Unable to finish setup. Please try again.');
+        } finally {
+            nextButton.disabled = false;
+        }
+    }
+
+    nextButton.addEventListener('click', async function (event) {
+        event.preventDefault();
         if (currentStep < 4) {
             if (!validateStep(currentStep)) return;
             if (currentStep === 3) {
@@ -184,24 +217,17 @@
             return;
         }
         if (currentStep === 4) {
-            if (!validateStep(4)) return;
-            var data = new FormData(form);
-            data.append('action', 'complete_first_login_setup');
-            nextButton.disabled = true;
-            fetch('../../db/db_profile.php', { method: 'POST', body: data })
-                .then(function (response) { return response.json(); })
-                .then(function (result) {
-                    if (result.status === 'success') {
-                        window.location.replace('dashboard.php');
-                    } else {
-                        Object.keys(result.errors || {}).forEach(function (name) { setError(name, result.errors[name]); });
-                        nextButton.disabled = false;
-                    }
-                })
-                .catch(function () { nextButton.disabled = false; });
+            await handleFinish();
             return;
         }
-        window.location.replace('dashboard.php');
+        window.location.href = 'dashboard.php';
+    });
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (currentStep === 4) {
+            handleFinish();
+        }
     });
 
     backButton.addEventListener('click', function () {

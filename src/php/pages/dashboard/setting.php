@@ -127,7 +127,7 @@ header('Expires: 0');
                 <!-- Toast -->
                 <div id="toast" class="setting-toast"></div>
 
-                <div class="setting-grid">
+                <div class="setting-grid setting-grid-single">
 
                     <!-- Edit Profile Form -->
                     <div class="setting-card">
@@ -224,18 +224,11 @@ header('Expires: 0');
                                 </div>
                             </div>
 
-                            <button type="submit" class="setting-submit-btn">
-                                Save Changes
-                            </button>
                         </form>
-                    </div>
-
-                    <!-- Change Password Form -->
-                    <div class="setting-card">
-                        <div class="setting-card-header">
-                            <span>Change Password</span>
+                        <div class="setting-section-divider">
+                            <h3 class="setting-section-title">Change Password</h3>
                         </div>
-                        <form id="passwordForm" novalidate onsubmit="submitPassword(event)" class="setting-form">
+                        <form id="passwordForm" novalidate onsubmit="submitPassword(event)" class="setting-form setting-password-form">
                             <div class="setting-row-3 setting-mb-lg">
                                 <div>
                                     <label class="setting-label">
@@ -276,15 +269,10 @@ header('Expires: 0');
                                     <div id="pw_pass_match" class="setting-pass-feedback"></div>
                                 </div>
                             </div>
-                            <button type="submit" class="setting-submit-btn">
-                                Change Password
-                            </button>
                         </form>
-                    </div>
-                </div>
 
-                <!-- Security Questions Card (one-time setup, locked after save) -->
-                <div class="setting-card" id="securityCard" style="margin-top:20px;">
+                <!-- Security Questions Section (one-time setup, locked after save) -->
+                <div class="setting-security-section" id="securityCard">
                     <div class="setting-card-header">
                         <span>Security Questions</span>
                         <span id="securityLockedBadge" style="display:none;font-size:11px;font-weight:600;background:#dcfce7;color:#166534;padding:2px 10px;border-radius:20px;">Locked</span>
@@ -366,10 +354,14 @@ header('Expires: 0');
                             });
                         }
                         </script>
-                        <button type="submit" class="setting-submit-btn" id="securitySubmitBtn">
-                            Save Security Questions
-                        </button>
                     </form>
+                </div>
+                <div class="setting-save-all-wrap">
+                    <button type="button" id="saveAllSettingsBtn" class="setting-submit-btn" onclick="submitAllSettings(event)">
+                        Save Changes
+                    </button>
+                </div>
+                </div>
                 </div>
                 <?php endif; ?>
 

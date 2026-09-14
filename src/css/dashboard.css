@@ -409,6 +409,7 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
 .setting-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
 .setting-subtitle { color: #450a0a; margin-bottom: 24px; }
 .setting-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.setting-grid-single { grid-template-columns: 1fr; }
 .setting-card { background: #fff; border-radius: 12px; border: 1px solid #450a0a; overflow: hidden; }
 .setting-card-header { background: #fafaf8; padding: 14px 18px; border-bottom: 1px solid #450a0a; color: #450a0a; font-weight: 600; font-size: 14px; }
 .setting-form { padding: 18px; }
@@ -424,6 +425,13 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
 .setting-submit-btn { width: 100%; padding: 11px; background: #e5e7eb; color: #111827; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
 .setting-submit-btn:hover { background: #d1d5db; }
 .setting-pass-feedback { font-size: 11px; font-weight: 600; }
+.setting-section-divider { padding: 14px 18px 0; border-top: 1px solid #450a0a; }
+.setting-section-title { margin: 0; color: #450a0a; font-size: 14px; font-weight: 600; }
+.setting-password-form { padding-top: 12px; }
+.setting-security-section { margin-top: 2px; border-top: 1px solid #450a0a; }
+.setting-security-section .setting-card-header { border-bottom: 1px solid #450a0a; }
+.setting-save-all-wrap { display: flex; justify-content: center; padding: 16px 18px 18px; }
+.setting-save-all-wrap .setting-submit-btn { width: min(260px, 100%); }
 
 /* ━━━━━━━━━━━━━━━━━━━━ PROFILE PAGE ━━━━━━━━━━━━━━━━━━━━ */
 .profile-info-card { background: #fff; border-radius: 12px; border: 1px solid #450a0a; padding: 20px; }

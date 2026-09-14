@@ -638,6 +638,35 @@ function submitPassword(e) {
     .catch(function() { showToast('Request failed.', 'error'); });
 }
 
+// Submit the three independent settings actions from one shared button.
+function submitAllSettings(e) {
+    if (e) e.preventDefault();
+
+    var saveButton = document.getElementById('saveAllSettingsBtn');
+    if (saveButton) saveButton.disabled = true;
+
+    var profileForm = document.getElementById('profileForm');
+    var passwordForm = document.getElementById('passwordForm');
+    var securityForm = document.getElementById('securityForm');
+    var passwordChanged = ['pw_current', 'pw_new', 'pw_confirm'].some(function(id) {
+        var input = document.getElementById(id);
+        return input && input.value.trim() !== '';
+    });
+    var securityChanged = securityForm && securityForm.style.display !== 'none' &&
+        ['sq1_id', 'sq2_id', 'sq3_id', 'sq_auth1', 'sq_auth2', 'sq_auth3'].some(function(id) {
+            var input = document.getElementById(id);
+            return input && input.value.trim() !== '';
+        });
+
+    if (profileForm) profileForm.requestSubmit();
+    if (passwordChanged && passwordForm) passwordForm.requestSubmit();
+    if (securityChanged) securityForm.requestSubmit();
+
+    window.setTimeout(function() {
+        if (saveButton) saveButton.disabled = false;
+    }, 1500);
+}
+
 // ── Toast Helper ──────────────────────────────────────────────────────────
 function showToast(msg, type) {
     showSystemMessage(msg, type);
@@ -720,15 +749,12 @@ function applySecutityLockUI(isLocked) {
         if (badge)  badge.style.display  = 'inline-flex';
         if (notice) notice.style.display = 'block';
         if (form) {
-            form.querySelectorAll('input, select, button[type="submit"]').forEach(function(el) {
-                el.disabled = true;
-                el.style.opacity = '0.5';
-                el.style.cursor  = 'not-allowed';
-            });
+            form.style.display = 'none';
         }
     } else {
         if (badge)  badge.style.display  = 'none';
         if (notice) notice.style.display = 'none';
+        if (form) form.style.display = '';
     }
 }
 

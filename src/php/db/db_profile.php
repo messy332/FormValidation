@@ -311,8 +311,10 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'New passwords do not match.']);
             exit;
         }
-        if (strlen($new) < 8) {
-            echo json_encode(['status' => 'error', 'message' => 'Password must be at least 8 characters.']);
+        if (strlen($new) < 8 || strlen($new) > 20 ||
+            !preg_match('/[A-Z]/', $new) || !preg_match('/[a-z]/', $new) ||
+            !preg_match('/\d/', $new) || !preg_match('/[\W_]/', $new) || preg_match('/\s/', $new)) {
+            echo json_encode(['status' => 'error', 'message' => 'Password must be 8-20 characters with uppercase, lowercase, number, and special character.']);
             exit;
         }
 

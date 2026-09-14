@@ -1,9 +1,9 @@
 <?php
 // PDO connection to the mysql
 // Database connection details
-$servername = 'mysql:host=localhost;dbname=prem_fitness_gym';  // Where our database is located
-$db_user = 'prem';                                             // Username to access database
-$db_pass = 'Reeparm#1010';                                    // Password to access database
+$servername = 'mysql:host=' . (getenv('PREM_DB_HOST') ?: '127.0.0.1') . ';dbname=' . (getenv('PREM_DB_NAME') ?: 'prem_fitness_gym');
+$db_user = getenv('PREM_DB_USER') ?: 'root';
+$db_pass = getenv('PREM_DB_PASS') ?: '';
 $charset = 'charset=utf8mb4';                                 // Text encoding (supports emojis and special characters)
 try {
     // Database connection using PDO (PHP Data Objects)

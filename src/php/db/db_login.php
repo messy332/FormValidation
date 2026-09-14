@@ -13,14 +13,16 @@ require_once __DIR__ . '/../lib/CsrfToken.php';
 
 function resetExpiredLockout() {
     if (!isset($_SESSION['lock_until'])) {
-        $_SESSION['login_attempts'] = 0;
+        if (!isset($_SESSION['login_attempts'])) {
+            $_SESSION['login_attempts'] = 0;
+        }
         $_SESSION['lock_until'] = 0;
         return;
     }
 
     $lockUntil = (int) ($_SESSION['lock_until'] ?? 0);
     if ($lockUntil > 0 && time() >= $lockUntil) {
-        $_SESSION['login_attempts'] = 0;
+        // Expire only the timer; consecutive failures continue to the next tier.
         $_SESSION['lock_until'] = 0;
     }
 }
@@ -47,7 +49,7 @@ try {
                 'message' => "Too many attempts. Try again in {$remaining} seconds.",  
                 'remaining' => $remaining,                                                 // Seconds left in lockout
                 'attempts' => $attempts,                                                   // Total failed attempts
-                'show_reset' => ($attempts >= 2)                                          // Show "Forgot Password" link?
+                'show_reset' => ($attempts >= 1)                                          // Show "Forgot Password" link?
             ]);
         } else {
             // USER IS NOT LOCKED: They can try to login
@@ -56,7 +58,7 @@ try {
                 'message' => 'Login form is available',   
                 'remaining' => 0,                                              // No time remaining in lockout
                 'attempts' => $attempts,                                       // Total failed attempts (for reference)
-                'show_reset' => ($attempts >= 2)                               // Show "Forgot Password" if they've failed before
+                'show_reset' => ($attempts >= 1)                               // Show "Forgot Password" if they've failed before
             ]);
         }
         exit;  // Stop processing
@@ -88,10 +90,6 @@ try {
     // Lockout Preservation
     // If the user is successfully login then logout the login_session start back the lockout into 0
     if ($_SERVER["REQUEST_METHOD"] === "GET" && isset($_GET['logout'])) {
-        // Preserve lockout state before clearing user session
-        $login_attempts = $_SESSION['login_attempts'] ?? 0;                     // Save current failed attempt count (or 0 if none)
-        $lock_until = $_SESSION['lock_until'] ?? 0;                             // Save current lockout end time (or 0 if none)
-
         // Log the logout before destroying the session
         if (isset($_SESSION['user_id']) && isset($_SESSION['username'])) {
             require_once __DIR__ . '/db_connection.php';
@@ -109,13 +107,8 @@ try {
             $pdo_conn = null;
         }
 
-        // Clear user session but preserve lockout state
-        $_SESSION = [];                                                         // Wipe out ALL session data (logout the user)
-        // Restore lockout state if it exists
-        if ($login_attempts > 0 || $lock_until > 0) {                           // If there were previous failed attempts or lockout
-            $_SESSION['login_attempts'] = $login_attempts;                      // Put back the failed attempt count
-            $_SESSION['lock_until'] = $lock_until;                              // Put back the lockout end time
-        }
+        // Clear all session data on logout.
+        $_SESSION = [];
         // Regenerate session ID to prevent fixation and invalidate old session
         session_regenerate_id(true);                         // Create new session ID, destroy old one (security)
         // Clear browser cache headers
@@ -135,20 +128,24 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Invalid request token. Refresh the page and try again.']);
             exit;
         }
+        // Regenerate CSRF token after each POST so retries always get a fresh token
+        CsrfToken::regenerate();
+        $newCsrfToken = CsrfToken::generate();
         // Initialize security counters
         if (!isset($_SESSION['login_attempts'])) $_SESSION['login_attempts'] = 0;
         if (!isset($_SESSION['lock_until'])) $_SESSION['lock_until'] = 0;
         resetExpiredLockout();
-        // Check if account is currently locked
+        // Apply the progressive lockout before checking credentials.
         if (time() < $_SESSION['lock_until']) {
             $remaining = $_SESSION['lock_until'] - time();
             $attempts = $_SESSION['login_attempts'];
-            $show_reset = ($attempts >= 2);
+            $show_reset = ($attempts >= 1);
             echo json_encode([
                 'status' => 'locked',
                 'message' => "Too many attempts. Try again in {$remaining} seconds.",
                 'remaining' => $remaining,
-                'show_reset' => $show_reset
+                'show_reset' => $show_reset,
+                'csrf_token' => $newCsrfToken
             ]);
             exit;
         }
@@ -163,7 +160,7 @@ try {
         if (!empty($missing)) {
             // Return validation error without counting as a failed attempt
             // (JS already blocks empty submissions; this handles direct POST abuse)
-            echo json_encode(['status' => 'error', 'message' => 'Invalid username or password', 'show_reset' => ($_SESSION['login_attempts'] >= 2)]);
+            echo json_encode(['status' => 'error', 'message' => 'Invalid username or password', 'show_reset' => ($_SESSION['login_attempts'] >= 1), 'csrf_token' => $newCsrfToken]);
             exit;
         }
         // Sanitize input data
@@ -171,11 +168,9 @@ try {
         $password = trim($_POST['password']);
         if (strlen($username) > 100 || strlen($password) > 4096) {
             $_SESSION['login_attempts']++;
-            echo json_encode(failedLoginResponse());
-            exit;
-        }
-        if (!RateLimit::checkLoginAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0', $username)) {
-            echo json_encode(['status' => 'locked', 'message' => 'Too many login attempts. Please try again later.', 'show_reset' => true]);
+            $r = failedLoginResponse();
+            $r['csrf_token'] = $newCsrfToken;
+            echo json_encode($r);
             exit;
         }
         // First check pending_registrations — users awaiting admin approval
@@ -187,12 +182,14 @@ try {
             $pending_row = $pending_stmt->fetch(PDO::FETCH_ASSOC);
             if (password_verify($password, $pending_row['password'])) {
                 // Correct credentials but still awaiting admin approval
-                echo json_encode(['status' => 'pending', 'message' => 'Your account is pending approval.']);
+                echo json_encode(['status' => 'pending', 'message' => 'Your account is pending approval.', 'csrf_token' => $newCsrfToken]);
                 exit;
             } else {
                 // Wrong password for a pending account — count as failed attempt
                 $_SESSION['login_attempts']++;
-                echo json_encode(failedLoginResponse('password'));
+                $r = failedLoginResponse('password');
+                $r['csrf_token'] = $newCsrfToken;
+                echo json_encode($r);
                 exit;
             }
         }
@@ -214,7 +211,8 @@ try {
                 echo json_encode([
                     'status' => 'error',
                     'message' => 'No account found with that username.',
-                    'show_reset' => ($_SESSION['login_attempts'] >= 2)
+                    'show_reset' => ($_SESSION['login_attempts'] >= 1),
+                    'csrf_token' => $newCsrfToken
                 ]);
                 exit;
             }
@@ -222,19 +220,19 @@ try {
                 // Check account approval status before allowing login
                 if ($row['status'] === 'pending') {
                     // Account registered but not yet approved by admin
-                    echo json_encode(['status' => 'pending', 'message' => 'Your account is pending approval.']);
+                    echo json_encode(['status' => 'pending', 'message' => 'Your account is pending approval.', 'csrf_token' => $newCsrfToken]);
                     exit;
                 }
                 if ($row['status'] === 'rejected') {
                     // Account was reviewed and denied by admin
-                    echo json_encode(['status' => 'rejected', 'message' => 'Your account has been rejected. Please contact support.']);
+                    echo json_encode(['status' => 'rejected', 'message' => 'Your account has been rejected. Please contact support.', 'csrf_token' => $newCsrfToken]);
                     exit;
                 }
                 if ($row['status'] === 'blocked') {
                     $message = $row['role'] === 'super_admin'
                         ? 'Your account has been suspended because a new Super Admin has been assigned.'
                         : 'Your account has been blocked. Please contact support.';
-                    echo json_encode(['status' => 'rejected', 'message' => $message]);
+                    echo json_encode(['status' => 'rejected', 'message' => $message, 'csrf_token' => $newCsrfToken]);
                     exit;
                 }
                 
@@ -293,12 +291,14 @@ try {
                 $_SESSION['login_attempts']++;
                 RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, false);
                 $response = failedLoginResponse('password');
+                $response['csrf_token'] = $newCsrfToken;
             }
         } else {
             // Invalid username - increment attempts and apply security measures
             $_SESSION['login_attempts']++;
             RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, false);
             $response = failedLoginResponse('username');
+            $response['csrf_token'] = $newCsrfToken;
         }
         echo json_encode($response);
     }
@@ -316,9 +316,9 @@ try {
 function failedLoginResponse($invalid_field = null)
 {
     $attempts = $_SESSION['login_attempts'];
-    // Show "Forgot Password" link after 2 wrong attempts (user assistance)
-    $show_reset = ($attempts >= 2);
-    // PROGRESSIVE LOCKOUT IMPLEMENTATION:
+    // Show "Forgot Password" link after the first wrong attempt.
+    $show_reset = ($attempts >= 1);
+    // Progressive lockout: attempts 1-2 show reset help, then 15s/30s/60s.
     if ($attempts >= 9) {
         $_SESSION['lock_until'] = time() + 60;
         return [

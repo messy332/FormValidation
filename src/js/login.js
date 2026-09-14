@@ -66,11 +66,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const msg_id = document.getElementById("image-message");
     // Function to display a specific slide
     function showSlide(index) {
+        if (!img_id || !msg_id) return;
+        // Clamp index to valid range
+        const safeIndex = ((index % images.length) + images.length) % images.length;
         // Update the image source to show the current slide
-        img_id.src = images[index];
+        img_id.src = images[safeIndex];
         // Update the message with an arrow icon and motivational text
         msg_id.innerHTML = `<img class="invert absolute w-6 h-6 animate-bounce shadow-lg" 
-            src="../../images/icons/arrow-right-stroke.png" alt=""> ${messages[index]}`;
+            src="../../images/icons/arrow-right-stroke.png" alt=""> ${messages[safeIndex % messages.length]}`;
     }
 
     // Function to move to the next slide
@@ -223,6 +226,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 // Parse the server's JSON response
                 const result = await response.json();                // Convert JSON string to JavaScript object
                 console.log("Login response:", result);
+
+                // Refresh CSRF token in form if backend rotated it
+                if (result.csrf_token) {
+                    const csrfField = form.querySelector('input[name="csrf_token"]');
+                    if (csrfField) csrfField.value = result.csrf_token;
+                }
                 // Step 8: Check if server wants us to show "Forgot Password" link
                 // This happens after multiple failed login attempts 2 failed
                 if (result.show_reset) {
@@ -286,6 +295,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     handleLockout(result.remaining);
                     return; // Important: Stop execution here
                 }
+                // Pending account response
+                if (result.status === "pending") {
+                    showPendingModal();
+                    return;
+                }
                 // Success response the user successfully login
                 if (result.status === "success") {
                     // Form is clear when it is successfully login
@@ -293,8 +307,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     // Then restore or hide back the forgot password
                     try { sessionStorage.removeItem('forgot_visible'); } catch (e) { }
                     window.location.replace(result.setup_required
-                        ? "../pages/dashboard/setting.php?setup=1"
-                        : "../pages/dashboard/dashboard.php");
+                        ? "dashboard/setting.php?setup=1"
+                        : "dashboard/dashboard.php");
                 }
             } catch (error) {
                 showLoginSystemMessage("Error: " + error.message, 'error');
@@ -414,9 +428,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (passwordInput) {
         passwordInput.addEventListener('input', saveFormInputs);
     }
+
+    // how long those the lockout time
+    checkLockoutStatus();
+
+    // Lockout interval handle — must be declared before lockout functions use it
     let activeLockoutInterval = null;
 
-    // Prevents users from navigating back; redirects to login page instead
+    // Prevents users from navigating back when account is locked
     function activateStrongBackTrap() {
         // Do not trap browser history; it triggers browser warnings and breaks normal navigation.
         document.addEventListener('click', function (e) {
@@ -701,7 +720,7 @@ function saveFormInputs() {
     }
     if (passwordInput) {
         if (passwordInput.value.trim() !== '') {
-            sessionStorage.setItem('login_password', passwordInput.value);
+            // Do not persist password in sessionStorage for security
         } else {
             sessionStorage.removeItem('login_password');
         }
@@ -711,7 +730,6 @@ function saveFormInputs() {
 // After the lockout time the page that is lock it will restore back to normal
 function restoreFormInputs() {
     const usernameInput = document.getElementById('username');
-    const passwordInput = document.getElementById('password');
     if (usernameInput) {
         // Read the data that is stored
         const savedUsername = sessionStorage.getItem('login_username');
@@ -719,12 +737,7 @@ function restoreFormInputs() {
             usernameInput.value = savedUsername;
         }
     }
-    if (passwordInput) {
-        const savedPassword = sessionStorage.getItem('login_password');
-        if (savedPassword) {
-            passwordInput.value = savedPassword;
-        }
-    }
+    // Password is never saved to sessionStorage for security — nothing to restore
 }
 
 // This clear the input fields of the username and the password if user successfully login
@@ -737,6 +750,5 @@ function clearFormInputs() {
     }
     if (passwordInput) {
         passwordInput.value = '';
-        sessionStorage.removeItem('login_password');
     }
 }

@@ -277,7 +277,7 @@ header('Expires: 0');
                         <span>Security Questions</span>
                         <span id="securityLockedBadge" style="display:none;font-size:11px;font-weight:600;background:#dcfce7;color:#166534;padding:2px 10px;border-radius:20px;">Locked</span>
                     </div>
-                    <div id="securityLockedNotice" style="display:none;padding:12px 0 4px;font-size:13px;color:#6b7280;">
+                    <div id="securityLockedNotice" style="display:none;padding:14px 18px 28px;font-size:13px;color:#6b7280;">
                         Security questions have been set and cannot be changed.
                     </div>
                     <form id="securityForm" novalidate onsubmit="submitSecurity(event)" class="setting-form">

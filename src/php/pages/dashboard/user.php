@@ -166,6 +166,7 @@ $can_delete       = $grants->can('user_management', 'delete');
                     <div>
                         <label class="af-label">ID No.</label>
                         <input id="af_id" class="af-input-ro" type="text" readonly tabindex="-1" placeholder="Auto-generated">
+                        <div id="af_err_id" class="af-err"></div>
                     </div>
                     <div>
                         <label class="af-label">Username<span class="af-required">*</span></label>

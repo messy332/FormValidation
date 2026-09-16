@@ -184,7 +184,7 @@ function afGetChecks() {
             { test: function(v) { return !/[-]$/.test(v.trim()); },                         msg: 'Must not end with hyphen.' },
             { test: function(v) { return !/[']$/.test(v.trim()); },                         msg: 'Must not end with apostrophe.' },
             { test: function(v) { return /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(v); }, msg: 'Subsequent letters must be lowercase.' },
-            { test: function(v) { return v.trim().length <= 15; },                           msg: 'Maximum 15 characters allowed.' }
+            { test: function(v) { return v.trim().length <= 10; },                           msg: 'Maximum 10 characters allowed.' }
         ]},
         // ── Middle Initial ────────────────────────────────────────────────
         { id: 'af_middle', errId: 'af_err_middle', validations: [
@@ -636,18 +636,28 @@ function submitAdd(e) {
                 }
             } else {
                 var msg = data.message || '';
-                if (msg.toLowerCase().includes('username')) {
-                    afShowErr('af_username', 'af_err_username', 'Username already exists.');
-                    var el = document.getElementById('af_username');
-                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                var serverFields = {
+                    id:         { input: 'af_id',         error: 'af_err_id' },
+                    username:   { input: 'af_username',   error: 'af_err_username' },
+                    password:   { input: 'af_password',   error: 'af_err_password' },
+                    repassword: { input: 'af_repassword', error: 'af_err_repassword' },
+                    role:       { input: 'af_role',       error: 'af_err_role' },
+                    email:      { input: 'af_email',      error: 'af_err_email' }
+                };
+                var field = serverFields[data.field];
+                if (field) {
+                    afShowErr(field.input, field.error, msg || 'Please check this field.');
+                    var el = document.getElementById(field.input);
+                    if (el) {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        setTimeout(function() { el.focus(); }, 300);
+                    }
+                } else if (msg.toLowerCase().includes('username')) {
+                    afShowErr('af_username', 'af_err_username', msg);
                 } else if (msg.toLowerCase().includes('email')) {
-                    afShowErr('af_email', 'af_err_email', 'Email already exists.');
-                    var el = document.getElementById('af_email');
-                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    afShowErr('af_email', 'af_err_email', msg);
                 } else if (msg.toLowerCase().includes('password')) {
                     afShowErr('af_password', 'af_err_password', msg);
-                    var el = document.getElementById('af_password');
-                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 } else {
                     showToast(msg || 'Failed to create account.', 'error');
                 }

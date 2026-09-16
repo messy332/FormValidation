@@ -180,18 +180,37 @@ try {
             $role        = trim($_POST['role']        ?? 'user');
             $email       = htmlspecialchars(trim($_POST['email']     ?? ''));
 
-            if (empty($id) || empty($username) || empty($password) || empty($email)) {
-                echo json_encode(['status' => 'error', 'message' => 'Required fields are missing.']);
+            if (empty($id)) {
+                echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'Account ID could not be generated. Please reload the page and try again.']);
+                exit;
+            }
+            if (empty($username)) {
+                echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username is required.']);
+                exit;
+            }
+            if (mb_strlen($username) > 10) {
+                echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username must not exceed 10 characters.']);
+                exit;
+            }
+            if (empty($password)) {
+                echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Password is required.']);
+                exit;
+            }
+            if (empty($email)) {
+                echo json_encode(['status' => 'error', 'field' => 'email', 'message' => 'Email address is required.']);
                 exit;
             }
             if ($password !== $re_password) {
-                echo json_encode(['status' => 'error', 'message' => 'Passwords do not match.']);
+                echo json_encode(['status' => 'error', 'field' => 'repassword', 'message' => 'Passwords do not match.']);
                 exit;
             }
 
             // Validate role
             $allowedRoles = ['user', 'admin', 'super_admin'];
-            if (!in_array($role, $allowedRoles)) $role = 'user';
+            if (!in_array($role, $allowedRoles)) {
+                echo json_encode(['status' => 'error', 'field' => 'role', 'message' => 'Please select a valid role.']);
+                exit;
+            }
 
             // Check if the plain-text password is already used by any existing account
             if (passwordIsUsed($pdo_conn, $password)) {
@@ -205,7 +224,7 @@ try {
             $chkEmailPending = $pdo_conn->prepare("SELECT COUNT(*) FROM pending_registrations WHERE email_address = :email");
             $chkEmailPending->execute([':email' => $email]);
             if ((int)$chkEmailSignup->fetchColumn() > 0 || (int)$chkEmailPending->fetchColumn() > 0) {
-                echo json_encode(['status' => 'error', 'message' => 'Email already exists.']);
+                echo json_encode(['status' => 'error', 'field' => 'email', 'message' => 'Email already exists.']);
                 exit;
             }
 
@@ -215,7 +234,7 @@ try {
             $chkUserPending = $pdo_conn->prepare("SELECT COUNT(*) FROM pending_registrations WHERE BINARY username = :username");
             $chkUserPending->execute([':username' => $username]);
             if ((int)$chkUserSignup->fetchColumn() > 0 || (int)$chkUserPending->fetchColumn() > 0) {
-                echo json_encode(['status' => 'error', 'message' => 'Username already exists.']);
+                echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username already exists.']);
                 exit;
             }
 

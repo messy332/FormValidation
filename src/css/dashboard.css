@@ -387,6 +387,13 @@ body {
 .toast, #toast.setting-toast { display: none; position: fixed; top: 50%; left: 50%; right: auto; transform: translate(-50%, -50%); z-index: 9999; width: min(90vw, 420px); box-sizing: border-box; padding: 22px 24px; border: 1px solid #450a0a; border-radius: 14px; background: #fff !important; color: #450a0a !important; font-size: 14px; font-weight: 600; line-height: 1.6; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
 
 /* ━━━━━━━━━━━━━━━━━━━━ MODALS ━━━━━━━━━━━━━━━━━━━━ */
+.modal-backdrop,
+.alert-modal-backdrop,
+[id$="Modal"],
+[id$="modal"] {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+}
 .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9998; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
 .modal-backdrop.open { display: flex; }
 .modal-box { background: #fff; border-radius: 14px; overflow: hidden; width: 100%; max-width: 520px; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,0.18); max-height: calc(100vh - 40px); display: flex; flex-direction: column; border: 1px solid #450a0a; }

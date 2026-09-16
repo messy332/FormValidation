@@ -151,17 +151,20 @@ function renderTable(list, offset) {
                     '</span>' +
                 '</td>' +
                 '<td style="padding:12px 16px;text-align:center;">' +
-                    '<div style="display:flex;gap:6px;justify-content:center;">' +
-                        '<button class="action-btn" style="color:#fff;border-color:#1d4ed8;background:#1d4ed8;" onclick="viewPayment(' + p.id + ')">View</button>' +
+                    '<details class="user-action-menu">' +
+                        '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>' +
+                        '<div class="user-action-list">' +
+                        '<button class="is-view" onclick="viewPayment(' + p.id + ')">View</button>' +
                         ((!window.payGrants || window.payGrants.canEdit)
-                            ? '<button class="action-btn" style="color:#fff;border-color:#15803d;background:#15803d;" onclick="editPayment(' + p.id + ')">Edit</button>'
+                            ? '<button class="is-edit" onclick="editPayment(' + p.id + ')">Edit</button>'
                             : '') +
                         ((!window.payGrants || window.payGrants.canDelete)
                             ? (sessionRole === 'super_admin'
-                                ? '<button class="action-btn" style="color:#fff;border-color:#dc2626;background:#dc2626;" onclick="askDelete(' + p.id + ',\'' + esc(name) + '\')">Delete</button>'
-                                : '<button class="action-btn" style="color:#fff;border-color:#dc2626;background:#dc2626;" onclick="askDeleteRequest(' + p.id + ',\'' + esc(name) + '\',\'' + esc(p.plan_name) + '\')">Delete</button>')
+                                ? '<button class="is-danger" onclick="askDelete(' + p.id + ',\'' + esc(name) + '\')">Delete</button>'
+                                : '<button class="is-danger" onclick="askDeleteRequest(' + p.id + ',\'' + esc(name) + '\',\'' + esc(p.plan_name) + '\')">Delete</button>')
                             : '') +
-                    '</div>' +
+                        '</div>' +
+                    '</details>' +
                 '</td>' +
             '</tr>';
     });

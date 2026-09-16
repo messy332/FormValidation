@@ -239,16 +239,17 @@ function renderTable(users) {
             + '<td style="padding:12px 16px;color:#374151;">'        + esc(u.email_address) + '</td>'
             + '<td style="padding:12px 16px;color:#6b7280;">'        + date                 + '</td>'
             + '<td style="padding:12px 16px;text-align:center;">'
-            +   '<div style="display:inline-flex;gap:8px;">'
+            +   '<details class="user-action-menu">'
+            +     '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>'
+            +     '<div class="user-action-list">'
             + (approvalGrants.canApprove
-                ? '<button onclick="openConfirmModal(\'approve\',\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')" '
-                +   'style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;">Approve</button>'
+                ? '<button class="is-active" onclick="openConfirmModal(\'approve\',\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')">Approve</button>'
                 : '')
             + (approvalGrants.canReject
-                ? '<button onclick="openConfirmModal(\'reject\',\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')" '
-                +   'style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;">Reject</button>'
+                ? '<button class="is-danger" onclick="openConfirmModal(\'reject\',\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')">Reject</button>'
                 : '')
-            +   '</div>'
+            +     '</div>'
+            +   '</details>'
             + '</td></tr>';
     }
     tbody.innerHTML = rows;

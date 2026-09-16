@@ -102,7 +102,6 @@ header('Expires: 0');
                         <div id="page-btns" style="display:flex;gap:6px;"></div>
                     </div>
                 </div>
-                </div>
 
                 <!-- Classes Section -->
                 <div id="section-classes" style="display:none;">
@@ -161,10 +160,6 @@ header('Expires: 0');
                     </div>
                     </div>
                 </div>
-
-                <!-- Payments Section -->
-                <div id="section-payments" style="display:none;">
-                    <div class="toolbar-wrap">
                         <div class="toolbar-search">
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
@@ -435,10 +430,12 @@ header('Expires: 0');
                     + '<td style="padding:12px 16px;"><span style="background:#e0e7ff;color:#3730a3;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:600;">' + roleLabel + '</span></td>'
                     + '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + deletedDate + '</td>'
                     + '<td style="padding:12px 16px;text-align:center;">'
-                    + '<div style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;">'
-                    + '<button onclick="openRestoreModal(\'' + escAttr(u.id) + '\',\'' + escAttr(u.first_name + ' ' + u.last_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('restore') + 'Restore</button>'
-                    + '<button onclick="openPermanentDeleteModal(\'' + escAttr(u.id) + '\',\'' + escAttr(u.first_name + ' ' + u.last_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('delete') + 'Delete Permanently</button>'
-                    + '</div>'
+                    + '<details class="user-action-menu">'
+                    + '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>'
+                    + '<div class="user-action-list">'
+                    + '<button class="is-active" onclick="openRestoreModal(\'' + escAttr(u.id) + '\',\'' + escAttr(u.first_name + ' ' + u.last_name) + '\')">' + archiveActionIcon('restore') + 'Restore</button>'
+                    + '<button class="is-danger" onclick="openPermanentDeleteModal(\'' + escAttr(u.id) + '\',\'' + escAttr(u.first_name + ' ' + u.last_name) + '\')">' + archiveActionIcon('delete') + 'Delete Permanently</button>'
+                    + '</div></details>'
                     + '</td>'
                     + '</tr>';
             });
@@ -668,10 +665,12 @@ header('Expires: 0');
                     '</td>' +
                     '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
                     '<td style="padding:12px 16px;text-align:center;">' +
-                        '<div style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;">' +
-                        '<button onclick="openPaymentModal(' + p.id + ',\'' + escAttr(name + ' - ' + p.plan_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('restore') + 'Restore</button>' +
-                        '<button onclick="openPermDeletePaymentModal(' + p.id + ',\'' + escAttr(name + ' - ' + p.plan_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('delete') + 'Delete Permanently</button>' +
-                        '</div>' +
+                        '<details class="user-action-menu">' +
+                        '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>' +
+                        '<div class="user-action-list">' +
+                        '<button class="is-active" onclick="openPaymentModal(' + p.id + ',\'' + escAttr(name + ' - ' + p.plan_name) + '\')">' + archiveActionIcon('restore') + 'Restore</button>' +
+                        '<button class="is-danger" onclick="openPermDeletePaymentModal(' + p.id + ',\'' + escAttr(name + ' - ' + p.plan_name) + '\')">' + archiveActionIcon('delete') + 'Delete Permanently</button>' +
+                        '</div></details>' +
                     '</td></tr>';
             });
             tbody.innerHTML = html;
@@ -789,10 +788,12 @@ header('Expires: 0');
                     '<td style="padding:12px 16px;">' + c.max_slots + '</td>' +
                     '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
                     '<td style="padding:12px 16px;text-align:center;">' +
-                        '<div style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;">' +
-                        '<button onclick="openClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('restore') + 'Restore</button>' +
-                        '<button onclick="openPermDeleteClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + archiveActionIcon('delete') + 'Delete Permanently</button>' +
-                        '</div>' +
+                        '<details class="user-action-menu">' +
+                        '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>' +
+                        '<div class="user-action-list">' +
+                        '<button class="is-active" onclick="openClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')">' + archiveActionIcon('restore') + 'Restore</button>' +
+                        '<button class="is-danger" onclick="openPermDeleteClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')">' + archiveActionIcon('delete') + 'Delete Permanently</button>' +
+                        '</div></details>' +
                     '</td></tr>';
             });
             tbody.innerHTML = html;

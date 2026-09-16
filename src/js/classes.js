@@ -111,17 +111,20 @@ function renderTable(list, offset) {
                     (isActive ? '<span class="badge-active">Active</span>' : '<span class="badge-inactive">Inactive</span>') +
                 '</td>' +
                 '<td style="padding:12px 16px;text-align:center;">' +
-                    '<div style="display:flex;gap:6px;justify-content:center;">' +
-                        '<button onclick="viewClass(' + c.id + ')" style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">View</button>' +
+                    '<details class="user-action-menu">' +
+                        '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>' +
+                        '<div class="user-action-list">' +
+                        '<button class="is-view" onclick="viewClass(' + c.id + ')">View</button>' +
                         ((!window.classGrants || window.classGrants.canEdit)
-                            ? '<button onclick="editClass(' + c.id + ')" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Edit</button>'
+                            ? '<button class="is-edit" onclick="editClass(' + c.id + ')">Edit</button>'
                             : '') +
                         ((!window.classGrants || window.classGrants.canDelete)
                             ? (sessionRole === 'super_admin'
-                                ? '<button onclick="askDelete(' + c.id + ',\'' + esc(c.class_name) + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Delete</button>'
-                                : '<button onclick="askDeleteRequest(' + c.id + ',\'' + esc(c.class_name) + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Delete</button>')
+                                ? '<button class="is-danger" onclick="askDelete(' + c.id + ',\'' + esc(c.class_name) + '\')">Delete</button>'
+                                : '<button class="is-danger" onclick="askDeleteRequest(' + c.id + ',\'' + esc(c.class_name) + '\')">Delete</button>')
                             : '') +
-                    '</div>' +
+                        '</div>' +
+                    '</details>' +
                 '</td>' +
             '</tr>';
     });

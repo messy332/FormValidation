@@ -198,7 +198,7 @@ document.getElementById('btn-step2')?.addEventListener('click', async () => {
         const dispUn  = document.getElementById('sec-display-username');
         if (infoBox && result.user_id) {
             if (dispId) dispId.textContent = maskDisplayedId(result.user_id);
-            if (dispUn) dispUn.textContent = result.username || '';
+            if (dispUn) dispUn.textContent = maskDisplayedId(result.username);
             infoBox.style.display = 'block';
         }
 

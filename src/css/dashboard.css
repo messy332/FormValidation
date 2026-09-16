@@ -69,6 +69,32 @@ body {
   color: #fff; font-weight: 600; font-size: 13px;
 }
 
+/* User table action menu */
+.user-action-menu { position: relative; display: inline-block; text-align: left; }
+.user-action-toggle {
+  list-style: none; background: #7f1d1d; color: #fff; border-radius: 6px;
+  padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.user-action-toggle::-webkit-details-marker { display: none; }
+.user-action-toggle span { margin-left: 4px; font-size: 10px; }
+.user-action-list {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 120px;
+  padding: 4px; background: #fff; border: 1px solid #e5e7eb; border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.12);
+}
+.user-action-list button {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; border-radius: 4px;
+  background: transparent; color: #374151; text-align: left; font-size: 12px;
+  font-weight: 600; cursor: pointer;
+}
+.user-action-list button:hover { background: #f3f4f6; }
+.user-action-list button svg { flex-shrink: 0; }
+.user-action-list button.is-view { color: #1d4ed8; }
+.user-action-list button.is-edit { color: #15803d; }
+.user-action-list button.is-active { color: #047857; }
+.user-action-list button.is-warning { color: #b45309; }
+.user-action-list button.is-danger { color: #b91c1c; }
+
 /* Hamburger button */
 #sidebar-toggle {
   background: none; border: none; cursor: pointer; padding: 4px;

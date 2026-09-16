@@ -346,10 +346,12 @@ function renderUserPage(filtered) {
             +'<td style="padding:12px 16px;"><span style="'+sStyle+'padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;">'+sLabel+'</span></td>'
             +'<td style="padding:12px 16px;text-align:center;">'
             +(isPending
-                ? '<div style="display:inline-flex;gap:6px;">'
-                +   '<button onclick="openReviewModal('+r.id+',\'approve\',\''+esc(targetName)+'\',\'users\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;">Approve</button>'
-                +   '<button onclick="openReviewModal('+r.id+',\'reject\',\''+esc(targetName)+'\',\'users\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;">Reject</button>'
-                + '</div>'
+                ? '<details class="user-action-menu">'
+                +   '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>'
+                +   '<div class="user-action-list">'
+                +     '<button class="is-active" onclick="openReviewModal('+r.id+',\'approve\',\''+esc(targetName)+'\',\'users\')">Approve</button>'
+                +     '<button class="is-danger" onclick="openReviewModal('+r.id+',\'reject\',\''+esc(targetName)+'\',\'users\')">Reject</button>'
+                +   '</div></details>'
                 : '<span style="font-size:12px;color:#9ca3af;">Reviewed by '+esc(r.reviewed_by||'-')+'</span>')
             +'</td></tr>';
     });
@@ -434,10 +436,12 @@ function renderClassPage(filtered) {
             +'<td style="padding:12px 16px;"><span style="'+sStyle+'padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;">'+sLabel+'</span></td>'
             +'<td style="padding:12px 16px;text-align:center;">'
             +(isPending
-                ? '<div style="display:inline-flex;gap:6px;">'
-                +   '<button onclick="openReviewModal('+r.id+',\'approve\',\''+esc(r.class_name||'this class')+'\',\'classes\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;">Approve</button>'
-                +   '<button onclick="openReviewModal('+r.id+',\'reject\',\''+esc(r.class_name||'this class')+'\',\'classes\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;">Reject</button>'
-                + '</div>'
+                ? '<details class="user-action-menu">'
+                +   '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>'
+                +   '<div class="user-action-list">'
+                +     '<button class="is-active" onclick="openReviewModal('+r.id+',\'approve\',\''+esc(r.class_name||'this class')+'\',\'classes\')">Approve</button>'
+                +     '<button class="is-danger" onclick="openReviewModal('+r.id+',\'reject\',\''+esc(r.class_name||'this class')+'\',\'classes\')">Reject</button>'
+                +   '</div></details>'
                 : '<span style="font-size:12px;color:#9ca3af;">Reviewed by '+esc(r.reviewed_by||'-')+'</span>')
             +'</td></tr>';
     });
@@ -524,10 +528,12 @@ function renderPayPage(filtered) {
             +'<td style="padding:12px 16px;"><span style="'+sStyle+'padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;">'+sLabel+'</span></td>'
             +'<td style="padding:12px 16px;text-align:center;">'
             +(isPending
-                ? '<div style="display:inline-flex;gap:6px;">'
-                +   '<button onclick="openReviewModal('+r.id+',\'approve\',\''+esc(memberName+' – '+r.plan_name)+'\',\'payments\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;">Approve</button>'
-                +   '<button onclick="openReviewModal('+r.id+',\'reject\',\''+esc(memberName+' – '+r.plan_name)+'\',\'payments\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;">Reject</button>'
-                + '</div>'
+                ? '<details class="user-action-menu">'
+                +   '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>'
+                +   '<div class="user-action-list">'
+                +     '<button class="is-active" onclick="openReviewModal('+r.id+',\'approve\',\''+esc(memberName+' – '+r.plan_name)+'\',\'payments\')">Approve</button>'
+                +     '<button class="is-danger" onclick="openReviewModal('+r.id+',\'reject\',\''+esc(memberName+' – '+r.plan_name)+'\',\'payments\')">Reject</button>'
+                +   '</div></details>'
                 : '<span style="font-size:12px;color:#9ca3af;">Reviewed by '+esc(r.reviewed_by||'-')+'</span>')
             +'</td></tr>';
     });

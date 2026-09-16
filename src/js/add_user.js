@@ -1031,8 +1031,7 @@ function statusBadge(status) {
         blocked:   'background:#f3f4f6;color:#374151;',
         suspended: 'background:#fef3c7;color:#92400e;'
     };
-    // Show "Suspended" label when status is blocked
-    var label = status === 'blocked' ? 'Suspended' : status.charAt(0).toUpperCase() + status.slice(1);
+    var label = status === 'approved' ? 'Active' : (status === 'blocked' ? 'Inactive' : status.charAt(0).toUpperCase() + status.slice(1));
     var s = map[status] || 'background:#f3f4f6;color:#374151;';
     return '<span style="' + s + 'padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">' + esc(label) + '</span>';
 }
@@ -1077,25 +1076,21 @@ function renderTable(users) {
             + '<td style="padding:12px 16px;">' + statusBadge(u.status) + '</td>'
             // Actions
             + '<td style="padding:12px 16px;text-align:center;">'
-            +   '<div style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;">'
-            // View — always visible
-            +     '<button onclick="openViewModal(\'' + esc(u.id) + '\')" title="View" '
-            +       'style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">View</button>'
-            // Edit
-            + ((!window.userGrants || window.userGrants.canEdit)
-                ? '<button onclick="openEditModal(\'' + esc(u.id) + '\')" title="Edit" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Edit</button>'
+            +   '<details class="user-action-menu">'
+            +     '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>'
+            +     '<div class="user-action-list">'
+            +       '<button class="is-view" onclick="openViewModal(\'' + esc(u.id) + '\')">View</button>'
+            +       ((!window.userGrants || window.userGrants.canEdit)
+                ? '<button class="is-edit" onclick="openEditModal(\'' + esc(u.id) + '\')">Edit</button>'
                 : '')
-            // Block / Unblock
-            + ((!window.userGrants || window.userGrants.canBlock)
-                ? '<button onclick="openBlockModal(\'' + esc(u.id) + '\',\'' + esc(u.status) + '\',\'' + esc(fullName) + '\')" title="' + blockLabel + '" '
-                +   'style="background:' + (isBlocked ? '#059669' : '#d97706') + ';color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">' + blockLabel + '</button>'
+            +       ((!window.userGrants || window.userGrants.canBlock)
+                ? '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" onclick="openBlockModal(\'' + esc(u.id) + '\',\'' + esc(u.status) + '\',\'' + esc(fullName) + '\')">' + blockLabel + '</button>'
                 : '')
-            // Delete
-            + ((!window.userGrants || window.userGrants.canDelete)
-                ? '<button onclick="openDeleteModal(\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')" title="Delete" '
-                +   'style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Delete</button>'
+            +       ((!window.userGrants || window.userGrants.canDelete)
+                ? '<button class="is-danger" onclick="openDeleteModal(\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')">Delete</button>'
                 : '')
-            +   '</div>'
+            +     '</div>'
+            +   '</details>'
             + '</td>'
             + '</tr>';
     }
@@ -1170,10 +1165,10 @@ function openViewModal(userId) {
 
             // Status badge colors
             var statusMeta = {
-                approved: { label: 'Approved', bg: '#d1fae5', color: '#065f46' },
+                approved: { label: 'Active', bg: '#d1fae5', color: '#065f46' },
                 pending:  { label: 'Pending',  bg: '#fef3c7', color: '#92400e' },
                 rejected: { label: 'Rejected', bg: '#fee2e2', color: '#991b1b' },
-                blocked:  { label: 'Suspended',bg: '#f3f4f6', color: '#374151' }
+                blocked:  { label: 'Inactive',bg: '#f3f4f6', color: '#374151' }
             };
             var sm = statusMeta[u.status] || { label: u.status || '-', bg: '#f3f4f6', color: '#374151' };
 

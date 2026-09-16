@@ -49,7 +49,7 @@ try {
                 'message' => "Too many attempts. Try again in {$remaining} seconds.",  
                 'remaining' => $remaining,                                                 // Seconds left in lockout
                 'attempts' => $attempts,                                                   // Total failed attempts
-                'show_reset' => ($attempts >= 1)                                          // Show "Forgot Password" link?
+                'show_reset' => ($attempts >= 2)                                          // Show "Forgot Password" link?
             ]);
         } else {
             // USER IS NOT LOCKED: They can try to login
@@ -58,7 +58,7 @@ try {
                 'message' => 'Login form is available',   
                 'remaining' => 0,                                              // No time remaining in lockout
                 'attempts' => $attempts,                                       // Total failed attempts (for reference)
-                'show_reset' => ($attempts >= 1)                               // Show "Forgot Password" if they've failed before
+                'show_reset' => ($attempts >= 2)                               // Show "Forgot Password" after two failures
             ]);
         }
         exit;  // Stop processing
@@ -139,7 +139,7 @@ try {
         if (time() < $_SESSION['lock_until']) {
             $remaining = $_SESSION['lock_until'] - time();
             $attempts = $_SESSION['login_attempts'];
-            $show_reset = ($attempts >= 1);
+            $show_reset = ($attempts >= 2);
             echo json_encode([
                 'status' => 'locked',
                 'message' => "Too many attempts. Try again in {$remaining} seconds.",
@@ -160,7 +160,7 @@ try {
         if (!empty($missing)) {
             // Return validation error without counting as a failed attempt
             // (JS already blocks empty submissions; this handles direct POST abuse)
-            echo json_encode(['status' => 'error', 'message' => 'Invalid username or password', 'show_reset' => ($_SESSION['login_attempts'] >= 1), 'csrf_token' => $newCsrfToken]);
+            echo json_encode(['status' => 'error', 'message' => 'Invalid username or password', 'show_reset' => ($_SESSION['login_attempts'] >= 2), 'csrf_token' => $newCsrfToken]);
             exit;
         }
         // Sanitize input data
@@ -211,7 +211,7 @@ try {
                 echo json_encode([
                     'status' => 'error',
                     'message' => 'No account found with that username.',
-                    'show_reset' => ($_SESSION['login_attempts'] >= 1),
+                    'show_reset' => ($_SESSION['login_attempts'] >= 2),
                     'csrf_token' => $newCsrfToken
                 ]);
                 exit;
@@ -316,8 +316,8 @@ try {
 function failedLoginResponse($invalid_field = null)
 {
     $attempts = $_SESSION['login_attempts'];
-    // Show "Forgot Password" link after the first wrong attempt.
-    $show_reset = ($attempts >= 1);
+    // Show "Forgot Password" link after two wrong attempts.
+    $show_reset = ($attempts >= 2);
     // Progressive lockout: attempts 1-2 show reset help, then 15s/30s/60s.
     if ($attempts >= 9) {
         $_SESSION['lock_until'] = time() + 60;

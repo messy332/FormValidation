@@ -1,0 +1,263 @@
+/* Import Google Fonts for consistent typography across the site */
+@import url("https://fonts.googleapis.com/css2?family=Caprasimo&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+
+/* Tagline text styling  */
+.tagline {
+  /* bold outline effect using multiple shadows */
+  text-shadow: 3px 0px 0px black,
+    /* Right shadow */
+    0px -2px 0px black,
+    /* Top shadow */
+    -2px 0px 0px black,
+    /* Left shadow */
+    0px 2px 0px black;
+  /* Bottom shadow */
+}
+
+/* Styles the eye icon button that shows/hides password */
+.toggle-button {
+  position: absolute;
+  background: none;
+  border: none;
+  z-index: 2;
+  width: 50px;
+  padding: 0;
+  background-color: none;
+  margin-top: 2px;
+}
+
+/* Apply custom font to logo and decorative text */
+.text-font,
+.logo-name {
+  font-family: "Caprasimo", serif;
+}
+
+/* Hide browser's built-in password reveal buttons */
+/* We use our own custom eye icon instead for consistent design */
+input[type="password"]::-ms-reveal,
+/* Microsoft Edge */
+input[type="password"]::-ms-clear,
+/* Internet Explorer */
+input[type="password"]::-webkit-credentials-auto-fill-button,
+/* Chrome autofill */
+input[type="password"]::-webkit-password-toggle-button {
+  /* Safari/Chrome toggle */
+  display: none !important;
+  /* Hide all browser password buttons */
+}
+
+/*error messages that appear under form fields */
+.field-error {
+  color: #dc3545 !important;
+  font-size: 0.875rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 500 !important;
+  display: block !important;
+}
+
+/*form fields that have validation errors */
+.form-error {
+  border-color: #dc3545 !important;
+  border-width: 2px !important;
+}
+
+.error-message {
+  color: #dc3545 !important;
+  font-size: 0.875rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 500 !important;
+  display: block !important;
+}
+
+.error-message.hidden {
+  display: none !important;
+}
+
+/* Password validation styling */
+.password-help {
+  font-size: 0.875rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 500 !important;
+  display: block !important;
+}
+
+.password-help.hidden {
+  display: none !important;
+}
+
+.password-help.weak {
+  color: #dc3545 !important;
+}
+
+.password-help.medium {
+  color: #ffc107 !important;
+}
+
+.password-help.strong {
+  color: #198754 !important;
+}
+
+.password-match {
+  font-size: 0.875rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 500 !important;
+  display: block !important;
+}
+
+.password-match.hidden {
+  display: none !important;
+}
+
+.password-match.error {
+  color: #dc3545 !important;
+}
+
+.password-match.success {
+  color: #198754 !important;
+}
+
+/* Timer (lock message) styling - positioned below login button */
+#lock-message {
+  display: none !important;
+  color: #dc2626 !important;
+  font-weight:500 !important;
+  text-align: center !important;
+  padding: 4px 8px !important;
+  border-radius: 6px !important;
+  margin-top: -25px !important;
+  margin-bottom: 10px !important;
+  margin-bottom: 0 !important;
+  font-size: 0.5rem !important;
+  line-height: 0.875rem !important;
+  min-height: 30px !important;
+  position: relative !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  transition: all 0.2s ease-in-out !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+#lock-message.visible {
+  display: block !important;
+  animation: slideIn 0.3s ease-out !important;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Form container adjustments for consistent layout */
+#form-log {
+  min-height: 320px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+
+/* Ensure form maintains proper spacing when timer appears */
+.form-padding {
+  transition: all 0.3s ease-in-out !important;
+}
+
+/* Lock overlay improvements - very subtle overlay for maximum background visibility */
+#lock-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-color: rgba(0, 0, 0, 0.1) !important;
+  backdrop-filter: blur(0.5px) !important;
+  z-index: 9999 !important;
+  pointer-events: none !important;
+  display: none !important;
+}
+
+#lock-overlay.active {
+  pointer-events: auto !important;
+  display: block !important;
+}
+
+/* Responsive adjustments for timer and form layout */
+@media (max-width: 640px) {
+  .form-padding {
+    margin-top: 50px !important;
+    width: 90% !important;
+    max-width: 300px !important;
+  }
+
+  #lock-message {
+    font-size: 0.8rem !important;
+    padding: 6px 8px !important;
+    min-height: 35px !important;
+  }
+
+  #form-log {
+    min-height: 300px !important;
+    padding: 1rem !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .form-padding {
+    width: 320px !important;
+  }
+
+  #lock-message {
+    font-size: 0.875rem !important;
+    min-height: 38px !important;
+  }
+}
+
+@media (min-width: 1025px) {
+  .form-padding {
+    width: 340px !important;
+  }
+
+  #lock-message {
+    font-size: 0.9rem !important;
+    min-height: 42px !important;
+  }
+}
+
+/* Ensure proper spacing when timer is visible */
+#form-log:has(#lock-message.visible) {
+  min-height: 400px !important;
+}
+
+/* Prevent layout shift when timer appears */
+.form-padding:has(#lock-message.visible) {
+  transition: height 0.3s ease-in-out !important;
+}
+
+/* Improved disabled state styling */
+input:disabled,
+button:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
+
+/* Better visual feedback for locked state - lighter effect for better visibility */
+.form-padding.locked {
+  filter: grayscale(10%) brightness(0.95) !important;
+  transition: filter 0.3s ease-in-out !important;
+}
+
+/* Background image - defined here to avoid Tailwind CLI scan issues with arbitrary values */
+body {
+  background-image: url("../images/bg/bcg.png");
+  background-repeat: no-repeat;
+  background-position: top;
+  background-size: cover;
+}

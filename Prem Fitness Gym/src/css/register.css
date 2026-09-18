@@ -1,0 +1,190 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caprasimo&family=Chonburi&family=Michroma&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Noto+Sans+JP:wght@100..900&family=Noto+Sans+Modi&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Noto+Serif+JP:wght@200..900&family=Parastoo:wght@400..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+
+:root {
+  --poppins-font: "Poppins", sans-serif;
+  --text-shadow: rgb(0, 0, 0) 0px 0px 0.5px;
+  --def_color: #ffff;
+}
+* {
+  font-family: var(--poppins-font);
+}
+body {
+  height: 100vh;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.name h2,
+.footer p {
+  text-shadow: var(--text-shadow);
+}
+
+/* Email feedback styling */
+#email-feedback {
+  min-height: 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+#email-feedback:empty {
+  display: none;
+}
+.name a,
+footer span {
+  color: var(--def_color);
+}
+footer a {
+  color: white;
+  text-shadow: black 1px -1px 5px;
+  font-weight: 400;
+  transition: all 0.3s ease-in-out;
+}
+footer a:hover {
+  text-shadow: red 1px 0px 1px;
+  text-shadow: red 0px 1px 1px;
+  text-shadow: red -1px 0px 1px;
+  text-shadow: red 0px -1px 1px;
+}
+.text-font, .logo-name{
+  font-family: "Caprasimo", serif;
+}
+.box-shadow {
+  box-shadow: black 0px 0px 10px;
+}
+div form input::placeholder,
+.label {
+  color: rgb(60, 59, 59);
+  font-weight: 500;
+  font-size: 1rem;
+}
+input,
+div form select {
+  background-color: rgba(255, 255, 255, 0);
+}
+div form label {
+  font-weight: 500;
+  text-shadow: var(--text-shadow);
+}
+/* Remove the eye icon on the browser */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-password-toggle-button {
+  display: none !important;
+}
+
+/* Email feedback styling - Maximum specificity to override Tailwind */
+.email-field {
+  position: relative;
+}
+
+.email-feedback {
+  min-height: 20px !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  transition: all 0.3s ease !important;
+  margin-top: 0.25rem !important;
+  display: block !important;
+}
+
+.email-feedback.hidden {
+  display: none !important;
+}
+
+#email-feedback.success,
+.email-field #email-feedback.success,
+div#email-feedback.success {
+  color: #198754 !important;
+  font-weight: 500 !important;
+  background-color: transparent !important;
+}
+
+#email-feedback.error,
+.email-field #email-feedback.error,
+div#email-feedback.error {
+  color: #dc3545 !important;
+  font-weight: 500 !important;
+  background-color: transparent !important;
+}
+
+#email-feedback.warning,
+.email-field #email-feedback.warning,
+div#email-feedback.warning {
+  color: #ffc107 !important;
+  font-weight: 500 !important;
+  background-color: transparent !important;
+}
+
+/* Form validation error styling */
+.form-error {
+  border-color: #dc3545 !important;
+  border-width: 2px !important;
+}
+
+.error-message {
+  color: #dc3545 !important;
+  font-size: 0.875rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 500 !important;
+  display: block !important;
+}
+
+.error-message.hidden {
+  display: none !important;
+}
+
+/* Password validation styling */
+.password-help {
+  font-size: 0.875rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 500 !important;
+  display: block !important;
+}
+
+.password-help.hidden {
+  display: none !important;
+}
+
+.password-help.weak {
+  color: #dc3545 !important;
+}
+
+.password-help.medium {
+  color: #ffc107 !important;
+}
+
+.password-help.strong {
+  color: #198754 !important;
+}
+
+.password-help.error {
+  color: #dc3545 !important;
+}
+
+.password-match {
+  font-size: 0.875rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 500 !important;
+  display: block !important;
+}
+
+.password-match.hidden {
+  display: none !important;
+}
+
+.password-match.error {
+  color: #dc3545 !important;
+}
+
+.password-match.success {
+  color: #198754 !important;
+}
+
+/* Background image - defined here to avoid Tailwind CLI scan issues with arbitrary values */
+body {
+  background-image: url("../images/bg/bcg.png") !important;
+  background-repeat: no-repeat !important;
+  background-position: top !important;
+  background-size: cover !important;
+}

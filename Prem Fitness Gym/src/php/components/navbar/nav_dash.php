@@ -1,0 +1,138 @@
+<?php
+$user     = htmlspecialchars($_SESSION['username'] ?? 'User');
+$role     = $_SESSION['user_role'] ?? 'user';
+if (!defined('ROLE_USER')) { require_once __DIR__ . '/../../db/roles.php'; }
+$roleLabel    = getRoleDisplayName($role);
+$initial      = strtoupper(substr($user, 0, 1));
+$current_page = basename($_SERVER['PHP_SELF']);
+
+function sbLink($href, $label, $svgPath, $current, $badge = null) {
+    $active = ($current === $href);
+    $cls    = 'sb-link' . ($active ? ' active' : '');
+    echo "<a href=\"{$href}\" class=\"{$cls}\">";
+    echo "<svg width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\">";
+    echo "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"{$svgPath}\"/>";
+    echo "</svg>{$label}";
+    if ($badge !== null) echo "<span class=\"sb-badge\">{$badge}</span>";
+    echo "</a>\n";
+}
+?>
+<!-- Profile -->
+<div class="sb-profile">
+    <div class="sb-avatar"><?php echo $initial; ?></div>
+    <p class="sb-name"><?php echo $user; ?></p>
+    <p class="sb-role"><?php echo $roleLabel; ?></p>
+</div>
+
+<nav>
+    <!-- Dashboard -->
+    <?php sbLink('dashboard.php', 'Dashboard',
+        'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
+        $current_page); ?>
+
+    <?php if (getRoleLevel($role) >= ROLE_ADMIN): ?>
+    <p class="sb-section">Management</p>
+    <?php
+        sbLink('user.php', 'User Management',
+            'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
+            $current_page);
+        sbLink('classes.php', 'Gym Classes',
+            'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2',
+            $current_page);
+        sbLink('payments_manage.php', 'Payment Management',
+            'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z',
+            $current_page);
+        if (in_array($role, ['super_admin', 'admin'])) {
+            sbLink('logs.php', 'Activity Logs',
+                'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+                $current_page);
+        }
+        sbLink('approval.php', 'User Approvals',
+            'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+            $current_page);
+    ?>
+    <?php endif; ?>
+
+    <?php if (getRoleLevel($role) >= ROLE_SUPER_ADMIN): ?>
+    <p class="sb-section">Administration</p>
+    <?php
+        sbLink('del_req.php', 'Deletion Requests',
+            'M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16',
+            $current_page);
+
+    ?>
+    <p class="sb-section">System</p>
+    <?php
+        sbLink('db.php', 'Database',
+            'M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7M4 7c0-2 1-3 3-3h10c2 0 3 1 3 3M4 7h16M10 11h4',
+            $current_page);
+        sbLink('archieve.php', 'Archive',
+            'M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4',
+            $current_page);
+    ?>
+    <?php endif; ?>
+
+    <?php if (getRoleLevel($role) < ROLE_SUPER_ADMIN): ?>
+    <p class="sb-section">Access</p>
+    <?php
+        if ($role === 'user') {
+            sbLink('logs.php', 'Activity Logs',
+                'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+                $current_page);
+        }
+    ?>
+    <?php endif; ?>
+
+    <?php if (getRoleLevel($role) < ROLE_ADMIN): ?>
+    <p class="sb-section">Gym</p>
+    <?php
+        sbLink('my_class.php', 'My Class',
+            'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2',
+            $current_page);
+        sbLink('progress.php', 'My Progress',
+            'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+            $current_page);
+        sbLink('payment.php', 'Payment Status',
+            'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z',
+            $current_page);
+    ?>
+    <?php endif; ?>
+
+    <p class="sb-section">Account</p>
+    <?php
+        sbLink('prof.php', 'My Profile',
+            'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
+            $current_page);
+        sbLink('setting.php', 'Settings',
+            'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z',
+            $current_page);
+    ?>
+
+    <a href="#" class="sb-link" id="logoutBtn"
+        onmouseover="this.style.background='#fef2f2';this.style.color='#c0392b'"
+        onmouseout="this.style.background='';this.style.color=''">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        Logout
+    </a>
+
+    <!-- Logout Modal -->
+    <div id="logoutModal" class="hidden fixed inset-0 bg-black/70 items-center justify-center" style="z-index:9999;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);">
+        <div class="modal-box" style="width:100%;max-width:400px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Confirm Logout</h3>
+                <button type="button" id="logoutClose" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon">&#9888;</div>
+                <h4 style="font-size:16px;font-weight:700;color:#450a0a;margin-bottom:10px;text-align:center;">Logout now?</h4>
+                <p style="margin:0;color:#450a0a;">Are you sure you want to logout from your account?</p>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelLogout" type="button" class="btn-ghost">Cancel</button>
+                <button id="confirmLogout" type="button" class="btn-primary" style="background:#dc2626;">Yes, Logout</button>
+            </div>
+        </div>
+    </div>
+</nav>

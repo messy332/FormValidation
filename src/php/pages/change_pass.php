@@ -15,8 +15,19 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['temp_username'])) {
 }
 
 // Get user info for display
-$display_username = $_SESSION['temp_username'];
+$display_username_raw = $_SESSION['temp_username'];
 $display_id_value = (string) $_SESSION['user_id'];
+
+// Mask username the same way as ID — show first 2 and last 2 chars, asterisks in between
+$ulen = strlen($display_username_raw);
+if ($ulen <= 4) {
+    $display_username = str_repeat('*', $ulen);
+} else {
+    $display_username = substr($display_username_raw, 0, 2)
+        . str_repeat('*', $ulen - 4)
+        . substr($display_username_raw, -2);
+}
+
 $display_id_parts = explode('-', $display_id_value);
 if (count($display_id_parts) > 1) {
     $display_id = implode('-', array_map(function ($part, $index) use ($display_id_parts) {

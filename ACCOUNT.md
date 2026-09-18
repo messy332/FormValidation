@@ -12,9 +12,13 @@
 |----------|------------------------------|
 | Username | `Admin_1`                    |
 | Password | `Admin#123`                  |
-| Status   | `blocked` ⚠️ Cannot login    |
+| Status   | `blocked`                    |
+| Field    | Value                        |
+|----------|------------------------------|
+| Username | `Pare_123`                    |
+| Password | `Pare#123`                  |
+| Status   | `Active`                    |
 
-> Note: `Admin_1` is a super_admin account but is currently **blocked**. Unblock it via the Super_1 account to restore access.
 
 ## Admin Accounts
 
@@ -28,7 +32,7 @@
 
 | Field    | Value                             |
 |----------|-----------------------------------|
-| Username | `User_1`                          |
+| Username | `User_1`                          
 | Password | `User#123`                        |
 | Status   | `approved`                        |
 

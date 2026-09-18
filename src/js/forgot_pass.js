@@ -50,7 +50,10 @@ function startOtpTimer(seconds) {
     clearInterval(otpTimerInterval);
     let remaining = seconds;
     function tick() {
-        if (timerEl) timerEl.textContent = `Code expires in ${remaining}s`;
+        const m = Math.floor(remaining / 60);
+        const s = remaining % 60;
+        const display = m > 0 ? `${m}m ${s.toString().padStart(2, '0')}s` : `${s}s`;
+        if (timerEl) timerEl.textContent = `Code expires in ${display}`;
         if (remaining <= 0) {
             clearInterval(otpTimerInterval);
             if (timerEl)   timerEl.textContent = 'Code expired.';

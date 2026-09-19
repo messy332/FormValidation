@@ -292,10 +292,7 @@ try {
 }
 
 function suspendedAccountMessage(string $role, string $status): string {
-    if ($role === 'super_admin' && $status === 'blocked') {
-        return 'Your account has been suspended because a new Super Admin has been assigned.';
-    }
-    return 'Account is blocked. You cannot change your password.';
+    return 'This account is blocked.';
 }
 
 // Send OTP Email via PHPMailer

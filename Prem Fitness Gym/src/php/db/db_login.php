@@ -229,10 +229,7 @@ try {
                     exit;
                 }
                 if ($row['status'] === 'blocked') {
-                    $message = $row['role'] === 'super_admin'
-                        ? 'Your account has been suspended because a new Super Admin has been assigned.'
-                        : 'Your account has been blocked. Please contact support.';
-                    echo json_encode(['status' => 'rejected', 'message' => $message, 'csrf_token' => $newCsrfToken]);
+                    echo json_encode(['status' => 'rejected', 'message' => 'This account is blocked.', 'csrf_token' => $newCsrfToken]);
                     exit;
                 }
                 

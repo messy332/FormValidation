@@ -160,6 +160,10 @@ header('Expires: 0');
                     </div>
                     </div>
                 </div>
+
+                <!-- Payments Section -->
+                <div id="section-payments" style="display:none;">
+                    <div class="toolbar-wrap">
                         <div class="toolbar-search">
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
@@ -186,29 +190,29 @@ header('Expires: 0');
                             <span class="table-card-title">Archived Payments</span>
                             <span class="table-card-meta">Rows per page: 5</span>
                         </div>
-                    <div class="table-scroll">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Member</th>
-                                    <th>Plan</th>
-                                    <th>Amount</th>
-                                    <th>Due Date</th>
-                                    <th>Paid On</th>
-                                    <th class="center">Status</th>
-                                    <th>Deleted On</th>
-                                    <th class="center">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="payments-tbody">
-                                <tr><td colspan="8" style="padding:40px;text-align:center;color:#6b7280;">Loading...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="table-footer">
-                        <span id="payments-page-info" class="pagination-info"></span>
-                        <div id="payments-page-btns" style="display:flex;gap:6px;"></div>
-                    </div>
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Member</th>
+                                        <th>Plan</th>
+                                        <th>Amount</th>
+                                        <th>Due Date</th>
+                                        <th>Paid On</th>
+                                        <th class="center">Status</th>
+                                        <th>Deleted On</th>
+                                        <th class="center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="payments-tbody">
+                                    <tr><td colspan="8" style="padding:40px;text-align:center;color:#6b7280;">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-footer">
+                            <span id="payments-page-info" class="pagination-info"></span>
+                            <div id="payments-page-btns" style="display:flex;gap:6px;"></div>
+                        </div>
                     </div>
                 </div>
 

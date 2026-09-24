@@ -1406,7 +1406,7 @@ var AF_ROLE_FEATURES = {
             {
                 title: 'System',
                 features: [
-                    { name: 'Settings', perms: ['View', 'Modify'] },
+                    { name: 'Settings', perms: ['View'] },
                     { name: 'Profile', perms: ['View', 'Edit'] }
                 ]
             }
@@ -1430,7 +1430,7 @@ var AF_ROLE_FEATURES = {
                 title: 'Account',
                 features: [
                     { name: 'Profile', perms: ['View', 'Edit'] },
-                    { name: 'Settings', perms: ['View', 'Modify'] }
+                    { name: 'Settings', perms: ['View'] }
                 ]
             }
         ],
@@ -1453,7 +1453,7 @@ var AF_ROLE_FEATURES = {
                 features: [
                     { name: 'Activity Logs', perms: ['View Own'] },
                     { name: 'Profile', perms: ['View', 'Edit'] },
-                    { name: 'Settings', perms: ['View', 'Modify'] }
+                    { name: 'Settings', perms: ['View'] }
                 ]
             }
         ],

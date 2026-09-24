@@ -95,7 +95,7 @@ $can_delete_class = $grants->can('gym_classes', 'delete');
                                 <th class="center">Slots</th>
                                 <th class="center">Enrolled</th>
                                 <th class="center">Status</th>
-                                <th class="center">Actions</th>
+                                <th class="center" aria-label="Action" title="Action">Action</th>
                             </tr>
                         </thead>
                         <tbody id="classes-tbody">

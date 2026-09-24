@@ -1087,7 +1087,7 @@ function renderTable(users) {
             // Actions
             + '<td style="padding:12px 16px;text-align:center;">'
             +   '<details class="user-action-menu">'
-            +     '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>'
+            +     '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>'
             +     '<div class="user-action-list">'
             +       '<button class="is-view" onclick="openViewModal(\'' + esc(u.id) + '\')">View</button>'
             +       ((!window.userGrants || window.userGrants.canEdit)

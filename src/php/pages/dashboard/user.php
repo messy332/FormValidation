@@ -117,7 +117,7 @@ $can_delete       = $grants->can('user_management', 'delete');
                                 <th>Credentials</th>
                                 <th>Role</th>
                                 <th>Status</th>
-                                <th class="center">Actions</th>
+                                <th class="center" aria-label="Action" title="Action">Action</th>
                             </tr>
                         </thead>
                         <tbody id="user-tbody">

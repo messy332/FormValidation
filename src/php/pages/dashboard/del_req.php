@@ -75,7 +75,7 @@ header('Expires: 0');
                                     <th>Reason</th>
                                     <th>Submitted</th>
                                     <th>Status</th>
-                                    <th class="center">Actions</th>
+                                    <th class="center" aria-label="Action" title="Action">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="user-tbody">
@@ -132,7 +132,7 @@ header('Expires: 0');
                                     <th>Reason</th>
                                     <th>Submitted</th>
                                     <th>Status</th>
-                                    <th class="center">Actions</th>
+                                    <th class="center" aria-label="Action" title="Action">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="class-tbody">
@@ -189,7 +189,7 @@ header('Expires: 0');
                                     <th>Reason</th>
                                     <th>Submitted</th>
                                     <th>Status</th>
-                                    <th class="center">Actions</th>
+                                    <th class="center" aria-label="Action" title="Action">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="pay-tbody">
@@ -347,7 +347,7 @@ function renderUserPage(filtered) {
             +'<td style="padding:12px 16px;text-align:center;">'
             +(isPending
                 ? '<details class="user-action-menu">'
-                +   '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>'
+                +   '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>'
                 +   '<div class="user-action-list">'
                 +     '<button class="is-active" onclick="openReviewModal('+r.id+',\'approve\',\''+esc(targetName)+'\',\'users\')">Approve</button>'
                 +     '<button class="is-danger" onclick="openReviewModal('+r.id+',\'reject\',\''+esc(targetName)+'\',\'users\')">Reject</button>'
@@ -437,7 +437,7 @@ function renderClassPage(filtered) {
             +'<td style="padding:12px 16px;text-align:center;">'
             +(isPending
                 ? '<details class="user-action-menu">'
-                +   '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>'
+                +   '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>'
                 +   '<div class="user-action-list">'
                 +     '<button class="is-active" onclick="openReviewModal('+r.id+',\'approve\',\''+esc(r.class_name||'this class')+'\',\'classes\')">Approve</button>'
                 +     '<button class="is-danger" onclick="openReviewModal('+r.id+',\'reject\',\''+esc(r.class_name||'this class')+'\',\'classes\')">Reject</button>'
@@ -529,7 +529,7 @@ function renderPayPage(filtered) {
             +'<td style="padding:12px 16px;text-align:center;">'
             +(isPending
                 ? '<details class="user-action-menu">'
-                +   '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>'
+                +   '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>'
                 +   '<div class="user-action-list">'
                 +     '<button class="is-active" onclick="openReviewModal('+r.id+',\'approve\',\''+esc(memberName+' – '+r.plan_name)+'\',\'payments\')">Approve</button>'
                 +     '<button class="is-danger" onclick="openReviewModal('+r.id+',\'reject\',\''+esc(memberName+' – '+r.plan_name)+'\',\'payments\')">Reject</button>'

@@ -89,7 +89,7 @@ $can_delete_pay = $grants->can('payment_management', 'delete');
                                 <th>Due Date</th>
                                 <th>Paid On</th>
                                 <th class="center">Status</th>
-                                <th class="center">Actions</th>
+                                <th class="center" aria-label="Action" title="Action">Action</th>
                             </tr>
                         </thead>
                         <tbody id="pay-tbody">

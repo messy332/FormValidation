@@ -85,7 +85,7 @@ header('Expires: 0');
                                     <th>Username</th>
                                     <th>Role</th>
                                     <th>Deleted Date</th>
-                                    <th class="center">Actions</th>
+                                    <th class="center" aria-label="Action" title="Action">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="archive-tbody">
@@ -146,7 +146,7 @@ header('Expires: 0');
                                     <th>Time</th>
                                     <th>Max Slots</th>
                                     <th>Deleted On</th>
-                                    <th class="center">Actions</th>
+                                    <th class="center" aria-label="Action" title="Action">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="classes-tbody">
@@ -201,7 +201,7 @@ header('Expires: 0');
                                         <th>Paid On</th>
                                         <th class="center">Status</th>
                                         <th>Deleted On</th>
-                                        <th class="center">Actions</th>
+                                        <th class="center" aria-label="Actions" title="Actions">⋮</th>
                                     </tr>
                                 </thead>
                                 <tbody id="payments-tbody">
@@ -435,7 +435,7 @@ header('Expires: 0');
                     + '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + deletedDate + '</td>'
                     + '<td style="padding:12px 16px;text-align:center;">'
                     + '<details class="user-action-menu">'
-                    + '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>'
+                    + '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>'
                     + '<div class="user-action-list">'
                     + '<button class="is-active" onclick="openRestoreModal(\'' + escAttr(u.id) + '\',\'' + escAttr(u.first_name + ' ' + u.last_name) + '\')">' + archiveActionIcon('restore') + 'Restore</button>'
                     + '<button class="is-danger" onclick="openPermanentDeleteModal(\'' + escAttr(u.id) + '\',\'' + escAttr(u.first_name + ' ' + u.last_name) + '\')">' + archiveActionIcon('delete') + 'Delete Permanently</button>'
@@ -670,7 +670,7 @@ header('Expires: 0');
                     '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
                     '<td style="padding:12px 16px;text-align:center;">' +
                         '<details class="user-action-menu">' +
-                        '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>' +
+                        '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>' +
                         '<div class="user-action-list">' +
                         '<button class="is-active" onclick="openPaymentModal(' + p.id + ',\'' + escAttr(name + ' - ' + p.plan_name) + '\')">' + archiveActionIcon('restore') + 'Restore</button>' +
                         '<button class="is-danger" onclick="openPermDeletePaymentModal(' + p.id + ',\'' + escAttr(name + ' - ' + p.plan_name) + '\')">' + archiveActionIcon('delete') + 'Delete Permanently</button>' +
@@ -793,7 +793,7 @@ header('Expires: 0');
                     '<td style="padding:12px 16px;font-size:12px;color:#6b7280;">' + del + '</td>' +
                     '<td style="padding:12px 16px;text-align:center;">' +
                         '<details class="user-action-menu">' +
-                        '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>' +
+                        '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>' +
                         '<div class="user-action-list">' +
                         '<button class="is-active" onclick="openClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')">' + archiveActionIcon('restore') + 'Restore</button>' +
                         '<button class="is-danger" onclick="openPermDeleteClassModal(' + c.id + ',\'' + escAttr(c.class_name) + '\')">' + archiveActionIcon('delete') + 'Delete Permanently</button>' +

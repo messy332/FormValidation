@@ -100,7 +100,7 @@ $can_reject  = $grants->can('account_approvals', 'reject');
                                 <th>Username</th>
                                 <th>Email</th>
                                 <th>Registered</th>
-                                <th class="center">Actions</th>
+                                <th class="center" aria-label="Action" title="Action">Action</th>
                             </tr>
                         </thead>
                         <tbody id="approval-tbody">
@@ -240,7 +240,7 @@ function renderTable(users) {
             + '<td style="padding:12px 16px;color:#6b7280;">'        + date                 + '</td>'
             + '<td style="padding:12px 16px;text-align:center;">'
             +   '<details class="user-action-menu">'
-            +     '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>'
+            +     '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>'
             +     '<div class="user-action-list">'
             + (approvalGrants.canApprove
                 ? '<button class="is-active" onclick="openConfirmModal(\'approve\',\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')">Approve</button>'

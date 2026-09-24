@@ -152,7 +152,7 @@ function renderTable(list, offset) {
                 '</td>' +
                 '<td style="padding:12px 16px;text-align:center;">' +
                     '<details class="user-action-menu">' +
-                        '<summary class="user-action-toggle">Actions <span aria-hidden="true">&#9662;</span></summary>' +
+                        '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>' +
                         '<div class="user-action-list">' +
                         '<button class="is-view" onclick="viewPayment(' + p.id + ')">View</button>' +
                         ((!window.payGrants || window.payGrants.canEdit)

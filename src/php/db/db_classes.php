@@ -321,7 +321,7 @@ try {
         if (!$col) $pdo_conn->exec("ALTER TABLE gym_classes ADD COLUMN deleted_at DATETIME DEFAULT NULL");
         $stmt = $pdo_conn->query(
             "SELECT id, class_name, coach_name, schedule_day, schedule_time, schedule_end_time, description, max_slots, deleted_at
-             FROM gym_classes WHERE is_active=0
+             FROM gym_classes WHERE is_active=0 AND deleted_at IS NOT NULL
              ORDER BY deleted_at DESC"
         );
         echo json_encode(['status' => 'success', 'classes' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);

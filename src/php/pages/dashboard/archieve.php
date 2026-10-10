@@ -102,6 +102,7 @@ header('Expires: 0');
                         <div id="page-btns" style="display:flex;gap:6px;"></div>
                     </div>
                 </div>
+                </div>
 
                 <!-- Classes Section -->
                 <div id="section-classes" style="display:none;">
@@ -610,6 +611,9 @@ header('Expires: 0');
                 .then(function(d){
                     allArchivedPayments = d.payments || [];
                     applyPaymentSearch();
+                })
+                .catch(function(e){
+                    document.getElementById('payments-tbody').innerHTML = '<tr><td colspan="8" style="padding:40px;text-align:center;color:#dc2626;">Failed to load archived payments.</td></tr>';
                 });
         }
 
@@ -746,6 +750,9 @@ header('Expires: 0');
                 .then(function(d){
                     allArchivedClasses = d.classes || [];
                     applyClassSearch();
+                })
+                .catch(function(e){
+                    document.getElementById('classes-tbody').innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:#dc2626;">Failed to load archived classes.</td></tr>';
                 });
         }
 

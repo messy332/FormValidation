@@ -66,7 +66,7 @@ $can_delete_class = $grants->can('gym_classes', 'delete');
                 <select id="filter-status" onchange="applyFilters()" class="toolbar-select">
                     <option value="">All Status</option>
                     <option value="1">Active</option>
-                    <option value="0">Inactive</option>
+                    <option value="0">Blocked</option>
                 </select>
                 <select id="filter-day" onchange="applyFilters()" class="toolbar-select">
                     <option value="">All Days</option>
@@ -164,7 +164,7 @@ $can_delete_class = $grants->can('gym_classes', 'delete');
                 <label class="form-label">Status<span class="af-required">*</span></label>
                 <select  class="af-input" id="f-active">
                     <option value="1">Active</option>
-                    <option value="0">Inactive</option>
+                    <option value="0">Blocked</option>
                 </select>
                 <div id="f-err-active" class="af-err"></div>
             </div>

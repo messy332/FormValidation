@@ -1038,10 +1038,10 @@ function statusBadge(status) {
         approved:  'background:#dcfce7;color:#166534;',
         pending:   'background:#fef9c3;color:#854d0e;',
         rejected:  'background:#fee2e2;color:#991b1b;',
-        blocked:   'background:#f3f4f6;color:#374151;',
+        blocked:   'background:#fef2f2;color:#dc2626;',
         suspended: 'background:#fef3c7;color:#92400e;'
     };
-    var label = status === 'approved' ? 'Active' : (status === 'blocked' ? 'Inactive' : status.charAt(0).toUpperCase() + status.slice(1));
+    var label = status === 'approved' ? 'Active' : (status === 'blocked' ? 'Blocked' : status.charAt(0).toUpperCase() + status.slice(1));
     var s = map[status] || 'background:#f3f4f6;color:#374151;';
     return '<span style="' + s + 'padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">' + esc(label) + '</span>';
 }
@@ -1178,7 +1178,7 @@ function openViewModal(userId) {
                 approved: { label: 'Active', bg: '#d1fae5', color: '#065f46' },
                 pending:  { label: 'Pending',  bg: '#fef3c7', color: '#92400e' },
                 rejected: { label: 'Rejected', bg: '#fee2e2', color: '#991b1b' },
-                blocked:  { label: 'Inactive',bg: '#f3f4f6', color: '#374151' }
+                blocked:  { label: 'Blocked', bg: '#fef2f2', color: '#dc2626' }
             };
             var sm = statusMeta[u.status] || { label: u.status || '-', bg: '#f3f4f6', color: '#374151' };
 

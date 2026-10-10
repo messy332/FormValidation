@@ -85,7 +85,7 @@ $can_delete       = $grants->can('user_management', 'delete');
                     <option value="approved">Active</option>
                     <option value="pending">Pending</option>
                     <option value="rejected">Rejected</option>
-                    <option value="blocked">Inactive</option>
+                    <option value="blocked">Blocked</option>
                 </select>
 
                 <!-- Date range: From -->
@@ -419,7 +419,7 @@ $can_delete       = $grants->can('user_management', 'delete');
                             <option value="approved">Active</option>
                             <option value="pending">Pending</option>
                             <option value="rejected">Rejected</option>
-                            <option value="blocked">Inactive</option>
+                            <option value="blocked">Blocked</option>
                         </select>
                     </div>
                 </div>

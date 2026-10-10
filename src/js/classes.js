@@ -108,7 +108,7 @@ function renderTable(list, offset) {
                     '<button onclick="showEnrollees(' + c.id + ', event)" style="background:none;border:none;cursor:pointer;font-weight:600;color:' + (slotLeft <= 3 ? '#dc2626' : '#1d4ed8') + ';text-decoration:underline;font-size:13px;">' + enrolled + ' / ' + slots + '</button>' +
                 '</td>' +
                 '<td style="padding:12px 16px;text-align:center;">' +
-                    (isActive ? '<span class="badge-active">Active</span>' : '<span class="badge-inactive">Inactive</span>') +
+                    (isActive ? '<span class="badge-active">Active</span>' : '<span class="badge-inactive">Blocked</span>') +
                 '</td>' +
                 '<td style="padding:12px 16px;text-align:center;">' +
                     '<details class="user-action-menu">' +
@@ -419,7 +419,7 @@ function viewClass(id) {
             var c = d.class;
             document.getElementById('view-name').textContent = c.class_name;
             document.getElementById('view-status').innerHTML =
-                parseInt(c.is_active) ? '<span class="badge-active">Active</span>' : '<span class="badge-inactive">Inactive</span>';
+                parseInt(c.is_active) ? '<span class="badge-active">Active</span>' : '<span class="badge-inactive">Blocked</span>';
 
             fetch('../../db/db_classes.php?action=enrollees&id=' + id)
                 .then(function(r) { return r.json(); })

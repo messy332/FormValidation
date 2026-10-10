@@ -859,6 +859,10 @@ try {
                 );
                 $requestStmt->execute([':target_id' => $user_id, ':requester_id' => $user_id]);
                 $pdo_conn->commit();
+                require_once __DIR__ . '/db_activity_log.php';
+                logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+                    $_SESSION['user_role'] ?? 'super_admin', 'User Permanently Deleted', 'User permanently removed from system',
+                    'delete', ($_SESSION['username'] ?? 'Super Admin') . ' permanently deleted user ID: ' . $user_id);
                 echo json_encode(['status' => 'success', 'message' => 'User permanently deleted.']);
             } else {
                 $pdo_conn->rollBack();

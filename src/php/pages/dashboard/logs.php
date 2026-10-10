@@ -88,15 +88,13 @@ if ($_role === 'admin') {
                     <option value="login">Login</option>
                     <option value="logout">Logout</option>
                     <option value="view">Page Viewed</option>
-                    <?php if (($_SESSION['user_role'] ?? '') !== 'user'): ?>
                     <option value="register">Register</option>
-                    <option value="insert">Add User</option>
-                    <option value="update">Update / Block</option>
+                    <option value="update">Update</option>
+                    <option value="insert">Add</option>
                     <option value="delete">Delete</option>
                     <option value="restore">Restore</option>
                     <option value="approve">Approve</option>
                     <option value="reject">Reject</option>
-                    <?php endif; ?>
                 </select>
 
                 <!-- From date -->
@@ -117,14 +115,14 @@ if ($_role === 'admin') {
 
                 <div class="table-card-header">
                     <span class="table-card-title">All Logs</span>
-                    <span class="table-card-meta">Rows per page: 5</span>
+                    <span class="table-card-meta">Rows per page: 10</span>
                 </div>
 
                 <div class="table-scroll">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th style="width:200px;">Login</th>
+                                <th style="width:200px;">Timestamp</th>
                                 <th style="width:120px;">Logout</th>
                                 <th style="width:180px;">User</th>
                                 <th>Action</th>
@@ -172,7 +170,7 @@ if ($_role === 'admin') {
 var logScope    = <?php echo json_encode($logScope); ?>;
 var logScopeUid = <?php echo json_encode($_uid); ?>;
 var currentPage    = 1;
-var currentLimit   = 5;
+var currentLimit   = 10;
 var currentFilters = { search: '', role: '', action_type: '', date_from: '', date_to: '' };
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -256,8 +254,20 @@ function renderTable(logs) {
             });
         }
 
-        // Dot: green=login, gray=logout, amber=other action
-        var dotColor = t === 'login' ? '#22c55e' : t === 'logout' ? '#9ca3af' : '#f59e0b';
+        // Dot color by action type
+        var dotColors = {
+            login:    '#22c55e',
+            logout:   '#9ca3af',
+            insert:   '#3b82f6',
+            update:   '#f59e0b',
+            delete:   '#ef4444',
+            restore:  '#10b981',
+            approve:  '#6366f1',
+            reject:   '#f97316',
+            register: '#8b5cf6',
+            view:     '#d1d5db'
+        };
+        var dotColor = dotColors[t] || '#f59e0b';
 
         // Role badge
         var role = (l.user_role || '').toLowerCase();
@@ -297,7 +307,10 @@ function renderTable(logs) {
             + '</td>'
             // ACTION: bold label + description below
             + '<td style="padding:12px 16px;">'
-            +   '<div style="font-weight:700;color:#111827;font-size:13px;">' + esc(l.action || '-') + '</div>'
+            +   '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">'
+            +     '<span style="width:8px;height:8px;border-radius:50%;background:' + dotColor + ';flex-shrink:0;display:inline-block;"></span>'
+            +     '<span style="font-weight:700;color:#111827;font-size:13px;">' + esc(l.action || '-') + '</span>'
+            +   '</div>'
             +   '<div style="color:#6b7280;font-size:12px;margin-top:2px;">' + esc(l.action_description || '') + '</div>'
             + '</td>'
             // SOURCE: IP + browser with icons

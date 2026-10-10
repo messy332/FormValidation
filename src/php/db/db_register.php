@@ -108,7 +108,15 @@ try {
     $id = date('Y') . '-' . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT); $birthdate = new DateTime($data['birthdate']);
     $insert = $pdo_conn->prepare('INSERT INTO pending_registrations (id, first_name, middle_initial, last_name, ex_name, sex, birthdate, age, purok, barangay, city, province, country, zip_code, email_address, username, password, auth1, auth2, auth3, sq1_id, sq2_id, sq3_id) VALUES (:id, :first_name, :middle_initial, :last_name, :extension_name, :sex, :birthdate, :age, :purok, :barangay, :city, :province, :country, :zipcode, :email, :username, :password, :auth1, :auth2, :auth3, :sq1_id, :sq2_id, :sq3_id)');
     $insert->execute([':id' => $id, ':first_name' => $data['first_name'], ':middle_initial' => $data['middle_initial'], ':last_name' => $data['last_name'], ':extension_name' => $data['extension_name'], ':sex' => $data['sex'], ':birthdate' => $data['birthdate'], ':age' => $birthdate->diff(new DateTime('today'))->y, ':purok' => $data['purok'], ':barangay' => $data['barangay'], ':city' => $data['city'], ':province' => $data['province'], ':country' => $data['country'], ':zipcode' => $data['zipcode'], ':email' => $data['email'], ':username' => $data['username'], ':password' => password_hash($data['password'], PASSWORD_DEFAULT), ':auth1' => password_hash($data['auth1'], PASSWORD_DEFAULT), ':auth2' => password_hash($data['auth2'], PASSWORD_DEFAULT), ':auth3' => password_hash($data['auth3'], PASSWORD_DEFAULT), ':sq1_id' => (int)$data['sq1_id'], ':sq2_id' => (int)$data['sq2_id'], ':sq3_id' => (int)$data['sq3_id']]);
-    $pdo_conn->commit(); unset($_SESSION['registration_data']); CsrfToken::regenerate(); respond(['status' => 'success', 'message' => 'Registration submitted. Awaiting admin approval.']);
+    $pdo_conn->commit(); unset($_SESSION['registration_data']); CsrfToken::regenerate();
+
+    // Log registration submitted
+    require_once __DIR__ . '/db_activity_log.php';
+    logActivity($pdo_conn, $id, $data['username'],
+        'user', 'Registration Submitted', 'New member registration submitted for approval',
+        'register', $data['username'] . ' submitted registration (ID: ' . $id . ') — awaiting approval');
+
+    respond(['status' => 'success', 'message' => 'Registration submitted. Awaiting admin approval.']);
 } catch (PDOException $e) {
     if (isset($pdo_conn) && $pdo_conn->inTransaction()) $pdo_conn->rollBack(); error_log('Registration error: ' . $e->getMessage()); respond(['status' => 'error', 'message' => 'Unable to complete registration. Please try again.'], 500);
 }

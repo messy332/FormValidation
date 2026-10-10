@@ -70,11 +70,11 @@ try {
         // Build WHERE clause dynamically
         $where  = 'WHERE 1=1';
         $params = [];
-
-        // User: own logs only
+        // User: own logs only — match by both username AND user_id to catch all entries
         if (($_SESSION['user_role'] ?? '') === 'user') {
-            $where .= " AND al.username = :own_username";
+            $where .= " AND (al.username = :own_username OR al.user_id = :own_user_id)";
             $params[':own_username'] = (string)($_SESSION['username'] ?? '');
+            $params[':own_user_id']  = (string)($_SESSION['user_id']  ?? '');
         }
         // Admin: apply grant-based scope passed from logs.php
         elseif (($_SESSION['user_role'] ?? '') === 'admin') {
@@ -82,9 +82,11 @@ try {
             $scope_role    = trim($_GET['scope_role']    ?? '');
 
             if ($scope_user_id !== '') {
-                // view_own_only
-                $where .= " AND al.user_id = :scope_uid";
-                $params[':scope_uid'] = $scope_user_id;
+                // view_own_only — match by both user_id and username
+                $where .= " AND (al.user_id = :scope_uid OR al.username = :scope_uname)";
+                $params[':scope_uid']   = $scope_user_id;
+                // fetch admin's username from session for the username match
+                $params[':scope_uname'] = (string)($_SESSION['username'] ?? '');
             } elseif ($scope_role !== '') {
                 // view_admins_only or view_users_only
                 $where .= " AND al.user_role = :scope_role AND al.user_role != 'super_admin'";

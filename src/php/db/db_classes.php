@@ -142,6 +142,10 @@ try {
             ':slots'  => (int)($d['max_slots'] ?? 20),
             ':active' => isset($d['is_active']) ? (int)$d['is_active'] : 1,
         ]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'admin', 'Class Added', 'New gym class created',
+            'insert', ($_SESSION['username'] ?? 'Admin') . ' added class: ' . trim($d['class_name'] ?? ''));
         echo json_encode(['status' => 'success', 'message' => 'Class added successfully.']);
         exit;
     }
@@ -168,6 +172,10 @@ try {
             ':active' => isset($d['is_active']) ? (int)$d['is_active'] : 1,
             ':id'     => $id,
         ]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'admin', 'Class Updated', 'Gym class details edited',
+            'update', ($_SESSION['username'] ?? 'Admin') . ' updated class ID: ' . $id);
         echo json_encode(['status' => 'success', 'message' => 'Class updated successfully.']);
         exit;
     }
@@ -181,6 +189,10 @@ try {
         if (!$col) $pdo_conn->exec("ALTER TABLE gym_classes ADD COLUMN deleted_at DATETIME DEFAULT NULL");
         $stmt = $pdo_conn->prepare("UPDATE gym_classes SET is_active=0, deleted_at=NOW() WHERE id=:id");
         $stmt->execute([':id' => $id]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'admin', 'Class Deleted', 'Gym class moved to archive',
+            'delete', ($_SESSION['username'] ?? 'Admin') . ' deleted class ID: ' . $id);
         echo json_encode(['status' => 'success', 'message' => 'Class moved to archive.']);
         exit;
     }
@@ -295,6 +307,10 @@ try {
         $pdo_conn->prepare("UPDATE gym_classes SET is_active=0, deleted_at=NOW() WHERE id=:id")->execute([':id' => (int)$req['class_id']]);
         $pdo_conn->prepare("UPDATE access_requests SET status='approved', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id")
             ->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'super_admin', 'Class Delete Request Approved', 'Super admin approved class deletion request',
+            'approve', ($_SESSION['username'] ?? 'Super Admin') . ' approved delete request ID: ' . $req_id . ' (class ID: ' . $req['class_id'] . ')');
         echo json_encode(['status' => 'success', 'message' => 'Approved. Class has been deleted.']);
         exit;
     }
@@ -309,6 +325,12 @@ try {
         if (!$req_id) { echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']); exit; }
         $upd = $pdo_conn->prepare("UPDATE access_requests SET status='rejected', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id AND requested_feature='delete_class' AND status='pending'");
         $upd->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);
+        if ($upd->rowCount() > 0) {
+            require_once __DIR__ . '/db_activity_log.php';
+            logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+                $_SESSION['user_role'] ?? 'super_admin', 'Class Delete Request Rejected', 'Super admin rejected class deletion request',
+                'reject', ($_SESSION['username'] ?? 'Super Admin') . ' rejected delete request ID: ' . $req_id);
+        }
         echo json_encode($upd->rowCount() > 0
             ? ['status' => 'success', 'message' => 'Delete request rejected.']
             : ['status' => 'error',   'message' => 'Request not found or already reviewed.']);
@@ -335,6 +357,10 @@ try {
         if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
         $stmt = $pdo_conn->prepare("UPDATE gym_classes SET is_active=1, deleted_at=NULL WHERE id=:id");
         $stmt->execute([':id' => $id]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'super_admin', 'Class Restored', 'Gym class restored from archive',
+            'restore', ($_SESSION['username'] ?? 'Admin') . ' restored class ID: ' . $id);
         echo json_encode(['status' => 'success', 'message' => 'Class restored.']);
         exit;
     }
@@ -351,6 +377,10 @@ try {
         $pdo_conn->prepare("DELETE FROM class_enrollments WHERE class_id=:id")->execute([':id' => $id]);
         $stmt = $pdo_conn->prepare("DELETE FROM gym_classes WHERE id=:id AND is_active=0");
         $stmt->execute([':id' => $id]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'super_admin', 'Class Permanently Deleted', 'Gym class permanently removed',
+            'delete', ($_SESSION['username'] ?? 'Admin') . ' permanently deleted class ID: ' . $id);
         echo json_encode(['status' => 'success', 'message' => 'Class permanently deleted.']);
         exit;
     }

@@ -67,6 +67,10 @@ try {
             ':paid_at' => $paid_at,
             ':due'     => $d['due_date'],
         ]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'super_admin', 'Payment Added', 'New payment record created',
+            'insert', ($_SESSION['username'] ?? 'Admin') . ' added payment for user ID: ' . $d['user_id']);
         echo json_encode(['status' => 'success', 'message' => 'Payment record added.']);
         exit;
     }
@@ -91,6 +95,10 @@ try {
             ':due'     => $d['due_date'],
             ':id'      => $id,
         ]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'admin', 'Payment Updated', 'Payment record edited',
+            'update', ($_SESSION['username'] ?? 'Admin') . ' updated payment ID: ' . $id);
         echo json_encode(['status' => 'success', 'message' => 'Payment updated.']);
         exit;
     }
@@ -102,6 +110,10 @@ try {
         if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
         $stmt = $pdo_conn->prepare("UPDATE payments SET is_deleted=1, deleted_at=NOW() WHERE id=:id");
         $stmt->execute([':id' => $id]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'admin', 'Payment Deleted', 'Payment record moved to archive',
+            'delete', ($_SESSION['username'] ?? 'Admin') . ' deleted payment ID: ' . $id);
         echo json_encode(['status' => 'success', 'message' => 'Payment record moved to archive.']);
         exit;
     }
@@ -222,6 +234,10 @@ try {
         $pdo_conn->prepare("UPDATE payments SET is_deleted=1, deleted_at=NOW() WHERE id=:id")->execute([':id' => (int)$req['payment_id']]);
         $pdo_conn->prepare("UPDATE access_requests SET status='approved', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id")
             ->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'super_admin', 'Payment Delete Request Approved', 'Super admin approved payment deletion request',
+            'approve', ($_SESSION['username'] ?? 'Super Admin') . ' approved delete request ID: ' . $req_id . ' (payment ID: ' . $req['payment_id'] . ')');
         echo json_encode(['status' => 'success', 'message' => 'Approved. Payment has been deleted.']);
         exit;
     }
@@ -236,6 +252,12 @@ try {
         if (!$req_id) { echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']); exit; }
         $upd = $pdo_conn->prepare("UPDATE access_requests SET status='rejected', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id AND requested_feature='delete_payment' AND status='pending'");
         $upd->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);
+        if ($upd->rowCount() > 0) {
+            require_once __DIR__ . '/db_activity_log.php';
+            logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+                $_SESSION['user_role'] ?? 'super_admin', 'Payment Delete Request Rejected', 'Super admin rejected payment deletion request',
+                'reject', ($_SESSION['username'] ?? 'Super Admin') . ' rejected delete request ID: ' . $req_id);
+        }
         echo json_encode($upd->rowCount() > 0
             ? ['status' => 'success', 'message' => 'Delete request rejected.']
             : ['status' => 'error',   'message' => 'Request not found or already reviewed.']);
@@ -264,6 +286,10 @@ try {
         if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
         $stmt = $pdo_conn->prepare("UPDATE payments SET is_deleted=0, deleted_at=NULL WHERE id=:id");
         $stmt->execute([':id' => $id]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'super_admin', 'Payment Restored', 'Payment record restored from archive',
+            'restore', ($_SESSION['username'] ?? 'Admin') . ' restored payment ID: ' . $id);
         echo json_encode(['status' => 'success', 'message' => 'Payment record restored.']);
         exit;
     }
@@ -278,6 +304,10 @@ try {
         if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
         $stmt = $pdo_conn->prepare("DELETE FROM payments WHERE id=:id AND is_deleted=1");
         $stmt->execute([':id' => $id]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'super_admin', 'Payment Permanently Deleted', 'Payment record permanently removed',
+            'delete', ($_SESSION['username'] ?? 'Admin') . ' permanently deleted payment ID: ' . $id);
         echo json_encode(['status' => 'success', 'message' => 'Payment permanently deleted.']);
         exit;
     }

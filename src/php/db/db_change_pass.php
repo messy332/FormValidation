@@ -93,6 +93,13 @@ try {
             unset($_SESSION['user_id']);
             unset($_SESSION['temp_username']);
             unset($_SESSION['temp_email']);
+
+            // Log the password reset via forgot password
+            require_once __DIR__ . '/../db/db_activity_log.php';
+            logActivity($pdo_conn, $user_id, $_SESSION['temp_username'] ?? 'unknown',
+                'user', 'Password Reset', 'Password changed via forgot password flow',
+                'update', 'User ID: ' . $user_id . ' reset their password via forgot password');
+
             echo json_encode([
                 'status' => 'success',
                 'message' => 'Password changed successfully.',

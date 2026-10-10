@@ -168,6 +168,12 @@ try {
         $_SESSION['otp_verified'] = true;
         unset($_SESSION['fp_otp_hash'], $_SESSION['otp_attempts'], $_SESSION['otp_attempt_time']);
 
+        // Log OTP verified
+        require_once __DIR__ . '/../db/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['fp_id'] ?? 0, 'unknown',
+            'user', 'OTP Verified', 'OTP verified during forgot password',
+            'update', 'User ID: ' . ($_SESSION['fp_id'] ?? '') . ' completed OTP verification for password reset');
+
         // Fetch username to return to front-end for display
         $stmt2 = $pdo_conn->prepare("SELECT `username` FROM `signup` WHERE `id` = :id LIMIT 1");
         $stmt2->bindValue(':id', $_SESSION['fp_id'], PDO::PARAM_STR);
@@ -258,9 +264,16 @@ try {
             session_regenerate_id(true);
             $_SESSION['user_id']       = $row['id'];
             $_SESSION['temp_username'] = $row['username'];
-            $_SESSION['temp_email']    = $_SESSION['fp_email'] ?? ''; // carry real email for password-changed notification
+            $_SESSION['temp_email']    = $_SESSION['fp_email'] ?? '';
             unset($_SESSION['otp_verified'], $_SESSION['fp_id'], $_SESSION['fp_email'],
                   $_SESSION['otp_sent_at'], $_SESSION['otp_expires'], $_SESSION['sec_attempts']);
+
+            // Log security questions passed
+            require_once __DIR__ . '/../db/db_activity_log.php';
+            logActivity($pdo_conn, $row['id'], $row['username'],
+                'user', 'Security Questions Verified', 'Security questions passed during password reset',
+                'update', $row['username'] . ' verified security questions for password reset');
+
             echo json_encode(['status' => 'success', 'message' => 'Authentication matched.']);
             exit;
         }

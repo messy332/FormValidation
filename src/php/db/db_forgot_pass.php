@@ -1,6 +1,6 @@
 <?php
 ini_set('session.cookie_httponly', 1);
-ini_set('session.cookie_secure', 1);
+ini_set('session.cookie_secure', 0); // set to 1 in production (HTTPS only)
 ini_set('session.use_strict_mode', 1);
 session_start();
 header('Content-Type: application/json');

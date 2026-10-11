@@ -61,11 +61,15 @@ try {
         $parts       = explode('@', $row['email_address']);
         $maskedLocal = substr($parts[0], 0, 1) . str_repeat('*', max(1, strlen($parts[0]) - 1));
         $maskedEmail = $maskedLocal . '@' . ($parts[1] ?? '');
+        require_once __DIR__ . '/../db/db_activity_log.php';
+        logActivity($pdo_conn, $row['id'], 'unknown', 'user',
+            'OTP Sent', 'Password reset OTP sent via email',
+            'update', 'OTP sent to masked email for user ID: ' . $row['id']);
         echo json_encode(['status' => 'success', 'masked_email' => $maskedEmail, 'expires_in' => 300]);
         exit;
     }
 
-    // STEP 1.5: Fetch the user's chosen security questions (called after OTP is verified)
+    // STEP 1.5: Fetch the user's chosen security questions
     if ($action === 'get_questions') {
         if (empty($_SESSION['otp_verified']) || empty($_SESSION['fp_id'])) {
             echo json_encode(['status' => 'error', 'message' => 'Unauthorized.']);

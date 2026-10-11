@@ -89,9 +89,9 @@ if ($_role === 'admin') {
                     <option value="logout">Logout</option>
                     <option value="view">Page Viewed</option>
                     <option value="register">Register</option>
+                    <option value="insert">Add / Enroll</option>
                     <option value="update">Update</option>
-                    <option value="insert">Add</option>
-                    <option value="delete">Delete</option>
+                    <option value="delete">Delete / Unenroll</option>
                     <option value="restore">Restore</option>
                     <option value="approve">Approve</option>
                     <option value="reject">Reject</option>

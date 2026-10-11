@@ -169,6 +169,10 @@ try {
             ':pid'    => (string)$payment_id,
             ':reason' => $reason,
         ]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'admin', 'Payment Delete Requested', 'Admin submitted payment deletion request',
+            'delete', ($_SESSION['username'] ?? 'Admin') . ' requested deletion of payment ID: ' . $payment_id . ' — Reason: ' . $reason);
         echo json_encode(['status' => 'success', 'message' => 'Delete request submitted. Awaiting super admin approval.']);
         exit;
     }

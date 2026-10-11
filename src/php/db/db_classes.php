@@ -117,6 +117,10 @@ try {
         }
         $ins = $pdo_conn->prepare("INSERT INTO class_enrollments (user_id, class_id) VALUES (:uid, :cid)");
         $ins->execute([':uid' => $user_id, ':cid' => $class_id]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'admin', 'User Enrolled in Class', 'Admin enrolled a member in a class',
+            'insert', ($_SESSION['username'] ?? 'Admin') . ' enrolled user ID: ' . $user_id . ' in class ID: ' . $class_id);
         echo json_encode(['status' => 'success', 'message' => 'Client enrolled successfully.']);
         exit;
     }
@@ -244,6 +248,10 @@ try {
             ':cid'    => (string)$class_id,
             ':reason' => $reason,
         ]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
+            $_SESSION['user_role'] ?? 'admin', 'Class Delete Requested', 'Admin submitted class deletion request',
+            'delete', ($_SESSION['username'] ?? 'Admin') . ' requested deletion of class ID: ' . $class_id . ' — Reason: ' . $reason);
         echo json_encode(['status' => 'success', 'message' => 'Delete request submitted. Awaiting super admin approval.']);
         exit;
     }

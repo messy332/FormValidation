@@ -25,6 +25,10 @@ try {
         $stmt->execute([':uid' => $uid, ':cid' => $class_id]);
 
         if ($stmt->rowCount() > 0) {
+            require_once __DIR__ . '/db_activity_log.php';
+            logActivity($pdo_conn, $uid, $_SESSION['username'] ?? 'unknown',
+                $_SESSION['user_role'] ?? 'user', 'Class Unenrolled', 'Member unenrolled from a class',
+                'delete', ($_SESSION['username'] ?? 'Member') . ' unenrolled from class ID: ' . $class_id);
             echo json_encode(['status' => 'success', 'message' => 'Unenrolled successfully.']);
         } else {
             echo json_encode(['status' => 'error', 'message' => 'No active enrollment found for this class.']);
@@ -84,6 +88,10 @@ try {
         // Enroll
         $ins = $pdo_conn->prepare("INSERT INTO class_enrollments (user_id, class_id) VALUES (:uid, :cid)");
         $ins->execute([':uid' => $uid, ':cid' => $class_id]);
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $uid, $_SESSION['username'] ?? 'unknown',
+            $_SESSION['user_role'] ?? 'user', 'Class Enrolled', 'Member enrolled in a class',
+            'insert', ($_SESSION['username'] ?? 'Member') . ' enrolled in class ID: ' . $class_id);
         echo json_encode(['status' => 'success', 'message' => 'Successfully enrolled!']);
         exit;
     }
@@ -112,6 +120,10 @@ try {
             );
             $ins->execute([':uid' => $uid, ':w' => $weight]);
         }
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $uid, $_SESSION['username'] ?? 'unknown',
+            $_SESSION['user_role'] ?? 'user', 'Weight Logged', 'Member logged body weight',
+            'insert', ($_SESSION['username'] ?? 'Member') . ' logged weight: ' . $weight . ' kg');
         echo json_encode(['status' => 'success']);
         exit;
     }

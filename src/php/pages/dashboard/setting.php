@@ -37,11 +37,9 @@ header('Expires: 0');
         .setup-panel label { display:block; margin-bottom:3px; color:#334155; font-size:.82rem; font-weight:600; }
         .setup-panel .grid { gap: 0.75rem; }
         .setup-panel .grid > div { display:flex; flex-direction:column; }
-        .setup-panel input, .setup-panel select { width:100%; box-sizing:border-box; min-height:36px; border:2px solid #450a0a; border-radius:.5rem; padding:.25rem .5rem; background:rgba(255,255,255,.35); color:#111827; }
+        .setup-panel input, .setup-panel select { width:100%; box-sizing:border-box; min-height:36px; border:2px solid #450a0a; border-radius:.5rem; padding:.25rem .5rem; background:#fff; color:#111827; }
         .setup-panel input:focus, .setup-panel select:focus { outline:none; border-color:#7f1d1d; box-shadow:0 0 0 2px rgba(127,29,29,.15); }
-        .setup-panel select option { color:#111827; }
-        .setup-panel select option[value=""] { color:#9ca3af; }
-        .setup-panel select.placeholder-shown { color:#9ca3af; }
+        .setup-panel select option { color:#111827; background:#fff; }
         .setup-error { display:block; min-height:14px; margin-top:5px; color:#dc2626; font-size:11px; font-weight:600; line-height:1.35; }
         .setup-password-toggle { position:absolute; top:50%; right:8px; display:flex; align-items:center; justify-content:center; width:24px; height:24px; padding:0; border:0; background:transparent; transform:translateY(-50%); cursor:pointer; }
         .setup-password-toggle img { width:20px; height:20px; object-fit:contain; }
@@ -90,7 +88,12 @@ header('Expires: 0');
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                 <?php foreach ([['first_name','First Name'],['middle_initial','Middle Initial'],['last_name','Last Name'],['extension_name','Extension Name'],['sex','Sex'],['birthdate','Birthdate']] as $field): ?>
                                     <div><label for="setup_<?php echo $field[0]; ?>" class="block text-sm font-semibold text-slate-700"><?php echo $field[1]; ?><span class="text-red-700">*</span></label>
-                                    <?php if ($field[0] === 'sex'): ?><select id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" autocomplete="off" style="color:#9ca3af;" class="border-2 border-red-950 p-1 rounded-lg w-full"><option value="" selected>Select Sex</option><option value="Male" style="color:#111827;">Male</option><option value="Female" style="color:#111827;">Female</option></select>
+                                    <?php if ($field[0] === 'sex'): ?>
+                                    <select id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" autocomplete="off" class="border-2 border-red-950 p-1 rounded-lg w-full setup-sex-select empty">
+                                        <option value="" disabled selected>Select Sex</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                    </select>
                                     <?php else: ?><input id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" type="<?php echo $field[0] === 'birthdate' ? 'date' : ($field[0] === 'age' ? 'number' : ($field[0] === 'email' ? 'email' : 'text')); ?>" placeholder="<?php echo ['first_name'=>'ex., Parminder','middle_initial'=>'ex., C','last_name'=>'ex., Cristoria','extension_name'=>'ex., Jr.','birthdate'=>'mm/dd/yyyy','email'=>'ex., xxxxxxx@gmail.com'][$field[0]] ?? ''; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full" <?php echo $field[0] === 'age' ? 'readonly' : ''; ?>><?php endif; ?>
                                     <div class="setup-error" data-error-for="<?php echo $field[0]; ?>"></div></div>
                                 <?php endforeach; ?>

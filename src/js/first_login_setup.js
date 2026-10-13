@@ -129,6 +129,16 @@
         nextButton.textContent = step === 4 ? 'Finish' : 'Next';
     }
 
+    function syncSexPlaceholder() {
+        var sexEl = field('sex');
+        if (!sexEl) return;
+        if (!sexEl.value) {
+            sexEl.style.color = '#9ca3af';
+        } else {
+            sexEl.style.color = '#111827';
+        }
+    }
+
     function populateProfile() {
         fetch('../../db/db_profile.php?get=1')
             .then(function (response) { return response.json(); })
@@ -140,9 +150,20 @@
                     var value = user[name] || '';
                     if (name === 'birthdate' && value === '2000-01-01') value = '';
                     if (name === 'age' && (value === 0 || value === '0')) value = '';
-                    field(name).value = value;
+                    if (name === 'sex' && !value) {
+                        field(name).selectedIndex = 0;
+                    } else {
+                        field(name).value = value;
+                    }
                 });
+                syncSexPlaceholder();
             });
+    }
+
+    var sexField = field('sex');
+    if (sexField) {
+        sexField.addEventListener('change', syncSexPlaceholder);
+        syncSexPlaceholder();
     }
 
     field('birthdate').addEventListener('input', function () {

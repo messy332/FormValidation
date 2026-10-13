@@ -376,10 +376,12 @@ try {
             if (!in_array($role, $allowedRoles))                                     $role   = 'user';
             if (!in_array($status, ['pending', 'approved', 'rejected', 'blocked'])) $status = 'pending';
 
-            $currentRoleStmt = $pdo_conn->prepare("SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
-            $currentRoleStmt->execute([':id' => $user_id]);
-            $currentRole = $currentRoleStmt->fetchColumn();
-            $handoff = $role === 'super_admin' && $currentRole !== 'super_admin';
+            $currentRole = $targetAccount['role'];
+            $currentStatus = $targetAccount['status'];
+            $handoff = $role === 'super_admin' && (
+                $currentRole !== 'super_admin'
+                || ($currentStatus === 'blocked' && $status === 'approved')
+            );
 
             $stmt = $pdo_conn->prepare(
                 "UPDATE signup SET

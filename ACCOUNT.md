@@ -8,6 +8,11 @@
 
 | Field    | Value                        |
 |----------|------------------------------|
+| Username | `Cristy_1`                    |
+| Password | `Cristy#123`                  |
+
+| Field    | Value                        |
+|----------|------------------------------|
 | Username | `Luis_123`                    |
 | Password | `Luis_123`                  |
 

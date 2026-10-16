@@ -132,7 +132,7 @@ function afCheckExistence(fieldId, errId, checkParam, existsMsg, flagSetter) {
     var fd = new FormData();
     fd.append(fieldId === 'af_email' ? 'email' : 'username', val);
     fd.append(checkParam, '1');
-    fetch('../../db/db_register.php', { method: 'POST', body: fd })
+    fetch('../../db/db_users.php', { method: 'POST', body: fd })
         .then(function(r) { return r.json(); })
         .then(function(data) {
             if (data && data.exists) {

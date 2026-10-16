@@ -31,7 +31,7 @@ function registrationErrors(array $data, $includeAddress) {
     elseif (!preg_match('/[A-Z]/', $data['password']) || !preg_match('/[a-z]/', $data['password']) || !preg_match('/\d/', $data['password'])) $errors['password'] = 'Password must include uppercase, lowercase, and a number.';
     if (!hash_equals($data['password'], $data['re_password'])) $errors['re_password'] = 'Passwords do not match.';
     if ($includeAddress) {
-        foreach (['purok' => 10, 'barangay' => 10, 'city' => 10, 'province' => 15, 'country' => 15, 'zipcode' => 10] as $field => $limit) {
+        foreach (['purok' => 50, 'barangay' => 50, 'city' => 50, 'province' => 50, 'country' => 50, 'zipcode' => 10] as $field => $limit) {
             if ($data[$field] === '') $errors[$field] = 'This field is required.';
             elseif (mb_strlen($data[$field]) > $limit) $errors[$field] = "Maximum {$limit} characters allowed.";
         }
@@ -66,13 +66,27 @@ try {
     $pdo_conn->exec("CREATE TABLE IF NOT EXISTS pending_registrations (
         id varchar(10) NOT NULL PRIMARY KEY, first_name varchar(10) NOT NULL, middle_initial varchar(2) NOT NULL,
         last_name varchar(10) NOT NULL, ex_name varchar(10) NOT NULL, sex varchar(8) NOT NULL, birthdate date NOT NULL,
-        age int NOT NULL, purok varchar(10) NOT NULL, barangay varchar(10) NOT NULL, city varchar(10) NOT NULL,
-        province varchar(15) NOT NULL, country varchar(15) NOT NULL, zip_code varchar(10) NOT NULL,
+        age int NOT NULL, purok varchar(50) NOT NULL, barangay varchar(50) NOT NULL, city varchar(50) NOT NULL,
+        province varchar(50) NOT NULL, country varchar(50) NOT NULL, zip_code varchar(10) NOT NULL,
         email_address varchar(45) NOT NULL, username varchar(10) NOT NULL, password varchar(255) NOT NULL,
         auth1 varchar(255) NOT NULL, auth2 varchar(255) NOT NULL, auth3 varchar(255) NOT NULL,
         sq1_id int NOT NULL DEFAULT 1, sq2_id int NOT NULL DEFAULT 2, sq3_id int NOT NULL DEFAULT 3,
         submitted_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
+    // Widen address columns on existing installations that used the old narrow limits
+    $pdo_conn->exec("ALTER TABLE pending_registrations
+        MODIFY COLUMN purok    varchar(50) NOT NULL,
+        MODIFY COLUMN barangay varchar(50) NOT NULL,
+        MODIFY COLUMN city     varchar(50) NOT NULL,
+        MODIFY COLUMN province varchar(50) NOT NULL,
+        MODIFY COLUMN country  varchar(50) NOT NULL");
+    // Also widen the same columns on the main signup table
+    $pdo_conn->exec("ALTER TABLE signup
+        MODIFY COLUMN purok    varchar(50) NOT NULL,
+        MODIFY COLUMN barangay varchar(50) NOT NULL,
+        MODIFY COLUMN city     varchar(50) NOT NULL,
+        MODIFY COLUMN province varchar(50) NOT NULL,
+        MODIFY COLUMN country  varchar(50) NOT NULL");
     if (isset($_POST['check_email']) || isset($_POST['check_username'])) {
         $field = isset($_POST['check_email']) ? 'email' : 'username'; $value = postValue($field);
         if (($field === 'email' && !filter_var($value, FILTER_VALIDATE_EMAIL)) || ($field === 'username' && !preg_match('/^[A-Za-z][A-Za-z0-9_]{2,9}$/', $value))) respond(['status' => 'success', 'valid' => false, 'exists' => false]);

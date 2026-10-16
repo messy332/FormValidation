@@ -220,6 +220,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 console.log("Response received:", response.status);
                 // Check if the server responded successfully
                 if (!response.ok) {                                   // If HTTP status is not 200-299
+                    if (response.status === 403) {
+                        // CSRF token likely expired — ask user to refresh
+                        showLoginSystemMessage('Your session has expired. Please refresh the page and try again.', 'error');
+                        return;
+                    }
                     const text = await response.text();              // Get error details from server
                     throw new Error("HTTP " + response.status + " " + response.statusText + " - " + text.slice(0, 120));
                 }

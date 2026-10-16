@@ -12,11 +12,29 @@ require_once __DIR__ . '/../lib/PasswordPolicy.php';
 
 try {
 
+    // ── POST: check email/username uniqueness (no CSRF required — admin only) ──
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['check_email']) || isset($_POST['check_username']))) {
+        $isEmail  = isset($_POST['check_email']);
+        $value    = trim($_POST[$isEmail ? 'email' : 'username'] ?? '');
+        $column   = $isEmail ? 'email_address' : 'username';
+        $cmp      = $isEmail ? $column : "BINARY {$column}";
+        if ($value === '') {
+            echo json_encode(['status' => 'success', 'valid' => false, 'exists' => false]);
+            exit;
+        }
+        $stmt = $pdo_conn->prepare(
+            "SELECT 1 FROM signup WHERE {$cmp} = :val AND is_deleted = 0
+             UNION ALL SELECT 1 FROM pending_registrations WHERE {$cmp} = :val2 LIMIT 1"
+        );
+        $stmt->execute([':val' => $value, ':val2' => $value]);
+        echo json_encode(['status' => 'success', 'valid' => true, 'exists' => (bool)$stmt->fetchColumn()]);
+        exit;
+    }
+
     // ── GET: check if a plain-text password is already in use ────────────
     // Fetches all bcrypt hashes and runs password_verify() — needed because
     // bcrypt hashes are non-deterministic and cannot be compared with SQL alone.
-    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['check_password'])) {
-        $plain = trim($_GET['password'] ?? '');
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['check_password'])) {        $plain = trim($_GET['password'] ?? '');
         if ($plain === '') {
             echo json_encode(['status' => 'success', 'exists' => false]);
             exit;

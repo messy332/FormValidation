@@ -172,7 +172,7 @@ try {
         $stmt = $pdo_conn->prepare(
             "SELECT id, first_name, middle_initial, last_name, ex_name, sex, birthdate, age,
                     purok, barangay, city, province, country, zip_code,
-                    email_address, username, role, status, created_time
+                    email_address, email_address AS email, username, role, status, created_time
              FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
         );
         $stmt->bindValue(':id', $_SESSION['user_id']);

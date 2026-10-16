@@ -29,6 +29,79 @@ function toggleSidebar() {
     if (pb) pb.classList.toggle('pushed', sidebarOpen);
 }
 
+var activeUserActionMenu = null;
+
+function closeUserActionMenu() {
+    if (!activeUserActionMenu) return;
+    var active = activeUserActionMenu;
+    activeUserActionMenu = null;
+    active.details.open = false;
+    active.menu.classList.remove('is-floating');
+    active.menu.style.removeProperty('top');
+    active.menu.style.removeProperty('left');
+    active.menu.style.removeProperty('right');
+    if (active.placeholder.parentNode) {
+        active.placeholder.parentNode.replaceChild(active.menu, active.placeholder);
+    } else {
+        active.menu.remove();
+    }
+}
+
+function openUserActionMenu(details) {
+    var menu = details.querySelector('.user-action-list');
+    if (!menu || !menu.parentNode) return;
+    closeUserActionMenu();
+
+    var placeholder = document.createComment('action-menu');
+    menu.parentNode.insertBefore(placeholder, menu);
+    document.body.appendChild(menu);
+    menu.classList.add('is-floating');
+    menu.style.top = '0px';
+    menu.style.left = '0px';
+    menu.style.right = 'auto';
+
+    var trigger = details.querySelector('.user-action-toggle');
+    var triggerRect = trigger.getBoundingClientRect();
+    var menuRect = menu.getBoundingClientRect();
+    var top = window.innerHeight - triggerRect.bottom >= menuRect.height + 8
+        ? triggerRect.bottom + 4
+        : triggerRect.top - menuRect.height - 4;
+    top = Math.max(8, Math.min(top, window.innerHeight - menuRect.height - 8));
+    var left = Math.max(8, Math.min(triggerRect.right - menuRect.width, window.innerWidth - menuRect.width - 8));
+    menu.style.top = top + 'px';
+    menu.style.left = left + 'px';
+
+    activeUserActionMenu = { details: details, menu: menu, placeholder: placeholder };
+}
+
+document.addEventListener('click', function(event) {
+    var summary = event.target.closest && event.target.closest('.user-action-toggle');
+    if (summary) {
+        window.setTimeout(function() {
+            var details = summary.closest('.user-action-menu');
+            if (details && details.open) openUserActionMenu(details);
+            else closeUserActionMenu();
+        }, 0);
+        return;
+    }
+
+    if (activeUserActionMenu && activeUserActionMenu.menu.contains(event.target)) {
+        if (event.target.closest('button')) closeUserActionMenu();
+        return;
+    }
+    closeUserActionMenu();
+});
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') closeUserActionMenu();
+});
+
+document.addEventListener('scroll', function(event) {
+    if (activeUserActionMenu && !activeUserActionMenu.menu.contains(event.target)) closeUserActionMenu();
+}, true);
+
+window.addEventListener('resize', closeUserActionMenu);
+
 document.addEventListener('DOMContentLoaded', function() {
     // Open sidebar on page load
     var sb = document.getElementById('sidebar');

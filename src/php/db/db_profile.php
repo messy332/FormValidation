@@ -101,6 +101,17 @@ try {
             ':first_name' => htmlspecialchars($firstName), ':last_name' => htmlspecialchars($lastName), ':middle_initial' => htmlspecialchars($middleInitial), ':extension_name' => htmlspecialchars($extensionName), ':sex' => $sex, ':birthdate' => $birthdate, ':age' => $age, ':email' => htmlspecialchars($email), ':purok' => htmlspecialchars($purok), ':barangay' => htmlspecialchars($barangay), ':city' => htmlspecialchars($city), ':province' => htmlspecialchars($province), ':country' => htmlspecialchars($country), ':zip' => htmlspecialchars($zip), ':password' => password_hash($newPassword, PASSWORD_DEFAULT), ':auth1' => password_hash($answers[0], PASSWORD_DEFAULT), ':auth2' => password_hash($answers[1], PASSWORD_DEFAULT), ':auth3' => password_hash($answers[2], PASSWORD_DEFAULT), ':sq1_id' => $questionIds[0], ':sq2_id' => $questionIds[1], ':sq3_id' => $questionIds[2], ':id' => $userId
         ]);
         $pdo_conn->commit();
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity(
+            $pdo_conn,
+            $userId,
+            $_SESSION['username'],
+            $_SESSION['user_role'] ?? 'user',
+            'First Login Setup Completed',
+            'Completed personal information, address, password, and security question setup',
+            'update',
+            $_SESSION['username'] . ' completed first-login account setup: personal information, address, password, and security questions'
+        );
         echo json_encode(['status' => 'success', 'message' => 'Account setup completed successfully.']);
         exit;
     }

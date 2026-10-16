@@ -439,6 +439,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Lockout interval handle — must be declared before lockout functions use it
     let activeLockoutInterval = null;
+    let lockHistoryTrapActive = false;
+    let lockHistoryTrapListenerInstalled = false;
+
+    function activateLockedHistoryTrap() {
+        if (lockHistoryTrapActive) return;
+        lockHistoryTrapActive = true;
+        try {
+            window.history.pushState({ loginLocked: true }, '', window.location.href);
+        } catch (e) {
+            lockHistoryTrapActive = false;
+            return;
+        }
+        if (lockHistoryTrapListenerInstalled) return;
+        lockHistoryTrapListenerInstalled = true;
+        window.addEventListener('popstate', function () {
+            if (!lockHistoryTrapActive) return;
+            window.history.pushState({ loginLocked: true }, '', window.location.href);
+            showLoginSystemMessage('Account is locked. Please wait for the timer to expire.', 'warning');
+        });
+    }
+
+    function deactivateLockedHistoryTrap() {
+        if (!lockHistoryTrapActive) return;
+        lockHistoryTrapActive = false;
+        window.history.replaceState(null, '', window.location.href);
+    }
+
+    try {
+        if (sessionStorage.getItem('login_locked') === '1') activateLockedHistoryTrap();
+    } catch (e) { }
 
     // Prevents users from navigating back when account is locked
     function activateStrongBackTrap() {
@@ -519,6 +549,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 activateStrongBackTrap();
                 startCountdown(remainingSeconds); // Timer will start
             } else {
+                deactivateLockedHistoryTrap();
                 try {
                     sessionStorage.removeItem('login_locked');
                     sessionStorage.removeItem('err_username');
@@ -631,6 +662,7 @@ document.addEventListener("DOMContentLoaded", () => {
             clearInterval(activeLockoutInterval);
             activeLockoutInterval = null;
         }
+        deactivateLockedHistoryTrap();
 
         Object.entries(elements).forEach(([key, el]) => {
             if (!el) return;
@@ -689,6 +721,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const elements = lockoutElements(remaining);
+        activateLockedHistoryTrap();
         activeLockoutInterval = setInterval(() => {
             remaining = Math.max(0, remaining - 1);
 

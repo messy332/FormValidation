@@ -72,7 +72,7 @@ header('Expires: 0');
 
                     <div class="table-card-header">
                         <span class="table-card-title">Deleted Users</span>
-                        <span class="table-card-meta">Rows per page: 5</span>
+                        <span class="table-card-meta">Rows per page: 10</span>
                     </div>
 
                     <div class="table-scroll">
@@ -135,7 +135,7 @@ header('Expires: 0');
                     <div class="table-card">
                         <div class="table-card-header">
                             <span class="table-card-title">Archived Gym Classes</span>
-                            <span class="table-card-meta">Rows per page: 5</span>
+                            <span class="table-card-meta">Rows per page: 10</span>
                         </div>
                     <div class="table-scroll">
                         <table class="data-table">
@@ -189,7 +189,7 @@ header('Expires: 0');
                     <div class="table-card">
                         <div class="table-card-header">
                             <span class="table-card-title">Archived Payments</span>
-                            <span class="table-card-meta">Rows per page: 5</span>
+                            <span class="table-card-meta">Rows per page: 10</span>
                         </div>
                         <div class="table-scroll">
                             <table class="data-table">
@@ -356,7 +356,7 @@ header('Expires: 0');
         var currentPage = 1;
         var classesCurrentPage = 1;
         var paymentsCurrentPage = 1;
-        var pageLimit = 5;
+        var pageLimit = 10;
         var allDeletedUsers = [];
         var allArchivedClasses = [];
         var allArchivedPayments = [];

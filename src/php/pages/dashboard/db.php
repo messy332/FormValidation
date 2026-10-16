@@ -76,7 +76,7 @@ $total_size = formatBytes($total_size_bytes);
             <div class="table-card" style="margin-bottom:20px;">
                 <div class="table-card-header">
                     <span class="table-card-title">Tables in <code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:12px;"><?php echo htmlspecialchars($db_name); ?></code></span>
-                    <span class="table-card-meta">Rows per page: <strong style="color:#374151;">5</strong></span>
+                    <span class="table-card-meta">Rows per page: <strong style="color:#374151;">10</strong></span>
                 </div>
                 <div class="table-scroll">
                     <table class="data-table">
@@ -138,7 +138,7 @@ $total_size = formatBytes($total_size_bytes);
 </div>
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
 <script>
-const ROWS_PER_PAGE = 5;
+const ROWS_PER_PAGE = 10;
 let currentPage = 1;
 let totalPages = 1;
 let filteredRows = [];

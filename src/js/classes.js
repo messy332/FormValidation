@@ -3,7 +3,7 @@ var filtered   = [];
 var deleteId   = null;
 var editMode   = false;
 var currentPage = 1;
-var perPage     = 5;
+var perPage     = 10;
 
 function fmtTime(t) {
     if (!t) return '';

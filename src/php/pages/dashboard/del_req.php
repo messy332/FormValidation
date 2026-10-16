@@ -63,7 +63,7 @@ header('Expires: 0');
                 <div class="table-card">
                     <div class="table-card-header">
                         <span class="table-card-title">User Deletion Requests</span>
-                        <span class="table-card-meta">Rows per page: 5</span>
+                        <span class="table-card-meta">Rows per page: 10</span>
                     </div>
                     <div class="table-scroll">
                         <table class="data-table">
@@ -119,7 +119,7 @@ header('Expires: 0');
                 <div class="table-card">
                     <div class="table-card-header">
                         <span class="table-card-title">Class Deletion Requests</span>
-                        <span class="table-card-meta">Rows per page: 5</span>
+                        <span class="table-card-meta">Rows per page: 10</span>
                     </div>
                     <div class="table-scroll">
                         <table class="data-table">
@@ -176,7 +176,7 @@ header('Expires: 0');
                 <div class="table-card">
                     <div class="table-card-header">
                         <span class="table-card-title">Payment Deletion Requests</span>
-                        <span class="table-card-meta">Rows per page: 5</span>
+                        <span class="table-card-meta">Rows per page: 10</span>
                     </div>
                     <div class="table-scroll">
                         <table class="data-table">
@@ -234,7 +234,7 @@ header('Expires: 0');
 /* ═══════════════════════════════════════════════════════════
    SHARED STATE
 ════════════════════════════════════════════════════════════ */
-var pageLimit = 5;
+var pageLimit = 10;
 var pendingReqId   = null;
 var pendingReqType = null;   // 'approve' | 'reject'
 var pendingSection = null;   // 'users' | 'classes' | 'payments'

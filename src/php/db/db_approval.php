@@ -13,7 +13,7 @@ try {
     // GET — fetch paginated list from pending_registrations
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['fetch'])) {
         $page     = max(1, (int)($_GET['page']  ?? 1));
-        $per_page = max(1, min(100, (int)($_GET['limit'] ?? 5)));
+        $per_page = max(1, min(100, (int)($_GET['limit'] ?? 10)));
         $offset   = ($page - 1) * $per_page;
 
         $search    = '%' . trim($_GET['search']    ?? '') . '%';

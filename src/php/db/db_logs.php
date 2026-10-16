@@ -58,7 +58,7 @@ try {
     // ── GET paginated + filtered list ─────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['fetch'])) {
         $page      = max(1, (int)($_GET['page'] ?? 1));
-        $per_page  = max(1, min(100, (int)($_GET['limit'] ?? 5))); // default 5, max 100
+        $per_page  = max(1, min(100, (int)($_GET['limit'] ?? 10))); // default 10, max 100
         $offset    = ($page - 1) * $per_page;
 
         $search      = '%' . trim($_GET['search']      ?? '') . '%';

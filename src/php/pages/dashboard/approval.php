@@ -88,7 +88,7 @@ $can_reject  = $grants->can('account_approvals', 'reject');
 
                 <div class="table-card-header">
                     <span class="table-card-title">Pending Registrations</span>
-                    <span class="table-card-meta">Rows per page: 5</span>
+                    <span class="table-card-meta">Rows per page: 10</span>
                 </div>
 
                 <div class="table-scroll">
@@ -165,7 +165,7 @@ var approvalGrants = {
 };
 // Track current page and the pending action waiting for confirmation
 let currentPage    = 1;
-let currentLimit   = 5;
+let currentLimit   = 10;
 let currentFilters = { search: '', sex: '', date_from: '', date_to: '' };
 let pendingAction  = null;
 

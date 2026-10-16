@@ -89,7 +89,7 @@ try {
     // ── GET: fetch paginated + filtered list ──────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['fetch'])) {
         $page     = max(1, (int)($_GET['page'] ?? 1)); // current page
-        $per_page = max(1, min(100, (int)($_GET['limit'] ?? 5))); // rows per page, default 5, max 100
+        $per_page = max(1, min(100, (int)($_GET['limit'] ?? 10))); // rows per page, default 10, max 100
         $offset   = ($page - 1) * $per_page;
 
         // Filter parameters — sanitized with LIKE wildcards
@@ -796,7 +796,7 @@ try {
         // ── Fetch deleted users (for Archive page) ────────────────────────
         if ($action === 'getDeleted') {
             $page     = max(1, (int)($_POST['page'] ?? 1));
-            $per_page = max(1, min(100, (int)($_POST['limit'] ?? 5)));
+            $per_page = max(1, min(100, (int)($_POST['limit'] ?? 10)));
             $offset   = ($page - 1) * $per_page;
 
             // Get total count of deleted users

@@ -80,7 +80,7 @@ $can_delete_class = $grants->can('gym_classes', 'delete');
             <div class="table-card">
                 <div class="table-card-header">
                     <span class="table-card-title">All Classes</span>
-                    <span class="table-card-meta">Rows per page: 5</span>
+                    <span class="table-card-meta">Rows per page: 10</span>
                     <span id="result-count" style="display:none;"></span>
                 </div>
                 <div class="table-scroll">

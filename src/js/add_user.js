@@ -967,7 +967,7 @@ function submitEdit(e) {
 
 var currentPage   = 1;
 var currentFilters = { search: '', role: '', status: '', date_from: '', date_to: '' };
-var currentLimit  = 5; // default rows per page
+var currentLimit  = 10; // default rows per page
 var pendingDelete = null;
 var pendingBlock  = null;
 // var sessionRole = '<?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?>';

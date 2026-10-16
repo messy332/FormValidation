@@ -105,7 +105,7 @@ $can_delete       = $grants->can('user_management', 'delete');
             <div class="table-card">
                 <div class="table-card-header">
                     <span class="table-card-title">All Users</span>
-                    <span class="table-card-meta">Rows per page: 5</span>
+                    <span class="table-card-meta">Rows per page: 10</span>
                 </div>
                 <div class="table-scroll">
                     <table class="data-table">

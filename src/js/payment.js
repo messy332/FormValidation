@@ -3,7 +3,7 @@ var deleteId    = null;
 var editMode    = false;
 var members     = [];
 var payPage     = 1;
-var payLimit    = 5;
+var payLimit    = 10;
 var filteredPayments = [];
 
 var STATUS_COLORS = {

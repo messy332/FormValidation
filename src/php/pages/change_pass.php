@@ -55,8 +55,6 @@ header('Expires: 0');
     <title>Change Password</title>
     <!-- Tailwindcss -->
     <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <!-- JavaScript files -->
-    <script src="../../js/change_pass.js?v=<?php echo time(); ?>" defer></script>
     <!-- CSS -->
     <link rel="stylesheet" href="../../css/media.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>">

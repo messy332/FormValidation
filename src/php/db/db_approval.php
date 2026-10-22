@@ -383,7 +383,7 @@ function sendRejectionEmail($to_email, $full_name, $admin_message = '') {
         $mail->Host       = 'smtp.gmail.com';
         $mail->SMTPAuth   = true;
         $mail->Username   = 'parmindercristoria@gmail.com';
-        $mail->Password   = 'twyo ttcc wsyr dpok';
+        $mail->Password   = str_replace(' ', '', 'twyo ttcc wsyr dpok');
         $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port       = 587;
         $mail->setFrom('parmindercristoria@gmail.com', $gym_name);

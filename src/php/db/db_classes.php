@@ -94,6 +94,7 @@ try {
 
     // ── ENROLL user into class ───────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'enroll') {
+        requireNotSuspended($pdo_conn);
         $d        = json_decode(file_get_contents('php://input'), true);
         $class_id = (int)($d['class_id'] ?? 0);
         $user_id  = trim((string)($d['user_id'] ?? ''));

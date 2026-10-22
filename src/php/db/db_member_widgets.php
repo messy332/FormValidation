@@ -103,6 +103,14 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Invalid weight']);
             exit;
         }
+        // Ensure weight_logs table exists
+        $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `weight_logs` (
+            `id` INT AUTO_INCREMENT PRIMARY KEY,
+            `user_id` VARCHAR(10) NOT NULL,
+            `weight_kg` DECIMAL(5,2) NOT NULL,
+            `logged_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            INDEX `idx_weight_logs_user_id` (`user_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         // One log per day
         $check = $pdo_conn->prepare(
             "SELECT id FROM weight_logs WHERE user_id = :uid AND DATE(logged_at) = CURDATE() LIMIT 1"
@@ -129,6 +137,15 @@ try {
     }
 
     // ── GET data ─────────────────────────────────────────────────────────
+
+    // Ensure weight_logs table exists
+    $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `weight_logs` (
+        `id` INT AUTO_INCREMENT PRIMARY KEY,
+        `user_id` VARCHAR(10) NOT NULL,
+        `weight_kg` DECIMAL(5,2) NOT NULL,
+        `logged_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX `idx_weight_logs_user_id` (`user_id`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
     // All enrolled classes
     $class_stmt = $pdo_conn->prepare(

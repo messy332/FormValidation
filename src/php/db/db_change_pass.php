@@ -72,7 +72,7 @@ try {
             $userEmail = $_SESSION['temp_email'] ?? null;
             if (!$userEmail) {
                 $stmtEmail = $pdo_conn->prepare("SELECT email_address FROM signup WHERE id = :id LIMIT 1");
-                $stmtEmail->bindValue(':id', $user_id, PDO::PARAM_INT);
+                $stmtEmail->bindValue(':id', $user_id, PDO::PARAM_STR);
                 $stmtEmail->execute();
                 $userEmail = $stmtEmail->fetchColumn() ?: null;
             }
@@ -89,6 +89,9 @@ try {
                 FILE_APPEND
             );
 
+            // Capture username before clearing the session
+            $logUsername = $_SESSION['temp_username'] ?? 'unknown';
+
             // Clear session data after successful password change
             unset($_SESSION['user_id']);
             unset($_SESSION['temp_username']);
@@ -96,7 +99,7 @@ try {
 
             // Log the password reset via forgot password
             require_once __DIR__ . '/../db/db_activity_log.php';
-            logActivity($pdo_conn, $user_id, $_SESSION['temp_username'] ?? 'unknown',
+            logActivity($pdo_conn, $user_id, $logUsername,
                 'user', 'Password Reset', 'Password changed via forgot password flow',
                 'update', 'User ID: ' . $user_id . ' reset their password via forgot password');
 

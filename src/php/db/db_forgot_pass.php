@@ -213,10 +213,8 @@ try {
             $_SESSION['sec_attempts'] = 0;
         }
         
-        $_SESSION['sec_attempts']++;
-        
-        // Lock after 3 failed attempts
-        if ($_SESSION['sec_attempts'] > 3) {
+        // Lock after 3 failed attempts (check BEFORE incrementing)
+        if ($_SESSION['sec_attempts'] >= 3) {
             unset($_SESSION['fp_id'], $_SESSION['otp_verified'], $_SESSION['otp_expires'], $_SESSION['sec_attempts']);
             echo json_encode([
                 'status' => 'error',
@@ -224,6 +222,8 @@ try {
             ]);
             exit;
         }
+        
+        $_SESSION['sec_attempts']++;
         
         $sq1_id = trim($_POST['sq1_id'] ?? '');
         $sq2_id = trim($_POST['sq2_id'] ?? '');
@@ -295,7 +295,7 @@ try {
         echo json_encode([
             'status' => 'error',
             'errors' => $fieldErrors,
-            'attempts_remaining' => 3 - $_SESSION['sec_attempts']
+            'attempts_remaining' => max(0, 3 - $_SESSION['sec_attempts'])
         ]);
         exit;
     }

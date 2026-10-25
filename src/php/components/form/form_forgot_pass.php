@@ -1,4 +1,34 @@
 <style>
+/* Keep the recovery form and its submit controls above a footer that follows the content. */
+.forgot-password-page {
+    height: auto;
+    min-height: 100vh;
+}
+.forgot-password-page #login-wrapper {
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+}
+.forgot-password-page .forgot-password-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: rgba(107, 114, 128, .3);
+    pointer-events: none;
+}
+.forgot-password-page #forgot-password-content {
+    flex: 1 0 auto;
+    padding: 24px 16px 32px;
+}
+.forgot-password-page #forgot-password-form-card {
+    flex-shrink: 0;
+    min-height: 0;
+    margin: 0;
+}
+.forgot-password-page .footer {
+    position: static;
+}
+
 /* ── Stepper ── */
 .fp-stepper { display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:1.5rem; }
 .fp-step { display:flex; flex-direction:column; align-items:center; gap:4px; position:relative; }

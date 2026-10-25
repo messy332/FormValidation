@@ -27,17 +27,17 @@ header('Expires: 0');
     <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">
 </head>
 
-<body class="inset-0 overflow-x-hidden">
-    <div class="absolute inset-0 bg-white/30 -z-10"></div>
+<body class="forgot-password-page inset-0 overflow-x-hidden">
+    <div class="forgot-password-overlay" aria-hidden="true"></div>
     <div id="login-wrapper" class="min-h-screen flex flex-col">
         <!-- Navbar -->
         <div class="z-40">
             <?php require_once __DIR__ . '/../components/navbar/nav_register.php' ?>
         </div>
-        <div class="flex items-center justify-center flex-1 p-6">
+        <div id="forgot-password-content" class="flex items-center justify-center flex-1 p-6">
             <!-- Left Side: Form -->
-            <div class="mx-auto bg-gray-100 shadow-lg border-red-950 border-2 py-6 px-5 sm:py-10 sm:px-5 rounded-lg sm:w-[400px] lg:w-[460px] 
-            min-h-[400px] lg:min-h-[480px] mt-[-30px]">
+            <div id="forgot-password-form-card" class="mx-auto bg-gray-100 shadow-lg border-red-950 border-2 py-6 px-5 sm:py-10 sm:px-5 rounded-lg sm:w-[400px] lg:w-[460px]
+            min-h-[400px] lg:min-h-[480px]">
                 <?php require_once __DIR__ . '/../components/form/form_forgot_pass.php' ?>
             </div>
         </div>

@@ -5,19 +5,47 @@
     margin: 24px auto 32px;
 }
 .change-password-page #form-log {
+    display: flex !important;
     width: 100%;
     min-height: 0 !important;
+    flex-direction: column !important;
     justify-content: flex-start !important;
+    align-items: center !important;
     gap: 16px !important;
+}
+.change-password-page #form-log > div {
+    display: block !important;
+    visibility: visible !important;
+    width: 100%;
+}
+.change-password-page #form-log label,
+.change-password-page #form-log input {
+    display: block !important;
+    visibility: visible !important;
+}
+.change-password-page #form-log .reset-password-fields {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px;
+    width: 100%;
 }
 .change-password-page #form-log .text-font {
     display: inline !important;
 }
-.change-password-page #form-log > div {
-    width: 100%;
-}
 .change-password-page #form-log > div > .text-normal {
     width: 100%;
+}
+.change-password-page #form-log > button[type="submit"] {
+    display: flex !important;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.change-password-page #form-log > button[type="submit"] img {
+    position: static !important;
+    width: 24px;
+    height: 24px;
 }
 
 /* ── Stepper (shared style reuse) ── */
@@ -67,7 +95,7 @@
         <p class="text-font lg:text-2xl sm:text-xl mb-1 font-normal text-red-950">Reset<span class="text-font text-red-900">Password</span></p>
     </div>
  
-    <div class="text-normal text-red-900 mt-[-10px] flex flex-none w-90 text-xs">
+    <div class="text-normal text-red-900 text-xs">
         <p>Just set your new password to regain access to your account.</p>
     </div>
        <!-- Display User Info -->
@@ -77,7 +105,7 @@
             <p class="text-red-950 font-semibold">Username: <span class="font-normal text-red-900"><?php echo htmlspecialchars((string) ($display_username ?? 'Unavailable'), ENT_QUOTES, 'UTF-8'); ?></span></p>
         </div>
     </div>
-    <div class="grid grid-cols-1 gap-4 mt-[-10px] w-full max-w-[350px]">
+    <div class="reset-password-fields max-w-[350px]">
         <div>
             <label for="password" class="block text-sm font-semibold text-slate-700 mb-1">New Password<span class="text-red-700 text-xl">*</span></label>
             <div class="relative">
@@ -104,7 +132,7 @@
     </div>
     <button type="submit" class="w-full max-w-[350px] bg-red-900 text-white py-2 px-4 rounded-lg hover:bg-red-950 focus:ring-2 
     focus:ring-red-900 transition relative flex items-center justify-center">
-        <img src="../../images/icons/arrow-right.png" class="w-6 h-6 absolute left-[135px] invert" alt="arrow icon">
-        <span class="ml-5">Reset</span>
+        <img src="../../images/icons/arrow-right.png" class="invert" alt="" aria-hidden="true">
+        <span>Reset</span>
     </button>
 </form>

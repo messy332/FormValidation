@@ -145,7 +145,7 @@ document.getElementById('btn-step1')?.addEventListener('click', async () => {
         const fd = new FormData();
         fd.append('action', 'send_otp');
         fd.append('id', idVal);
-        const res    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: fd });
+        const res    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: fd, credentials: 'same-origin' });
         const result = await res.json();
 
         if (result.status === 'error') {
@@ -182,7 +182,7 @@ document.getElementById('btn-step2')?.addEventListener('click', async () => {
         const fd = new FormData();
         fd.append('action', 'verify_otp');
         fd.append('otp', otp);
-        const res    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: fd });
+        const res    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: fd, credentials: 'same-origin' });
         const result = await res.json();
 
         if (result.status === 'error') {
@@ -205,20 +205,23 @@ document.getElementById('btn-step2')?.addEventListener('click', async () => {
             infoBox.style.display = 'block';
         }
 
-        // Fetch the user's chosen security questions and populate labels
-        try {
-            const qfd = new FormData();
-            qfd.append('action', 'get_questions');
-            const qres    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: qfd });
-            const qresult = await qres.json();
-            if (qresult.status === 'success') {
-                ['sq1_id', 'sq2_id', 'sq3_id'].forEach((id, index) => {
-                    const select = document.getElementById(id);
-                    const storedId = qresult[`sq${index + 1}_id`];
-                    if (select && storedId) select.dataset.storedQuestion = storedId;
-                });
-            }
-        } catch (_) { /* non-fatal, labels stay as 'Loading...' */ }
+        // Fetch the user's chosen security questions and populate labels.
+        const qfd = new FormData();
+        qfd.append('action', 'get_questions');
+        const qres = await fetch('../db/db_forgot_pass.php', {
+            method: 'POST',
+            body: qfd,
+            credentials: 'same-origin'
+        });
+        const qresult = await qres.json();
+        if (!qres.ok || qresult.status !== 'success') {
+            throw new Error(qresult.message || 'Unable to load security questions. Please verify your OTP again.');
+        }
+        ['sq1_id', 'sq2_id', 'sq3_id'].forEach((id, index) => {
+            const select = document.getElementById(id);
+            const storedId = qresult[`sq${index + 1}_id`];
+            if (select && storedId) select.dataset.storedQuestion = storedId;
+        });
 
         goToStep(3);
     } catch (e) {
@@ -248,7 +251,7 @@ document.getElementById('otp-resend-btn')?.addEventListener('click', async () =>
         const fd = new FormData();
         fd.append('action', 'send_otp');
         fd.append('id', idVal);
-        const res    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: fd });
+        const res    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: fd, credentials: 'same-origin' });
         const result = await res.json();
 
         if (result.status === 'error') {
@@ -280,12 +283,17 @@ document.getElementById('btn-step3')?.addEventListener('click', async () => {
     if (!q1) { setError('sq1-feedback', 'Please select a security question.'); hasErr = true; }
     if (!q2) { setError('sq2-feedback', 'Please select a security question.'); hasErr = true; }
     if (!q3) { setError('sq3-feedback', 'Please select a security question.'); hasErr = true; }
-    if (new Set([q1, q2, q3].filter(Boolean)).size !== 3) {
-        setError('sq1-feedback', 'Each security question must be different.');
-        setError('sq2-feedback', 'Each security question must be different.');
-        setError('sq3-feedback', 'Each security question must be different.');
-        hasErr = true;
-    }
+    const questionSelections = [
+        ['sq1_id', q1],
+        ['sq2_id', q2],
+        ['sq3_id', q3]
+    ];
+    questionSelections.forEach(([field, questionId]) => {
+        if (questionId && questionSelections.filter(([, selectedId]) => selectedId === questionId).length > 1) {
+            setError(field.replace('_id', '-feedback'), 'Each security question must be different.');
+            hasErr = true;
+        }
+    });
     if (!a1) { setError('auth1-feedback', 'Input field is required.'); hasErr = true; }
     if (!a2) { setError('auth2-feedback', 'Input field is required.'); hasErr = true; }
     if (!a3) { setError('auth3-feedback', 'Input field is required.'); hasErr = true; }
@@ -304,10 +312,20 @@ document.getElementById('btn-step3')?.addEventListener('click', async () => {
         fd.append('auth1', a1);
         fd.append('auth2', a2);
         fd.append('auth3', a3);
-        const res    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: fd });
+        const res    = await fetch('../db/db_forgot_pass.php', { method: 'POST', body: fd, credentials: 'same-origin' });
         const result = await res.json();
 
         if (result.status === 'error') {
+            if (['OTP_VERIFICATION_REQUIRED', 'SECURITY_ATTEMPTS_EXCEEDED'].includes(result.code)) {
+                clearErrors('sq1-feedback', 'sq2-feedback', 'sq3-feedback', 'auth1-feedback', 'auth2-feedback', 'auth3-feedback', 'sec-general-feedback');
+                ['auth1', 'auth2', 'auth3'].forEach(id => {
+                    const input = document.getElementById(id);
+                    if (input) input.value = '';
+                });
+                goToStep(1);
+                setError('fp-id-feedback', result.message || 'Please start the password reset process again.');
+                return;
+            }
             if (result.errors) {
                 if (result.errors.sq1_id) setError('sq1-feedback', result.errors.sq1_id);
                 if (result.errors.sq2_id) setError('sq2-feedback', result.errors.sq2_id);

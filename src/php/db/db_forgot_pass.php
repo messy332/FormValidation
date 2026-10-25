@@ -196,7 +196,11 @@ try {
     // STEP 3: Verify Security Questions
     if ($action === 'verify_security') {
         if (empty($_SESSION['otp_verified']) || empty($_SESSION['fp_id'])) {
-            echo json_encode(['status' => 'error', 'message' => 'Unauthorized. Complete OTP verification first.']);
+            echo json_encode([
+                'status' => 'error',
+                'code' => 'OTP_VERIFICATION_REQUIRED',
+                'message' => 'Your verification session has expired. Start the password reset process again.'
+            ]);
             exit;
         }
         $statusStmt = $pdo_conn->prepare("SELECT role, status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
@@ -218,6 +222,7 @@ try {
             unset($_SESSION['fp_id'], $_SESSION['otp_verified'], $_SESSION['otp_expires'], $_SESSION['sec_attempts']);
             echo json_encode([
                 'status' => 'error',
+                'code' => 'SECURITY_ATTEMPTS_EXCEEDED',
                 'message' => 'Too many failed attempts. Please start the password reset process again.'
             ]);
             exit;
@@ -235,9 +240,18 @@ try {
         foreach (['sq1_id' => $sq1_id, 'sq2_id' => $sq2_id, 'sq3_id' => $sq3_id] as $field => $questionId) {
             if (!in_array($questionId, ['1', '2', '3', '4', '5'], true)) $errors[$field] = 'Please select a valid security question.';
         }
-        $selectedQuestionIds = array_filter([$sq1_id, $sq2_id, $sq3_id], static fn($id) => $id !== '');
-        if (count($selectedQuestionIds) !== 3 || count(array_unique($selectedQuestionIds)) !== 3) {
-            $errors['sq1_id'] = 'Each security question must be different.';
+        $questionIds = ['sq1_id' => $sq1_id, 'sq2_id' => $sq2_id, 'sq3_id' => $sq3_id];
+        $questionCounts = array_count_values(array_filter(
+            $questionIds,
+            static fn($id) => in_array($id, ['1', '2', '3', '4', '5'], true)
+        ));
+        foreach ($questionIds as $field => $questionId) {
+            if (
+                in_array($questionId, ['1', '2', '3', '4', '5'], true)
+                && $questionCounts[$questionId] > 1
+            ) {
+                $errors[$field] = 'Each security question must be different.';
+            }
         }
         if ($auth1 === '') $errors['auth1'] = 'Input field is required.';
         if ($auth2 === '') $errors['auth2'] = 'Input field is required.';

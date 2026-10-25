@@ -1,6 +1,6 @@
 let sidebarOpen = true;
 
-function showSystemMessage(message, type) {
+function showSystemMessage(message, type, onClose) {
     var existing = document.getElementById('systemMessageModal');
     if (existing) existing.remove();
     var title = type === 'success' ? 'Success' : type === 'warning' ? 'Attention' : 'System Message';
@@ -15,7 +15,10 @@ function showSystemMessage(message, type) {
         '<div class="modal-footer"><button type="button" class="btn-primary">OK</button></div></div>';
     document.body.appendChild(modal);
     modal.querySelector('.modal-body p').textContent = String(message || '');
-    var close = function() { modal.remove(); };
+    var close = function() {
+        modal.remove();
+        if (typeof onClose === 'function') onClose();
+    };
     modal.querySelector('.modal-close').addEventListener('click', close);
     modal.querySelector('.btn-primary').addEventListener('click', close);
     modal.addEventListener('click', function(event) { if (event.target === modal) close(); });
@@ -943,4 +946,3 @@ document.addEventListener('DOMContentLoaded', function () {
             .catch(function() { arcList.innerHTML = '<div style="padding:12px;font-size:12px;color:#bbb;">Failed to load</div>'; });
     }
 });
-

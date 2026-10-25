@@ -9,8 +9,291 @@ requireLogin();
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
 require_once __DIR__ . '/../lib/PasswordPolicy.php';
+require_once __DIR__ . '/../lib/CsrfToken.php';
 
 try {
+
+    // Profile-page modal update; this dedicated action uses CSRF validation
+    // without changing the existing settings-page request contract.
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'edit_profile_account') {
+        $csrfToken = is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : '';
+        if (!CsrfToken::validate($csrfToken)) {
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'message' => 'Invalid request token. Refresh the page and try again.']);
+            exit;
+        }
+        requireNotSuspended($pdo_conn);
+
+        $userId = (string) $_SESSION['user_id'];
+        $readPost = static function (string $key): string {
+            return is_string($_POST[$key] ?? null) ? $_POST[$key] : '';
+        };
+        $firstName = $readPost('first_name');
+        $lastName = $readPost('last_name');
+        $middleInitial = $readPost('middle_initial');
+        $extensionName = $readPost('ex_name');
+        $sex = $readPost('sex');
+        $birthdate = $readPost('birthdate');
+        $email = $readPost('email_address');
+        $purok = $readPost('purok');
+        $barangay = $readPost('barangay');
+        $city = $readPost('city');
+        $province = $readPost('province');
+        $country = $readPost('country');
+        $zipCode = $readPost('zip_code');
+        $currentPassword = $readPost('current_password');
+        $newPassword = $readPost('new_password');
+        $confirmPassword = $readPost('confirm_password');
+        $errors = [];
+
+        $validateName = static function (string $value): string {
+            if ($value === '' || preg_match('/^\\s+$/u', $value)) return 'Input field required.';
+            if (preg_match('/(.)\\1{3,}/u', $value)) return 'Must not be a repeated sequence.';
+            if (preg_match('/^\\s|\\s$/u', $value)) return 'Must not contain leading or trailing spaces.';
+            if (preg_match('/\\s{3,}/u', $value)) return 'Cannot contain 3 or more consecutive spaces.';
+            if (preg_match('/  /u', $value)) return 'Must not contain double spaces.';
+            if (preg_match('/\\d/u', $value)) return 'Numbers not allowed.';
+            if (mb_strlen($value) < 2) return 'Minimum 2 characters required.';
+            if (preg_match('/^[a-z]/u', $value)) return 'First letter must be capitalized.';
+            if (preg_match('/[A-Z][a-z]* [a-z]/u', $value)) return 'First letter of each word must be capitalized.';
+            if (!preg_match("/^[\\p{L}\\s'-]+$/u", $value)) return 'Special characters not allowed.';
+            if (preg_match('/(.)\\1\\1/u', $value)) return 'Cannot contain repeated letters.';
+            if (strpos($value, '--') !== false) return 'Consecutive hyphens are not allowed.';
+            if (strpos($value, "''") !== false) return 'Consecutive apostrophes are not allowed.';
+            if (preg_match("/^[-']|[-']$/u", $value)) return 'Name cannot start or end with a hyphen or apostrophe.';
+            if (!preg_match("/^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/", $value)) {
+                return 'Subsequent letters must be lowercase.';
+            }
+            if (mb_strlen($value) > 10) return 'Maximum 10 characters allowed.';
+            return '';
+        };
+        foreach (['first_name' => $firstName, 'last_name' => $lastName] as $field => $value) {
+            $error = $validateName($value);
+            if ($error !== '') $errors[$field] = $error;
+        }
+        if ($middleInitial !== '') {
+            if (preg_match('/^\\s+$/u', $middleInitial)) $errors['middle_initial'] = 'Cannot be whitespace.';
+            elseif (mb_strlen($middleInitial) > 1) $errors['middle_initial'] = 'Maximum 1 character allowed.';
+            elseif (preg_match('/\\d/u', $middleInitial)) $errors['middle_initial'] = 'Numbers not allowed.';
+            elseif (preg_match('/^[a-z]/u', $middleInitial)) $errors['middle_initial'] = 'Must be capitalized.';
+            elseif (!preg_match('/^[\\p{L}]$/u', $middleInitial)) $errors['middle_initial'] = 'Special characters not allowed.';
+        }
+        if ($extensionName !== '') {
+            if (preg_match('/^\\s+$/u', $extensionName)) $errors['ex_name'] = 'Cannot be whitespace.';
+            elseif (preg_match('/\\s/u', $extensionName)) $errors['ex_name'] = 'Cannot contain space.';
+            elseif (preg_match('/\\d/u', $extensionName)) $errors['ex_name'] = 'Numbers not allowed.';
+            elseif (mb_strlen($extensionName) > 4) $errors['ex_name'] = 'Maximum 4 characters allowed.';
+            elseif (preg_match('/^[a-z]/u', $extensionName)) $errors['ex_name'] = 'First letter must be capitalized.';
+            elseif (!preg_match('/^[\\p{L}\\s]+$/u', $extensionName)) $errors['ex_name'] = 'Special characters not allowed.';
+            elseif (in_array(strtoupper($extensionName), ['JR', 'SR'], true) && !in_array($extensionName, ['Jr', 'Sr'], true)) $errors['ex_name'] = 'Subsequent letters must be lowercase.';
+            elseif (!in_array($extensionName, ['Jr', 'Sr', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'], true)) $errors['ex_name'] = 'Invalid Extension Name.';
+        }
+        if (!in_array($sex, ['Male', 'Female'], true)) {
+            $errors['sex'] = $sex === '' ? 'Input field required.' : 'Please select a valid Sex.';
+        }
+        $birth = DateTime::createFromFormat('!Y-m-d', $birthdate);
+        if (!$birth || $birth->format('Y-m-d') !== $birthdate || $birth > new DateTime('today')) {
+            $errors['birthdate'] = $birthdate === '' ? 'Input field required.' : 'Please enter a valid birthdate.';
+            $age = 0;
+        } else {
+            $age = $birth->diff(new DateTime('today'))->y;
+            if ($age < 18) {
+                $errors['birthdate'] = 'At least 18 years old to register.';
+            }
+        }
+        if ($email === '') $errors['email_address'] = 'Input field required.';
+        elseif (preg_match('/^\\s+$/u', $email)) $errors['email_address'] = 'Cannot be whitespace.';
+        elseif (preg_match('/^\\s/u', $email)) $errors['email_address'] = 'Must not contain leading spaces.';
+        elseif (preg_match('/\\s$/u', $email)) $errors['email_address'] = 'Must not contain trailing spaces.';
+        elseif (preg_match('/(.)\\1{3,}/u', $email)) $errors['email_address'] = 'Must not be a repeated sequence.';
+        elseif (mb_strlen($email) < 2) $errors['email_address'] = 'Minimum 2 characters required.';
+        elseif (preg_match('/^\\./u', $email)) $errors['email_address'] = 'Cannot start with a dot.';
+        elseif (strpos($email, '@') === false) $errors['email_address'] = 'Missing: @ symbol.';
+        elseif (preg_match('/@.*@/u', $email)) $errors['email_address'] = 'Only one @ symbol allowed.';
+        elseif (strlen(explode('@', $email)[0]) < 3) $errors['email_address'] = 'Must have at least 3 characters before @.';
+        elseif (strlen(explode('@', $email)[1] ?? '') < 2) $errors['email_address'] = 'Must have at least 5 characters after @.';
+        elseif (strpos($email, '.@') !== false) $errors['email_address'] = 'Cannot have dot directly before @.';
+        elseif (strpos($email, '@.') !== false) $errors['email_address'] = 'Cannot have dot directly after @.';
+        elseif (!preg_match('/^[\\p{L}\\d.@_-]+$/u', $email)) $errors['email_address'] = 'Special characters not allowed.';
+        elseif (preg_match('/(.)\\1\\1/u', $email)) $errors['email_address'] = 'Cannot contain repeated letters.';
+        else {
+            $emailParts = explode('@', $email);
+            $localPart = $emailParts[0] ?? '';
+            $domain = $emailParts[1] ?? '';
+            if (count($emailParts) !== 2 || $localPart === '' || $domain === '' || strpos($domain, '.') === false ||
+                $domain[0] === '.' || substr($domain, -1) === '.' || $localPart[0] === '.' || substr($localPart, -1) === '.') {
+                $errors['email_address'] = 'Invalid email format.';
+            } elseif (!in_array(strtolower($domain), ['gmail.com', 'csucc.edu.ph'], true)) {
+                $errors['email_address'] = 'Invalid domain. Use gmail.com or csucc.edu.ph.';
+            } elseif (mb_strlen($email) > 45) {
+                $errors['email_address'] = 'Maximum 45 characters allowed.';
+            }
+        }
+        $repeatAddressSequence = static function (string $value): bool {
+            return (bool) preg_match('/(.)\\1{3,}/u', $value);
+        };
+        $validAddressCommon = static function (string $value) use ($repeatAddressSequence): string {
+            if ($value === '' || preg_match('/^\\s+$/u', $value)) return 'Input field required.';
+            if ($repeatAddressSequence($value)) return 'Must not be a repeated sequence.';
+            if (preg_match('/^\\s|\\s$/u', $value)) return 'Must not contain leading or trailing spaces.';
+            if (preg_match('/\\s{3,}|  /u', $value)) return 'Must not contain repeated spaces.';
+            if (mb_strlen($value) < 2) return 'Minimum 2 characters required.';
+            if (preg_match('/^[a-z]/u', $value)) return 'First letter must be capitalized.';
+            if (preg_match('/[A-Z][a-z]* [a-z]/u', $value)) return 'First letter of each word must be capitalized.';
+            if (preg_match('/(.)\\1\\1/u', $value)) return 'Cannot contain repeated letters.';
+            return '';
+        };
+        $purokError = $validAddressCommon($purok);
+        if ($purokError === '' && preg_match('/^\\d+$/u', $purok)) $purokError = 'Cannot contain only numbers.';
+        if ($purokError === '' && !preg_match('/^[\\p{L}\\s\\d,-]+$/u', $purok)) $purokError = 'Special characters not allowed.';
+        if ($purokError === '' && strpos($purok, '--') !== false) $purokError = 'Cannot contain consecutive hyphens.';
+        if ($purokError === '' && preg_match('/,{2,}/u', $purok)) $purokError = 'Cannot contain consecutive commas.';
+        if ($purokError === '' && preg_match('/^[-,]|[-,]$/u', trim($purok))) $purokError = 'Cannot start or end with a hyphen or comma.';
+        if ($purokError === '' && !preg_match('/^[A-Z][a-z\\d,-]*(?:\\s+[A-Z0-9][a-z\\d,-]*)*$/', $purok)) $purokError = 'Subsequent letters must be lowercase.';
+        if ($purokError === '' && mb_strlen($purok) > 30) $purokError = 'Maximum 30 characters allowed.';
+        if ($purokError !== '') $errors['purok'] = $purokError;
+
+        $barangayError = $validAddressCommon($barangay);
+        if ($barangayError === '' && preg_match('/^\\d+$/u', $barangay)) $barangayError = 'Cannot contain only numbers.';
+        if ($barangayError === '' && preg_match('/^\\d/u', $barangay)) $barangayError = 'Must not start with number.';
+        if ($barangayError === '' && !preg_match('/^[\\p{L}\\s\\d-]+$/u', $barangay)) $barangayError = 'Special characters not allowed.';
+        if ($barangayError === '' && strpos($barangay, '--') !== false) $barangayError = 'Cannot contain consecutive hyphens.';
+        if ($barangayError === '' && preg_match('/^-|-$/', trim($barangay))) $barangayError = 'Must not start or end with hyphen.';
+        if ($barangayError === '' && !preg_match('/^[A-Z][a-z\\d-]*(?:\\s+[A-Z0-9][a-z\\d-]*)*$/', $barangay)) $barangayError = 'Subsequent letters must be lowercase.';
+        if ($barangayError === '' && mb_strlen($barangay) > 30) $barangayError = 'Maximum 30 characters allowed.';
+        if ($barangayError !== '') $errors['barangay'] = $barangayError;
+
+        foreach (['city' => $city, 'province' => $province, 'country' => $country] as $field => $value) {
+            $error = $validAddressCommon($value);
+            if ($error === '' && preg_match('/\\d/u', $value)) $error = 'Numbers not allowed.';
+            if ($error === '' && !preg_match('/^[\\p{L}\\s]+$/u', $value)) $error = 'Special characters not allowed.';
+            if ($error === '' && !preg_match("/^[A-Z][a-z'-]*(\\s+[A-Z][a-z'-]*)*$/", $value)) $error = 'Subsequent letters must be lowercase.';
+            if ($error === '' && mb_strlen($value) > 30) $error = 'Maximum 30 characters allowed.';
+            if ($error !== '') $errors[$field] = $error;
+        }
+        if ($zipCode === '') $errors['zip_code'] = 'Input field required.';
+        elseif (preg_match('/^\\s+$/u', $zipCode)) $errors['zip_code'] = 'Cannot be whitespace.';
+        elseif (preg_match('/^\\s/u', $zipCode)) $errors['zip_code'] = 'Must not contain leading spaces.';
+        elseif (preg_match('/\\s$/u', $zipCode)) $errors['zip_code'] = 'Must not contain trailing spaces.';
+        elseif (preg_match('/[a-z]/i', $zipCode)) $errors['zip_code'] = 'Cannot contain letters.';
+        elseif (!preg_match('/^[\\p{L}\\d]+$/u', $zipCode)) $errors['zip_code'] = 'Special characters not allowed.';
+        elseif (strlen($zipCode) < 4) $errors['zip_code'] = 'Minimum 4 characters required.';
+        elseif (strlen($zipCode) > 4) $errors['zip_code'] = 'Maximum 4 characters allowed.';
+
+        if (!isset($errors['email_address'])) {
+            $emailStmt = $pdo_conn->prepare(
+                'SELECT 1 FROM signup WHERE email_address = :email AND id != :id AND is_deleted = 0 LIMIT 1'
+            );
+            $emailStmt->execute([':email' => $email, ':id' => $userId]);
+            if ($emailStmt->fetchColumn()) {
+                $errors['email_address'] = 'Email address is already in use.';
+            }
+        }
+
+        $changingPassword = $currentPassword !== '' || $newPassword !== '' || $confirmPassword !== '';
+        $currentStmt = $pdo_conn->prepare('SELECT password FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1');
+        $currentStmt->execute([':id' => $userId]);
+        $currentHash = $currentStmt->fetchColumn();
+        if (!$currentHash) {
+            echo json_encode(['status' => 'error', 'message' => 'Account not found.']);
+            exit;
+        }
+        if ($changingPassword) {
+            if ($currentPassword === '' || !password_verify($currentPassword, $currentHash)) {
+                $errors['current_password'] = 'Current password is incorrect.';
+            }
+            if ($newPassword === '') {
+                $errors['new_password'] = 'Input field required.';
+            } elseif (preg_match('/^\\s+$/u', $newPassword)) {
+                $errors['new_password'] = 'Cannot be whitespace.';
+            } elseif (preg_match('/(.)\\1{3,}/u', $newPassword)) {
+                $errors['new_password'] = 'Must not be a repeated sequence.';
+            } elseif (preg_match('/^\\s/u', $newPassword)) {
+                $errors['new_password'] = 'Must not contain leading spaces.';
+            } elseif (preg_match('/\\s$/u', $newPassword)) {
+                $errors['new_password'] = 'Must not contain trailing spaces.';
+            } elseif (preg_match('/\\s/u', $newPassword)) {
+                $errors['new_password'] = 'Cannot contain space.';
+            } elseif (preg_match('/(.)\\1\\1/u', $newPassword)) {
+                $errors['new_password'] = 'Cannot contain repeated letters.';
+            } elseif (preg_match('/^(password|admin|user)$/i', trim($newPassword))) {
+                $errors['new_password'] = 'Cannot be a reserved word.';
+            } elseif (preg_match('/^(.)\\1+$/u', $newPassword)) {
+                $errors['new_password'] = 'Cannot be all the same character.';
+            } elseif (strlen($newPassword) < 8 || strlen($newPassword) > 20) {
+                $errors['new_password'] = 'Password must be 8-20 characters.';
+            } elseif (!preg_match('/[A-Z]/', $newPassword)) {
+                $errors['new_password'] = 'Must contain an uppercase letter.';
+            } elseif (!preg_match('/[a-z]/', $newPassword)) {
+                $errors['new_password'] = 'Must contain a lowercase letter.';
+            } elseif (!preg_match('/\\d/', $newPassword)) {
+                $errors['new_password'] = 'Must contain a digit.';
+            } elseif (!preg_match('/[\\W_]/', $newPassword)) {
+                $errors['new_password'] = 'Must contain a special character.';
+            } elseif (password_verify($newPassword, $currentHash)) {
+                $errors['new_password'] = 'New password must be different from your current password.';
+            } elseif (passwordIsUsed($pdo_conn, $newPassword, $userId)) {
+                $errors['new_password'] = PASSWORD_IN_USE_MESSAGE;
+            }
+            if ($confirmPassword === '') {
+                $errors['confirm_password'] = 'Confirm your new password.';
+            } elseif ($newPassword !== $confirmPassword) {
+                $errors['confirm_password'] = 'Passwords do not match.';
+            }
+        }
+
+        if ($errors) {
+            http_response_code(422);
+            echo json_encode(['status' => 'error', 'errors' => $errors, 'message' => 'Please correct the highlighted fields.']);
+            exit;
+        }
+
+        $pdo_conn->beginTransaction();
+        $updateSql = 'UPDATE signup SET
+            first_name = :first_name, last_name = :last_name, middle_initial = :middle_initial,
+            ex_name = :ex_name, sex = :sex, birthdate = :birthdate, age = :age,
+            purok = :purok, barangay = :barangay, city = :city, province = :province,
+            country = :country, zip_code = :zip_code, email_address = :email';
+        $params = [
+            ':first_name' => $firstName,
+            ':last_name' => $lastName,
+            ':middle_initial' => $middleInitial,
+            ':ex_name' => $extensionName,
+            ':sex' => $sex,
+            ':birthdate' => $birthdate,
+            ':age' => $age,
+            ':purok' => $purok,
+            ':barangay' => $barangay,
+            ':city' => $city,
+            ':province' => $province,
+            ':country' => $country,
+            ':zip_code' => $zipCode,
+            ':email' => $email,
+            ':id' => $userId,
+        ];
+        if ($changingPassword) {
+            $updateSql .= ', password = :password';
+            $params[':password'] = password_hash($newPassword, PASSWORD_DEFAULT);
+        }
+        $updateSql .= ' WHERE id = :id AND is_deleted = 0';
+        $update = $pdo_conn->prepare($updateSql);
+        $update->execute($params);
+        $pdo_conn->commit();
+
+        require_once __DIR__ . '/db_activity_log.php';
+        logActivity($pdo_conn, $userId, $_SESSION['username'], $_SESSION['user_role'] ?? 'user',
+            'Profile Updated', 'Updated personal information', 'update',
+            $_SESSION['username'] . ' updated their profile');
+        if ($changingPassword) {
+            logActivity($pdo_conn, $userId, $_SESSION['username'], $_SESSION['user_role'] ?? 'user',
+                'Password Changed', 'Changed account password', 'update',
+                $_SESSION['username'] . ' changed their password');
+            sendSettingsPasswordChangedEmail($email);
+        }
+
+        echo json_encode(['status' => 'success', 'message' => 'Profile updated successfully.']);
+        exit;
+    }
 
     // Complete the first-login setup in one transaction so partial setup cannot
     // clear the account gate or leave profile credentials out of sync.

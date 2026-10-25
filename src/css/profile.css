@@ -1,0 +1,339 @@
+.profile-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.profile-page-heading .page-title {
+    margin-bottom: 2px;
+}
+
+.profile-edit-button,
+.profile-edit-save,
+.profile-edit-cancel {
+    min-height: 40px;
+    padding: 9px 18px;
+    border: 1px solid #7f1d1d;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.profile-edit-button,
+.profile-edit-save {
+    background: #7f1d1d;
+    color: #fff;
+}
+
+.profile-edit-button:hover,
+.profile-edit-save:hover {
+    background: #450a0a;
+}
+
+.profile-edit-cancel {
+    background: #fff;
+    color: #7f1d1d;
+}
+
+.profile-edit-cancel:hover {
+    background: #fef2f2;
+}
+
+.profile-edit-button:focus-visible,
+.profile-modal button:focus-visible,
+.profile-modal input:focus-visible,
+.profile-modal select:focus-visible {
+    outline: 3px solid rgba(127, 29, 29, .25);
+    outline-offset: 2px;
+}
+
+.profile-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(17, 24, 39, .55);
+    backdrop-filter: blur(3px);
+}
+
+.profile-modal.is-open {
+    display: flex;
+}
+
+.profile-modal-dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(1100px, 100%);
+    max-height: min(92vh, 900px);
+    overflow: hidden;
+    border: 1px solid #d6caca;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .25);
+}
+
+#profileEditForm {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.profile-modal-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 12px 20px;
+    border-bottom: 1px solid #d6caca;
+    background: #fafaf9;
+}
+
+.profile-modal-header h2,
+.profile-edit-section h3,
+.profile-edit-security h3 {
+    margin: 0;
+    color: #450a0a;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.profile-modal-close {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #450a0a;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.profile-modal-close:hover {
+    background: #f3e8e8;
+}
+
+.profile-modal-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px 20px 4px;
+    overscroll-behavior: contain;
+}
+
+.profile-edit-section {
+    padding: 0 0 20px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #e5dada;
+}
+
+.profile-edit-section h3 {
+    margin-bottom: 14px;
+    color: #b42318;
+    font-size: 13px;
+    text-transform: uppercase;
+}
+
+.profile-edit-section h3 span {
+    color: #6b7280;
+    font-weight: 500;
+    text-transform: none;
+}
+
+.profile-edit-hint {
+    margin: -8px 0 12px;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.profile-edit-grid {
+    display: grid;
+    gap: 12px 10px;
+}
+
+.profile-edit-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.profile-edit-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.profile-edit-grid-row {
+    margin-top: 12px;
+}
+
+.profile-edit-grid label {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 5px;
+    color: #450a0a;
+    font-size: 12px;
+}
+
+.profile-edit-grid label > span:not(.profile-edit-error) {
+    color: #6b7280;
+}
+
+.profile-edit-label-text {
+    color: #450a0a !important;
+    min-height: 15px;
+}
+
+.profile-edit-label-text span {
+    color: #6b7280;
+}
+
+.profile-edit-grid input,
+.profile-edit-grid select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #d6caca;
+    border-radius: 8px;
+    background: #fff;
+    color: #1f2937;
+    font: inherit;
+    font-size: 13px;
+    box-shadow: 0 1px 4px rgba(69, 10, 10, .12);
+}
+
+.profile-edit-grid .profile-edit-invalid {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 1px rgba(220, 38, 38, .2);
+}
+
+.profile-edit-grid input[readonly] {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.profile-password-wrap {
+    position: relative;
+    display: block;
+}
+
+.profile-password-wrap input {
+    padding-right: 38px;
+}
+
+.profile-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.profile-password-toggle img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.profile-edit-error {
+    min-height: 14px;
+    color: #b91c1c;
+    font-size: 11px;
+}
+
+.profile-edit-security {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 2px 0 18px;
+}
+
+.profile-edit-security p {
+    margin: 6px 0 0;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.profile-edit-locked {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.profile-modal-footer {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 20px;
+    border-top: 1px solid #e5dada;
+    background: #fafaf9;
+}
+
+@media (max-width: 720px) {
+    .profile-modal {
+        padding: 10px;
+    }
+
+    .profile-modal-dialog {
+        max-height: 96vh;
+    }
+
+    .profile-edit-grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .profile-edit-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .profile-page-heading {
+        align-items: flex-start;
+    }
+
+    .profile-edit-button {
+        min-height: 36px;
+        padding: 7px 10px;
+        font-size: 12px;
+    }
+
+    .profile-modal-header,
+    .profile-modal-content {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
+    .profile-edit-grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-edit-grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-modal-footer {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+}

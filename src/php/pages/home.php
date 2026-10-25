@@ -1,6 +1,11 @@
 <?php
 session_start();
 
+if (isset($_SESSION['username'])) {
+    header('Location: dashboard/dashboard.php');
+    exit;
+}
+
 // Prevent caching of protected page
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');

@@ -60,7 +60,7 @@ header('Expires: 0');
     <link rel="stylesheet" href="../../css/login.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../../css/index.css?v=<?php echo time(); ?>">
 </head>
-<body class="inset-0 overflow-x-hidden">
+<body class="change-password-page inset-0 overflow-x-hidden">
     <div class="absolute inset-0 bg-white/30 -z-10"></div>
     <div id="login-wrapper" class="min-h-screen flex flex-col">
         <!-- Navbar -->
@@ -69,7 +69,7 @@ header('Expires: 0');
         </div>
         <div class="flex items-center justify-center flex-1 p-6">
             <!-- Left Side: Form -->
-            <div class="mx-auto bg-gray-100 shadow-lg border-red-950 border-2 py-6 px-5 sm:py-10 sm:px-5 rounded-lg sm:w-[380px] lg:w-[450px] min-h-[360px] lg:min-h-[400px]">
+            <div id="change-password-card" class="mx-auto bg-gray-100 shadow-lg border-red-950 border-2 py-6 px-5 sm:py-10 sm:px-5 rounded-lg sm:w-[380px] lg:w-[450px] min-h-[360px] lg:min-h-[400px]">
                 <?php require_once __DIR__ . '/../components/form/form_change_pass.php' ?>
             </div>
         </div>

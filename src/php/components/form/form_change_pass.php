@@ -1,4 +1,25 @@
 <style>
+.change-password-page #change-password-card {
+    width: min(450px, calc(100% - 24px));
+    min-height: 0;
+    margin: 24px auto 32px;
+}
+.change-password-page #form-log {
+    width: 100%;
+    min-height: 0 !important;
+    justify-content: flex-start !important;
+    gap: 16px !important;
+}
+.change-password-page #form-log .text-font {
+    display: inline !important;
+}
+.change-password-page #form-log > div {
+    width: 100%;
+}
+.change-password-page #form-log > div > .text-normal {
+    width: 100%;
+}
+
 /* ── Stepper (shared style reuse) ── */
 .fp-stepper { display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:1.2rem; }
 .fp-step { display:flex; flex-direction:column; align-items:center; gap:4px; }
@@ -52,8 +73,8 @@
        <!-- Display User Info -->
        <div class="bg-red-50 border border-red-900 rounded-lg px-4 py-3 w-full max-w-[350px] mb-2">
         <div class="text-sm">
-            <p class="text-red-950 font-semibold">ID No: <span class="font-normal text-red-900"><?php echo htmlspecialchars($display_id); ?></span></p>
-            <p class="text-red-950 font-semibold">Username: <span class="font-normal text-red-900"><?php echo htmlspecialchars($display_username); ?></span></p>
+            <p class="text-red-950 font-semibold">ID No: <span class="font-normal text-red-900"><?php echo htmlspecialchars((string) ($display_id ?? 'Unavailable'), ENT_QUOTES, 'UTF-8'); ?></span></p>
+            <p class="text-red-950 font-semibold">Username: <span class="font-normal text-red-900"><?php echo htmlspecialchars((string) ($display_username ?? 'Unavailable'), ENT_QUOTES, 'UTF-8'); ?></span></p>
         </div>
     </div>
     <div class="grid grid-cols-1 gap-4 mt-[-10px] w-full max-w-[350px]">

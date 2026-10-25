@@ -270,7 +270,8 @@ if (form) {
         try {
             const response = await fetch("../db/db_change_pass.php", {
                 method: "POST",
-                body: formData
+                body: formData,
+                credentials: "same-origin"
             });
             if (!response.ok) {
                 const text = await response.text();
@@ -280,6 +281,10 @@ if (form) {
             const result = await response.json();
 
             if (result.status === "error") {
+                if (result.code === 'RESET_SESSION_REQUIRED') {
+                    window.location.replace("../pages/forgot_pass.php");
+                    return;
+                }
                 const errorData = result.message || result.errors || result;
                 handleServerErrors(errorData);
                 return;

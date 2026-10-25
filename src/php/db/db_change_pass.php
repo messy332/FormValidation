@@ -29,6 +29,7 @@ try {
         if (!isset($_SESSION['user_id']) || !isset($_SESSION['temp_username'])) {
             echo json_encode([
                 'status' => 'error',
+                'code' => 'RESET_SESSION_REQUIRED',
                 'message' => 'Unauthorized or session expired. Please re-verify via Forgot Password.'
             ]);
             exit;

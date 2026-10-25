@@ -280,6 +280,12 @@ document.getElementById('btn-step3')?.addEventListener('click', async () => {
     if (!q1) { setError('sq1-feedback', 'Please select a security question.'); hasErr = true; }
     if (!q2) { setError('sq2-feedback', 'Please select a security question.'); hasErr = true; }
     if (!q3) { setError('sq3-feedback', 'Please select a security question.'); hasErr = true; }
+    if (new Set([q1, q2, q3].filter(Boolean)).size !== 3) {
+        setError('sq1-feedback', 'Each security question must be different.');
+        setError('sq2-feedback', 'Each security question must be different.');
+        setError('sq3-feedback', 'Each security question must be different.');
+        hasErr = true;
+    }
     if (!a1) { setError('auth1-feedback', 'Input field is required.'); hasErr = true; }
     if (!a2) { setError('auth2-feedback', 'Input field is required.'); hasErr = true; }
     if (!a3) { setError('auth3-feedback', 'Input field is required.'); hasErr = true; }

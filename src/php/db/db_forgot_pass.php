@@ -225,15 +225,19 @@ try {
         
         $_SESSION['sec_attempts']++;
         
-        $sq1_id = trim($_POST['sq1_id'] ?? '');
-        $sq2_id = trim($_POST['sq2_id'] ?? '');
-        $sq3_id = trim($_POST['sq3_id'] ?? '');
-        $auth1  = trim($_POST['auth1'] ?? '');
-        $auth2  = trim($_POST['auth2'] ?? '');
-        $auth3  = trim($_POST['auth3'] ?? '');
+        $sq1_id = trim((string)($_POST['sq1_id'] ?? ''));
+        $sq2_id = trim((string)($_POST['sq2_id'] ?? ''));
+        $sq3_id = trim((string)($_POST['sq3_id'] ?? ''));
+        $auth1  = trim((string)($_POST['auth1'] ?? ''));
+        $auth2  = trim((string)($_POST['auth2'] ?? ''));
+        $auth3  = trim((string)($_POST['auth3'] ?? ''));
         $errors = [];
         foreach (['sq1_id' => $sq1_id, 'sq2_id' => $sq2_id, 'sq3_id' => $sq3_id] as $field => $questionId) {
             if (!in_array($questionId, ['1', '2', '3', '4', '5'], true)) $errors[$field] = 'Please select a valid security question.';
+        }
+        $selectedQuestionIds = array_filter([$sq1_id, $sq2_id, $sq3_id], static fn($id) => $id !== '');
+        if (count($selectedQuestionIds) !== 3 || count(array_unique($selectedQuestionIds)) !== 3) {
+            $errors['sq1_id'] = 'Each security question must be different.';
         }
         if ($auth1 === '') $errors['auth1'] = 'Input field is required.';
         if ($auth2 === '') $errors['auth2'] = 'Input field is required.';

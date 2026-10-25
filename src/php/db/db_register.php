@@ -40,7 +40,11 @@ function registrationErrors(array $data, $includeAddress) {
         foreach (['sq1_id','sq2_id','sq3_id'] as $field) if (!in_array($data[$field], $validQids, true)) $errors[$field] = 'Please select a valid security question.';
         if (empty($errors['sq1_id']) && empty($errors['sq2_id']) && empty($errors['sq3_id'])) {
             $ids = [$data['sq1_id'], $data['sq2_id'], $data['sq3_id']];
-            if (count($ids) !== count(array_unique($ids))) $errors['sq1_id'] = 'Each security question must be different.';
+            if (count($ids) !== count(array_unique($ids))) {
+                $errors['sq1_id'] = 'Each security question must be different.';
+                $errors['sq2_id'] = 'Each security question must be different.';
+                $errors['sq3_id'] = 'Each security question must be different.';
+            }
         }
     }
     return $errors;

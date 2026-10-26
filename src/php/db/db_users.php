@@ -46,14 +46,24 @@ try {
 
     // ── GET: fetch next auto-generated user ID ────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['next_id'])) {
+        // Find the lowest available (gap-filling) sequence number for the current year.
         $stmt = $pdo_conn->query("
-            SELECT CONCAT(YEAR(CURDATE()), '-',
-                   LPAD(IFNULL(MAX(seq), 0) + 1, 4, '0')) AS next_id
+            SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(MIN(n), 4, '0')) AS next_id
             FROM (
-                SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) AS seq FROM signup WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+                SELECT seq + 1 AS n
+                FROM (
+                    SELECT 0 AS seq
+                    UNION ALL
+                    SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+                    UNION ALL
+                    SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+                ) AS all_seqs
+            ) AS candidates
+            WHERE n NOT IN (
+                SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
                 UNION ALL
-                SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) AS seq FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-            ) AS combined
+                SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+            )
         ");
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         echo json_encode(['status' => 'success', 'next_id' => $row['next_id'] ?? '']);

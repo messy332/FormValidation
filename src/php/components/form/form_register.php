@@ -2,19 +2,26 @@
 require_once __DIR__ . '/../../db/db_connection.php'; // Directory for the connection of db
 require_once __DIR__ . '/../../lib/CsrfToken.php';
 
-// Compute the next ID in the format YYYY-#### from existing records in `signup.id` for the current year
-// (SUBSTRING(id, 6) as 0001, (CAST(SUBSTRING(id, 6) AS UNSIGNED) making it a whole number, (MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED) finding the large number
-// (IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) if no records return 0 start with 1 then + 1 to the current maximum
-// LPAD(IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) + 1, 4, '0')) number with leading zeros make a 4 digit long
-
-// Consider IDs from both approved users (signup) and pending registrations
+// Find the lowest available (gap-filling) ID for the current year.
+// Builds a set of candidates (each existing seq + 1) then picks the smallest
+// number that is not already taken — so deleted IDs become reusable.
 $stmt = $pdo_conn->query("
-  SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(IFNULL(MAX(seq), 0) + 1, 4, '0')) AS next_id
+  SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(MIN(n), 4, '0')) AS next_id
   FROM (
-    SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) AS seq FROM signup WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+    SELECT seq + 1 AS n
+    FROM (
+      SELECT 0 AS seq
+      UNION ALL
+      SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+      UNION ALL
+      SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+    ) AS all_seqs
+  ) AS candidates
+  WHERE n NOT IN (
+    SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
     UNION ALL
-    SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) AS seq FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-  ) AS combined
+    SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
+  )
 ");
 
 // only loooks at id to the current year

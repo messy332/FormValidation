@@ -873,8 +873,13 @@ function openEditModal(userId) {
 
             // Admins cannot change role or status — disable those fields
             var adminRestricted = (window.sessionRole === 'admin');
-            document.getElementById('ef_role').disabled   = adminRestricted;
+            var isBlocked = u.status === 'blocked';
+            document.getElementById('ef_role').disabled   = adminRestricted || isBlocked;
             document.getElementById('ef_status').disabled = adminRestricted;
+
+            // Show a note when role is locked due to blocked status
+            var roleNote = document.getElementById('ef_role_blocked_note');
+            if (roleNote) roleNote.style.display = isBlocked ? 'block' : 'none';
 
             openModal('editModal');
         });

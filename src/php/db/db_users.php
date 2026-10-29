@@ -408,6 +408,11 @@ try {
                 $status = $targetAccount['status'];
             }
 
+            // Blocked accounts cannot have their role changed by anyone
+            if ($targetAccount['status'] === 'blocked') {
+                $role = $targetAccount['role'];
+            }
+
             $currentRole = $targetAccount['role'];
             $currentStatus = $targetAccount['status'];
             $handoff = $role === 'super_admin' && (

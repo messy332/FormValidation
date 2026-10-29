@@ -418,6 +418,7 @@ $can_delete       = $grants->can('user_management', 'delete');
                             <option value="super_admin">Super Admin</option>
                             <?php endif; ?>
                         </select>
+                        <div id="ef_role_blocked_note" style="display:none;margin-top:4px;font-size:11px;color:#dc2626;">Role cannot be changed while account is blocked.</div>
                     </div>
                     <div>
                         <label class="af-label">Status<span class="af-required">*</span></label>

@@ -13,7 +13,7 @@
 | Field    | Value                        |
 |----------|------------------------------|
 | Username | `Cristy_1`                    |
-| Password | `Cristy_123`                  |
+| Password | `Parminder_123`                  |
 
 | Field    | Value                        |
 |----------|------------------------------|

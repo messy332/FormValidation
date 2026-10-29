@@ -871,6 +871,11 @@ function openEditModal(userId) {
             document.getElementById('ef_role').value       = u.role           || 'user';
             document.getElementById('ef_status').value     = u.status         || 'pending';
 
+            // Admins cannot change role or status — disable those fields
+            var adminRestricted = (window.sessionRole === 'admin');
+            document.getElementById('ef_role').disabled   = adminRestricted;
+            document.getElementById('ef_status').disabled = adminRestricted;
+
             openModal('editModal');
         });
 }
@@ -1096,7 +1101,9 @@ function renderTable(users) {
                     : '<button class="is-edit" onclick="openEditModal(\'' + esc(u.id) + '\')">Edit</button>')
                 : '')
             +       ((!window.userGrants || window.userGrants.canBlock)
-                ? '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" onclick="openBlockModal(\'' + esc(u.id) + '\',\'' + esc(u.status) + '\',\'' + esc(fullName) + '\')">' + blockLabel + '</button>'
+                ? (window.sessionRole === 'admin' && (u.role === 'admin' || u.role === 'super_admin')
+                    ? ''
+                    : '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" onclick="openBlockModal(\'' + esc(u.id) + '\',\'' + esc(u.status) + '\',\'' + esc(fullName) + '\')">' + blockLabel + '</button>')
                 : '')
             +       ((!window.userGrants || window.userGrants.canDelete)
                 ? '<button class="is-danger" onclick="openDeleteModal(\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')">Delete</button>'

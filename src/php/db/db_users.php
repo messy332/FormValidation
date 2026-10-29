@@ -402,6 +402,12 @@ try {
             if (!in_array($role, $allowedRoles))                                     $role   = 'user';
             if (!in_array($status, ['pending', 'approved', 'rejected', 'blocked'])) $status = 'pending';
 
+            // Admins cannot change role or status — always preserve the existing DB values
+            if ($sessionRole === 'admin') {
+                $role   = $targetAccount['role'];
+                $status = $targetAccount['status'];
+            }
+
             $currentRole = $targetAccount['role'];
             $currentStatus = $targetAccount['status'];
             $handoff = $role === 'super_admin' && (
@@ -738,6 +744,19 @@ try {
             if ($user_id === ($_SESSION['user_id'] ?? '')) {
                 echo json_encode(['status' => 'error', 'message' => 'You cannot block your own account.']);
                 exit;
+            }
+
+            // Admins cannot block other admins or super admins
+            if (($_SESSION['user_role'] ?? '') === 'admin') {
+                $targetRoleStmt = $pdo_conn->prepare(
+                    "SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
+                );
+                $targetRoleStmt->execute([':id' => $user_id]);
+                $targetRole = $targetRoleStmt->fetchColumn();
+                if ($targetRole === 'admin' || $targetRole === 'super_admin') {
+                    echo json_encode(['status' => 'error', 'message' => 'Admins cannot block other Admins or Super Admins.']);
+                    exit;
+                }
             }
 
             $stmt = $pdo_conn->prepare(

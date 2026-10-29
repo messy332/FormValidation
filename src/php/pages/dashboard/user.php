@@ -442,7 +442,7 @@ $can_delete       = $grants->can('user_management', 'delete');
 
 <!-- Block Confirm Modal -->
 <div id="blockModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
-    <div class="modal-box" style="width:90%;max-width:380px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+    <div class="modal-box" style="width:90%;max-width:420px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
         <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
             <span id="blockHeaderTitle" style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Block User</span>
             <button onclick="closeModal('blockModal')" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
@@ -450,7 +450,16 @@ $can_delete       = $grants->can('user_management', 'delete');
         <div style="padding:24px 20px;text-align:center;">
             <div id="blockIcon" style="width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"></div>
             <h3 id="blockTitle" style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;"></h3>
-            <p id="blockMsg" style="font-size:13px;color:#6b7280;margin-bottom:24px;"></p>
+            <p id="blockMsg" style="font-size:13px;color:#6b7280;margin-bottom:16px;"></p>
+            <!-- Reason field -->
+            <div style="text-align:left;margin-bottom:20px;">
+                <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">
+                    Reason<span style="color:#b91c1c;"> *</span>
+                </label>
+                <textarea id="blockReason" rows="3" placeholder="Explain the reason for this action..."
+                    style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;resize:vertical;font-family:inherit;"></textarea>
+                <div id="blockReasonErr" style="color:#b91c1c;font-size:12px;margin-top:4px;display:none;">Please provide a reason.</div>
+            </div>
             <div style="display:flex;gap:12px;">
                 <button onclick="closeModal('blockModal')" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid black;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
                 <button id="blockConfirmBtn" style="flex:1;padding:10px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:#fff;"></button>
@@ -472,10 +481,10 @@ $can_delete       = $grants->can('user_management', 'delete');
             </div>
             <h3 style="margin:0 0 6px;font-size:18px;font-weight:700;color:#111827;">Remove User?</h3>
             <p id="deleteMsg" style="margin:0 0 16px;font-size:14px;color:#6b7280;line-height:1.7;"></p>
-            <!-- Reason field — required for admin; hidden hint for super_admin -->
+            <!-- Reason field — required for all roles -->
             <div id="deleteReasonWrap" style="text-align:left;margin-bottom:20px;">
                 <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">
-                    Reason for deletion<span id="deleteReasonRequired" style="color:#b91c1c;"> *</span>
+                    Reason for deletion<span style="color:#b91c1c;"> *</span>
                 </label>
                 <textarea id="deleteReason" rows="3" placeholder="Explain why this user should be deleted..."
                     style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;resize:vertical;font-family:inherit;"></textarea>

@@ -485,7 +485,7 @@ function row(label, val) {
 /* ---- DELETE (super_admin direct) ---- */
 function askDelete(id, name) {
     deleteId = id;
-    document.getElementById('del-msg').textContent = 'Move "' + name + '" to archive? You can restore it later.';
+    document.getElementById('del-msg').textContent = 'Permanently delete "' + name + '" and its enrollments? This cannot be undone.';
     openModal('del-modal');
 }
 

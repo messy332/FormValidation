@@ -46,14 +46,16 @@ try {
 
     // ── GET: fetch next auto-generated user ID ────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['next_id'])) {
-        // Use MAX across both tables (including soft-deleted rows in signup) so that
-        // deleted IDs are never reused and pending IDs are never duplicated.
+        // Keep deleted IDs reserved in access_requests so IDs are never reused.
         // This mirrors exactly what the before_signup_insert trigger does.
         $stmt = $pdo_conn->query("
             SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(
                 GREATEST(
                     IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0),
-                    IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0)
+                    IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0),
+                    IFNULL((SELECT MAX(CAST(SUBSTRING(role, 6) AS UNSIGNED)) FROM access_requests
+                            WHERE requested_feature IN ('delete_user', 'deleted_user_id')
+                              AND SUBSTRING(role, 1, 4) = YEAR(CURDATE())), 0)
                 ) + 1,
             4, '0')) AS next_id
         ");
@@ -507,6 +509,20 @@ try {
                 exit;
             }
 
+            if (empty($user_id)) {
+                echo json_encode(['status' => 'error', 'message' => 'Missing user ID or reason.']);
+                exit;
+            }
+
+            // Pending accounts have not been approved — they cannot be deleted from user management
+            $pendChk = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+            $pendChk->execute([':id' => $user_id]);
+            $pendStatus = $pendChk->fetchColumn();
+            if ($pendStatus === 'pending') {
+                echo json_encode(['status' => 'error', 'message' => 'Pending accounts cannot be deleted from user management.']);
+                exit;
+            }
+
             // Ensure the access_requests table exists before inserting
             $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `access_requests` (
                 `id` INT AUTO_INCREMENT PRIMARY KEY,
@@ -571,7 +587,7 @@ try {
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                 $_SESSION['user_role'] ?? 'admin', 'Delete Request Submitted', 'Admin requested user deletion',
-                'delete', ($_SESSION['username'] ?? 'Admin') . ' requested deletion of user ID: ' . $user_id);
+                'delete', ($_SESSION['username'] ?? 'Admin') . ' requested deletion of user ID: ' . $user_id, $reason);
 
             echo json_encode(['status' => 'success', 'message' => 'Delete request submitted. Awaiting super admin approval.']);
             exit;
@@ -627,7 +643,7 @@ try {
             exit;
         }
 
-        // ── Super admin: approve delete request → soft-delete user ────────
+        // ── Super admin: approve delete request → permanently delete user ─
         if ($action === 'approveDeleteRequest') {
             if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
@@ -639,9 +655,9 @@ try {
                 exit;
             }
 
-            // Get the request — role column = target user ID
+            // Get the request — role column = target user ID, message = admin's reason
             $reqStmt = $pdo_conn->prepare(
-                "SELECT role AS target_user_id FROM access_requests
+                "SELECT role AS target_user_id, message AS reason FROM access_requests
                  WHERE id = :id AND requested_feature = 'delete_user' AND status = 'pending' LIMIT 1"
             );
             $reqStmt->bindValue(':id', $req_id, PDO::PARAM_INT);
@@ -652,13 +668,17 @@ try {
                 exit;
             }
 
-            // Soft-delete the target user (move to archive — same as existing delete flow)
+            $pdo_conn->beginTransaction();
             $delStmt = $pdo_conn->prepare(
-                "UPDATE signup SET is_deleted = 1, deleted_time = :dt WHERE id = :id AND is_deleted = 0"
+                "DELETE FROM signup WHERE id = :id AND is_deleted = 0"
             );
-            $delStmt->bindValue(':dt', date('Y-m-d H:i:s'));
             $delStmt->bindValue(':id', $req['target_user_id']);
             $delStmt->execute();
+            if ($delStmt->rowCount() === 0) {
+                $pdo_conn->rollBack();
+                echo json_encode(['status' => 'error', 'message' => 'User not found or already deleted.']);
+                exit;
+            }
 
             // Mark request as approved
             $updStmt = $pdo_conn->prepare(
@@ -668,13 +688,15 @@ try {
             $updStmt->bindValue(':ra', date('Y-m-d H:i:s'));
             $updStmt->bindValue(':id', $req_id, PDO::PARAM_INT);
             $updStmt->execute();
+            $pdo_conn->commit();
 
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                 $_SESSION['user_role'] ?? 'super_admin', 'Delete Request Approved',
                 'Super admin approved admin delete request',
-                'delete', ($_SESSION['username'] ?? 'Super Admin') . ' approved deletion of user ID: ' . $req['target_user_id']);
-            echo json_encode(['status' => 'success', 'message' => 'Approved. User moved to archive.']);
+                'delete', ($_SESSION['username'] ?? 'Super Admin') . ' approved deletion of user ID: ' . $req['target_user_id'],
+                $req['reason']);
+            echo json_encode(['status' => 'success', 'message' => 'Approved. User and related records permanently deleted.']);
             exit;
         }
 
@@ -710,7 +732,7 @@ try {
             exit;
         }
 
-        // ── Super admin: direct soft-delete (no approval needed) ──────────
+        // ── Super admin: direct permanent delete (no approval needed) ────
         if ($action === 'delete') {
             if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
@@ -720,19 +742,48 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
                 exit;
             }
-            $stmt = $pdo_conn->prepare(
-                "UPDATE signup SET is_deleted = 1, deleted_time = :dt WHERE id = :id AND is_deleted = 0"
+
+            // Require a non-empty reason
+            $reason = trim($_POST['reason'] ?? '');
+            if ($reason === '') {
+                echo json_encode(['status' => 'error', 'message' => 'A reason is required to delete an account.']);
+                exit;
+            }
+
+            // Pending accounts have not been approved — they cannot be deleted from user management
+            $pendChk2 = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+            $pendChk2->execute([':id' => $user_id]);
+            $pendStatus2 = $pendChk2->fetchColumn();
+            if ($pendStatus2 === 'pending') {
+                echo json_encode(['status' => 'error', 'message' => 'Pending accounts cannot be deleted from user management.']);
+                exit;
+            }
+            $pdo_conn->beginTransaction();
+            $reservation = $pdo_conn->prepare(
+                "INSERT INTO access_requests (user_id, username, full_name, role, requested_feature, message, status)
+                 SELECT :actor_id, :actor_name, CONCAT(first_name, ' ', last_name), id, 'deleted_user_id', :reason, 'deleted'
+                 FROM signup WHERE id = :id AND is_deleted = 0"
             );
-            $stmt->bindValue(':dt', date('Y-m-d H:i:s'));
+            $reservation->execute([
+                ':actor_id' => $_SESSION['user_id'] ?? '',
+                ':actor_name' => $_SESSION['username'] ?? '',
+                ':reason' => $reason,
+                ':id' => $user_id,
+            ]);
+            $stmt = $pdo_conn->prepare(
+                "DELETE FROM signup WHERE id = :id AND is_deleted = 0"
+            );
             $stmt->bindValue(':id', $user_id);
             $stmt->execute();
             if ($stmt->rowCount() > 0) {
+                $pdo_conn->commit();
                 require_once __DIR__ . '/db_activity_log.php';
                 logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
-                    $_SESSION['user_role'] ?? 'super_admin', 'User Deleted', 'User soft deleted',
-                    'delete', ($_SESSION['username'] ?? 'Super Admin') . ' deleted user ID: ' . $user_id);
-                echo json_encode(['status' => 'success', 'message' => 'User deleted.']);
+                    $_SESSION['user_role'] ?? 'super_admin', 'User Permanently Deleted', 'User and related records permanently deleted',
+                    'delete', ($_SESSION['username'] ?? 'Super Admin') . ' deleted user ID: ' . $user_id, $reason);
+                echo json_encode(['status' => 'success', 'message' => 'User and related records permanently deleted.']);
             } else {
+                $pdo_conn->rollBack();
                 echo json_encode(['status' => 'error', 'message' => 'User not found.']);
             }
             exit;
@@ -748,6 +799,22 @@ try {
             // Prevent blocking yourself
             if ($user_id === ($_SESSION['user_id'] ?? '')) {
                 echo json_encode(['status' => 'error', 'message' => 'You cannot block your own account.']);
+                exit;
+            }
+
+            // Require a non-empty reason
+            $reason = trim($_POST['reason'] ?? '');
+            if ($reason === '') {
+                echo json_encode(['status' => 'error', 'message' => 'A reason is required to block an account.']);
+                exit;
+            }
+
+            // Pending accounts have not been approved yet — they cannot be blocked
+            $statusChk = $pdo_conn->prepare("SELECT status, role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+            $statusChk->execute([':id' => $user_id]);
+            $statusRow = $statusChk->fetch(PDO::FETCH_ASSOC);
+            if ($statusRow && $statusRow['status'] === 'pending') {
+                echo json_encode(['status' => 'error', 'message' => 'Pending accounts cannot be blocked.']);
                 exit;
             }
 
@@ -774,7 +841,7 @@ try {
                 require_once __DIR__ . '/db_activity_log.php';
                 logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                     $_SESSION['user_role'] ?? 'admin', 'User Blocked', 'User account suspended',
-                    'update', ($_SESSION['username'] ?? 'Admin') . ' blocked user ID: ' . $user_id);
+                    'update', ($_SESSION['username'] ?? 'Admin') . ' blocked user ID: ' . $user_id, $reason);
                 echo json_encode(['status' => 'success', 'message' => 'User blocked.']);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'User not found or already blocked.']);
@@ -786,6 +853,13 @@ try {
         if ($action === 'unblock') {
             if (empty($user_id)) {
                 echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
+                exit;
+            }
+
+            // Require a non-empty reason
+            $reason = trim($_POST['reason'] ?? '');
+            if ($reason === '') {
+                echo json_encode(['status' => 'error', 'message' => 'A reason is required to unblock an account.']);
                 exit;
             }
 
@@ -816,109 +890,11 @@ try {
                 require_once __DIR__ . '/db_activity_log.php';
                 logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                     $_SESSION['user_role'] ?? 'admin', 'User Unblocked', 'User account restored',
-                    'update', ($_SESSION['username'] ?? 'Admin') . ' unblocked user ID: ' . $user_id);
+                    'update', ($_SESSION['username'] ?? 'Admin') . ' unblocked user ID: ' . $user_id, $reason);
                 if ($handoff) destroyCurrentSession();
                 echo json_encode(['status' => 'success', 'message' => 'User unblocked.', 'force_logout' => $handoff]);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'User not found or not blocked.']);
-            }
-            exit;
-        }
-
-        // ── Fetch deleted users (for Archive page) ────────────────────────
-        if ($action === 'getDeleted') {
-            $page     = max(1, (int)($_POST['page'] ?? 1));
-            $per_page = max(1, min(100, (int)($_POST['limit'] ?? 10)));
-            $offset   = ($page - 1) * $per_page;
-
-            // Get total count of deleted users
-            $count_stmt = $pdo_conn->prepare(
-                "SELECT COUNT(*) as total FROM signup WHERE is_deleted = 1"
-            );
-            $count_stmt->execute();
-            $total = $count_stmt->fetch(PDO::FETCH_ASSOC)['total'] ?? 0;
-
-            // Fetch paginated deleted users
-            $stmt = $pdo_conn->prepare(
-                "SELECT id, first_name, last_name, email_address as email, username, role, deleted_time
-                 FROM signup WHERE is_deleted = 1
-                 ORDER BY deleted_time DESC
-                 LIMIT :offset, :limit"
-            );
-            $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-            $stmt->bindValue(':limit', $per_page, PDO::PARAM_INT);
-            $stmt->execute();
-            $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-            echo json_encode([
-                'status' => 'success',
-                'users' => $users,
-                'total' => $total
-            ]);
-            exit;
-        }
-
-        // ── Restore deleted user ──────────────────────────────────────────
-        if ($action === 'restore') {
-            if (empty($user_id)) {
-                echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
-                exit;
-            }
-
-            // Restore by setting is_deleted = 0
-            $stmt = $pdo_conn->prepare(
-                "UPDATE signup SET is_deleted = 0, deleted_time = NULL WHERE id = :id AND is_deleted = 1"
-            );
-            $stmt->bindValue(':id', $user_id);
-            $stmt->execute();
-
-            if ($stmt->rowCount() > 0) {
-                require_once __DIR__ . '/db_activity_log.php';
-                logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
-                    $_SESSION['user_role'] ?? 'admin', 'User Restored', 'User account restored from archive',
-                    'restore', ($_SESSION['username'] ?? 'Admin') . ' restored user ID: ' . $user_id);
-                echo json_encode(['status' => 'success', 'message' => 'User restored successfully.']);
-            } else {
-                echo json_encode(['status' => 'error', 'message' => 'User not found or not deleted.']);
-            }
-            exit;
-        }
-
-        // ── Permanently delete an archived user ──────────────────────────
-        if ($action === 'permanentDelete') {
-            if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
-                echo json_encode(['status' => 'error', 'message' => 'Only a super admin can permanently delete users.']);
-                exit;
-            }
-            if (empty($user_id)) {
-                echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
-                exit;
-            }
-
-            $pdo_conn->beginTransaction();
-            $stmt = $pdo_conn->prepare(
-                "DELETE FROM signup WHERE id = :id AND is_deleted = 1"
-            );
-            $stmt->bindValue(':id', $user_id);
-            $stmt->execute();
-
-            if ($stmt->rowCount() > 0) {
-                // Remove legacy deletion-request rows that refer to this user.
-                $requestStmt = $pdo_conn->prepare(
-                    "DELETE FROM access_requests
-                     WHERE (requested_feature = 'delete_user' AND role = :target_id)
-                        OR user_id = :requester_id"
-                );
-                $requestStmt->execute([':target_id' => $user_id, ':requester_id' => $user_id]);
-                $pdo_conn->commit();
-                require_once __DIR__ . '/db_activity_log.php';
-                logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
-                    $_SESSION['user_role'] ?? 'super_admin', 'User Permanently Deleted', 'User permanently removed from system',
-                    'delete', ($_SESSION['username'] ?? 'Super Admin') . ' permanently deleted user ID: ' . $user_id);
-                echo json_encode(['status' => 'success', 'message' => 'User permanently deleted.']);
-            } else {
-                $pdo_conn->rollBack();
-                echo json_encode(['status' => 'error', 'message' => 'User not found in the archive.']);
             }
             exit;
         }

@@ -282,7 +282,6 @@ $is_super = getRoleLevel($role) >= ROLE_SUPER_ADMIN;
                     <div class="rp-tabs">
                         <button class="rp-tab active" onclick="rpSwitchTab(this,'rp-activity')">Activity</button>
                         <button class="rp-tab" onclick="rpSwitchTab(this,'rp-notes')">Notes</button>
-                        <button class="rp-tab" onclick="rpSwitchTab(this,'rp-history')">History</button>
                     </div>
 
                     <!-- Activity feed -->
@@ -291,9 +290,6 @@ $is_super = getRoleLevel($role) >= ROLE_SUPER_ADMIN;
                     </div>
                     <div id="rp-notes" class="rp-activity-feed" style="display:none;">
                         <div style="padding:16px;font-size:12px;color:#bbb;text-align:center;">No notes yet.</div>
-                    </div>
-                    <div id="rp-history" class="rp-activity-feed" style="display:none;">
-                        <div id="rp-archive-list" style="padding:12px 16px;font-size:12px;color:#bbb;text-align:center;">Loading...</div>
                     </div>
                 </div>
             </aside>
@@ -308,7 +304,7 @@ $is_super = getRoleLevel($role) >= ROLE_SUPER_ADMIN;
 function rpSwitchTab(btn, targetId) {
     document.querySelectorAll('.rp-tab').forEach(function(t) { t.classList.remove('active'); });
     btn.classList.add('active');
-    ['rp-activity','rp-notes','rp-history'].forEach(function(id) {
+    ['rp-activity','rp-notes'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.style.display = id === targetId ? '' : 'none';
     });

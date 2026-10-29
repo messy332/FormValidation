@@ -1131,12 +1131,14 @@ function renderTable(users) {
                     : '<button class="is-edit" onclick="openEditModal(\'' + esc(u.id) + '\')">Edit</button>')
                 : '')
             +       ((!window.userGrants || window.userGrants.canBlock)
-                ? (window.sessionRole === 'admin' && (u.role === 'admin' || u.role === 'super_admin')
+                ? (u.status === 'pending' || (window.sessionRole === 'admin' && (u.role === 'admin' || u.role === 'super_admin'))
                     ? ''
                     : '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" onclick="openBlockModal(\'' + esc(u.id) + '\',\'' + esc(u.status) + '\',\'' + esc(fullName) + '\')">' + blockLabel + '</button>')
                 : '')
             +       ((!window.userGrants || window.userGrants.canDelete)
-                ? '<button class="is-danger" onclick="openDeleteModal(\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')">Delete</button>'
+                ? (u.status === 'pending'
+                    ? ''
+                    : '<button class="is-danger" onclick="openDeleteModal(\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')">Delete</button>')
                 : '')
             +     '</div>'
             +   '</details>'
@@ -1291,25 +1293,22 @@ function openViewModal(userId) {
 function openDeleteModal(userId, name) {
     pendingDelete = userId;
 
-    // Show context-appropriate text
     var isSuperAdmin = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin');
     var titleEl  = document.getElementById('deleteModalTitle');
     var msgEl    = document.getElementById('deleteMsg');
     var noteEl   = document.getElementById('deleteAdminNote');
-    var reqLabel = document.getElementById('deleteReasonRequired');
     var confirmBtn = document.getElementById('deleteConfirmBtn');
 
     if (titleEl) titleEl.textContent = isSuperAdmin ? 'Remove User' : 'Request User Deletion';
     msgEl.textContent = isSuperAdmin
-        ? 'This will move "' + name + '" to the archive. You can restore them from there.'
+        ? 'This will permanently delete "' + name + '" and their related records. This cannot be undone.'
         : 'Submit a deletion request for "' + name + '". The super admin will review your reason.';
-    if (noteEl)   noteEl.style.display   = isSuperAdmin ? 'none' : 'block';
-    if (reqLabel) reqLabel.style.display = isSuperAdmin ? 'none' : 'inline';
+    if (noteEl) noteEl.style.display = isSuperAdmin ? 'none' : 'block';
     if (confirmBtn) confirmBtn.textContent = isSuperAdmin ? 'Yes, Remove' : 'Submit Request';
 
-    // Hide the entire reason field for super_admin — they don't need to justify
+    // Always show the reason field for all roles
     var reasonWrap = document.getElementById('deleteReasonWrap');
-    if (reasonWrap) reasonWrap.style.display = isSuperAdmin ? 'none' : 'block';
+    if (reasonWrap) reasonWrap.style.display = 'block';
 
     // Clear previous reason
     var reasonEl = document.getElementById('deleteReason');
@@ -1322,21 +1321,21 @@ function openDeleteModal(userId, name) {
 }
 
 function executeDelete() {
-    var isSuperAdmin = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin');
     var reason = (document.getElementById('deleteReason').value || '').trim();
 
-    // Admin must provide a reason
-    if (!isSuperAdmin && !reason) {
+    // Always require a reason
+    if (!reason) {
         var errEl = document.getElementById('deleteReasonErr');
         if (errEl) errEl.style.display = 'block';
         return;
     }
 
     if (!pendingDelete) return;
+    var isSuperAdmin = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin');
     var form = new FormData();
     form.append('action',  isSuperAdmin ? 'delete' : 'requestDelete');
     form.append('user_id', pendingDelete);
-    if (reason) form.append('reason', reason);
+    form.append('reason', reason);
     pendingDelete = null;
     closeModal('deleteModal');
 
@@ -1358,6 +1357,8 @@ function openBlockModal(userId, currentStatus, name) {
     var title = document.getElementById('blockTitle');
     var msg   = document.getElementById('blockMsg');
     var btn   = document.getElementById('blockConfirmBtn');
+    var reasonEl = document.getElementById('blockReason');
+    var errEl    = document.getElementById('blockReasonErr');
 
     icon.style.background = isBlocked ? '#dcfce7' : '#fef3c7';
     icon.innerHTML = isBlocked
@@ -1371,14 +1372,31 @@ function openBlockModal(userId, currentStatus, name) {
     btn.onclick          = executeBlock;
     var headerTitle = document.getElementById('blockHeaderTitle');
     if (headerTitle) headerTitle.textContent = isBlocked ? 'Unblock User' : 'Block User';
+
+    // Reset reason
+    if (reasonEl) reasonEl.value = '';
+    if (errEl)    errEl.style.display = 'none';
+
     openModal('blockModal');
 }
 
 function executeBlock() {
     if (!pendingBlock) return;
+
+    var reasonEl = document.getElementById('blockReason');
+    var errEl    = document.getElementById('blockReasonErr');
+    var reason   = (reasonEl ? reasonEl.value : '').trim();
+
+    if (!reason) {
+        if (errEl) errEl.style.display = 'block';
+        return;
+    }
+    if (errEl) errEl.style.display = 'none';
+
     var form = new FormData();
     form.append('action',  pendingBlock.action);
     form.append('user_id', pendingBlock.user_id);
+    form.append('reason',  reason);
     pendingBlock = null;
     closeModal('blockModal');
     fetch('../../db/db_users.php', { method: 'POST', body: form })
@@ -1439,7 +1457,6 @@ var AF_ROLE_FEATURES = {
                 features: [
                     { name: 'Deletion Requests', perms: ['View', 'Approve', 'Reject'] },
                     { name: 'Role Management', perms: ['View', 'Promote', 'Demote'] },
-                    { name: 'Archive', perms: ['View', 'Restore', 'Purge'] },
                     { name: 'Database', perms: ['View', 'Manage'] }
                 ]
             },
@@ -1472,7 +1489,7 @@ var AF_ROLE_FEATURES = {
                 ]
             }
         ],
-        restricted: ['Deletion Requests', 'Role Management', 'Archive', 'Database']
+        restricted: ['Deletion Requests', 'Role Management', 'Database']
     },
     user: {
         label: 'Member',
@@ -1494,7 +1511,7 @@ var AF_ROLE_FEATURES = {
                 ]
             }
         ],
-        restricted: ['User Management', 'Gym Classes (Admin)', 'Payment Management', 'User Approvals', 'Deletion Requests', 'Role Management', 'Archive', 'Database']
+        restricted: ['User Management', 'Gym Classes (Admin)', 'Payment Management', 'User Approvals', 'Deletion Requests', 'Role Management', 'Database']
     }
 };
 

@@ -105,16 +105,22 @@ try {
 
     // ── DELETE payment ───────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'delete') {
+        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
+        }
         $d  = json_decode(file_get_contents('php://input'), true);
         $id = (int)($d['id'] ?? 0);
         if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
-        $stmt = $pdo_conn->prepare("UPDATE payments SET is_deleted=1, deleted_at=NOW() WHERE id=:id");
+        $stmt = $pdo_conn->prepare("DELETE FROM payments WHERE id=:id");
         $stmt->execute([':id' => $id]);
+        if ($stmt->rowCount() === 0) {
+            echo json_encode(['status' => 'error', 'message' => 'Payment record not found.']); exit;
+        }
         require_once __DIR__ . '/db_activity_log.php';
         logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
-            $_SESSION['user_role'] ?? 'admin', 'Payment Deleted', 'Payment record moved to archive',
+            $_SESSION['user_role'] ?? 'super_admin', 'Payment Permanently Deleted', 'Payment record permanently removed',
             'delete', ($_SESSION['username'] ?? 'Admin') . ' deleted payment ID: ' . $id);
-        echo json_encode(['status' => 'success', 'message' => 'Payment record moved to archive.']);
+        echo json_encode(['status' => 'success', 'message' => 'Payment record permanently deleted.']);
         exit;
     }
 
@@ -235,9 +241,16 @@ try {
         $req = $reqStmt->fetch(PDO::FETCH_ASSOC);
         if (!$req) { echo json_encode(['status' => 'error', 'message' => 'Request not found or already reviewed.']); exit; }
 
-        $pdo_conn->prepare("UPDATE payments SET is_deleted=1, deleted_at=NOW() WHERE id=:id")->execute([':id' => (int)$req['payment_id']]);
-        $pdo_conn->prepare("UPDATE access_requests SET status='approved', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id")
+        $pdo_conn->beginTransaction();
+        $deletePayment = $pdo_conn->prepare("DELETE FROM payments WHERE id=:id");
+        $deletePayment->execute([':id' => (int)$req['payment_id']]);
+        if ($deletePayment->rowCount() === 0) {
+            $pdo_conn->rollBack();
+            echo json_encode(['status' => 'error', 'message' => 'Payment record not found or already deleted.']); exit;
+        }
+        $pdo_conn->prepare("UPDATE access_requests SET status='approved', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id AND status='pending'")
             ->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);
+        $pdo_conn->commit();
         require_once __DIR__ . '/db_activity_log.php';
         logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
             $_SESSION['user_role'] ?? 'super_admin', 'Payment Delete Request Approved', 'Super admin approved payment deletion request',
@@ -268,56 +281,11 @@ try {
         exit;
     }
 
-    // ── LIST deleted payments ────────────────────────────────────────────
-    if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'deleted') {
-        $stmt = $pdo_conn->query(
-            "SELECT p.id, p.user_id, p.plan_name, p.amount, p.status, p.paid_at, p.due_date, p.deleted_at,
-                    CONCAT(COALESCE(s.first_name,''), ' ', COALESCE(s.last_name,'')) AS full_name,
-                    s.username
-             FROM payments p
-             JOIN signup s ON s.id = p.user_id
-             WHERE p.is_deleted = 1
-             ORDER BY p.deleted_at DESC"
-        );
-        echo json_encode(['status' => 'success', 'payments' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
-        exit;
-    }
-
-    // ── RESTORE payment ──────────────────────────────────────────────────
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'restore') {
-        $d  = json_decode(file_get_contents('php://input'), true);
-        $id = (int)($d['id'] ?? 0);
-        if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
-        $stmt = $pdo_conn->prepare("UPDATE payments SET is_deleted=0, deleted_at=NULL WHERE id=:id");
-        $stmt->execute([':id' => $id]);
-        require_once __DIR__ . '/db_activity_log.php';
-        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
-            $_SESSION['user_role'] ?? 'super_admin', 'Payment Restored', 'Payment record restored from archive',
-            'restore', ($_SESSION['username'] ?? 'Admin') . ' restored payment ID: ' . $id);
-        echo json_encode(['status' => 'success', 'message' => 'Payment record restored.']);
-        exit;
-    }
-
-    // ── PERMANENT DELETE payment ─────────────────────────────────────────
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'permanentDelete') {
-        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
-            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
-        }
-        $d  = json_decode(file_get_contents('php://input'), true);
-        $id = (int)($d['id'] ?? 0);
-        if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
-        $stmt = $pdo_conn->prepare("DELETE FROM payments WHERE id=:id AND is_deleted=1");
-        $stmt->execute([':id' => $id]);
-        require_once __DIR__ . '/db_activity_log.php';
-        logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
-            $_SESSION['user_role'] ?? 'super_admin', 'Payment Permanently Deleted', 'Payment record permanently removed',
-            'delete', ($_SESSION['username'] ?? 'Admin') . ' permanently deleted payment ID: ' . $id);
-        echo json_encode(['status' => 'success', 'message' => 'Payment permanently deleted.']);
-        exit;
-    }
-
     echo json_encode(['status' => 'error', 'message' => 'Invalid action']);
 } catch (PDOException $e) {
+    if ($pdo_conn->inTransaction()) {
+        $pdo_conn->rollBack();
+    }
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 } finally {
     $pdo_conn = null;

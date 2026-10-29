@@ -39,8 +39,7 @@ try {
                AND NOT (al.action = 'Page Viewed' AND al.action_type = 'view')
                AND al.action != 'Failed Login'
              LIMIT 1"
-        );
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        );        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         $log = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -140,7 +139,7 @@ try {
         // Fetch current page
         $stmt = $pdo_conn->prepare(
             "SELECT al.id, al.user_id, s.id AS id_number, al.username, al.user_role, al.action, al.action_type,
-                    al.action_description, al.description, al.ip_address,
+                    al.action_description, al.description, al.reason, al.ip_address,
                     al.browser, al.device, al.operating_system, al.created_at, al.logout_at,
                     TRIM(CONCAT(
                         COALESCE(s.first_name, ''), ' ',

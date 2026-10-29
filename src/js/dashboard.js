@@ -830,7 +830,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // ── Quick Access meta labels ───────────────────────────────────────
     var qaDel = document.getElementById('qa-del-meta');
-    var qaArc = document.getElementById('qa-arc-meta');
 
 
     if (qaDel) {
@@ -843,22 +842,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 var count = (d.requests && d.requests.length) || 0;
                 qaDel.textContent = count + ' pending · today';
             }).catch(function() { qaDel.textContent = '—'; });
-    }
-
-    if (qaArc) {
-        var fa = new FormData();
-        fa.append('action', 'getDeleted');
-        fa.append('page', 1);
-        fa.append('limit', 1);
-        fetch('../../db/db_users.php', { method: 'POST', body: fa })
-            .then(function(r) { return r.json(); })
-            .then(function(d) {
-                var count = d.total || 0;
-                var now = new Date();
-                var month = now.toLocaleString('en-US', { month: 'short' });
-                var day = now.getDate();
-                qaArc.textContent = count + ' records · ' + month + ' ' + day;
-            }).catch(function() { qaArc.textContent = '—'; });
     }
 
     // ── Right panel: recent deleted requests as activity feed ─────────
@@ -914,35 +897,4 @@ document.addEventListener('DOMContentLoaded', function () {
             rpActivity.innerHTML = '<div style="padding:16px;font-size:12px;color:#bbb;text-align:center;">Failed to load</div>';
         });
 
-    // ── Archive history tab ────────────────────────────────────────────
-    var arcList = document.getElementById('rp-archive-list');
-    if (arcList) {
-        var fa2 = new FormData();
-        fa2.append('action', 'getDeleted');
-        fa2.append('page', 1);
-        fa2.append('limit', 5);
-        fetch('../../db/db_users.php', { method: 'POST', body: fa2 })
-            .then(function(r) { return r.json(); })
-            .then(function(d) {
-                if (!d.users || !d.users.length) {
-                    arcList.innerHTML = '<div style="padding:16px;font-size:12px;color:#bbb;text-align:center;">No archived records</div>';
-                    return;
-                }
-                var html = '';
-                d.users.slice(0, 5).forEach(function(u) {
-                    var name = ((u.first_name||'') + ' ' + (u.last_name||'')).trim() || u.username || '—';
-                    var role = u.role === 'super_admin' ? 'Super Admin' : (u.role === 'admin' ? 'Admin' : 'Member');
-                    var when = u.deleted_time ? new Date(u.deleted_time).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : '';
-                    html += '<div class="rp-activity-item">'
-                          +   '<div class="rp-activity-dot gray"></div>'
-                          +   '<div>'
-                          +     '<div class="rp-activity-text">Archived <a href="archieve.php">' + rpEsc(name) + '</a></div>'
-                          +     '<div class="rp-activity-date">' + rpEsc(role) + (when ? ' · ' + when : '') + '</div>'
-                          +   '</div>'
-                          + '</div>';
-                });
-                arcList.innerHTML = html;
-            })
-            .catch(function() { arcList.innerHTML = '<div style="padding:12px;font-size:12px;color:#bbb;">Failed to load</div>'; });
-    }
 });

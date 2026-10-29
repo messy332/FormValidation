@@ -38,16 +38,17 @@ Admins have granular permissions managed via `admin_privileges`:
 ### Dashboard
 - **Admin view:** stat cards (approved, pending, suspended, logins, total users), 6 charts (registrations trend, daily logins, user status donut, role distribution, approval rate, cumulative growth)
 - **Member view:** personal stats (total logs, logins today, account status, member since), 6 personal charts (login activity, activity breakdown, engagement score, login times, weekly pattern, monthly goals)
-- Super admin gets an extra right panel with recent activity feed and archive history
+- Super admin gets an extra right panel with a recent activity feed
 
 ### Member Management
 - User registration with admin approval workflow
 - View, search, filter, and paginate members
-- Block / unblock / archive (soft delete) accounts
+- Block / unblock accounts; approved deletions permanently remove accounts and related records
 - Deletion requests (admins submit → super admin approves)
 
 ### Gym Classes
 - Add, edit, view, and remove classes
+- Deleting a class permanently removes its enrollments
 - Enroll members into classes
 - Filter by status, day, and date range
 - Per-admin granular permissions (add / edit / delete)
@@ -56,6 +57,7 @@ Admins have granular permissions managed via `admin_privileges`:
 - Payment history per member (plan name, amount, due date, status)
 - Status tracking: `paid`, `unpaid`, `overdue`
 - Admin payment management panel
+- Deleted payment records are permanently removed
 
 - Promote members to admin or super admin
 - Revoke roles back to member
@@ -95,6 +97,7 @@ mysql/
 ## Setup
 
 1. Import `mysql/prem_fitness_gym.sql` into your MySQL server.
+   For an existing installation, run `mysql/migrations/permanent_delete_user_ids.sql` to keep permanently deleted user IDs reserved.
 2. Update credentials in `src/php/db/db_connection.php`:
    ```php
    $servername = 'mysql:host=localhost;dbname=prem_fitness_gym';
@@ -113,7 +116,7 @@ mysql/
 - Session cookies are `httponly`, `secure` (on HTTPS), and use strict mode.
 - CSRF tokens are validated on every state-changing POST request.
 - IP-based rate limiting is tracked in the `login_attempts` table.
-- Archived users are soft-deleted (`is_deleted` flag) and cannot log in.
+- Approved account deletions permanently remove the account and related records from the database.
 
 ---
 

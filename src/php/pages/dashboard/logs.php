@@ -121,7 +121,6 @@ if ($_role === 'admin') {
                         <thead>
                             <tr>
                                 <th style="width:200px;">Timestamp</th>
-                                <th style="width:120px;">Logout</th>
                                 <th style="width:180px;">User</th>
                                 <th>Action</th>
                                 <th style="width:160px;">Source</th>
@@ -256,11 +255,11 @@ function fetchLogs(page) {
         .catch(function() { showToast('Failed to load logs.', 'error'); });
 }
 
-// Build table rows matching screenshot: Login | Logout | User | Action | Source
+// Build table rows: Timestamp | User | Action | Source
 function renderTable(logs) {
     var tbody = document.getElementById('logs-tbody');
     if (!logs || logs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="padding:48px;text-align:center;color:#9ca3af;">No logs found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="padding:48px;text-align:center;color:#9ca3af;">No logs found.</td></tr>';
         return;
     }
     var rows = '';
@@ -272,16 +271,6 @@ function renderTable(logs) {
         var loginDt = l.created_at ? new Date(l.created_at).toLocaleString('en-PH', {
             year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'
         }) : '-';
-
-        // LOGOUT column: only populated for logout entries
-        var logoutDt = '-';
-        if (t === 'logout' && l.created_at) {
-            logoutDt = loginDt;
-        } else if (l.logout_at) {
-            logoutDt = new Date(l.logout_at).toLocaleString('en-PH', {
-                year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'
-            });
-        }
 
         // Dot color by action type
         var dotColors = {
@@ -324,8 +313,6 @@ function renderTable(logs) {
             +     '<span style="color:#7f1d1d;font-size:13px;font-weight:600;">' + loginDt + '</span>'
             +   '</div>'
             + '</td>'
-            // LOGOUT: time or dash
-            + '<td style="padding:12px 16px;color:#9ca3af;font-size:13px;">' + logoutDt + '</td>'
             // USER: ID No. + full name + username + role badge
             + '<td style="padding:12px 16px;">'
             +   '<div style="font-size:11px;color:#9ca3af;margin-bottom:1px;">' + esc(l.id_number || l.user_id || '') + '</div>'
@@ -333,13 +320,14 @@ function renderTable(logs) {
             +   '<div style="font-size:11px;color:#6b7280;">@' + esc(l.username || '') + '</div>'
             +   roleBadge
             + '</td>'
-            // ACTION: bold label + description below
+            // ACTION: bold label + description + reason (if present)
             + '<td style="padding:12px 16px;">'
             +   '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">'
             +     '<span style="width:8px;height:8px;border-radius:50%;background:' + dotColor + ';flex-shrink:0;display:inline-block;"></span>'
             +     '<span style="font-weight:700;color:#111827;font-size:13px;">' + esc(l.action || '-') + '</span>'
             +   '</div>'
             +   '<div style="color:#6b7280;font-size:12px;margin-top:2px;">' + esc(l.action_description || '') + '</div>'
+            + (l.reason ? '<div style="margin-top:4px;font-size:11px;color:#7f1d1d;background:#fef2f2;border:1px solid #fecaca;border-radius:4px;padding:2px 7px;display:inline-block;"><strong>Reason:</strong> ' + esc(l.reason) + '</div>' : '')
             + '</td>'
             // SOURCE: IP + browser with icons
             + '<td style="padding:12px 16px;">' + src + '</td>'
@@ -414,6 +402,7 @@ function viewLog(id) {
                 ['Action Type',     l.action_type],
                 ['Description',     l.description],
                 ['Action Details',  l.action_description],
+                ['Reason',          l.reason || '-'],
                 ['IP Address',      l.ip_address === '::1' ? '127.0.0.1' : l.ip_address],
                 ['Browser',         l.browser],
                 ['Device',          l.device],

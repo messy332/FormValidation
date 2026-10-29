@@ -63,17 +63,21 @@ function getClientIP() {
  * @param string $description      Short description e.g. "Logged in successfully"
  * @param string $action_type      Category: login / logout / register / update / delete / approve / reject
  * @param string $action_description  Full detail text
+ * @param string|null $reason      Optional reason provided by the actor (e.g. for block/unblock/delete)
  */
-function logActivity($pdo, $user_id, $username, $user_role, $action, $description, $action_type, $action_description) {
+function logActivity($pdo, $user_id, $username, $user_role, $action, $description, $action_type, $action_description, $reason = null) {
     $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
     try {
+        // Ensure the reason column exists (added in v2 — safe to run every time)
+        $pdo->exec("ALTER TABLE activity_logs ADD COLUMN IF NOT EXISTS reason TEXT DEFAULT NULL AFTER action_description");
+
         $stmt = $pdo->prepare(
             "INSERT INTO activity_logs
                 (user_id, username, user_role, action, description, action_type,
-                 action_description, ip_address, user_agent, browser, device, operating_system)
+                 action_description, reason, ip_address, user_agent, browser, device, operating_system)
              VALUES
                 (:user_id, :username, :user_role, :action, :description, :action_type,
-                 :action_description, :ip_address, :user_agent, :browser, :device, :operating_system)"
+                 :action_description, :reason, :ip_address, :user_agent, :browser, :device, :operating_system)"
         );
         $stmt->execute([
             ':user_id'            => $user_id,
@@ -83,6 +87,7 @@ function logActivity($pdo, $user_id, $username, $user_role, $action, $descriptio
             ':description'        => $description,
             ':action_type'        => $action_type,
             ':action_description' => $action_description,
+            ':reason'             => ($reason !== null && trim($reason) !== '') ? trim($reason) : null,
             ':ip_address'         => getClientIP(),
             ':user_agent'         => $ua,
             ':browser'            => detectBrowser($ua),
@@ -90,7 +95,7 @@ function logActivity($pdo, $user_id, $username, $user_role, $action, $descriptio
             ':operating_system'   => detectOS($ua),
         ]);
     } catch (Exception $e) {
-        // Log silently activity log failure should never break the main action
+        // Log silently — activity log failure should never break the main action
         error_log('Activity log insert failed: ' . $e->getMessage());
     }
 }

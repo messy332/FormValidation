@@ -66,9 +66,6 @@ function sbLink($href, $label, $svgPath, $current, $badge = null) {
         sbLink('db.php', 'Database',
             'M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7M4 7c0-2 1-3 3-3h10c2 0 3 1 3 3M4 7h16M10 11h4',
             $current_page);
-        sbLink('archieve.php', 'Archive',
-            'M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4',
-            $current_page);
     ?>
     <?php endif; ?>
 

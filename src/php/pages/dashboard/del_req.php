@@ -612,7 +612,7 @@ function openReviewModal(reqId, type, label, section) {
     var sectionLabel = section === 'users' ? 'User' : (section === 'classes' ? 'Class' : 'Payment');
     document.getElementById('reviewModalTitle').textContent = isApprove ? 'Approve Deletion' : 'Reject Deletion';
     document.getElementById('reviewModalMsg').textContent   = isApprove
-        ? 'Approving will move "' + label + '" to the Archive. This cannot be undone.'
+        ? 'Approving will permanently delete "' + label + '". This cannot be undone.'
         : 'Reject this deletion request for "' + label + '"? The ' + sectionLabel.toLowerCase() + ' will remain in active records.';
     var btn = document.getElementById('reviewConfirmBtn');
     btn.style.background = isApprove ? '#059669' : '#dc2626';

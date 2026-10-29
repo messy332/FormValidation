@@ -91,7 +91,7 @@ try {
     // ── GET: fetch paginated + filtered list ──────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['fetch'])) {
         $page     = max(1, (int)($_GET['page'] ?? 1)); // current page
-        $per_page = max(1, min(100, (int)($_GET['limit'] ?? 10))); // rows per page, default 10, max 100
+        $per_page = max(1, min(99999, (int)($_GET['limit'] ?? 10))); // rows per page, default 10
         $offset   = ($page - 1) * $per_page;
 
         // Filter parameters — sanitized with LIKE wildcards

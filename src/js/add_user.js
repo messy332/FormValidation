@@ -973,6 +973,27 @@ function submitEdit(e) {
 var currentPage   = 1;
 var currentFilters = { search: '', role: '', status: '', date_from: '', date_to: '' };
 var currentLimit  = 10; // default rows per page
+
+// Called when the rows-per-page dropdown changes
+function changeLimit(val) {
+    currentLimit = val === 'all' ? 'all' : parseInt(val, 10);
+    fetchUsers(1);
+}
+
+// Rebuild the rows-per-page dropdown options based on total record count
+function buildLimitOptions(total) {
+    var sel = document.getElementById('rowsPerPage');
+    if (!sel) return;
+    var current = currentLimit === 'all' ? 'all' : String(currentLimit);
+    var html = '';
+    var ceiling = Math.ceil(total / 5) * 5;
+    if (ceiling < 5) ceiling = 5;
+    for (var n = 5; n <= ceiling; n += 5) {
+        html += '<option value="' + n + '"' + (current === String(n) ? ' selected' : '') + '>' + n + '</option>';
+    }
+    html += '<option value="all"' + (current === 'all' ? ' selected' : '') + '>All</option>';
+    sel.innerHTML = html;
+}
 var pendingDelete = null;
 var pendingBlock  = null;
 // var sessionRole = '<?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?>';
@@ -1006,8 +1027,9 @@ function clearFilters() {
 // Fetch users from the backend with current filters and page
 function fetchUsers(page) {
     currentPage = page;
+    var limitParam = currentLimit === 'all' ? 99999 : currentLimit;
     var params = '?fetch=1&page=' + page
-        + '&limit='     + currentLimit
+        + '&limit='     + limitParam
         + '&search='    + encodeURIComponent(currentFilters.search)
         + '&role='      + encodeURIComponent(currentFilters.role)
         + '&status='    + encodeURIComponent(currentFilters.status)
@@ -1018,14 +1040,17 @@ function fetchUsers(page) {
         .then(function(r) { return r.json(); })
         .then(function(data) {
             if (data.status !== 'success') return;
+            buildLimitOptions(data.total);
             renderTable(data.users);
             renderPagination(data.page, data.total_pages, data.total);
-            var start = (data.page - 1) * currentLimit + 1;
-            var end   = Math.min(data.page * currentLimit, data.total);
-            document.getElementById('pagination-info').textContent =
-                data.total > 0
-                    ? 'Showing ' + start + '–' + end + ' of ' + data.total
-                    : 'No users found';
+            var infoEl = document.getElementById('pagination-info');
+            if (currentLimit === 'all' || data.total_pages <= 1) {
+                infoEl.textContent = data.total > 0 ? 'Showing all ' + data.total + ' record' + (data.total !== 1 ? 's' : '') : 'No users found';
+            } else {
+                var start = (data.page - 1) * currentLimit + 1;
+                var end   = Math.min(data.page * currentLimit, data.total);
+                infoEl.textContent = data.total > 0 ? 'Showing ' + start + '–' + end + ' of ' + data.total : 'No users found';
+            }
         })
         .catch(function() { showToast('Failed to load users.', 'error'); });
 }
@@ -1119,7 +1144,8 @@ function renderTable(users) {
 // Build pagination controls
 function renderPagination(page, totalPages) {
     var list = document.getElementById('pagination-list');
-    if (totalPages < 1) { list.innerHTML = ''; return; }
+    // Hide pagination nav when all records fit on one page
+    if (totalPages <= 1) { list.innerHTML = ''; return; }
 
     var btn      = 'display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;text-decoration:none;cursor:pointer;';
     var activBtn = 'display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;';

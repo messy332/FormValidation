@@ -105,7 +105,6 @@ $can_delete       = $grants->can('user_management', 'delete');
             <div class="table-card">
                 <div class="table-card-header">
                     <span class="table-card-title">All Users</span>
-                    <span class="table-card-meta">Rows per page: 10</span>
                 </div>
                 <div class="table-scroll">
                     <table class="data-table">
@@ -130,7 +129,14 @@ $can_delete       = $grants->can('user_management', 'delete');
 
                 <!-- Pagination -->
                 <div class="table-footer" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #e5e7eb;">
-                    <span id="pagination-info" style="font-size:13px;color:#6b7280;"></span>
+                    <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;">
+                        <span id="pagination-info"></span>
+                        &nbsp;|&nbsp; Rows per page:
+                        <select id="rowsPerPage" onchange="changeLimit(this.value)"
+                            style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                            <option value="10" selected>10</option>
+                        </select>
+                    </span>
                     <nav aria-label="User pagination">
                         <ul id="pagination-list" style="display:flex;list-style:none;margin:0;padding:0;gap:0;"></ul>
                     </nav>

@@ -76,7 +76,6 @@ $total_size = formatBytes($total_size_bytes);
             <div class="table-card" style="margin-bottom:20px;">
                 <div class="table-card-header">
                     <span class="table-card-title">Tables in <code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:12px;"><?php echo htmlspecialchars($db_name); ?></code></span>
-                    <span class="table-card-meta">Rows per page: <strong style="color:#374151;">10</strong></span>
                 </div>
                 <div class="table-scroll">
                     <table class="data-table">
@@ -115,7 +114,17 @@ $total_size = formatBytes($total_size_bytes);
                 </div>
                 <!-- Pagination footer -->
                 <div class="table-footer">
-                    <span id="pageInfo" class="pagination-info"></span>
+                    <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;">
+                        <span id="pageInfo"></span>
+                        &nbsp;|&nbsp; Rows per page:
+                        <select id="dbRowsPerPage" onchange="changeDbLimit(this.value)"
+                            style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="all">All</option>
+                        </select>
+                    </span>
                     <div style="display:flex;align-items:center;gap:4px;">
                             <button id="btnPrev" onclick="goToPage(currentPage - 1)" title="Previous"
                                     type="button"
@@ -139,9 +148,30 @@ $total_size = formatBytes($total_size_bytes);
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>
 <script>
 const ROWS_PER_PAGE = 10;
+let dbRowsPerPage = 10;
 let currentPage = 1;
 let totalPages = 1;
 let filteredRows = [];
+
+function changeDbLimit(val) {
+    dbRowsPerPage = val === 'all' ? Infinity : parseInt(val, 10);
+    currentPage = 1;
+    renderPage();
+}
+
+function buildDbLimitOptions(total) {
+    var sel = document.getElementById('dbRowsPerPage');
+    if (!sel) return;
+    var current = dbRowsPerPage === Infinity ? 'all' : String(dbRowsPerPage);
+    var ceiling = Math.ceil(total / 5) * 5;
+    if (ceiling < 5) ceiling = 5;
+    var html = '';
+    for (var n = 5; n <= ceiling; n += 5) {
+        html += '<option value="' + n + '"' + (current === String(n) ? ' selected' : '') + '>' + n + '</option>';
+    }
+    html += '<option value="all"' + (current === 'all' ? ' selected' : '') + '>All</option>';
+    sel.innerHTML = html;
+}
 
 function filterTable() {
     const search = document.getElementById('tableSearch').value.toLowerCase();
@@ -166,14 +196,15 @@ function goToPage(page) {
 }
 
 function renderPage() {
-    totalPages = Math.max(1, Math.ceil(filteredRows.length / ROWS_PER_PAGE));
+    buildDbLimitOptions(filteredRows.length);
+    totalPages = Math.max(1, Math.ceil(filteredRows.length / (dbRowsPerPage === Infinity ? filteredRows.length || 1 : dbRowsPerPage)));
 
     // Hide all, show only current page slice
     const allRows = Array.from(document.querySelectorAll('tbody tr'));
     allRows.forEach(r => r.style.display = 'none');
 
-    const start = (currentPage - 1) * ROWS_PER_PAGE;
-    const end   = start + ROWS_PER_PAGE;
+    const start = (currentPage - 1) * (dbRowsPerPage === Infinity ? filteredRows.length : dbRowsPerPage);
+    const end   = dbRowsPerPage === Infinity ? filteredRows.length : start + dbRowsPerPage;
     filteredRows.slice(start, end).forEach(r => r.style.display = '');
 
     // Page info

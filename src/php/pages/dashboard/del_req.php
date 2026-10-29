@@ -63,7 +63,6 @@ header('Expires: 0');
                 <div class="table-card">
                     <div class="table-card-header">
                         <span class="table-card-title">User Deletion Requests</span>
-                        <span class="table-card-meta">Rows per page: 10</span>
                     </div>
                     <div class="table-scroll">
                         <table class="data-table">
@@ -84,7 +83,18 @@ header('Expires: 0');
                         </table>
                     </div>
                     <div class="table-footer" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #e5e7eb;">
-                        <span id="user-page-info" style="font-size:13px;color:#6b7280;"></span>
+                        <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;">
+                            <span id="user-page-info"></span>
+                            &nbsp;|&nbsp; Rows per page:
+                            <select id="userRowsPerPage" onchange="changePageLimit(this.value)"
+                                style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="all">All</option>
+                            </select>
+                        </span>
                         <nav><ul id="user-page-list" style="display:flex;list-style:none;margin:0;padding:0;gap:0;"></ul></nav>
                     </div>
                 </div>
@@ -119,7 +129,6 @@ header('Expires: 0');
                 <div class="table-card">
                     <div class="table-card-header">
                         <span class="table-card-title">Class Deletion Requests</span>
-                        <span class="table-card-meta">Rows per page: 10</span>
                     </div>
                     <div class="table-scroll">
                         <table class="data-table">
@@ -141,7 +150,18 @@ header('Expires: 0');
                         </table>
                     </div>
                     <div class="table-footer" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #e5e7eb;">
-                        <span id="class-page-info" style="font-size:13px;color:#6b7280;"></span>
+                        <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;">
+                            <span id="class-page-info"></span>
+                            &nbsp;|&nbsp; Rows per page:
+                            <select onchange="changePageLimit(this.value)"
+                                style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="all">All</option>
+                            </select>
+                        </span>
                         <nav><ul id="class-page-list" style="display:flex;list-style:none;margin:0;padding:0;gap:0;"></ul></nav>
                     </div>
                 </div>
@@ -176,7 +196,6 @@ header('Expires: 0');
                 <div class="table-card">
                     <div class="table-card-header">
                         <span class="table-card-title">Payment Deletion Requests</span>
-                        <span class="table-card-meta">Rows per page: 10</span>
                     </div>
                     <div class="table-scroll">
                         <table class="data-table">
@@ -198,7 +217,18 @@ header('Expires: 0');
                         </table>
                     </div>
                     <div class="table-footer" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #e5e7eb;">
-                        <span id="pay-page-info" style="font-size:13px;color:#6b7280;"></span>
+                        <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;">
+                            <span id="pay-page-info"></span>
+                            &nbsp;|&nbsp; Rows per page:
+                            <select onchange="changePageLimit(this.value)"
+                                style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="all">All</option>
+                            </select>
+                        </span>
                         <nav><ul id="pay-page-list" style="display:flex;list-style:none;margin:0;padding:0;gap:0;"></ul></nav>
                     </div>
                 </div>
@@ -236,6 +266,29 @@ header('Expires: 0');
 ════════════════════════════════════════════════════════════ */
 var pageLimit = 10;
 var pendingReqId   = null;
+
+function changePageLimit(val) {
+    pageLimit = val === 'all' ? Infinity : parseInt(val, 10);
+    // Sync all dropdowns to the same value
+    document.querySelectorAll('[onchange^="changePageLimit"]').forEach(function(el) { el.value = val; });
+    applyUserFilters();
+    applyClassFilters();
+    applyPayFilters();
+}
+
+function buildDelReqLimitOptions(total) {
+    var current = pageLimit === Infinity ? 'all' : String(pageLimit);
+    var ceiling = Math.ceil(total / 5) * 5;
+    if (ceiling < 5) ceiling = 5;
+    var html = '';
+    for (var n = 5; n <= ceiling; n += 5) {
+        html += '<option value="' + n + '"' + (current === String(n) ? ' selected' : '') + '>' + n + '</option>';
+    }
+    html += '<option value="all"' + (current === 'all' ? ' selected' : '') + '>All</option>';
+    document.querySelectorAll('[onchange^="changePageLimit"]').forEach(function(sel) {
+        sel.innerHTML = html;
+    });
+}
 var pendingReqType = null;   // 'approve' | 'reject'
 var pendingSection = null;   // 'users' | 'classes' | 'payments'
 
@@ -311,14 +364,16 @@ function applyUserFilters() {
 
 function renderUserPage(filtered) {
     var total      = filtered.length;
-    var totalPages = Math.max(1, Math.ceil(total / pageLimit));
+    buildDelReqLimitOptions(total);
+    var lim        = pageLimit === Infinity ? (total || 1) : pageLimit;
+    var totalPages = Math.max(1, Math.ceil(total / lim));
     if (userPage > totalPages) userPage = totalPages;
-    var start = (userPage - 1) * pageLimit;
-    var slice = filtered.slice(start, start + pageLimit);
+    var start = (userPage - 1) * lim;
+    var slice = filtered.slice(start, start + lim);
     var tbody = document.getElementById('user-tbody');
     document.getElementById('user-page-info').textContent = total === 0
         ? 'No records found'
-        : 'Showing '+(start+1)+'–'+Math.min(start+pageLimit,total)+' of '+total;
+        : 'Showing '+(start+1)+'–'+Math.min(start+lim,total)+' of '+total;
 
     if (!slice.length) {
         tbody.innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:#6b7280;">No user deletion requests found.</td></tr>';
@@ -404,14 +459,16 @@ function applyClassFilters() {
 
 function renderClassPage(filtered) {
     var total      = filtered.length;
-    var totalPages = Math.max(1, Math.ceil(total / pageLimit));
+    buildDelReqLimitOptions(total);
+    var lim        = pageLimit === Infinity ? (total || 1) : pageLimit;
+    var totalPages = Math.max(1, Math.ceil(total / lim));
     if (classPage > totalPages) classPage = totalPages;
-    var start = (classPage - 1) * pageLimit;
-    var slice = filtered.slice(start, start + pageLimit);
+    var start = (classPage - 1) * lim;
+    var slice = filtered.slice(start, start + lim);
     var tbody = document.getElementById('class-tbody');
     document.getElementById('class-page-info').textContent = total === 0
         ? 'No records found'
-        : 'Showing '+(start+1)+'–'+Math.min(start+pageLimit,total)+' of '+total;
+        : 'Showing '+(start+1)+'–'+Math.min(start+lim,total)+' of '+total;
 
     if (!slice.length) {
         tbody.innerHTML = '<tr><td colspan="8" style="padding:40px;text-align:center;color:#6b7280;">No class deletion requests found.</td></tr>';
@@ -494,14 +551,16 @@ function applyPayFilters() {
 
 function renderPayPage(filtered) {
     var total      = filtered.length;
-    var totalPages = Math.max(1, Math.ceil(total / pageLimit));
+    buildDelReqLimitOptions(total);
+    var lim        = pageLimit === Infinity ? (total || 1) : pageLimit;
+    var totalPages = Math.max(1, Math.ceil(total / lim));
     if (payPage > totalPages) payPage = totalPages;
-    var start = (payPage - 1) * pageLimit;
-    var slice = filtered.slice(start, start + pageLimit);
+    var start = (payPage - 1) * lim;
+    var slice = filtered.slice(start, start + lim);
     var tbody = document.getElementById('pay-tbody');
     document.getElementById('pay-page-info').textContent = total === 0
         ? 'No records found'
-        : 'Showing '+(start+1)+'–'+Math.min(start+pageLimit,total)+' of '+total;
+        : 'Showing '+(start+1)+'–'+Math.min(start+lim,total)+' of '+total;
 
     if (!slice.length) {
         tbody.innerHTML = '<tr><td colspan="8" style="padding:40px;text-align:center;color:#6b7280;">No payment deletion requests found.</td></tr>';

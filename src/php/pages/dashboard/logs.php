@@ -114,7 +114,6 @@ if ($_role === 'admin') {
 
                 <div class="table-card-header">
                     <span class="table-card-title">All Logs</span>
-                    <span class="table-card-meta">Rows per page: 10</span>
                 </div>
 
                 <div class="table-scroll">
@@ -138,7 +137,18 @@ if ($_role === 'admin') {
 
                 <!-- Pagination -->
                 <div class="table-footer">
-                    <span id="pagination-info" class="pagination-info"></span>
+                    <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;">
+                        <span id="pagination-info"></span>
+                        &nbsp;|&nbsp; Rows per page:
+                        <select id="logsRowsPerPage" onchange="changeLogsLimit(this.value)"
+                            style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="all">All</option>
+                        </select>
+                    </span>
                     <nav aria-label="Logs pagination">
                         <ul id="pagination-list" class="flex -space-x-px text-sm"></ul>
                     </nav>
@@ -171,6 +181,25 @@ var logScopeUid = <?php echo json_encode($_uid); ?>;
 var currentPage    = 1;
 var currentLimit   = 10;
 var currentFilters = { search: '', role: '', action_type: '', date_from: '', date_to: '' };
+
+function changeLogsLimit(val) {
+    currentLimit = val === 'all' ? 99999 : parseInt(val, 10);
+    fetchLogs(1);
+}
+
+function buildLogsLimitOptions(total) {
+    var sel = document.getElementById('logsRowsPerPage');
+    if (!sel) return;
+    var current = currentLimit >= 99999 ? 'all' : String(currentLimit);
+    var ceiling = Math.ceil(total / 5) * 5;
+    if (ceiling < 5) ceiling = 5;
+    var html = '';
+    for (var n = 5; n <= ceiling; n += 5) {
+        html += '<option value="' + n + '"' + (current === String(n) ? ' selected' : '') + '>' + n + '</option>';
+    }
+    html += '<option value="all"' + (current === 'all' ? ' selected' : '') + '>All</option>';
+    sel.innerHTML = html;
+}
 
 document.addEventListener('DOMContentLoaded', function() {
     fetchLogs(1);
@@ -217,6 +246,7 @@ function fetchLogs(page) {
                 return;
             }
             if (data.status !== 'success') { showToast('Failed to load logs.', 'error'); return; }
+            buildLogsLimitOptions(data.total);
             renderTable(data.logs);
             renderPagination(data.page, data.total_pages);
             document.getElementById('pagination-info').textContent =

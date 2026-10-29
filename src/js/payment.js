@@ -6,6 +6,26 @@ var payPage     = 1;
 var payLimit    = 10;
 var filteredPayments = [];
 
+function changePayLimit(val) {
+    payLimit = val === 'all' ? Infinity : parseInt(val, 10);
+    payPage = 1;
+    renderPage();
+}
+
+function buildPayLimitOptions(total) {
+    var sel = document.getElementById('payRowsPerPage');
+    if (!sel) return;
+    var current = payLimit === Infinity ? 'all' : String(payLimit);
+    var ceiling = Math.ceil(total / 5) * 5;
+    if (ceiling < 5) ceiling = 5;
+    var html = '';
+    for (var n = 5; n <= ceiling; n += 5) {
+        html += '<option value="' + n + '"' + (current === String(n) ? ' selected' : '') + '>' + n + '</option>';
+    }
+    html += '<option value="all"' + (current === 'all' ? ' selected' : '') + '>All</option>';
+    sel.innerHTML = html;
+}
+
 var STATUS_COLORS = {
     paid:    { bg:'#dcfce7', text:'#15803d' },
     unpaid:  { bg:'#fef9c3', text:'#a16207' },
@@ -89,24 +109,27 @@ function applyFilters() {
         return matchQ && matchSt && matchPl && matchDate;
     });
     payPage = 1;
+    buildPayLimitOptions(filteredPayments.length);
     renderPage();
 }
 
 function renderPage() {
     var total = filteredPayments.length;
-    var totalPages = Math.max(1, Math.ceil(total / payLimit));
+    var limit = payLimit === Infinity ? total || 1 : payLimit;
+    var totalPages = Math.max(1, Math.ceil(total / limit));
     if (payPage > totalPages) payPage = totalPages;
-    var start = (payPage - 1) * payLimit;
-    var slice = filteredPayments.slice(start, start + payLimit);
+    var start = (payPage - 1) * limit;
+    var slice = filteredPayments.slice(start, start + limit);
     renderTable(slice, start);
     renderPayPagination(total, totalPages);
 }
 
 function renderPayPagination(total, totalPages) {
+    var limit = payLimit === Infinity ? total || 1 : payLimit;
     var info = document.getElementById('pay-page-info');
     var list = document.getElementById('pay-page-list');
-    var start = (payPage - 1) * payLimit + 1;
-    var end   = Math.min(payPage * payLimit, total);
+    var start = (payPage - 1) * limit + 1;
+    var end   = Math.min(payPage * limit, total);
     info.textContent = total ? (start + '–' + end + ' of ' + total + ' record' + (total !== 1 ? 's' : '')) : '0 records';
 
     var base   = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;border-radius:0;';

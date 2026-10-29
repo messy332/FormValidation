@@ -72,7 +72,16 @@ header('Expires: 0');
 
                     <div class="table-card-header">
                         <span class="table-card-title">Deleted Users</span>
-                        <span class="table-card-meta">Rows per page: 10</span>
+                        <span class="table-card-meta">Rows per page:
+                            <select id="archiveRowsPerPage" onchange="changeArchiveLimit(this.value)"
+                                style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="all">All</option>
+                            </select>
+                        </span>
                     </div>
 
                     <div class="table-scroll">
@@ -98,7 +107,18 @@ header('Expires: 0');
 
                     <!-- Pagination -->
                     <div id="pagination" class="table-footer">
-                        <span id="page-info" class="pagination-info"></span>
+                        <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;">
+                            <span id="page-info"></span>
+                            &nbsp;|&nbsp; Rows per page:
+                            <select id="archiveRowsPerPage" onchange="changeArchiveLimit(this.value)"
+                                style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="all">All</option>
+                            </select>
+                        </span>
                         <div id="page-btns" style="display:flex;gap:6px;"></div>
                     </div>
                 </div>
@@ -135,7 +155,16 @@ header('Expires: 0');
                     <div class="table-card">
                         <div class="table-card-header">
                             <span class="table-card-title">Archived Gym Classes</span>
-                            <span class="table-card-meta">Rows per page: 10</span>
+                            <span class="table-card-meta">Rows per page:
+                                <select onchange="changeArchiveLimit(this.value)"
+                                    style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="all">All</option>
+                                </select>
+                            </span>
                         </div>
                     <div class="table-scroll">
                         <table class="data-table">
@@ -156,7 +185,18 @@ header('Expires: 0');
                         </table>
                     </div>
                     <div class="table-footer">
-                        <span id="classes-page-info" class="pagination-info"></span>
+                        <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;">
+                            <span id="classes-page-info"></span>
+                            &nbsp;|&nbsp; Rows per page:
+                            <select onchange="changeArchiveLimit(this.value)"
+                                style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="all">All</option>
+                            </select>
+                        </span>
                         <div id="classes-page-btns" style="display:flex;gap:6px;"></div>
                     </div>
                     </div>
@@ -189,7 +229,16 @@ header('Expires: 0');
                     <div class="table-card">
                         <div class="table-card-header">
                             <span class="table-card-title">Archived Payments</span>
-                            <span class="table-card-meta">Rows per page: 10</span>
+                            <span class="table-card-meta">Rows per page:
+                                <select onchange="changeArchiveLimit(this.value)"
+                                    style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="all">All</option>
+                                </select>
+                            </span>
                         </div>
                         <div class="table-scroll">
                             <table class="data-table">
@@ -211,7 +260,18 @@ header('Expires: 0');
                             </table>
                         </div>
                         <div class="table-footer">
-                            <span id="payments-page-info" class="pagination-info"></span>
+                            <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;">
+                                <span id="payments-page-info"></span>
+                                &nbsp;|&nbsp; Rows per page:
+                                <select onchange="changeArchiveLimit(this.value)"
+                                    style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="all">All</option>
+                                </select>
+                            </span>
                             <div id="payments-page-btns" style="display:flex;gap:6px;"></div>
                         </div>
                     </div>
@@ -361,6 +421,30 @@ header('Expires: 0');
         var allArchivedClasses = [];
         var allArchivedPayments = [];
 
+        function changeArchiveLimit(val) {
+            pageLimit = val === 'all' ? Infinity : parseInt(val, 10);
+            // Sync all dropdowns
+            document.querySelectorAll('[onchange^="changeArchiveLimit"]').forEach(function(el) { el.value = val; });
+            currentPage = 1; classesCurrentPage = 1; paymentsCurrentPage = 1;
+            applyUsersFilter();
+            applyClassFilter();
+            applyPaymentFilter();
+        }
+
+        function buildArchiveLimitOptions(total) {
+            var current = pageLimit === Infinity ? 'all' : String(pageLimit);
+            var ceiling = Math.ceil(total / 5) * 5;
+            if (ceiling < 5) ceiling = 5;
+            var html = '';
+            for (var n = 5; n <= ceiling; n += 5) {
+                html += '<option value="' + n + '"' + (current === String(n) ? ' selected' : '') + '>' + n + '</option>';
+            }
+            html += '<option value="all"' + (current === 'all' ? ' selected' : '') + '>All</option>';
+            document.querySelectorAll('[onchange^="changeArchiveLimit"]').forEach(function(sel) {
+                sel.innerHTML = html;
+            });
+        }
+
         function archiveActionIcon(type) {
             if (type === 'delete') {
                 return '<svg class="archive-action-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18m-2 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2m-6 5v6m4-6v6"/></svg>';
@@ -374,7 +458,7 @@ header('Expires: 0');
             var form = new FormData();
             form.append('action', 'getDeleted');
             form.append('page', currentPage);
-            form.append('limit', pageLimit);
+            form.append('limit', pageLimit === Infinity ? 99999 : pageLimit);
 
             fetch('../../db/db_users.php', { method: 'POST', body: form })
                 .then(function(r) { return r.json(); })
@@ -449,9 +533,11 @@ header('Expires: 0');
 
         // Update pagination
         function updatePagination(total) {
-            var totalPages = Math.ceil(total / pageLimit) || 1;
-            var start = (currentPage - 1) * pageLimit + 1;
-            var end   = Math.min(currentPage * pageLimit, total);
+            buildArchiveLimitOptions(total);
+            var lim = pageLimit === Infinity ? (total || 1) : pageLimit;
+            var totalPages = Math.ceil(total / lim) || 1;
+            var start = (currentPage - 1) * lim + 1;
+            var end   = Math.min(currentPage * lim, total);
             document.getElementById('page-info').textContent =
                 'Showing ' + (total ? start : 0) + '–' + (total ? end : 0) + ' of ' + total;
 
@@ -644,10 +730,10 @@ header('Expires: 0');
                 updatePaymentPagination(0);
                 return;
             }
-            var pages = Math.ceil(total / pageLimit) || 1;
+            var pages = Math.ceil(total / (pageLimit === Infinity ? total : pageLimit)) || 1;
             if (paymentsCurrentPage > pages) paymentsCurrentPage = 1;
-            var start = (paymentsCurrentPage - 1) * pageLimit;
-            var paged = filtered.slice(start, start + pageLimit);
+            var start = (paymentsCurrentPage - 1) * (pageLimit === Infinity ? total : pageLimit);
+            var paged = filtered.slice(start, start + (pageLimit === Infinity ? total : pageLimit));
             var colors = {
                 paid:    { bg:'#dcfce7', text:'#15803d' },
                 unpaid:  { bg:'#fef9c3', text:'#a16207' },
@@ -686,9 +772,11 @@ header('Expires: 0');
         }
 
         function updatePaymentPagination(total) {
-            var totalPages = Math.ceil(total / pageLimit) || 1;
-            var start = (paymentsCurrentPage - 1) * pageLimit + 1;
-            var end = Math.min(paymentsCurrentPage * pageLimit, total);
+            buildArchiveLimitOptions(total);
+            var lim = pageLimit === Infinity ? (total || 1) : pageLimit;
+            var totalPages = Math.ceil(total / lim) || 1;
+            var start = (paymentsCurrentPage - 1) * lim + 1;
+            var end = Math.min(paymentsCurrentPage * lim, total);
             document.getElementById('payments-page-info').textContent =
                 'Showing ' + (total ? start : 0) + '–' + (total ? end : 0) + ' of ' + total;
             renderPaymentPagination(totalPages);
@@ -783,10 +871,10 @@ header('Expires: 0');
                 updateClassPagination(0);
                 return;
             }
-            var pages = Math.ceil(total / pageLimit) || 1;
+            var pages = Math.ceil(total / (pageLimit === Infinity ? total : pageLimit)) || 1;
             if (classesCurrentPage > pages) classesCurrentPage = 1;
-            var start = (classesCurrentPage - 1) * pageLimit;
-            var paged = filtered.slice(start, start + pageLimit);
+            var start = (classesCurrentPage - 1) * (pageLimit === Infinity ? total : pageLimit);
+            var paged = filtered.slice(start, start + (pageLimit === Infinity ? total : pageLimit));
             var html = '';
             paged.forEach(function(c){
                 var del = c.deleted_at ? new Date(c.deleted_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
@@ -812,9 +900,11 @@ header('Expires: 0');
         }
 
         function updateClassPagination(total) {
-            var totalPages = Math.ceil(total / pageLimit) || 1;
-            var start = (classesCurrentPage - 1) * pageLimit + 1;
-            var end = Math.min(classesCurrentPage * pageLimit, total);
+            buildArchiveLimitOptions(total);
+            var lim = pageLimit === Infinity ? (total || 1) : pageLimit;
+            var totalPages = Math.ceil(total / lim) || 1;
+            var start = (classesCurrentPage - 1) * lim + 1;
+            var end = Math.min(classesCurrentPage * lim, total);
             document.getElementById('classes-page-info').textContent =
                 'Showing ' + (total ? start : 0) + '–' + (total ? end : 0) + ' of ' + total;
             renderClassPagination(totalPages);

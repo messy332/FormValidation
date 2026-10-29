@@ -5,6 +5,26 @@ var editMode   = false;
 var currentPage = 1;
 var perPage     = 10;
 
+function changeClassLimit(val) {
+    perPage = val === 'all' ? Infinity : parseInt(val, 10);
+    currentPage = 1;
+    renderPage();
+}
+
+function buildClassLimitOptions(total) {
+    var sel = document.getElementById('classRowsPerPage');
+    if (!sel) return;
+    var current = perPage === Infinity ? 'all' : String(perPage);
+    var ceiling = Math.ceil(total / 5) * 5;
+    if (ceiling < 5) ceiling = 5;
+    var html = '';
+    for (var n = 5; n <= ceiling; n += 5) {
+        html += '<option value="' + n + '"' + (current === String(n) ? ' selected' : '') + '>' + n + '</option>';
+    }
+    html += '<option value="all"' + (current === 'all' ? ' selected' : '') + '>All</option>';
+    sel.innerHTML = html;
+}
+
 function fmtTime(t) {
     if (!t) return '';
     var p = t.split(':'), h = parseInt(p[0]), m = p[1];
@@ -48,19 +68,21 @@ function applyFilters() {
         return matchQ && matchStatus && matchDay && matchDate;
     });
     currentPage = 1;
+    buildClassLimitOptions(filtered.length);
     renderPage();
 }
 
 function renderPage() {
     var total = filtered.length;
-    var pages = Math.ceil(total / perPage) || 1;
+    var limit = perPage === Infinity ? (total || 1) : perPage;
+    var pages = Math.ceil(total / limit) || 1;
     if (currentPage > pages) currentPage = pages;
-    var start = (currentPage - 1) * perPage;
-    var slice = filtered.slice(start, start + perPage);
+    var start = (currentPage - 1) * limit;
+    var slice = filtered.slice(start, start + limit);
 
     document.getElementById('result-count').textContent = total + ' result' + (total !== 1 ? 's' : '');
     document.getElementById('page-info').textContent =
-        'Showing ' + (total ? start + 1 : 0) + '–' + Math.min(start + perPage, total) + ' of ' + total;
+        'Showing ' + (total ? start + 1 : 0) + '–' + Math.min(start + limit, total) + ' of ' + total;
 
     renderTable(slice, start);
     renderPagination(pages);

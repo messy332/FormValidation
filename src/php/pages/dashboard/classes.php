@@ -80,7 +80,6 @@ $can_delete_class = $grants->can('gym_classes', 'delete');
             <div class="table-card">
                 <div class="table-card-header">
                     <span class="table-card-title">All Classes</span>
-                    <span class="table-card-meta">Rows per page: 10</span>
                     <span id="result-count" style="display:none;"></span>
                 </div>
                 <div class="table-scroll">
@@ -106,7 +105,18 @@ $can_delete_class = $grants->can('gym_classes', 'delete');
 
                 <!-- Pagination -->
                 <div id="pagination" class="table-footer">
-                    <span id="page-info" class="pagination-info"></span>
+                    <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;">
+                        <span id="page-info"></span>
+                        &nbsp;|&nbsp; Rows per page:
+                        <select id="classRowsPerPage" onchange="changeClassLimit(this.value)"
+                            style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="all">All</option>
+                        </select>
+                    </span>
                     <div id="page-btns" style="display:flex;gap:6px;"></div>
                 </div>
             </div>

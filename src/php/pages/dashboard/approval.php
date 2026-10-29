@@ -88,7 +88,6 @@ $can_reject  = $grants->can('account_approvals', 'reject');
 
                 <div class="table-card-header">
                     <span class="table-card-title">Pending Registrations</span>
-                    <span class="table-card-meta">Rows per page: 10</span>
                 </div>
 
                 <div class="table-scroll">
@@ -113,7 +112,18 @@ $can_reject  = $grants->can('account_approvals', 'reject');
 
                 <!-- Pagination row -->
                 <div class="table-footer">
-                    <span id="pagination-info" class="pagination-info"></span>
+                    <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;">
+                        <span id="pagination-info"></span>
+                        &nbsp;|&nbsp; Rows per page:
+                        <select id="approvalRowsPerPage" onchange="changeApprovalLimit(this.value)"
+                            style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="all">All</option>
+                        </select>
+                    </span>
                     <nav aria-label="Approval pagination">
                         <ul id="pagination-list" class="flex -space-x-px text-sm"></ul>
                     </nav>
@@ -169,6 +179,25 @@ let currentLimit   = 10;
 let currentFilters = { search: '', sex: '', date_from: '', date_to: '' };
 let pendingAction  = null;
 
+function changeApprovalLimit(val) {
+    currentLimit = val === 'all' ? 99999 : parseInt(val, 10);
+    fetchPending(1);
+}
+
+function buildApprovalLimitOptions(total) {
+    var sel = document.getElementById('approvalRowsPerPage');
+    if (!sel) return;
+    var current = currentLimit >= 99999 ? 'all' : String(currentLimit);
+    var ceiling = Math.ceil(total / 5) * 5;
+    if (ceiling < 5) ceiling = 5;
+    var html = '';
+    for (var n = 5; n <= ceiling; n += 5) {
+        html += '<option value="' + n + '"' + (current === String(n) ? ' selected' : '') + '>' + n + '</option>';
+    }
+    html += '<option value="all"' + (current === 'all' ? ' selected' : '') + '>All</option>';
+    sel.innerHTML = html;
+}
+
 // Load first page on DOM ready
 document.addEventListener('DOMContentLoaded', function() {
     fetchPending(1);
@@ -196,6 +225,7 @@ function fetchPending(page) {
         .then(function(r) { return r.json(); })
         .then(function(data) {
             if (data.status !== 'success') return;
+            buildApprovalLimitOptions(data.total);
             renderTable(data.users);
             renderPagination(data.page, data.total_pages, data.total);
             // Update notification badge

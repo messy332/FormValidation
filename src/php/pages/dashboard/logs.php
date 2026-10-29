@@ -87,7 +87,6 @@ if ($_role === 'admin') {
                     <option value="">All Actions</option>
                     <option value="login">Login</option>
                     <option value="logout">Logout</option>
-                    <option value="view">Page Viewed</option>
                     <option value="register">Register</option>
                     <option value="insert">Add / Enroll</option>
                     <option value="update">Update</option>
@@ -264,8 +263,7 @@ function renderTable(logs) {
             restore:  '#10b981',
             approve:  '#6366f1',
             reject:   '#f97316',
-            register: '#8b5cf6',
-            view:     '#d1d5db'
+            register: '#8b5cf6'
         };
         var dotColor = dotColors[t] || '#f59e0b';
 

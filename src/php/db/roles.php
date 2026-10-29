@@ -62,8 +62,6 @@ function requireLogin() {
         exit;
     }
     $_SESSION['user_role'] = $account['role'];
-    require_once __DIR__ . '/db_activity_log.php';
-    logPageView($pdo_conn);
 }
 
 // Blocks access to any page except setting.php when force_setup = 1

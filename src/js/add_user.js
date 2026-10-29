@@ -1456,8 +1456,7 @@ var AF_ROLE_FEATURES = {
                 title: 'Administration',
                 features: [
                     { name: 'Deletion Requests', perms: ['View', 'Approve', 'Reject'] },
-                    { name: 'Role Management', perms: ['View', 'Promote', 'Demote'] },
-                    { name: 'Database', perms: ['View', 'Manage'] }
+                    { name: 'Role Management', perms: ['View', 'Promote', 'Demote'] }
                 ]
             },
             {
@@ -1489,7 +1488,7 @@ var AF_ROLE_FEATURES = {
                 ]
             }
         ],
-        restricted: ['Deletion Requests', 'Role Management', 'Database']
+        restricted: ['Deletion Requests', 'Role Management']
     },
     user: {
         label: 'Member',
@@ -1511,7 +1510,7 @@ var AF_ROLE_FEATURES = {
                 ]
             }
         ],
-        restricted: ['User Management', 'Gym Classes (Admin)', 'Payment Management', 'User Approvals', 'Deletion Requests', 'Role Management', 'Database']
+        restricted: ['User Management', 'Gym Classes (Admin)', 'Payment Management', 'User Approvals', 'Deletion Requests', 'Role Management']
     }
 };
 

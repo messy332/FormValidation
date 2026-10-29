@@ -122,27 +122,15 @@ try {
     $duplicate->execute([':email' => $data['email'], ':username' => $data['username'], ':email2' => $data['email'], ':username2' => $data['username']]);
     if ($duplicate->fetchColumn()) respond(['status' => 'error', 'message' => 'That email address or username is already registered.'], 409);
     $pdo_conn->beginTransaction();
-    // Find the lowest available sequence number for the current year.
-    // This reuses gaps left by deleted records instead of always appending after the highest.
-    // The FOR UPDATE lock prevents two concurrent transactions from claiming the same number.
+    // Use MAX across both tables (including soft-deleted rows in signup) so that
+    // deleted IDs are never reused and pending IDs are never duplicated.
+    // FOR UPDATE on the subqueries prevents two concurrent transactions from
+    // claiming the same sequence number.
     $sequence = $pdo_conn->query("
-        SELECT MIN(n) AS next_sequence
-        FROM (
-            SELECT seq + 1 AS n
-            FROM (
-                SELECT 0 AS seq
-                UNION ALL
-                SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM signup             WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-                UNION ALL
-                SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-            ) AS all_seqs
-        ) AS candidates
-        WHERE n NOT IN (
-            SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM signup             WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-            UNION ALL
-            SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-        )
-        FOR UPDATE
+        SELECT GREATEST(
+            IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE()) FOR UPDATE), 0),
+            IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE()) FOR UPDATE), 0)
+        ) + 1 AS next_sequence
     ")->fetchColumn();
     $id = date('Y') . '-' . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT); $birthdate = new DateTime($data['birthdate']);
     $insert = $pdo_conn->prepare('INSERT INTO pending_registrations (id, first_name, middle_initial, last_name, ex_name, sex, birthdate, age, purok, barangay, city, province, country, zip_code, email_address, username, password, auth1, auth2, auth3, sq1_id, sq2_id, sq3_id) VALUES (:id, :first_name, :middle_initial, :last_name, :extension_name, :sex, :birthdate, :age, :purok, :barangay, :city, :province, :country, :zipcode, :email, :username, :password, :auth1, :auth2, :auth3, :sq1_id, :sq2_id, :sq3_id)');

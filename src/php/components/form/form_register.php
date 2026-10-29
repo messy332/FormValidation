@@ -2,29 +2,19 @@
 require_once __DIR__ . '/../../db/db_connection.php'; // Directory for the connection of db
 require_once __DIR__ . '/../../lib/CsrfToken.php';
 
-// Find the lowest available (gap-filling) ID for the current year.
-// Builds a set of candidates (each existing seq + 1) then picks the smallest
-// number that is not already taken — so deleted IDs become reusable.
+// Use MAX across both signup (including soft-deleted) and pending_registrations
+// so that deleted IDs are never reused and pending IDs are never duplicated.
+// This matches the before_signup_insert trigger exactly.
 $stmt = $pdo_conn->query("
-  SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(MIN(n), 4, '0')) AS next_id
-  FROM (
-    SELECT seq + 1 AS n
-    FROM (
-      SELECT 0 AS seq
-      UNION ALL
-      SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-      UNION ALL
-      SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-    ) AS all_seqs
-  ) AS candidates
-  WHERE n NOT IN (
-    SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-    UNION ALL
-    SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-  )
+  SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(
+    GREATEST(
+      IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0),
+      IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0)
+    ) + 1,
+  4, '0')) AS next_id
 ");
 
-// only loooks at id to the current year
+// only looks at id for the current year
 $row = $stmt->fetch();
 
 // Contain new id

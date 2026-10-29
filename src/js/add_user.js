@@ -1091,7 +1091,9 @@ function renderTable(users) {
             +     '<div class="user-action-list">'
             +       '<button class="is-view" onclick="openViewModal(\'' + esc(u.id) + '\')">View</button>'
             +       ((!window.userGrants || window.userGrants.canEdit)
-                ? '<button class="is-edit" onclick="openEditModal(\'' + esc(u.id) + '\')">Edit</button>'
+                ? (u.force_setup == 1
+                    ? '<button class="is-edit" disabled title="Editing is unavailable until the user completes their personal information." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Edit</button>'
+                    : '<button class="is-edit" onclick="openEditModal(\'' + esc(u.id) + '\')">Edit</button>')
                 : '')
             +       ((!window.userGrants || window.userGrants.canBlock)
                 ? '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" onclick="openBlockModal(\'' + esc(u.id) + '\',\'' + esc(u.status) + '\',\'' + esc(fullName) + '\')">' + blockLabel + '</button>'

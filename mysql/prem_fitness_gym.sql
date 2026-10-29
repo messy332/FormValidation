@@ -1092,12 +1092,14 @@ CREATE TRIGGER `before_signup_insert` BEFORE INSERT ON `signup` FOR EACH ROW BEG
   DECLARE next_number INT;
   DECLARE year_part CHAR(4);
   SET year_part = YEAR(CURDATE());
-  -- Get the next number based on the current year
-  SELECT IFNULL(MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)), 0) + 1
-  INTO next_number
-  FROM signup
-  WHERE SUBSTRING(id, 1, 4) = year_part;
-  -- Format the new ID (e.g., 2025-0001)
+  -- Use MAX across both signup (including soft-deleted) and pending_registrations
+  -- so that deleted IDs are never reused and pending IDs are never duplicated.
+  SELECT GREATEST(
+    IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM signup              WHERE SUBSTRING(id, 1, 4) = year_part), 0),
+    IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = year_part), 0)
+  ) + 1
+  INTO next_number;
+  -- Format the new ID (e.g., 2026-0001)
   SET NEW.id = CONCAT(year_part, '-', LPAD(next_number, 4, '0'));
 END
 $$

@@ -46,24 +46,16 @@ try {
 
     // ── GET: fetch next auto-generated user ID ────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['next_id'])) {
-        // Find the lowest available (gap-filling) sequence number for the current year.
+        // Use MAX across both tables (including soft-deleted rows in signup) so that
+        // deleted IDs are never reused and pending IDs are never duplicated.
+        // This mirrors exactly what the before_signup_insert trigger does.
         $stmt = $pdo_conn->query("
-            SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(MIN(n), 4, '0')) AS next_id
-            FROM (
-                SELECT seq + 1 AS n
-                FROM (
-                    SELECT 0 AS seq
-                    UNION ALL
-                    SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-                    UNION ALL
-                    SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-                ) AS all_seqs
-            ) AS candidates
-            WHERE n NOT IN (
-                SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-                UNION ALL
-                SELECT CAST(SUBSTRING(id, 6) AS UNSIGNED) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())
-            )
+            SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(
+                GREATEST(
+                    IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0),
+                    IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0)
+                ) + 1,
+            4, '0')) AS next_id
         ");
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         echo json_encode(['status' => 'success', 'next_id' => $row['next_id'] ?? '']);
@@ -167,7 +159,8 @@ try {
         // Fetch the current page of results
         $stmt = $pdo_conn->prepare(
             "SELECT id, first_name, middle_initial, last_name, sex, age,
-                    email_address, username, city, province, role, status, created_time
+                    email_address, username, city, province, role, status, created_time,
+                    force_setup
              FROM signup $where
              ORDER BY created_time DESC
              LIMIT :limit OFFSET :offset"
@@ -365,11 +358,16 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
                 exit;
             }
-            $targetStmt = $pdo_conn->prepare("SELECT role, status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+            $targetStmt = $pdo_conn->prepare("SELECT role, status, force_setup FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
             $targetStmt->execute([':id' => $user_id]);
             $targetAccount = $targetStmt->fetch(PDO::FETCH_ASSOC);
             if (!$targetAccount) {
                 echo json_encode(['status' => 'error', 'message' => 'User not found.']);
+                exit;
+            }
+            // Block edit if the user has not completed their first-login setup
+            if ((int)$targetAccount['force_setup'] === 1) {
+                echo json_encode(['status' => 'error', 'message' => 'This account cannot be edited until the user completes their personal information setup.']);
                 exit;
             }
             // Admin cannot edit a super_admin account

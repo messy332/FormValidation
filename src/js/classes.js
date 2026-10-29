@@ -4,7 +4,7 @@ var deleteId   = null;
 var deleteName = '';
 var editMode   = false;
 var currentPage = 1;
-var perPage     = 10;
+var perPage     = 5;
 
 function changeClassLimit(val) {
     perPage = val === 'all' ? Infinity : parseInt(val, 10);

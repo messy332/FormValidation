@@ -4,7 +4,7 @@ var deleteName  = '';
 var editMode    = false;
 var members     = [];
 var payPage     = 1;
-var payLimit    = 10;
+var payLimit    = 5;
 var filteredPayments = [];
 
 function changePayLimit(val) {
@@ -98,7 +98,7 @@ function applyFilters() {
     var from = document.getElementById('filter-date-from') ? document.getElementById('filter-date-from').value : '';
     var to   = document.getElementById('filter-date-to')   ? document.getElementById('filter-date-to').value   : '';
     filteredPayments = allPayments.filter(function(p){
-        var matchQ  = (p.user_id + p.full_name + p.username + p.plan_name).toLowerCase().includes(q);
+        var matchQ  = (String(p.id) + p.user_id + p.full_name + p.username + p.plan_name).toLowerCase().includes(q);
         var matchSt = !st || p.status === st;
         var matchPl = !pl || p.plan_name === pl;
         var matchDate = true;

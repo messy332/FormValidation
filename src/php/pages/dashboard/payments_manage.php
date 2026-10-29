@@ -51,7 +51,7 @@ $can_delete_pay = $grants->can('payment_management', 'delete');
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                         </svg>
-                        <input id="search" type="text" placeholder="Search ID, member, username, plan..." oninput="applyFilters()" class="toolbar-input">
+                        <input id="search" type="text" placeholder="Search payment ID, member ID, member, username, plan..." oninput="applyFilters()" class="toolbar-input">
                     </div>
                     <div class="toolbar-date-group">
                         <label class="toolbar-date-label">From:</label>
@@ -103,8 +103,8 @@ $can_delete_pay = $grants->can('payment_management', 'delete');
                         &nbsp;|&nbsp; Rows per page:
                         <select id="payRowsPerPage" onchange="changePayLimit(this.value)"
                             style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
-                            <option value="5">5</option>
-                            <option value="10" selected>10</option>
+                            <option value="5" selected>5</option>
+                            <option value="10">10</option>
                             <option value="25">25</option>
                             <option value="50">50</option>
                             <option value="all">All</option>

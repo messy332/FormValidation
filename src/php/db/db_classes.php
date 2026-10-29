@@ -41,7 +41,7 @@ try {
         $stmt = $pdo_conn->query(
             "SELECT gc.id, gc.class_name, gc.coach_name, gc.schedule_day,
                     gc.schedule_time, gc.schedule_end_time, gc.description,
-                    gc.max_slots, gc.is_active,
+                    gc.max_slots, gc.is_active, gc.created_at,
                     COUNT(ce.id) as enrolled_count
              FROM gym_classes gc
              LEFT JOIN class_enrollments ce ON ce.class_id = gc.id AND ce.status = 'active'

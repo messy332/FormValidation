@@ -88,8 +88,8 @@ header('Expires: 0');
                             &nbsp;|&nbsp; Rows per page:
                             <select id="userRowsPerPage" onchange="changePageLimit(this.value)"
                                 style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
-                                <option value="5">5</option>
-                                <option value="10" selected>10</option>
+                                <option value="5" selected>5</option>
+                                <option value="10">10</option>
                                 <option value="25">25</option>
                                 <option value="50">50</option>
                                 <option value="all">All</option>
@@ -155,8 +155,8 @@ header('Expires: 0');
                             &nbsp;|&nbsp; Rows per page:
                             <select onchange="changePageLimit(this.value)"
                                 style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
-                                <option value="5">5</option>
-                                <option value="10" selected>10</option>
+                                <option value="5" selected>5</option>
+                                <option value="10">10</option>
                                 <option value="25">25</option>
                                 <option value="50">50</option>
                                 <option value="all">All</option>
@@ -222,8 +222,8 @@ header('Expires: 0');
                             &nbsp;|&nbsp; Rows per page:
                             <select onchange="changePageLimit(this.value)"
                                 style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
-                                <option value="5">5</option>
-                                <option value="10" selected>10</option>
+                                <option value="5" selected>5</option>
+                                <option value="10">10</option>
                                 <option value="25">25</option>
                                 <option value="50">50</option>
                                 <option value="all">All</option>
@@ -270,7 +270,7 @@ header('Expires: 0');
 /* ═══════════════════════════════════════════════════════════
    SHARED STATE
 ════════════════════════════════════════════════════════════ */
-var pageLimit = 10;
+var pageLimit = 5;
 var pendingReqId   = null;
 
 function changePageLimit(val) {

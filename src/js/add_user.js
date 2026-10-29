@@ -977,7 +977,7 @@ function submitEdit(e) {
 
 var currentPage   = 1;
 var currentFilters = { search: '', role: '', status: '', date_from: '', date_to: '' };
-var currentLimit  = 10; // default rows per page
+var currentLimit  = 5; // default rows per page
 
 // Called when the rows-per-page dropdown changes
 function changeLimit(val) {

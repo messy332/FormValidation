@@ -134,7 +134,7 @@ $can_delete       = $grants->can('user_management', 'delete');
                         &nbsp;|&nbsp; Rows per page:
                         <select id="rowsPerPage" onchange="changeLimit(this.value)"
                             style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
-                            <option value="10" selected>10</option>
+                            <option value="5" selected>5</option>
                         </select>
                     </span>
                     <nav aria-label="User pagination">

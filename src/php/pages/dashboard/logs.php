@@ -144,8 +144,8 @@ if ($_role === 'admin') {
                         &nbsp;|&nbsp; Rows per page:
                         <select id="logsRowsPerPage" onchange="changeLogsLimit(this.value)"
                             style="border:1px solid #d1d5db;border-radius:6px;padding:2px 6px;font-size:13px;color:#374151;background:#fff;cursor:pointer;">
-                            <option value="5">5</option>
-                            <option value="10" selected>10</option>
+                            <option value="5" selected>5</option>
+                            <option value="10">10</option>
                             <option value="25">25</option>
                             <option value="50">50</option>
                             <option value="all">All</option>
@@ -181,25 +181,24 @@ if ($_role === 'admin') {
 var logScope    = <?php echo json_encode($logScope); ?>;
 var logScopeUid = <?php echo json_encode($_uid); ?>;
 var currentPage    = 1;
-var currentLimit   = 10;
+var currentLimit   = 5;
 var currentFilters = { search: '', role: '', action_type: '', date_from: '', date_to: '' };
 
 function changeLogsLimit(val) {
-    currentLimit = val === 'all' ? 99999 : parseInt(val, 10);
+    currentLimit = Math.min(100, parseInt(val, 10) || 5);
     fetchLogs(1);
 }
 
 function buildLogsLimitOptions(total) {
     var sel = document.getElementById('logsRowsPerPage');
     if (!sel) return;
-    var current = currentLimit >= 99999 ? 'all' : String(currentLimit);
-    var ceiling = Math.ceil(total / 5) * 5;
+    var current = String(currentLimit);
+    var ceiling = Math.min(100, Math.max(10, currentLimit, Math.ceil(total / 5) * 5));
     if (ceiling < 5) ceiling = 5;
     var html = '';
     for (var n = 5; n <= ceiling; n += 5) {
         html += '<option value="' + n + '"' + (current === String(n) ? ' selected' : '') + '>' + n + '</option>';
     }
-    html += '<option value="all"' + (current === 'all' ? ' selected' : '') + '>All</option>';
     sel.innerHTML = html;
 }
 

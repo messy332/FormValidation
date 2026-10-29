@@ -110,7 +110,8 @@ try {
         }
         $d  = json_decode(file_get_contents('php://input'), true);
         $id = (int)($d['id'] ?? 0);
-        if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
+        $reason = trim($d['reason'] ?? '');
+        if (!$id || $reason === '') { echo json_encode(['status' => 'error', 'message' => 'A valid payment ID and deletion reason are required.']); exit; }
         $stmt = $pdo_conn->prepare("DELETE FROM payments WHERE id=:id");
         $stmt->execute([':id' => $id]);
         if ($stmt->rowCount() === 0) {
@@ -119,7 +120,7 @@ try {
         require_once __DIR__ . '/db_activity_log.php';
         logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
             $_SESSION['user_role'] ?? 'super_admin', 'Payment Permanently Deleted', 'Payment record permanently removed',
-            'delete', ($_SESSION['username'] ?? 'Admin') . ' deleted payment ID: ' . $id);
+            'delete', ($_SESSION['username'] ?? 'Admin') . ' deleted payment ID: ' . $id, $reason);
         echo json_encode(['status' => 'success', 'message' => 'Payment record permanently deleted.']);
         exit;
     }
@@ -235,7 +236,8 @@ try {
         }
         $d      = json_decode(file_get_contents('php://input'), true);
         $req_id = (int)($d['req_id'] ?? 0);
-        if (!$req_id) { echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']); exit; }
+        $review_reason = trim($d['review_reason'] ?? '');
+        if (!$req_id || $review_reason === '') { echo json_encode(['status' => 'error', 'message' => 'A request ID and review reason are required.']); exit; }
         $reqStmt = $pdo_conn->prepare("SELECT role AS payment_id FROM access_requests WHERE id=:id AND requested_feature='delete_payment' AND status='pending' LIMIT 1");
         $reqStmt->execute([':id' => $req_id]);
         $req = $reqStmt->fetch(PDO::FETCH_ASSOC);
@@ -254,7 +256,8 @@ try {
         require_once __DIR__ . '/db_activity_log.php';
         logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
             $_SESSION['user_role'] ?? 'super_admin', 'Payment Delete Request Approved', 'Super admin approved payment deletion request',
-            'approve', ($_SESSION['username'] ?? 'Super Admin') . ' approved delete request ID: ' . $req_id . ' (payment ID: ' . $req['payment_id'] . ')');
+            'approve', ($_SESSION['username'] ?? 'Super Admin') . ' approved delete request ID: ' . $req_id . ' (payment ID: ' . $req['payment_id'] . ')',
+            $review_reason);
         echo json_encode(['status' => 'success', 'message' => 'Approved. Payment has been deleted.']);
         exit;
     }
@@ -266,14 +269,16 @@ try {
         }
         $d      = json_decode(file_get_contents('php://input'), true);
         $req_id = (int)($d['req_id'] ?? 0);
-        if (!$req_id) { echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']); exit; }
+        $review_reason = trim($d['review_reason'] ?? '');
+        if (!$req_id || $review_reason === '') { echo json_encode(['status' => 'error', 'message' => 'A request ID and review reason are required.']); exit; }
         $upd = $pdo_conn->prepare("UPDATE access_requests SET status='rejected', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id AND requested_feature='delete_payment' AND status='pending'");
         $upd->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);
         if ($upd->rowCount() > 0) {
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                 $_SESSION['user_role'] ?? 'super_admin', 'Payment Delete Request Rejected', 'Super admin rejected payment deletion request',
-                'reject', ($_SESSION['username'] ?? 'Super Admin') . ' rejected delete request ID: ' . $req_id);
+                'reject', ($_SESSION['username'] ?? 'Super Admin') . ' rejected delete request ID: ' . $req_id,
+                $review_reason);
         }
         echo json_encode($upd->rowCount() > 0
             ? ['status' => 'success', 'message' => 'Delete request rejected.']

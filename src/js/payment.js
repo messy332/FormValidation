@@ -1,5 +1,6 @@
 var allPayments = [];
 var deleteId    = null;
+var deleteName  = '';
 var editMode    = false;
 var members     = [];
 var payPage     = 1;
@@ -414,20 +415,36 @@ function vrow(label, val) {
 
 function askDelete(id, name) {
     deleteId = id;
+    deleteName = name;
     document.getElementById('del-msg').textContent = 'Delete payment record for "' + name + '"? This cannot be undone.';
+    document.getElementById('delete-reason').value = '';
+    document.getElementById('delete-reason-err').textContent = '';
     openModal('del-modal');
 }
 
 function confirmDelete() {
     if (!deleteId) return;
-    fetch('../../db/db_payments.php?action=delete', {
-        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: deleteId})
-    })
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-        showToast(d.message, d.status === 'success' ? 'success' : 'error');
-        if (d.status === 'success') { closeModal('del-modal'); load(); }
-    });
+    var reason = document.getElementById('delete-reason').value.trim();
+    if (!reason) {
+        document.getElementById('delete-reason-err').textContent = 'Please provide a reason.';
+        return;
+    }
+    var paymentId = deleteId;
+    var paymentName = deleteName;
+    confirmSensitiveAction(
+        'Permanently delete the payment record for "' + paymentName + '"? This cannot be undone.',
+        'Delete Permanently',
+        function() {
+            fetch('../../db/db_payments.php?action=delete', {
+                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: paymentId, reason: reason})
+            })
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                showToast(d.message, d.status === 'success' ? 'success' : 'error');
+                if (d.status === 'success') { closeModal('del-modal'); load(); }
+            });
+        }
+    );
 }
 
 /* ---- DELETE REQUEST (admin submit to super_admin) ---- */
@@ -449,15 +466,23 @@ function submitDeleteRequest() {
         document.getElementById('pay-del-req-reason-err').textContent = 'Please provide a reason.';
         return;
     }
-    fetch('../../db/db_payments.php?action=requestDelete', {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ payment_id: deleteReqId, reason: reason })
-    })
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-        showToast(d.message, d.status === 'success' ? 'success' : 'error');
-        if (d.status === 'success') closeModal('pay-del-req-modal');
-    });
+    var paymentId = deleteReqId;
+    var paymentLabel = deleteReqMeta;
+    confirmSensitiveAction(
+        'Submit a deletion request for "' + paymentLabel + '" to the super admin?',
+        'Submit Request',
+        function() {
+            fetch('../../db/db_payments.php?action=requestDelete', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ payment_id: paymentId, reason: reason })
+            })
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                showToast(d.message, d.status === 'success' ? 'success' : 'error');
+                if (d.status === 'success') closeModal('pay-del-req-modal');
+            });
+        }
+    );
 }
 
 function openModal(id)  { document.getElementById(id).style.display = 'flex'; }

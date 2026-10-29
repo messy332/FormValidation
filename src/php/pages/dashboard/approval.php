@@ -147,13 +147,13 @@ $can_reject  = $grants->can('account_approvals', 'reject');
             <h3 id="confirmTitle" style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;"></h3>
             <p id="confirmMessage" style="font-size:13px;color:#6b7280;margin-bottom:16px;"></p>
 
-            <!-- Optional message field — only shown when action is approve -->
-            <div id="adminMessageWrap" style="display:none;margin-bottom:18px;text-align:left;">
-                <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:6px;">
-                    Personal message to user <span style="color:#9ca3af;">(optional)</span>
+            <div id="adminMessageWrap" style="margin-bottom:18px;text-align:left;">
+                <label for="adminMessage" style="font-size:12px;color:#6b7280;display:block;margin-bottom:6px;">
+                    Reason for this decision <span style="color:#dc2626;">*</span>
                 </label>
-                <textarea id="adminMessage" rows="3" placeholder="Write a short message to include in the approval email..."
+                <textarea id="adminMessage" rows="3" placeholder="Explain why this account is being approved or rejected..."
                     style="width:100%;background:#f9fafb;color:#374151;border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
+                <div id="adminMessageError" style="color:#dc2626;font-size:12px;margin-top:4px;"></div>
             </div>
 
             <div style="display:flex;gap:12px;">
@@ -337,7 +337,6 @@ function openConfirmModal(action, userId, name) {
     var title     = document.getElementById('confirmTitle');
     var message   = document.getElementById('confirmMessage');
     var btn       = document.getElementById('confirmActionBtn');
-    var msgWrap   = document.getElementById('adminMessageWrap');
     var msgBox    = document.getElementById('adminMessage');
 
     icon.style.background = isApprove ? '#065f46' : '#7f1d1d';
@@ -355,9 +354,8 @@ function openConfirmModal(action, userId, name) {
     btn.textContent      = isApprove ? 'Yes, Approve' : 'Yes, Reject';
     btn.onclick          = executeAction; // bind confirm button to submit the action
 
-    // Show optional message textarea only for approve
-    msgWrap.style.display = isApprove ? 'block' : 'none';
     if (msgBox) msgBox.value = ''; // clear any previous message
+    document.getElementById('adminMessageError').textContent = '';
 
     var modal = document.getElementById('confirmModal');
     modal.style.display = 'flex';
@@ -374,14 +372,28 @@ function executeAction() {
 
     var action   = pendingAction.action;
     var user_id  = pendingAction.user_id;
+    var userName = pendingAction.name;
     var msgBox   = document.getElementById('adminMessage');
-    var adminMsg = (msgBox && action === 'approve') ? msgBox.value.trim() : ''; // only include message for approve
-    closeConfirmModal();
+    var adminMsg = msgBox ? msgBox.value.trim() : '';
+    if (!adminMsg) {
+        document.getElementById('adminMessageError').textContent = 'Please provide a reason.';
+        return;
+    }
+    confirmSensitiveAction(
+        'Are you sure you want to ' + action + ' the account of "' + userName + '"?',
+        action === 'approve' ? 'Approve Account' : 'Reject Account',
+        function() {
+            closeConfirmModal();
+            submitApprovalAction(action, user_id, adminMsg);
+        }
+    );
+}
 
+function submitApprovalAction(action, user_id, adminMsg) {
     var form = new FormData();
     form.append('action',        action);
     form.append('user_id',       user_id);
-    form.append('admin_message', adminMsg); // optional message to include in the email
+    form.append('admin_message', adminMsg); // include the required decision reason in the notification email
 
     fetch('../../db/db_approval.php', { method: 'POST', body: form })
         .then(function(r) {

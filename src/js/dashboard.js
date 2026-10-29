@@ -24,6 +24,81 @@ function showSystemMessage(message, type, onClose) {
     modal.addEventListener('click', function(event) { if (event.target === modal) close(); });
 }
 
+function confirmSensitiveAction(message, actionLabel, onConfirm) {
+    var previous = document.getElementById('actionConfirmModal');
+    if (previous) previous.remove();
+
+    var modal = document.createElement('div');
+    modal.id = 'actionConfirmModal';
+    modal.setAttribute('role', 'presentation');
+    modal.style.cssText = 'position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
+
+    var dialog = document.createElement('div');
+    dialog.setAttribute('role', 'alertdialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'actionConfirmTitle');
+    dialog.style.cssText = 'background:#fff;border:2px solid #7f1d1d;border-radius:12px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;';
+
+    var header = document.createElement('div');
+    header.style.cssText = 'background:#7f1d1d;padding:12px 16px;color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;';
+    header.textContent = 'Confirm This Action';
+
+    var body = document.createElement('div');
+    body.style.cssText = 'padding:24px 20px;text-align:center;';
+
+    var title = document.createElement('h2');
+    title.id = 'actionConfirmTitle';
+    title.style.cssText = 'margin:0 0 10px;color:#111827;font-size:18px;font-weight:700;';
+    title.textContent = 'Are you sure?';
+
+    var description = document.createElement('p');
+    description.style.cssText = 'margin:0 0 22px;color:#4b5563;font-size:14px;line-height:1.6;white-space:pre-line;';
+    description.textContent = message;
+
+    var buttons = document.createElement('div');
+    buttons.style.cssText = 'display:flex;gap:12px;';
+
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'Cancel';
+    cancel.style.cssText = 'flex:1;padding:11px 14px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;';
+
+    var confirm = document.createElement('button');
+    confirm.type = 'button';
+    confirm.textContent = actionLabel;
+    confirm.style.cssText = 'flex:1;padding:11px 14px;background:#b91c1c;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;';
+
+    buttons.appendChild(cancel);
+    buttons.appendChild(confirm);
+    body.appendChild(title);
+    body.appendChild(description);
+    body.appendChild(buttons);
+    dialog.appendChild(header);
+    dialog.appendChild(body);
+    modal.appendChild(dialog);
+    document.body.appendChild(modal);
+
+    var closed = false;
+    function close(confirmed) {
+        if (closed) return;
+        closed = true;
+        modal.remove();
+        document.removeEventListener('keydown', onKeyDown);
+        if (confirmed && typeof onConfirm === 'function') onConfirm();
+    }
+    function onKeyDown(event) {
+        if (event.key === 'Escape') close(false);
+    }
+
+    cancel.addEventListener('click', function() { close(false); });
+    confirm.addEventListener('click', function() { close(true); });
+    modal.addEventListener('click', function(event) {
+        if (event.target === modal) close(false);
+    });
+    document.addEventListener('keydown', onKeyDown);
+    cancel.focus();
+}
+
 function toggleSidebar() {
     sidebarOpen = !sidebarOpen;
     var sb = document.getElementById('sidebar');

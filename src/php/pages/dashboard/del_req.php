@@ -248,6 +248,12 @@ header('Expires: 0');
         </div>
         <div style="padding:28px 24px 24px;text-align:center;background:#f8fafc;">
             <p id="reviewModalMsg" style="margin:0 0 24px;font-size:14px;color:#374151;line-height:1.7;"></p>
+            <div style="margin-bottom:18px;text-align:left;">
+                <label for="reviewReason" style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:#374151;">Reason for this decision <span style="color:#dc2626;">*</span></label>
+                <textarea id="reviewReason" rows="3" placeholder="Explain why this deletion request is being approved or rejected..."
+                    style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;font-size:13px;resize:vertical;"></textarea>
+                <div id="reviewReasonError" style="color:#dc2626;font-size:12px;margin-top:4px;text-align:left;"></div>
+            </div>
             <div style="display:flex;gap:12px;">
                 <button onclick="closeReviewModal()" style="flex:1;padding:12px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">Cancel</button>
                 <button id="reviewConfirmBtn" style="flex:1;padding:12px;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;"></button>
@@ -291,6 +297,7 @@ function buildDelReqLimitOptions(total) {
 }
 var pendingReqType = null;   // 'approve' | 'reject'
 var pendingSection = null;   // 'users' | 'classes' | 'payments'
+var pendingReqLabel = '';
 
 /* ═══════════════════════════════════════════════════════════
    TAB SWITCHING
@@ -608,6 +615,7 @@ function openReviewModal(reqId, type, label, section) {
     pendingReqId   = reqId;
     pendingReqType = type;
     pendingSection = section;
+    pendingReqLabel = label;
     var isApprove  = type === 'approve';
     var sectionLabel = section === 'users' ? 'User' : (section === 'classes' ? 'Class' : 'Payment');
     document.getElementById('reviewModalTitle').textContent = isApprove ? 'Approve Deletion' : 'Reject Deletion';
@@ -618,12 +626,14 @@ function openReviewModal(reqId, type, label, section) {
     btn.style.background = isApprove ? '#059669' : '#dc2626';
     btn.textContent      = isApprove ? 'Yes, Approve' : 'Yes, Reject';
     btn.onclick          = executeReview;
+    document.getElementById('reviewReason').value = '';
+    document.getElementById('reviewReasonError').textContent = '';
     document.getElementById('reviewModal').style.display = 'flex';
 }
 
 function closeReviewModal() {
     document.getElementById('reviewModal').style.display = 'none';
-    pendingReqId = null; pendingReqType = null; pendingSection = null;
+    pendingReqId = null; pendingReqType = null; pendingSection = null; pendingReqLabel = '';
 }
 
 function executeReview() {
@@ -631,13 +641,29 @@ function executeReview() {
     var isApprove = pendingReqType === 'approve';
     var section   = pendingSection;
     var reqId     = pendingReqId;
-    closeReviewModal();
+    var label     = pendingReqLabel;
+    var reason    = document.getElementById('reviewReason').value.trim();
+    if (!reason) {
+        document.getElementById('reviewReasonError').textContent = 'Please provide a reason.';
+        return;
+    }
+    var sectionLabel = section === 'users' ? 'user' : (section === 'classes' ? 'class' : 'payment');
+    var message = isApprove
+        ? 'Permanently delete "' + label + '" after approval? This cannot be undone.'
+        : 'Reject the deletion request for "' + label + '"? The ' + sectionLabel + ' will remain.';
 
-    var endpoint, body;
+    confirmSensitiveAction(message, isApprove ? 'Approve & Delete' : 'Reject Request', function() {
+        closeReviewModal();
+        submitReviewAction(reqId, isApprove, section, reason);
+    });
+}
+
+function submitReviewAction(reqId, isApprove, section, reason) {
     if (section === 'users') {
         var form = new FormData();
         form.append('action', isApprove ? 'approveDeleteRequest' : 'rejectDeleteRequest');
         form.append('req_id', reqId);
+        form.append('review_reason', reason);
         fetch('../../db/db_users.php', { method:'POST', body:form })
             .then(function(r){ return r.json(); })
             .then(function(d){
@@ -648,7 +674,7 @@ function executeReview() {
         fetch('../../db/db_classes.php?action='+(isApprove?'approveDeleteRequest':'rejectDeleteRequest'), {
             method: 'POST',
             headers: {'Content-Type':'application/json'},
-            body: JSON.stringify({ req_id: reqId })
+            body: JSON.stringify({ req_id: reqId, review_reason: reason })
         }).then(function(r){ return r.json(); })
           .then(function(d){
             showToast(d.message||'Done.', d.status==='success'?'success':'error');
@@ -658,7 +684,7 @@ function executeReview() {
         fetch('../../db/db_payments.php?action='+(isApprove?'approveDeleteRequest':'rejectDeleteRequest'), {
             method: 'POST',
             headers: {'Content-Type':'application/json'},
-            body: JSON.stringify({ req_id: reqId })
+            body: JSON.stringify({ req_id: reqId, review_reason: reason })
         }).then(function(r){ return r.json(); })
           .then(function(d){
             showToast(d.message||'Done.', d.status==='success'?'success':'error');

@@ -192,7 +192,8 @@ try {
         }
         $d = json_decode(file_get_contents('php://input'), true);
         $id = (int)($d['id'] ?? 0);
-        if (!$id) { echo json_encode(['status' => 'error', 'message' => 'Invalid ID']); exit; }
+        $reason = trim($d['reason'] ?? '');
+        if (!$id || $reason === '') { echo json_encode(['status' => 'error', 'message' => 'A valid class ID and deletion reason are required.']); exit; }
         $pdo_conn->beginTransaction();
         $pdo_conn->prepare("DELETE FROM class_enrollments WHERE class_id=:id")->execute([':id' => $id]);
         $stmt = $pdo_conn->prepare("DELETE FROM gym_classes WHERE id=:id");
@@ -205,7 +206,7 @@ try {
         require_once __DIR__ . '/db_activity_log.php';
         logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
             $_SESSION['user_role'] ?? 'super_admin', 'Class Permanently Deleted', 'Gym class and enrollments permanently deleted',
-            'delete', ($_SESSION['username'] ?? 'Admin') . ' deleted class ID: ' . $id);
+            'delete', ($_SESSION['username'] ?? 'Admin') . ' deleted class ID: ' . $id, $reason);
         echo json_encode(['status' => 'success', 'message' => 'Class and enrollments permanently deleted.']);
         exit;
     }
@@ -315,7 +316,8 @@ try {
         }
         $d      = json_decode(file_get_contents('php://input'), true);
         $req_id = (int)($d['req_id'] ?? 0);
-        if (!$req_id) { echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']); exit; }
+        $review_reason = trim($d['review_reason'] ?? '');
+        if (!$req_id || $review_reason === '') { echo json_encode(['status' => 'error', 'message' => 'A request ID and review reason are required.']); exit; }
         $reqStmt = $pdo_conn->prepare("SELECT role AS class_id FROM access_requests WHERE id=:id AND requested_feature='delete_class' AND status='pending' LIMIT 1");
         $reqStmt->execute([':id' => $req_id]);
         $req = $reqStmt->fetch(PDO::FETCH_ASSOC);
@@ -335,7 +337,8 @@ try {
         require_once __DIR__ . '/db_activity_log.php';
         logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
             $_SESSION['user_role'] ?? 'super_admin', 'Class Delete Request Approved', 'Super admin approved class deletion request',
-            'approve', ($_SESSION['username'] ?? 'Super Admin') . ' approved delete request ID: ' . $req_id . ' (class ID: ' . $req['class_id'] . ')');
+            'approve', ($_SESSION['username'] ?? 'Super Admin') . ' approved delete request ID: ' . $req_id . ' (class ID: ' . $req['class_id'] . ')',
+            $review_reason);
         echo json_encode(['status' => 'success', 'message' => 'Approved. Class has been deleted.']);
         exit;
     }
@@ -347,14 +350,16 @@ try {
         }
         $d      = json_decode(file_get_contents('php://input'), true);
         $req_id = (int)($d['req_id'] ?? 0);
-        if (!$req_id) { echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']); exit; }
+        $review_reason = trim($d['review_reason'] ?? '');
+        if (!$req_id || $review_reason === '') { echo json_encode(['status' => 'error', 'message' => 'A request ID and review reason are required.']); exit; }
         $upd = $pdo_conn->prepare("UPDATE access_requests SET status='rejected', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id AND requested_feature='delete_class' AND status='pending'");
         $upd->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);
         if ($upd->rowCount() > 0) {
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                 $_SESSION['user_role'] ?? 'super_admin', 'Class Delete Request Rejected', 'Super admin rejected class deletion request',
-                'reject', ($_SESSION['username'] ?? 'Super Admin') . ' rejected delete request ID: ' . $req_id);
+                'reject', ($_SESSION['username'] ?? 'Super Admin') . ' rejected delete request ID: ' . $req_id,
+                $review_reason);
         }
         echo json_encode($upd->rowCount() > 0
             ? ['status' => 'success', 'message' => 'Delete request rejected.']

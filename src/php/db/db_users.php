@@ -650,6 +650,11 @@ try {
                 exit;
             }
             $req_id = (int)($_POST['req_id'] ?? 0);
+            $review_reason = trim($_POST['review_reason'] ?? '');
+            if ($review_reason === '') {
+                echo json_encode(['status' => 'error', 'message' => 'A reason is required to approve a deletion request.']);
+                exit;
+            }
             if (!$req_id) {
                 echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']);
                 exit;
@@ -695,7 +700,7 @@ try {
                 $_SESSION['user_role'] ?? 'super_admin', 'Delete Request Approved',
                 'Super admin approved admin delete request',
                 'delete', ($_SESSION['username'] ?? 'Super Admin') . ' approved deletion of user ID: ' . $req['target_user_id'],
-                $req['reason']);
+                $review_reason);
             echo json_encode(['status' => 'success', 'message' => 'Approved. User and related records permanently deleted.']);
             exit;
         }
@@ -707,6 +712,11 @@ try {
                 exit;
             }
             $req_id = (int)($_POST['req_id'] ?? 0);
+            $review_reason = trim($_POST['review_reason'] ?? '');
+            if ($review_reason === '') {
+                echo json_encode(['status' => 'error', 'message' => 'A reason is required to reject a deletion request.']);
+                exit;
+            }
             if (!$req_id) {
                 echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']);
                 exit;
@@ -724,7 +734,8 @@ try {
                 logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                     $_SESSION['user_role'] ?? 'super_admin', 'Delete Request Rejected',
                     'Super admin rejected admin delete request',
-                    'update', ($_SESSION['username'] ?? 'Super Admin') . ' rejected delete request ID: ' . $req_id);
+                    'update', ($_SESSION['username'] ?? 'Super Admin') . ' rejected delete request ID: ' . $req_id,
+                    $review_reason);
                 echo json_encode(['status' => 'success', 'message' => 'Delete request rejected.']);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'Request not found or already reviewed.']);

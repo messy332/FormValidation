@@ -194,14 +194,18 @@ $can_delete_pay = $grants->can('payment_management', 'delete');
             <span style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Delete Record</span>
             <button onclick="closeModal('del-modal')" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
         </div>
-        <div style="padding:24px 20px;text-align:center;">
+        <div style="padding:24px 20px;text-align:left;">
             <div style="width:60px;height:60px;border-radius:50%;background:#fee2e2;border:2px solid #dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
                 <svg width="28" height="28" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                 </svg>
             </div>
             <h3 style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Delete Record?</h3>
-            <p id="del-msg" style="font-size:13px;color:#6b7280;margin-bottom:24px;"></p>
+            <p id="del-msg" style="font-size:13px;color:#6b7280;margin-bottom:16px;text-align:center;"></p>
+            <label for="delete-reason" style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Reason <span style="color:#dc2626;">*</span></label>
+            <textarea id="delete-reason" rows="3" placeholder="Explain why this payment record should be deleted..."
+                style="width:100%;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
+            <div id="delete-reason-err" style="color:#dc2626;font-size:12px;margin-top:4px;margin-bottom:16px;"></div>
             <div style="display:flex;gap:12px;">
                 <button onclick="closeModal('del-modal')" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
                 <button onclick="confirmDelete()" style="flex:1;padding:10px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Yes, Delete</button>

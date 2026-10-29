@@ -1000,6 +1000,7 @@ function buildLimitOptions(total) {
     sel.innerHTML = html;
 }
 var pendingDelete = null;
+var pendingDeleteName = '';
 var pendingBlock  = null;
 // var sessionRole = '<?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?>';
 
@@ -1292,6 +1293,7 @@ function openViewModal(userId) {
 // ── Delete Modal ──────────────────────────────────────────────────────────
 function openDeleteModal(userId, name) {
     pendingDelete = userId;
+    pendingDeleteName = name;
 
     var isSuperAdmin = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin');
     var titleEl  = document.getElementById('deleteModalTitle');
@@ -1332,26 +1334,37 @@ function executeDelete() {
 
     if (!pendingDelete) return;
     var isSuperAdmin = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin');
-    var form = new FormData();
-    form.append('action',  isSuperAdmin ? 'delete' : 'requestDelete');
-    form.append('user_id', pendingDelete);
-    form.append('reason', reason);
-    pendingDelete = null;
-    closeModal('deleteModal');
+    var userId = pendingDelete;
+    var userName = pendingDeleteName;
+    confirmSensitiveAction(
+        isSuperAdmin
+            ? 'Permanently delete "' + userName + '" and their related records? This cannot be undone.'
+            : 'Submit a deletion request for "' + userName + '" to the super admin?',
+        isSuperAdmin ? 'Delete Permanently' : 'Submit Request',
+        function() {
+            var form = new FormData();
+            form.append('action', isSuperAdmin ? 'delete' : 'requestDelete');
+            form.append('user_id', userId);
+            form.append('reason', reason);
+            pendingDelete = null;
+            pendingDeleteName = '';
+            closeModal('deleteModal');
 
-    fetch('../../db/db_users.php', { method: 'POST', body: form })
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-            showToast(data.message || 'Done.', data.status === 'success' ? 'success' : 'error');
-            if (data.status === 'success') fetchUsers(currentPage);
-        });
+            fetch('../../db/db_users.php', { method: 'POST', body: form })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    showToast(data.message || 'Done.', data.status === 'success' ? 'success' : 'error');
+                    if (data.status === 'success') fetchUsers(currentPage);
+                });
+        }
+    );
 }
 
 // ── Block / Unblock Modal ────────────────────────────────────────────────
 function openBlockModal(userId, currentStatus, name) {
     var isBlocked  = currentStatus === 'blocked';
     var action     = isBlocked ? 'unblock' : 'block';
-    pendingBlock   = { user_id: userId, action: action };
+    pendingBlock   = { user_id: userId, action: action, name: name };
 
     var icon  = document.getElementById('blockIcon');
     var title = document.getElementById('blockTitle');
@@ -1393,24 +1406,34 @@ function executeBlock() {
     }
     if (errEl) errEl.style.display = 'none';
 
-    var form = new FormData();
-    form.append('action',  pendingBlock.action);
-    form.append('user_id', pendingBlock.user_id);
-    form.append('reason',  reason);
-    pendingBlock = null;
-    closeModal('blockModal');
-    fetch('../../db/db_users.php', { method: 'POST', body: form })
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-            showToast(data.message || 'Done.', data.status === 'success' ? 'success' : 'error');
-            if (data.status === 'success') {
-                if (data.force_logout) {
-                    window.location.replace('../../pages/login.php');
-                } else {
-                    fetchUsers(currentPage);
-                }
-            }
-        });
+    var action = pendingBlock.action;
+    var userId = pendingBlock.user_id;
+    var userName = pendingBlock.name;
+    var actionLabel = action === 'block' ? 'Block' : 'Unblock';
+    confirmSensitiveAction(
+        'Are you sure you want to ' + action + ' "' + userName + '"?',
+        'Confirm ' + actionLabel,
+        function() {
+            var form = new FormData();
+            form.append('action', action);
+            form.append('user_id', userId);
+            form.append('reason', reason);
+            pendingBlock = null;
+            closeModal('blockModal');
+            fetch('../../db/db_users.php', { method: 'POST', body: form })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    showToast(data.message || 'Done.', data.status === 'success' ? 'success' : 'error');
+                    if (data.status === 'success') {
+                        if (data.force_logout) {
+                            window.location.replace('../../pages/login.php');
+                        } else {
+                            fetchUsers(currentPage);
+                        }
+                    }
+                });
+        }
+    );
 }
 
 // ── Modal helpers ─────────────────────────────────────────────────────────

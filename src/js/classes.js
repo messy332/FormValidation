@@ -1,6 +1,7 @@
 var allClasses = [];
 var filtered   = [];
 var deleteId   = null;
+var deleteName = '';
 var editMode   = false;
 var currentPage = 1;
 var perPage     = 10;
@@ -485,20 +486,36 @@ function row(label, val) {
 /* ---- DELETE (super_admin direct) ---- */
 function askDelete(id, name) {
     deleteId = id;
+    deleteName = name;
     document.getElementById('del-msg').textContent = 'Permanently delete "' + name + '" and its enrollments? This cannot be undone.';
+    document.getElementById('delete-reason').value = '';
+    document.getElementById('delete-reason-err').textContent = '';
     openModal('del-modal');
 }
 
 function confirmDelete() {
     if (!deleteId) return;
-    fetch('../../db/db_classes.php?action=delete', {
-        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: deleteId})
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(d) {
-        showToast(d.message, d.status === 'success' ? 'success' : 'error');
-        if (d.status === 'success') { closeModal('del-modal'); load(); }
-    });
+    var reason = document.getElementById('delete-reason').value.trim();
+    if (!reason) {
+        document.getElementById('delete-reason-err').textContent = 'Please provide a reason.';
+        return;
+    }
+    var classId = deleteId;
+    var className = deleteName;
+    confirmSensitiveAction(
+        'Permanently delete "' + className + '" and its enrollments? This cannot be undone.',
+        'Delete Permanently',
+        function() {
+            fetch('../../db/db_classes.php?action=delete', {
+                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: classId, reason: reason})
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                showToast(d.message, d.status === 'success' ? 'success' : 'error');
+                if (d.status === 'success') { closeModal('del-modal'); load(); }
+            });
+        }
+    );
 }
 
 /* ---- DELETE REQUEST (admin submit to super_admin) ---- */
@@ -520,15 +537,23 @@ function submitDeleteRequest() {
         document.getElementById('del-req-reason-err').textContent = 'Please provide a reason.';
         return;
     }
-    fetch('../../db/db_classes.php?action=requestDelete', {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ class_id: deleteReqId, reason: reason })
-    })
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-        showToast(d.message, d.status === 'success' ? 'success' : 'error');
-        if (d.status === 'success') closeModal('del-req-modal');
-    });
+    var classId = deleteReqId;
+    var className = deleteReqName;
+    confirmSensitiveAction(
+        'Submit a deletion request for "' + className + '" to the super admin?',
+        'Submit Request',
+        function() {
+            fetch('../../db/db_classes.php?action=requestDelete', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ class_id: classId, reason: reason })
+            })
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                showToast(d.message, d.status === 'success' ? 'success' : 'error');
+                if (d.status === 'success') closeModal('del-req-modal');
+            });
+        }
+    );
 }
 
 function openModal(id)  { document.getElementById(id).style.display = 'flex'; }

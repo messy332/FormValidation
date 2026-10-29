@@ -89,6 +89,10 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Invalid request.']);
             exit;
         }
+        if ($admin_message === '') {
+            echo json_encode(['status' => 'error', 'message' => 'A reason is required to approve or reject an account.']);
+            exit;
+        }
 
         // Fetch the pending record
         $fetch = $pdo_conn->prepare("SELECT * FROM pending_registrations WHERE id = :id LIMIT 1");
@@ -169,7 +173,8 @@ try {
                 'Account Approved',
                 'Account approved by admin',
                 'approve',
-                $reviewed_by . ' approved account ID: ' . $user_id
+                $reviewed_by . ' approved account ID: ' . $user_id,
+                $admin_message
             );
 
             // ── Send JSON response immediately, then send email in background ──
@@ -193,7 +198,8 @@ try {
                 'Account Rejected',
                 'Account rejected by admin',
                 'reject',
-                $reviewed_by . ' rejected account ID: ' . $user_id
+                $reviewed_by . ' rejected account ID: ' . $user_id,
+                $admin_message
             );
 
             // ── Send JSON response immediately, then send email in background ──

@@ -912,6 +912,15 @@ try {
         $pdo_conn->rollBack();
     }
     error_log('User management request failed: ' . $e->getMessage());
+    if ($e instanceof PDOException && (string)$e->getCode() === '23000') {
+        $databaseError = $e->errorInfo[2] ?? $e->getMessage();
+        foreach (['email_address' => 'Email already exists.', 'username' => 'Username already exists.'] as $field => $message) {
+            if (stripos($databaseError, $field) !== false) {
+                echo json_encode(['status' => 'error', 'field' => $field === 'email_address' ? 'email' : $field, 'message' => $message]);
+                exit;
+            }
+        }
+    }
     echo json_encode(['status' => 'error', 'message' => 'The account could not be created or updated. Please try again.']);
 } finally {
     $pdo_conn = null; // close the DB connection

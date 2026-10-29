@@ -61,12 +61,6 @@ function sbLink($href, $label, $svgPath, $current, $badge = null) {
             $current_page);
 
     ?>
-    <p class="sb-section">System</p>
-    <?php
-        sbLink('db.php', 'Database',
-            'M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7M4 7c0-2 1-3 3-3h10c2 0 3 1 3 3M4 7h16M10 11h4',
-            $current_page);
-    ?>
     <?php endif; ?>
 
     <?php if (getRoleLevel($role) < ROLE_SUPER_ADMIN): ?>

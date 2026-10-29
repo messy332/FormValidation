@@ -290,10 +290,6 @@ try {
                 // Invalid password - increment attempts and apply security measures
                 $_SESSION['login_attempts']++;
                 RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, false);
-                require_once __DIR__ . '/db_activity_log.php';
-                logActivity($pdo_conn, 0, $username, 'unknown',
-                    'Failed Login', 'Invalid password attempt',
-                    'login', 'Failed login attempt for username: ' . $username);
                 $response = failedLoginResponse('password');
                 $response['csrf_token'] = $newCsrfToken;
             }
@@ -301,10 +297,6 @@ try {
             // Invalid username - increment attempts and apply security measures
             $_SESSION['login_attempts']++;
             RateLimit::logAttempt($pdo_conn, $_SERVER['REMOTE_ADDR'], $username, false);
-            require_once __DIR__ . '/db_activity_log.php';
-            logActivity($pdo_conn, 0, $username, 'unknown',
-                'Failed Login', 'Username not found',
-                'login', 'Failed login attempt — username not found: ' . $username);
             $response = failedLoginResponse('username');
             $response['csrf_token'] = $newCsrfToken;
         }

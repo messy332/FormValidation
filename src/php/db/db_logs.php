@@ -37,6 +37,7 @@ try {
              LEFT JOIN signup s ON s.username = al.username AND s.is_deleted = 0
              WHERE al.id = :id
                AND NOT (al.action = 'Page Viewed' AND al.action_type = 'view')
+               AND al.action != 'Failed Login'
              LIMIT 1"
         );
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
@@ -70,7 +71,7 @@ try {
         $date_to     = trim($_GET['date_to']     ?? '');
 
         // Build WHERE clause dynamically
-        $where  = "WHERE NOT (al.action = 'Page Viewed' AND al.action_type = 'view')";
+        $where  = "WHERE NOT (al.action = 'Page Viewed' AND al.action_type = 'view') AND al.action != 'Failed Login'";
         $params = [];
         // User: own logs only — match by username only (user_id in activity_logs is int, session stores varchar like '2026-0030')
         if (($_SESSION['user_role'] ?? '') === 'user') {

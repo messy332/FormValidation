@@ -73,7 +73,7 @@ $next_id = $row['next_id'] ?? '';
         <div>
             <label for="extension_name" class="block -mt-1 text-sm font-semibold text-slate-700">Extension Name<span class="text-red-700">(Optional)</span></label>
             <input id="extension_name" name="extension_name" type="text" class="label border-2 shadow-2xl border-red-950 p-1 rounded-lg focus:outline-none 
-            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Jr., Sr., I-X">
+            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="Jr, Sr, I-X">
         </div>
 
         <div>

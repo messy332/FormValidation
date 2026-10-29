@@ -293,7 +293,7 @@ $can_delete       = $grants->can('user_management', 'delete');
                     </div>
                     <div>
                         <label class="af-label">Extension Name<span class="af-optional">(Optional)</span></label>
-                        <input id="ef_ext" class="af-input" type="text" placeholder="Jr., Sr., I-X">
+                        <input id="ef_ext" class="af-input" type="text" placeholder="Jr, Sr, I-X">
                         <div id="ef_err_ext" class="af-err"></div>
                     </div>
                 </div>

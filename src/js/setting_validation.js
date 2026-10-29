@@ -546,7 +546,11 @@ function submitProfile(e) {
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {
-        if (data.status === 'error' && data.field === 'email') {
+        if (data.status === 'error' && data.field === 'extension_name') {
+            sShowErr('s_ext', 's_err_ext', data.message);
+            var extensionEl = document.getElementById('s_ext');
+            if (extensionEl) { extensionEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); extensionEl.focus(); }
+        } else if (data.status === 'error' && data.field === 'email') {
             sShowErr('s_email', 's_err_email', data.message);
             var emailEl = document.getElementById('s_email');
             if (emailEl) { emailEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); emailEl.focus(); }

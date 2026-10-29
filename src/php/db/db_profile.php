@@ -326,6 +326,9 @@ try {
                   'new_password' => $newPassword, 'confirm_password' => $confirmPassword] as $field => $value) {
             if ($value === '') $errors[$field] = 'Input field required.';
         }
+        if ($extensionName !== '' && !in_array($extensionName, ['Jr', 'Sr', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'], true)) {
+            $errors['extension_name'] = 'Enter a valid extension without punctuation, such as Jr or Sr.';
+        }
         if (!in_array($sex, ['Male', 'Female'], true)) $errors['sex'] = 'Please select a valid Sex.';
         $birth = DateTime::createFromFormat('Y-m-d', $birthdate);
         if (!$birth || $birth->format('Y-m-d') !== $birthdate || $birth > new DateTime('today')) $errors['birthdate'] = 'Please enter a valid birthdate.';
@@ -498,6 +501,10 @@ try {
         $country        = htmlspecialchars(trim($_POST['country']        ?? ''));
         $zip_code       = htmlspecialchars(trim($_POST['zip_code']       ?? ''));
         $email_address  = htmlspecialchars(trim($_POST['email_address']  ?? ''));
+        if ($ex_name !== '' && !in_array($ex_name, ['Jr', 'Sr', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'], true)) {
+            echo json_encode(['status' => 'error', 'field' => 'extension_name', 'message' => 'Invalid Extension Name. Use Jr, Sr, or a Roman numeral without punctuation.']);
+            exit;
+        }
 
         $stmt = $pdo_conn->prepare(
             "UPDATE signup SET

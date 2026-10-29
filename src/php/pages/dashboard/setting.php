@@ -94,13 +94,13 @@ header('Expires: 0');
                                         <option value="Male">Male</option>
                                         <option value="Female">Female</option>
                                     </select>
-                                    <?php else: ?><input id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" type="<?php echo $field[0] === 'birthdate' ? 'date' : ($field[0] === 'age' ? 'number' : ($field[0] === 'email' ? 'email' : 'text')); ?>" placeholder="<?php echo ['first_name'=>'ex., Parminder','middle_initial'=>'ex., C','last_name'=>'ex., Cristoria','extension_name'=>'ex., Jr.','birthdate'=>'mm/dd/yyyy','email'=>'ex., xxxxxxx@gmail.com'][$field[0]] ?? ''; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full" <?php echo $field[0] === 'age' ? 'readonly' : ''; ?>><?php endif; ?>
+                                    <?php else: ?><input id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" type="<?php echo $field[0] === 'birthdate' ? 'date' : ($field[0] === 'age' ? 'number' : ($field[0] === 'email' ? 'email' : 'text')); ?>" placeholder="<?php echo ['first_name'=>'ex., Parminder','middle_initial'=>'ex., C','last_name'=>'ex., Cristoria','extension_name'=>'Jr, Sr, I-X','birthdate'=>'mm/dd/yyyy','email'=>'ex., xxxxxxx@gmail.com'][$field[0]] ?? ''; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full" <?php echo $field[0] === 'age' ? 'readonly' : ''; ?>><?php endif; ?>
                                     <div class="setup-error" data-error-for="<?php echo $field[0]; ?>"></div></div>
                                 <?php endforeach; ?>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                                 <?php foreach ([['age','Age'],['email','Email']] as $field): ?>
-                                    <div><label for="setup_<?php echo $field[0]; ?>" class="block text-sm font-semibold text-slate-700"><?php echo $field[1]; ?><span class="text-red-700">*</span></label><input id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" type="<?php echo $field[0] === 'age' ? 'number' : 'email'; ?>" placeholder="<?php echo $field[0] === 'email' ? 'ex., xxxxxxx@gmail.com' : ''; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full" <?php echo $field[0] === 'age' ? 'readonly' : ''; ?>><div class="setup-error" data-error-for="<?php echo $field[0]; ?>"></div></div>
+                                    <div><label for="setup_<?php echo $field[0]; ?>" class="block text-sm font-semibold text-slate-700"><?php echo $field[1]; ?><span class="text-red-700">*</span></label><input id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" type="<?php echo $field[0] === 'age' ? 'number' : 'email'; ?>" placeholder="<?php echo $field[0] === 'email' ? 'ex., xxxxxxx@gmail.com' : ''; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full <?php echo $field[0] === 'age' ? 'bg-gray-200 pointer-events-none select-none cursor-default' : ''; ?>" <?php echo $field[0] === 'age' ? 'readonly tabindex="-1" aria-readonly="true"' : ''; ?>><div class="setup-error" data-error-for="<?php echo $field[0]; ?>"></div></div>
                                 <?php endforeach; ?>
                             </div>
                         </div>
@@ -163,7 +163,7 @@ header('Expires: 0');
                             <div class="setting-row-3 setting-mb">
                                 <div>
                                     <label class="setting-label">Extension<span class="af-required">(Optional)</span></label>
-                                    <input id="s_ext" type="text" placeholder="Jr., Sr...." class="setting-input">
+                                    <input id="s_ext" type="text" placeholder="Jr, Sr, I-X" class="setting-input">
                                     <div id="s_err_ext" class="af-err"></div>
                                 </div>
                                 <div>

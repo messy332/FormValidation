@@ -44,6 +44,10 @@
             ['first_name', 'last_name', 'sex', 'birthdate', 'email'].forEach(function (name) {
                 if (!field(name).value.trim()) errors[name] = 'Input field required.';
             });
+            var extensionName = field('extension_name').value.trim();
+            if (extensionName && !['Jr', 'Sr', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(extensionName)) {
+                errors.extension_name = 'Enter a valid extension without punctuation, such as Jr or Sr.';
+            }
             if (field('sex').value && !['Male', 'Female'].includes(field('sex').value)) errors.sex = 'Please select a valid Sex.';
             if (field('email').value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field('email').value)) errors.email = 'Enter a valid email address.';
             if (field('birthdate').value) {

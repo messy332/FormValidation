@@ -953,7 +953,7 @@ function sendApprovalEmailFromUsers($to_email, $full_name, $username, $plain_pas
         <p style="margin:6px 0 0;color:#fca5a5;font-size:13px;">Account Created &amp; Approved</p>
       </td></tr>
       <tr><td style="padding:32px 32px 8px;">
-        <h2 style="margin:0 0 8px;font-size:20px;color:#111827;">Your Account is Ready!</h2>
+        <h2 style="margin:0 0 8px;font-size:20px;color:#111827;">Your Account is Approved!</h2>
         <p style="margin:0;font-size:15px;color:#374151;">Hello <strong>' . htmlspecialchars($full_name) . '</strong>,</p>
         <p style="margin:12px 0 0;font-size:14px;color:#6b7280;line-height:1.7;">
           Your account at <strong>' . htmlspecialchars($gym_name) . '</strong> has been created and approved by the administration. Use the credentials below to log in.

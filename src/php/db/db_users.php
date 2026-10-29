@@ -542,8 +542,8 @@ try {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
             $reason = trim($_POST['reason'] ?? '');
-            if (empty($user_id) || empty($reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'Missing user ID or reason.']);
+            if (empty($user_id) || !isValidActionReason($reason)) {
+                echo json_encode(['status' => 'error', 'message' => 'A valid user ID and a reason using uppercase letters, numbers, and single spaces are required.']);
                 exit;
             }
 
@@ -651,8 +651,8 @@ try {
             }
             $req_id = (int)($_POST['req_id'] ?? 0);
             $review_reason = trim($_POST['review_reason'] ?? '');
-            if ($review_reason === '') {
-                echo json_encode(['status' => 'error', 'message' => 'A reason is required to approve a deletion request.']);
+            if (!isValidActionReason($review_reason)) {
+                echo json_encode(['status' => 'error', 'message' => 'The reason must use uppercase letters, numbers, and single spaces only.']);
                 exit;
             }
             if (!$req_id) {
@@ -713,8 +713,8 @@ try {
             }
             $req_id = (int)($_POST['req_id'] ?? 0);
             $review_reason = trim($_POST['review_reason'] ?? '');
-            if ($review_reason === '') {
-                echo json_encode(['status' => 'error', 'message' => 'A reason is required to reject a deletion request.']);
+            if (!isValidActionReason($review_reason)) {
+                echo json_encode(['status' => 'error', 'message' => 'The reason must use uppercase letters, numbers, and single spaces only.']);
                 exit;
             }
             if (!$req_id) {
@@ -756,8 +756,8 @@ try {
 
             // Require a non-empty reason
             $reason = trim($_POST['reason'] ?? '');
-            if ($reason === '') {
-                echo json_encode(['status' => 'error', 'message' => 'A reason is required to delete an account.']);
+            if (!isValidActionReason($reason)) {
+                echo json_encode(['status' => 'error', 'message' => 'The reason must use uppercase letters, numbers, and single spaces only.']);
                 exit;
             }
 
@@ -815,8 +815,8 @@ try {
 
             // Require a non-empty reason
             $reason = trim($_POST['reason'] ?? '');
-            if ($reason === '') {
-                echo json_encode(['status' => 'error', 'message' => 'A reason is required to block an account.']);
+            if (!isValidActionReason($reason)) {
+                echo json_encode(['status' => 'error', 'message' => 'The reason must use uppercase letters, numbers, and single spaces only.']);
                 exit;
             }
 
@@ -869,8 +869,8 @@ try {
 
             // Require a non-empty reason
             $reason = trim($_POST['reason'] ?? '');
-            if ($reason === '') {
-                echo json_encode(['status' => 'error', 'message' => 'A reason is required to unblock an account.']);
+            if (!isValidActionReason($reason)) {
+                echo json_encode(['status' => 'error', 'message' => 'The reason must use uppercase letters, numbers, and single spaces only.']);
                 exit;
             }
 

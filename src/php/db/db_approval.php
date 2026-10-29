@@ -89,8 +89,8 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Invalid request.']);
             exit;
         }
-        if ($admin_message === '') {
-            echo json_encode(['status' => 'error', 'message' => 'A reason is required to approve or reject an account.']);
+        if (!isValidActionReason($admin_message)) {
+            echo json_encode(['status' => 'error', 'message' => 'The reason must use uppercase letters, numbers, and single spaces only.']);
             exit;
         }
 

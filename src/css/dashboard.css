@@ -416,7 +416,7 @@ body {
 .form-label { font-size: 12px; font-weight: 600; color: #450a0a; margin-bottom: 4px; display: block; }
 .form-input { width: 100%; padding: 8px 12px; border: 1px solid #450a0a; border-radius: 8px; font-size: 13px; color: #111827; outline: none; box-sizing: border-box; }
 .form-input:focus { border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192,57,43,0.12); }
-.form-input.form-error { border-color: #dc2626 !important; }
+.form-input.form-error, input.form-error, textarea.form-error, select.form-error { border-color: #dc2626 !important; }
 .field-error { display: block; font-size: 11px; color: #dc2626; font-weight: 600; margin-top: 4px; min-height: 16px; }
 .modal-confirm-icon { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
 .modal-confirm-title { font-size: 16px; font-weight: 700; color: #111827; margin-bottom: 6px; text-align: center; }

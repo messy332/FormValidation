@@ -151,9 +151,9 @@ $can_reject  = $grants->can('account_approvals', 'reject');
                 <label for="adminMessage" style="font-size:12px;color:#6b7280;display:block;margin-bottom:6px;">
                     Reason for this decision <span style="color:#dc2626;">*</span>
                 </label>
-                <textarea id="adminMessage" rows="3" placeholder="Explain why this account is being approved or rejected..."
+                <textarea id="adminMessage" rows="3" required placeholder="Explain why this account is being approved or rejected..."
                     style="width:100%;background:#f9fafb;color:#374151;border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
-                <div id="adminMessageError" style="color:#dc2626;font-size:12px;margin-top:4px;"></div>
+                <div id="adminMessageError" class="field-error" role="alert" aria-live="polite"></div>
             </div>
 
             <div style="display:flex;gap:12px;">
@@ -355,7 +355,7 @@ function openConfirmModal(action, userId, name) {
     btn.onclick          = executeAction; // bind confirm button to submit the action
 
     if (msgBox) msgBox.value = ''; // clear any previous message
-    document.getElementById('adminMessageError').textContent = '';
+    clearRequiredFieldValidation('adminMessage', 'adminMessageError');
 
     var modal = document.getElementById('confirmModal');
     modal.style.display = 'flex';
@@ -374,11 +374,8 @@ function executeAction() {
     var user_id  = pendingAction.user_id;
     var userName = pendingAction.name;
     var msgBox   = document.getElementById('adminMessage');
+    if (!validateRequiredTextField('adminMessage', 'adminMessageError')) return;
     var adminMsg = msgBox ? msgBox.value.trim() : '';
-    if (!adminMsg) {
-        document.getElementById('adminMessageError').textContent = 'Please provide a reason.';
-        return;
-    }
     confirmSensitiveAction(
         'Are you sure you want to ' + action + ' the account of "' + userName + '"?',
         action === 'approve' ? 'Approve Account' : 'Reject Account',

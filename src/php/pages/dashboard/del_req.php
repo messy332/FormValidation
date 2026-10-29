@@ -250,9 +250,9 @@ header('Expires: 0');
             <p id="reviewModalMsg" style="margin:0 0 24px;font-size:14px;color:#374151;line-height:1.7;"></p>
             <div style="margin-bottom:18px;text-align:left;">
                 <label for="reviewReason" style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:#374151;">Reason for this decision <span style="color:#dc2626;">*</span></label>
-                <textarea id="reviewReason" rows="3" placeholder="Explain why this deletion request is being approved or rejected..."
+                <textarea id="reviewReason" rows="3" required placeholder="Explain why this deletion request is being approved or rejected..."
                     style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;font-size:13px;resize:vertical;"></textarea>
-                <div id="reviewReasonError" style="color:#dc2626;font-size:12px;margin-top:4px;text-align:left;"></div>
+                <div id="reviewReasonError" class="field-error" role="alert" aria-live="polite" style="text-align:left;"></div>
             </div>
             <div style="display:flex;gap:12px;">
                 <button onclick="closeReviewModal()" style="flex:1;padding:12px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">Cancel</button>
@@ -627,7 +627,7 @@ function openReviewModal(reqId, type, label, section) {
     btn.textContent      = isApprove ? 'Yes, Approve' : 'Yes, Reject';
     btn.onclick          = executeReview;
     document.getElementById('reviewReason').value = '';
-    document.getElementById('reviewReasonError').textContent = '';
+    clearRequiredFieldValidation('reviewReason', 'reviewReasonError');
     document.getElementById('reviewModal').style.display = 'flex';
 }
 
@@ -642,11 +642,8 @@ function executeReview() {
     var section   = pendingSection;
     var reqId     = pendingReqId;
     var label     = pendingReqLabel;
+    if (!validateRequiredTextField('reviewReason', 'reviewReasonError')) return;
     var reason    = document.getElementById('reviewReason').value.trim();
-    if (!reason) {
-        document.getElementById('reviewReasonError').textContent = 'Please provide a reason.';
-        return;
-    }
     var sectionLabel = section === 'users' ? 'user' : (section === 'classes' ? 'class' : 'payment');
     var message = isApprove
         ? 'Permanently delete "' + label + '" after approval? This cannot be undone.'

@@ -418,17 +418,14 @@ function askDelete(id, name) {
     deleteName = name;
     document.getElementById('del-msg').textContent = 'Delete payment record for "' + name + '"? This cannot be undone.';
     document.getElementById('delete-reason').value = '';
-    document.getElementById('delete-reason-err').textContent = '';
+    clearRequiredFieldValidation('delete-reason', 'delete-reason-err');
     openModal('del-modal');
 }
 
 function confirmDelete() {
     if (!deleteId) return;
+    if (!validateRequiredTextField('delete-reason', 'delete-reason-err')) return;
     var reason = document.getElementById('delete-reason').value.trim();
-    if (!reason) {
-        document.getElementById('delete-reason-err').textContent = 'Please provide a reason.';
-        return;
-    }
     var paymentId = deleteId;
     var paymentName = deleteName;
     confirmSensitiveAction(
@@ -456,16 +453,13 @@ function askDeleteRequest(id, memberName, planName) {
     deleteReqMeta = memberName + ' — ' + planName;
     document.getElementById('pay-del-req-label').textContent = '"' + deleteReqMeta + '"';
     document.getElementById('pay-del-req-reason').value = '';
-    document.getElementById('pay-del-req-reason-err').textContent = '';
+    clearRequiredFieldValidation('pay-del-req-reason', 'pay-del-req-reason-err');
     openModal('pay-del-req-modal');
 }
 
 function submitDeleteRequest() {
+    if (!validateRequiredTextField('pay-del-req-reason', 'pay-del-req-reason-err')) return;
     var reason = document.getElementById('pay-del-req-reason').value.trim();
-    if (!reason) {
-        document.getElementById('pay-del-req-reason-err').textContent = 'Please provide a reason.';
-        return;
-    }
     var paymentId = deleteReqId;
     var paymentLabel = deleteReqMeta;
     confirmSensitiveAction(

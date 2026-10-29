@@ -43,6 +43,10 @@ function hasMinRole($requiredRole) {
     return getRoleLevel($_SESSION['user_role']) >= getRoleLevel($requiredRole);
 }
 
+function isValidActionReason(string $reason): bool {
+    return preg_match('/^[\p{Lu}\p{N}]+(?: [\p{Lu}\p{N}]+)*$/u', trim($reason)) === 1;
+}
+
 // Redirects unauthenticated visitors to the login page
 function requireLogin() {
     if (!isset($_SESSION['username'])) {

@@ -489,17 +489,14 @@ function askDelete(id, name) {
     deleteName = name;
     document.getElementById('del-msg').textContent = 'Permanently delete "' + name + '" and its enrollments? This cannot be undone.';
     document.getElementById('delete-reason').value = '';
-    document.getElementById('delete-reason-err').textContent = '';
+    clearRequiredFieldValidation('delete-reason', 'delete-reason-err');
     openModal('del-modal');
 }
 
 function confirmDelete() {
     if (!deleteId) return;
+    if (!validateRequiredTextField('delete-reason', 'delete-reason-err')) return;
     var reason = document.getElementById('delete-reason').value.trim();
-    if (!reason) {
-        document.getElementById('delete-reason-err').textContent = 'Please provide a reason.';
-        return;
-    }
     var classId = deleteId;
     var className = deleteName;
     confirmSensitiveAction(
@@ -527,16 +524,13 @@ function askDeleteRequest(id, name) {
     deleteReqName = name;
     document.getElementById('del-req-class-name').textContent = '"' + name + '"';
     document.getElementById('del-req-reason').value = '';
-    document.getElementById('del-req-reason-err').textContent = '';
+    clearRequiredFieldValidation('del-req-reason', 'del-req-reason-err');
     openModal('del-req-modal');
 }
 
 function submitDeleteRequest() {
+    if (!validateRequiredTextField('del-req-reason', 'del-req-reason-err')) return;
     var reason = document.getElementById('del-req-reason').value.trim();
-    if (!reason) {
-        document.getElementById('del-req-reason-err').textContent = 'Please provide a reason.';
-        return;
-    }
     var classId = deleteReqId;
     var className = deleteReqName;
     confirmSensitiveAction(

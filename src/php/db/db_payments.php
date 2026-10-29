@@ -111,7 +111,7 @@ try {
         $d  = json_decode(file_get_contents('php://input'), true);
         $id = (int)($d['id'] ?? 0);
         $reason = trim($d['reason'] ?? '');
-        if (!$id || $reason === '') { echo json_encode(['status' => 'error', 'message' => 'A valid payment ID and deletion reason are required.']); exit; }
+        if (!$id || !isValidActionReason($reason)) { echo json_encode(['status' => 'error', 'message' => 'A valid payment ID and a reason using uppercase letters, numbers, and single spaces are required.']); exit; }
         $stmt = $pdo_conn->prepare("DELETE FROM payments WHERE id=:id");
         $stmt->execute([':id' => $id]);
         if ($stmt->rowCount() === 0) {
@@ -133,8 +133,8 @@ try {
         $d          = json_decode(file_get_contents('php://input'), true);
         $payment_id = (int)($d['payment_id'] ?? 0);
         $reason     = trim($d['reason'] ?? '');
-        if (!$payment_id || $reason === '') {
-            echo json_encode(['status' => 'error', 'message' => 'Missing payment ID or reason.']); exit;
+        if (!$payment_id || !isValidActionReason($reason)) {
+            echo json_encode(['status' => 'error', 'message' => 'A valid payment ID and a reason using uppercase letters, numbers, and single spaces are required.']); exit;
         }
 
         // Ensure the access_requests table exists before inserting
@@ -237,7 +237,7 @@ try {
         $d      = json_decode(file_get_contents('php://input'), true);
         $req_id = (int)($d['req_id'] ?? 0);
         $review_reason = trim($d['review_reason'] ?? '');
-        if (!$req_id || $review_reason === '') { echo json_encode(['status' => 'error', 'message' => 'A request ID and review reason are required.']); exit; }
+        if (!$req_id || !isValidActionReason($review_reason)) { echo json_encode(['status' => 'error', 'message' => 'A valid request ID and a reason using uppercase letters, numbers, and single spaces are required.']); exit; }
         $reqStmt = $pdo_conn->prepare("SELECT role AS payment_id FROM access_requests WHERE id=:id AND requested_feature='delete_payment' AND status='pending' LIMIT 1");
         $reqStmt->execute([':id' => $req_id]);
         $req = $reqStmt->fetch(PDO::FETCH_ASSOC);
@@ -270,7 +270,7 @@ try {
         $d      = json_decode(file_get_contents('php://input'), true);
         $req_id = (int)($d['req_id'] ?? 0);
         $review_reason = trim($d['review_reason'] ?? '');
-        if (!$req_id || $review_reason === '') { echo json_encode(['status' => 'error', 'message' => 'A request ID and review reason are required.']); exit; }
+        if (!$req_id || !isValidActionReason($review_reason)) { echo json_encode(['status' => 'error', 'message' => 'A valid request ID and a reason using uppercase letters, numbers, and single spaces are required.']); exit; }
         $upd = $pdo_conn->prepare("UPDATE access_requests SET status='rejected', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id AND requested_feature='delete_payment' AND status='pending'");
         $upd->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);
         if ($upd->rowCount() > 0) {

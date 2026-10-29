@@ -24,6 +24,62 @@ function showSystemMessage(message, type, onClose) {
     modal.addEventListener('click', function(event) { if (event.target === modal) close(); });
 }
 
+function getRequiredFieldValidationElements(inputId, errorId) {
+    var input = document.getElementById(inputId);
+    var error = document.getElementById(errorId);
+    if (!input || !error) {
+        throw new Error('Required validation elements not found: ' + inputId + ', ' + errorId);
+    }
+    if (input.dataset.requiredValidationBound !== 'true') {
+        input.addEventListener('input', function() {
+            var upperValue = input.value.toUpperCase();
+            if (input.value !== upperValue) {
+                var selectionStart = input.selectionStart;
+                var selectionEnd = input.selectionEnd;
+                input.value = upperValue;
+                input.setSelectionRange(selectionStart, selectionEnd);
+            }
+            if (error.textContent) {
+                validateRequiredTextField(inputId, errorId, false);
+            }
+            if (input.value.trim() !== '' && !error.textContent) {
+                input.classList.remove('form-error');
+                input.removeAttribute('aria-invalid');
+                input.removeAttribute('aria-describedby');
+            }
+        });
+        input.dataset.requiredValidationBound = 'true';
+    }
+    return { input: input, error: error };
+}
+
+function clearRequiredFieldValidation(inputId, errorId) {
+    var elements = getRequiredFieldValidationElements(inputId, errorId);
+    elements.input.classList.remove('form-error');
+    elements.input.removeAttribute('aria-invalid');
+    elements.input.removeAttribute('aria-describedby');
+    elements.error.textContent = '';
+}
+
+function validateRequiredTextField(inputId, errorId, focusInvalid) {
+    var elements = getRequiredFieldValidationElements(inputId, errorId);
+    var value = elements.input.value.trim();
+    var valid = /^[\p{Lu}\p{N}]+(?: [\p{Lu}\p{N}]+)*$/u.test(value);
+    if (valid) {
+        clearRequiredFieldValidation(inputId, errorId);
+        return true;
+    }
+
+    elements.input.classList.add('form-error');
+    elements.input.setAttribute('aria-invalid', 'true');
+    elements.input.setAttribute('aria-describedby', errorId);
+    elements.error.textContent = value
+        ? 'Use uppercase letters, numbers, and single spaces only. Special characters are not allowed.'
+        : 'This field is required.';
+    if (focusInvalid !== false) elements.input.focus();
+    return false;
+}
+
 function confirmSensitiveAction(message, actionLabel, onConfirm) {
     var previous = document.getElementById('actionConfirmModal');
     if (previous) previous.remove();

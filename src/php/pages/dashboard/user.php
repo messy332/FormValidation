@@ -456,9 +456,9 @@ $can_delete       = $grants->can('user_management', 'delete');
                 <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">
                     Reason<span style="color:#b91c1c;"> *</span>
                 </label>
-                <textarea id="blockReason" rows="3" placeholder="Explain the reason for this action..."
+                <textarea id="blockReason" rows="3" required placeholder="EXPLAIN THE REASON FOR THIS ACTION..."
                     style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;resize:vertical;font-family:inherit;"></textarea>
-                <div id="blockReasonErr" style="color:#b91c1c;font-size:12px;margin-top:4px;display:none;">Please provide a reason.</div>
+                <div id="blockReasonErr" class="field-error" role="alert" aria-live="polite"></div>
             </div>
             <div style="display:flex;gap:12px;">
                 <button onclick="closeModal('blockModal')" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid black;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
@@ -486,9 +486,9 @@ $can_delete       = $grants->can('user_management', 'delete');
                 <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">
                     Reason for deletion<span style="color:#b91c1c;"> *</span>
                 </label>
-                <textarea id="deleteReason" rows="3" placeholder="Explain why this user should be deleted..."
+                <textarea id="deleteReason" rows="3" required placeholder="EXPLAIN WHY THIS USER SHOULD BE DELETED..."
                     style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;resize:vertical;font-family:inherit;"></textarea>
-                <div id="deleteReasonErr" style="color:#b91c1c;font-size:12px;margin-top:4px;display:none;">Please provide a reason.</div>
+                <div id="deleteReasonErr" class="field-error" role="alert" aria-live="polite"></div>
             </div>
             <div id="deleteAdminNote" style="display:none;background:#fef3c7;border:1px solid #fbbf24;border-radius:8px;padding:10px 14px;margin-bottom:20px;text-align:left;">
                 <span style="font-size:12px;color:#92400e;">Your request will be sent to the super admin for review before the user is deleted.</span>

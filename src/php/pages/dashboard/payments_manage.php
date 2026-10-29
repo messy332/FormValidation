@@ -203,9 +203,9 @@ $can_delete_pay = $grants->can('payment_management', 'delete');
             <h3 style="font-size:17px;font-weight:700;color:#111827;margin-bottom:8px;">Delete Record?</h3>
             <p id="del-msg" style="font-size:13px;color:#6b7280;margin-bottom:16px;text-align:center;"></p>
             <label for="delete-reason" style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Reason <span style="color:#dc2626;">*</span></label>
-            <textarea id="delete-reason" rows="3" placeholder="Explain why this payment record should be deleted..."
+            <textarea id="delete-reason" rows="3" required placeholder="Explain why this payment record should be deleted..."
                 style="width:100%;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
-            <div id="delete-reason-err" style="color:#dc2626;font-size:12px;margin-top:4px;margin-bottom:16px;"></div>
+            <div id="delete-reason-err" class="field-error" role="alert" aria-live="polite" style="margin-bottom:16px;"></div>
             <div style="display:flex;gap:12px;">
                 <button onclick="closeModal('del-modal')" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
                 <button onclick="confirmDelete()" style="flex:1;padding:10px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Yes, Delete</button>
@@ -226,9 +226,9 @@ $can_delete_pay = $grants->can('payment_management', 'delete');
         <div style="padding:24px 20px;">
             <p style="font-size:13px;color:#374151;margin-bottom:16px;">Submit a deletion request for <strong id="pay-del-req-label"></strong> to the Super Admin for approval.</p>
             <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Reason <span style="color:#dc2626;">*</span></label>
-            <textarea id="pay-del-req-reason" rows="3" placeholder="Explain why this payment record should be deleted..."
+            <textarea id="pay-del-req-reason" rows="3" required placeholder="Explain why this payment record should be deleted..."
                 style="width:100%;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
-            <div id="pay-del-req-reason-err" style="color:#dc2626;font-size:12px;margin-top:4px;"></div>
+            <div id="pay-del-req-reason-err" class="field-error" role="alert" aria-live="polite"></div>
             <div style="display:flex;gap:12px;margin-top:20px;">
                 <button onclick="closeModal('pay-del-req-modal')" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
                 <button onclick="submitDeleteRequest()" style="flex:1;padding:10px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Submit Request</button>

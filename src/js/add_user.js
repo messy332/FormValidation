@@ -1314,23 +1314,16 @@ function openDeleteModal(userId, name) {
 
     // Clear previous reason
     var reasonEl = document.getElementById('deleteReason');
-    var errEl    = document.getElementById('deleteReasonErr');
     if (reasonEl) reasonEl.value = '';
-    if (errEl)    errEl.style.display = 'none';
+    clearRequiredFieldValidation('deleteReason', 'deleteReasonErr');
 
     document.getElementById('deleteConfirmBtn').onclick = executeDelete;
     openModal('deleteModal');
 }
 
 function executeDelete() {
-    var reason = (document.getElementById('deleteReason').value || '').trim();
-
-    // Always require a reason
-    if (!reason) {
-        var errEl = document.getElementById('deleteReasonErr');
-        if (errEl) errEl.style.display = 'block';
-        return;
-    }
+    if (!validateRequiredTextField('deleteReason', 'deleteReasonErr')) return;
+    var reason = document.getElementById('deleteReason').value.trim();
 
     if (!pendingDelete) return;
     var isSuperAdmin = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin');
@@ -1371,7 +1364,6 @@ function openBlockModal(userId, currentStatus, name) {
     var msg   = document.getElementById('blockMsg');
     var btn   = document.getElementById('blockConfirmBtn');
     var reasonEl = document.getElementById('blockReason');
-    var errEl    = document.getElementById('blockReasonErr');
 
     icon.style.background = isBlocked ? '#dcfce7' : '#fef3c7';
     icon.innerHTML = isBlocked
@@ -1388,7 +1380,7 @@ function openBlockModal(userId, currentStatus, name) {
 
     // Reset reason
     if (reasonEl) reasonEl.value = '';
-    if (errEl)    errEl.style.display = 'none';
+    clearRequiredFieldValidation('blockReason', 'blockReasonErr');
 
     openModal('blockModal');
 }
@@ -1397,14 +1389,9 @@ function executeBlock() {
     if (!pendingBlock) return;
 
     var reasonEl = document.getElementById('blockReason');
-    var errEl    = document.getElementById('blockReasonErr');
     var reason   = (reasonEl ? reasonEl.value : '').trim();
 
-    if (!reason) {
-        if (errEl) errEl.style.display = 'block';
-        return;
-    }
-    if (errEl) errEl.style.display = 'none';
+    if (!validateRequiredTextField('blockReason', 'blockReasonErr')) return;
 
     var action = pendingBlock.action;
     var userId = pendingBlock.user_id;

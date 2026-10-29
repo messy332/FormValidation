@@ -96,13 +96,14 @@ try {
             }
         }
 
-        // Search across id, username, action fields
+        // Search across id, username, action, and reason fields
         if (trim($_GET['search'] ?? '') !== '') {
-            $where .= ' AND (s.id LIKE :search OR al.username LIKE :search2 OR al.action LIKE :search3 OR al.action_description LIKE :search4)';
+            $where .= ' AND (s.id LIKE :search OR al.username LIKE :search2 OR al.action LIKE :search3 OR al.action_description LIKE :search4 OR al.reason LIKE :search5)';
             $params[':search']  = $search;
             $params[':search2'] = $search;
             $params[':search3'] = $search;
             $params[':search4'] = $search;
+            $params[':search5'] = $search;
         }
 
         // Role filter

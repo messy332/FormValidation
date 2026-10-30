@@ -109,57 +109,156 @@ function validateRequiredTextField(inputId, errorId, focusInvalid) {
     return false;
 }
 
+function showActionReasonModal(onSubmit) {
+    var previous = document.getElementById('actionReasonModal');
+    if (previous) previous.remove();
+
+    var modal = document.createElement('div');
+    modal.id = 'actionReasonModal';
+    modal.className = 'modal-backdrop open';
+    modal.setAttribute('role', 'presentation');
+
+    var dialog = document.createElement('form');
+    dialog.className = 'modal-box';
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'actionReasonTitle');
+    dialog.style.maxWidth = '520px';
+
+    var header = document.createElement('div');
+    header.className = 'modal-header';
+    var title = document.createElement('h2');
+    title.id = 'actionReasonTitle';
+    title.className = 'modal-title';
+    title.textContent = 'Reason for Editing';
+    header.appendChild(title);
+
+    var body = document.createElement('div');
+    body.className = 'modal-body';
+
+    var description = document.createElement('p');
+    description.textContent = 'Explain why this account is being edited.';
+    description.style.cssText = 'margin:0 0 14px;font-size:14px;line-height:1.5;text-align:left;';
+
+    var label = document.createElement('label');
+    label.htmlFor = 'editActionReason';
+    label.textContent = 'Reason *';
+    label.className = 'form-label';
+
+    var input = document.createElement('textarea');
+    input.id = 'editActionReason';
+    input.rows = 4;
+    input.required = true;
+    input.maxLength = 500;
+    input.placeholder = 'Enter the reason for editing this account...';
+    input.className = 'form-input';
+    input.style.cssText = 'resize:vertical;';
+
+    var error = document.createElement('div');
+    error.id = 'editActionReasonError';
+    error.className = 'field-error';
+    error.setAttribute('role', 'alert');
+    error.setAttribute('aria-live', 'polite');
+    error.style.marginBottom = '0';
+
+    var footer = document.createElement('div');
+    footer.className = 'modal-footer';
+
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'Cancel';
+    cancel.className = 'btn-ghost';
+
+    var submit = document.createElement('button');
+    submit.type = 'submit';
+    submit.textContent = 'Continue';
+    submit.className = 'btn-primary';
+
+    footer.appendChild(cancel);
+    footer.appendChild(submit);
+    body.appendChild(description);
+    body.appendChild(label);
+    body.appendChild(input);
+    body.appendChild(error);
+    dialog.appendChild(header);
+    dialog.appendChild(body);
+    dialog.appendChild(footer);
+    modal.appendChild(dialog);
+    document.body.appendChild(modal);
+
+    function close() {
+        modal.remove();
+    }
+
+    cancel.addEventListener('click', close);
+    modal.addEventListener('click', function(event) {
+        if (event.target === modal) close();
+    });
+    dialog.addEventListener('submit', function(event) {
+        event.preventDefault();
+        if (!validateRequiredTextField(input.id, error.id)) return;
+        var reason = input.value.trim();
+        close();
+        if (typeof onSubmit === 'function') onSubmit(reason);
+    });
+    input.focus();
+}
+
 function confirmSensitiveAction(message, actionLabel, onConfirm) {
     var previous = document.getElementById('actionConfirmModal');
     if (previous) previous.remove();
 
     var modal = document.createElement('div');
     modal.id = 'actionConfirmModal';
+    modal.className = 'modal-backdrop open';
     modal.setAttribute('role', 'presentation');
-    modal.style.cssText = 'position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
 
     var dialog = document.createElement('div');
+    dialog.className = 'modal-box';
     dialog.setAttribute('role', 'alertdialog');
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'actionConfirmTitle');
-    dialog.style.cssText = 'background:#fff;border:2px solid #7f1d1d;border-radius:12px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;';
+    dialog.style.maxWidth = '480px';
 
     var header = document.createElement('div');
-    header.style.cssText = 'background:#7f1d1d;padding:12px 16px;color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;';
-    header.textContent = 'Confirm This Action';
+    header.className = 'modal-header';
+    var heading = document.createElement('h2');
+    heading.className = 'modal-title';
+    heading.textContent = 'Confirm This Action';
+    header.appendChild(heading);
 
     var body = document.createElement('div');
-    body.style.cssText = 'padding:24px 20px;text-align:center;';
+    body.className = 'modal-body';
 
     var title = document.createElement('h2');
     title.id = 'actionConfirmTitle';
-    title.style.cssText = 'margin:0 0 10px;color:#111827;font-size:18px;font-weight:700;';
+    title.style.cssText = 'margin:0 0 10px;color:#111827;font-size:18px;font-weight:700;text-align:center;';
     title.textContent = 'Are you sure?';
 
     var description = document.createElement('p');
-    description.style.cssText = 'margin:0 0 22px;color:#4b5563;font-size:14px;line-height:1.6;white-space:pre-line;';
+    description.style.cssText = 'margin:0 0 22px;color:#4b5563;font-size:14px;line-height:1.6;white-space:pre-line;text-align:center;';
     description.textContent = message;
 
-    var buttons = document.createElement('div');
-    buttons.style.cssText = 'display:flex;gap:12px;';
+    var footer = document.createElement('div');
+    footer.className = 'modal-footer';
 
     var cancel = document.createElement('button');
     cancel.type = 'button';
     cancel.textContent = 'Cancel';
-    cancel.style.cssText = 'flex:1;padding:11px 14px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;';
+    cancel.className = 'btn-ghost';
 
     var confirm = document.createElement('button');
     confirm.type = 'button';
     confirm.textContent = actionLabel;
-    confirm.style.cssText = 'flex:1;padding:11px 14px;background:#b91c1c;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;';
+    confirm.className = 'btn-primary';
 
-    buttons.appendChild(cancel);
-    buttons.appendChild(confirm);
+    footer.appendChild(cancel);
+    footer.appendChild(confirm);
     body.appendChild(title);
     body.appendChild(description);
-    body.appendChild(buttons);
     dialog.appendChild(header);
     dialog.appendChild(body);
+    dialog.appendChild(footer);
     modal.appendChild(dialog);
     document.body.appendChild(modal);
 
@@ -169,7 +268,7 @@ function confirmSensitiveAction(message, actionLabel, onConfirm) {
         closed = true;
         modal.remove();
         document.removeEventListener('keydown', onKeyDown);
-        if (confirmed && typeof onConfirm === 'function') onConfirm();
+        if (confirmed && typeof onConfirm === 'function') confirmActorPassword(onConfirm);
     }
     function onKeyDown(event) {
         if (event.key === 'Escape') close(false);
@@ -182,6 +281,165 @@ function confirmSensitiveAction(message, actionLabel, onConfirm) {
     });
     document.addEventListener('keydown', onKeyDown);
     cancel.focus();
+}
+
+function confirmActorPassword(onConfirm) {
+    var previous = document.getElementById('actorPasswordModal');
+    if (previous) previous.remove();
+
+    var modal = document.createElement('div');
+    modal.id = 'actorPasswordModal';
+    modal.className = 'modal-backdrop open';
+    modal.setAttribute('role', 'presentation');
+
+    var dialog = document.createElement('form');
+    dialog.className = 'modal-box';
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'actorPasswordTitle');
+    dialog.style.maxWidth = '520px';
+
+    var header = document.createElement('div');
+    header.className = 'modal-header';
+    var title = document.createElement('h2');
+    title.id = 'actorPasswordTitle';
+    title.className = 'modal-title';
+    title.textContent = 'Confirm Your Password';
+    header.appendChild(title);
+
+    var body = document.createElement('div');
+    body.className = 'modal-body';
+    var description = document.createElement('p');
+    description.textContent = 'Enter the password for your signed-in account to continue.';
+    description.style.cssText = 'margin:0 0 16px;font-size:14px;line-height:1.5;text-align:left;';
+
+    var passwordWrap = document.createElement('div');
+    passwordWrap.style.cssText = 'display:flex;align-items:center;border:1px solid #450a0a;border-radius:8px;';
+
+    var input = document.createElement('input');
+    input.type = 'password';
+    input.name = 'actor_password';
+    input.autocomplete = 'current-password';
+    input.required = true;
+    input.setAttribute('aria-label', 'Your current account password');
+    input.style.cssText = 'box-sizing:border-box;min-width:0;flex:1;padding:11px 12px;border:0;border-radius:8px;font-size:14px;outline:none;';
+
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-label', 'Show password');
+    toggle.setAttribute('aria-pressed', 'false');
+    toggle.style.cssText = 'display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;background:transparent;border:0;cursor:pointer;';
+    var eye = document.createElement('img');
+    eye.src = '../../../images/icons/eye-slash.png';
+    eye.alt = '';
+    eye.style.cssText = 'width:18px;height:18px;';
+    toggle.appendChild(eye);
+    toggle.addEventListener('click', function() {
+        var showPassword = input.type === 'password';
+        input.type = showPassword ? 'text' : 'password';
+        toggle.setAttribute('aria-label', showPassword ? 'Hide password' : 'Show password');
+        toggle.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
+        eye.src = showPassword ? '../../../images/icons/eye.png' : '../../../images/icons/eye-slash.png';
+        input.focus();
+    });
+    passwordWrap.appendChild(input);
+    passwordWrap.appendChild(toggle);
+
+    var error = document.createElement('div');
+    error.className = 'field-error';
+    error.setAttribute('role', 'alert');
+    error.setAttribute('aria-live', 'polite');
+    error.style.marginBottom = '14px';
+
+    var footer = document.createElement('div');
+    footer.className = 'modal-footer';
+
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'Cancel';
+    cancel.className = 'btn-ghost';
+
+    var submit = document.createElement('button');
+    submit.type = 'submit';
+    submit.textContent = 'Confirm Action';
+    submit.className = 'btn-primary';
+
+    footer.appendChild(cancel);
+    footer.appendChild(submit);
+    body.appendChild(description);
+    body.appendChild(passwordWrap);
+    body.appendChild(error);
+    dialog.appendChild(header);
+    dialog.appendChild(body);
+    dialog.appendChild(footer);
+    modal.appendChild(dialog);
+    document.body.appendChild(modal);
+
+    function close() {
+        modal.remove();
+    }
+
+    cancel.addEventListener('click', close);
+    modal.addEventListener('click', function(event) {
+        if (event.target === modal) close();
+    });
+    dialog.addEventListener('submit', function(event) {
+        event.preventDefault();
+        if (!input.value) {
+            error.textContent = 'Enter your current account password.';
+            input.setAttribute('aria-invalid', 'true');
+            input.classList.add('form-error');
+            passwordWrap.style.borderColor = '#dc2626';
+            input.focus();
+            return;
+        }
+        var password = input.value;
+        input.value = '';
+        input.removeAttribute('aria-invalid');
+        input.classList.remove('form-error');
+        error.textContent = '';
+        passwordWrap.style.borderColor = '#450a0a';
+        submit.disabled = true;
+        cancel.disabled = true;
+        submit.textContent = 'Checking...';
+
+        Promise.resolve()
+            .then(function() { return onConfirm(password); })
+            .then(function(result) {
+                if (result && result.status === 'success') {
+                    close();
+                    return;
+                }
+                error.textContent = result && result.message
+                    ? result.message
+                    : 'The action could not be completed. Check your input and try again.';
+                input.classList.add('form-error');
+                input.setAttribute('aria-invalid', 'true');
+                passwordWrap.style.borderColor = '#dc2626';
+                submit.disabled = false;
+                cancel.disabled = false;
+                submit.textContent = 'Confirm Action';
+                input.focus();
+            })
+            .catch(function(err) {
+                console.error('Confirmed action failed:', err);
+                error.textContent = 'The request could not be completed. Please try again.';
+                input.classList.add('form-error');
+                input.setAttribute('aria-invalid', 'true');
+                passwordWrap.style.borderColor = '#dc2626';
+                submit.disabled = false;
+                cancel.disabled = false;
+                submit.textContent = 'Confirm Action';
+                input.focus();
+            });
+    });
+    input.addEventListener('input', function() {
+        error.textContent = '';
+        input.removeAttribute('aria-invalid');
+        input.classList.remove('form-error');
+        passwordWrap.style.borderColor = '#450a0a';
+    });
+    input.focus();
 }
 
 function toggleSidebar() {

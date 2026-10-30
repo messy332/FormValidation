@@ -431,14 +431,14 @@ function confirmDelete() {
     confirmSensitiveAction(
         'Permanently delete the payment record for "' + paymentName + '"? This cannot be undone.',
         'Delete Permanently',
-        function() {
-            fetch('../../db/db_payments.php?action=delete', {
-                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: paymentId, reason: reason})
+        function(actorPassword) {
+            return fetch('../../db/db_payments.php?action=delete', {
+                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: paymentId, reason: reason, actor_password: actorPassword})
             })
             .then(function(r){ return r.json(); })
             .then(function(d){
-                showToast(d.message, d.status === 'success' ? 'success' : 'error');
-                if (d.status === 'success') { closeModal('del-modal'); load(); }
+                if (d.status === 'success') { showToast(d.message, 'success'); closeModal('del-modal'); load(); }
+                return d;
             });
         }
     );
@@ -465,15 +465,15 @@ function submitDeleteRequest() {
     confirmSensitiveAction(
         'Submit a deletion request for "' + paymentLabel + '" to the super admin?',
         'Submit Request',
-        function() {
-            fetch('../../db/db_payments.php?action=requestDelete', {
+        function(actorPassword) {
+            return fetch('../../db/db_payments.php?action=requestDelete', {
                 method:'POST', headers:{'Content-Type':'application/json'},
-                body: JSON.stringify({ payment_id: paymentId, reason: reason })
+                body: JSON.stringify({ payment_id: paymentId, reason: reason, actor_password: actorPassword })
             })
             .then(function(r){ return r.json(); })
             .then(function(d){
-                showToast(d.message, d.status === 'success' ? 'success' : 'error');
-                if (d.status === 'success') closeModal('pay-del-req-modal');
+                if (d.status === 'success') { showToast(d.message, 'success'); closeModal('pay-del-req-modal'); }
+                return d;
             });
         }
     );

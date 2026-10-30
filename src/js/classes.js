@@ -502,14 +502,14 @@ function confirmDelete() {
     confirmSensitiveAction(
         'Permanently delete "' + className + '" and its enrollments? This cannot be undone.',
         'Delete Permanently',
-        function() {
-            fetch('../../db/db_classes.php?action=delete', {
-                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: classId, reason: reason})
+        function(actorPassword) {
+            return fetch('../../db/db_classes.php?action=delete', {
+                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: classId, reason: reason, actor_password: actorPassword})
             })
             .then(function(r) { return r.json(); })
             .then(function(d) {
-                showToast(d.message, d.status === 'success' ? 'success' : 'error');
-                if (d.status === 'success') { closeModal('del-modal'); load(); }
+                if (d.status === 'success') { showToast(d.message, 'success'); closeModal('del-modal'); load(); }
+                return d;
             });
         }
     );
@@ -536,15 +536,15 @@ function submitDeleteRequest() {
     confirmSensitiveAction(
         'Submit a deletion request for "' + className + '" to the super admin?',
         'Submit Request',
-        function() {
-            fetch('../../db/db_classes.php?action=requestDelete', {
+        function(actorPassword) {
+            return fetch('../../db/db_classes.php?action=requestDelete', {
                 method:'POST', headers:{'Content-Type':'application/json'},
-                body: JSON.stringify({ class_id: classId, reason: reason })
+                body: JSON.stringify({ class_id: classId, reason: reason, actor_password: actorPassword })
             })
             .then(function(r){ return r.json(); })
             .then(function(d){
-                showToast(d.message, d.status === 'success' ? 'success' : 'error');
-                if (d.status === 'success') closeModal('del-req-modal');
+                if (d.status === 'success') { showToast(d.message, 'success'); closeModal('del-req-modal'); }
+                return d;
             });
         }
     );

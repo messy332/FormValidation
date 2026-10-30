@@ -47,6 +47,24 @@ function isValidActionReason(string $reason): bool {
     return preg_match('/^\p{Lu}[\p{Ll}\p{M}\p{N}\p{P}\p{S} \r\n\t]*$/u', trim($reason)) === 1;
 }
 
+function requireActionActorPassword(PDO $pdo, $password): void {
+    $actorId = $_SESSION['user_id'] ?? '';
+    if (!is_string($actorId) || $actorId === '' || !is_string($password) || $password === '') {
+        http_response_code(403);
+        echo json_encode(['status' => 'error', 'field' => 'actor_password', 'message' => 'Enter the password for your signed-in account to confirm this action.']);
+        exit;
+    }
+
+    $stmt = $pdo->prepare("SELECT password, status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+    $stmt->execute([':id' => $actorId]);
+    $actor = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$actor || $actor['status'] !== 'approved' || !password_verify($password, (string)$actor['password'])) {
+        http_response_code(403);
+        echo json_encode(['status' => 'error', 'field' => 'actor_password', 'message' => 'The password for your signed-in account is incorrect.']);
+        exit;
+    }
+}
+
 // Redirects unauthenticated visitors to the login page
 function requireLogin() {
     if (!isset($_SESSION['username'])) {

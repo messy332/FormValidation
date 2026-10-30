@@ -649,43 +649,44 @@ function executeReview() {
         ? 'Permanently delete "' + label + '" after approval? This cannot be undone.'
         : 'Reject the deletion request for "' + label + '"? The ' + sectionLabel + ' will remain.';
 
-    confirmSensitiveAction(message, isApprove ? 'Approve & Delete' : 'Reject Request', function() {
+    confirmSensitiveAction(message, isApprove ? 'Approve & Delete' : 'Reject Request', function(actorPassword) {
         closeReviewModal();
-        submitReviewAction(reqId, isApprove, section, reason);
+        return submitReviewAction(reqId, isApprove, section, reason, actorPassword);
     });
 }
 
-function submitReviewAction(reqId, isApprove, section, reason) {
+function submitReviewAction(reqId, isApprove, section, reason, actorPassword) {
     if (section === 'users') {
         var form = new FormData();
         form.append('action', isApprove ? 'approveDeleteRequest' : 'rejectDeleteRequest');
         form.append('req_id', reqId);
         form.append('review_reason', reason);
-        fetch('../../db/db_users.php', { method:'POST', body:form })
+        form.append('actor_password', actorPassword);
+        return fetch('../../db/db_users.php', { method:'POST', body:form })
             .then(function(r){ return r.json(); })
             .then(function(d){
-                showToast(d.message||'Done.', d.status==='success'?'success':'error');
-                if (d.status==='success') { usersLoaded=false; fetchUserRequests(); }
+                if (d.status==='success') { showToast(d.message||'Done.','success'); usersLoaded=false; fetchUserRequests(); }
+                return d;
             });
     } else if (section === 'classes') {
-        fetch('../../db/db_classes.php?action='+(isApprove?'approveDeleteRequest':'rejectDeleteRequest'), {
+        return fetch('../../db/db_classes.php?action='+(isApprove?'approveDeleteRequest':'rejectDeleteRequest'), {
             method: 'POST',
             headers: {'Content-Type':'application/json'},
-            body: JSON.stringify({ req_id: reqId, review_reason: reason })
+            body: JSON.stringify({ req_id: reqId, review_reason: reason, actor_password: actorPassword })
         }).then(function(r){ return r.json(); })
           .then(function(d){
-            showToast(d.message||'Done.', d.status==='success'?'success':'error');
-            if (d.status==='success') { classesLoaded=false; fetchClassRequests(); }
+            if (d.status==='success') { showToast(d.message||'Done.','success'); classesLoaded=false; fetchClassRequests(); }
+            return d;
         });
     } else if (section === 'payments') {
-        fetch('../../db/db_payments.php?action='+(isApprove?'approveDeleteRequest':'rejectDeleteRequest'), {
+        return fetch('../../db/db_payments.php?action='+(isApprove?'approveDeleteRequest':'rejectDeleteRequest'), {
             method: 'POST',
             headers: {'Content-Type':'application/json'},
-            body: JSON.stringify({ req_id: reqId, review_reason: reason })
+            body: JSON.stringify({ req_id: reqId, review_reason: reason, actor_password: actorPassword })
         }).then(function(r){ return r.json(); })
           .then(function(d){
-            showToast(d.message||'Done.', d.status==='success'?'success':'error');
-            if (d.status==='success') { paymentsLoaded=false; fetchPayRequests(); }
+            if (d.status==='success') { showToast(d.message||'Done.','success'); paymentsLoaded=false; fetchPayRequests(); }
+            return d;
         });
     }
 }

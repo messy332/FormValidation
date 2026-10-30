@@ -94,6 +94,7 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
             exit;
         }
+        requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
 
         // Fetch the pending record
         $fetch = $pdo_conn->prepare("SELECT * FROM pending_registrations WHERE id = :id LIMIT 1");

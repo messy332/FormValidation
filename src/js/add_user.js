@@ -895,7 +895,6 @@ function submitEdit(e) {
     document.querySelectorAll('#editForm .af-input').forEach(function(el) {
         el.classList.remove('form-error');
     });
-
     // Run validation
     var checks = efGetChecks();
     var errors = [];
@@ -947,32 +946,42 @@ function submitEdit(e) {
     form.append('role',          document.getElementById('ef_role').value);
     form.append('status',        document.getElementById('ef_status').value);
 
-    fetch('../../db/db_users.php', { method: 'POST', body: form })
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-            if (data.status === 'success') {
-                closeModal('editModal');
-                showToast(data.message, data.email_sent === false ? 'error' : 'success');
-                if (data.force_logout) {
-                    window.location.replace('../../pages/login.php');
-                } else {
-                    fetchUsers(currentPage);
-                }
-            } else {
-                var editMessage = data.message || '';
-                if (data.field === 'password' || editMessage.toLowerCase().includes('password')) {
-                    afShowErr('ef_password', 'ef_err_password', editMessage || 'This password is already in use. Please change the password.');
-                    var passwordInput = document.getElementById('ef_password');
-                    if (passwordInput) {
-                        passwordInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        passwordInput.focus();
-                    }
-                } else {
-                    showToast(editMessage || 'Failed.', 'error');
-                }
+    showActionReasonModal(function(reason) {
+        form.append('reason', reason);
+        confirmSensitiveAction(
+            'Save changes to this account? This may update its profile and access.',
+            'Save Changes',
+            function(actorPassword) {
+                form.append('actor_password', actorPassword);
+                return fetch('../../db/db_users.php', { method: 'POST', body: form })
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        if (data.status === 'success') {
+                            closeModal('editModal');
+                            showToast(data.message, data.email_sent === false ? 'error' : 'success');
+                            if (data.force_logout) {
+                                window.location.replace('../../pages/login.php');
+                            } else {
+                                fetchUsers(currentPage);
+                            }
+                        } else if (data.field !== 'actor_password') {
+                            var editMessage = data.message || '';
+                            if (data.field === 'password' || editMessage.toLowerCase().includes('password')) {
+                                afShowErr('ef_password', 'ef_err_password', editMessage || 'This password is already in use. Please change the password.');
+                                var passwordInput = document.getElementById('ef_password');
+                                if (passwordInput) {
+                                    passwordInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                    passwordInput.focus();
+                                }
+                            } else {
+                                showToast(editMessage || 'Failed.', 'error');
+                            }
+                        }
+                        return data;
+                    });
             }
-        })
-        .catch(function() { showToast('Request failed.', 'error'); });
+        );
+    });
 }
 
 var currentPage   = 1;
@@ -1336,20 +1345,24 @@ function executeDelete() {
             ? 'Permanently delete "' + userName + '" and their related records? This cannot be undone.'
             : 'Submit a deletion request for "' + userName + '" to the super admin?',
         isSuperAdmin ? 'Delete Permanently' : 'Submit Request',
-        function() {
+        function(actorPassword) {
             var form = new FormData();
             form.append('action', isSuperAdmin ? 'delete' : 'requestDelete');
             form.append('user_id', userId);
             form.append('reason', reason);
+            form.append('actor_password', actorPassword);
             pendingDelete = null;
             pendingDeleteName = '';
             closeModal('deleteModal');
 
-            fetch('../../db/db_users.php', { method: 'POST', body: form })
+            return fetch('../../db/db_users.php', { method: 'POST', body: form })
                 .then(function(r) { return r.json(); })
                 .then(function(data) {
-                    showToast(data.message || 'Done.', data.status === 'success' && data.email_sent !== false ? 'success' : 'error');
-                    if (data.status === 'success') fetchUsers(currentPage);
+                    if (data.status === 'success') {
+                        showToast(data.message || 'Done.', data.email_sent !== false ? 'success' : 'error');
+                        fetchUsers(currentPage);
+                    }
+                    return data;
                 });
         }
     );
@@ -1402,24 +1415,26 @@ function executeBlock() {
     confirmSensitiveAction(
         'Are you sure you want to ' + action + ' "' + userName + '"?',
         'Confirm ' + actionLabel,
-        function() {
+        function(actorPassword) {
             var form = new FormData();
             form.append('action', action);
             form.append('user_id', userId);
             form.append('reason', reason);
+            form.append('actor_password', actorPassword);
             pendingBlock = null;
             closeModal('blockModal');
-            fetch('../../db/db_users.php', { method: 'POST', body: form })
+            return fetch('../../db/db_users.php', { method: 'POST', body: form })
                 .then(function(r) { return r.json(); })
                 .then(function(data) {
-                    showToast(data.message || 'Done.', data.status === 'success' && data.email_sent !== false ? 'success' : 'error');
                     if (data.status === 'success') {
+                        showToast(data.message || 'Done.', data.email_sent !== false ? 'success' : 'error');
                         if (data.force_logout) {
                             window.location.replace('../../pages/login.php');
                         } else {
                             fetchUsers(currentPage);
                         }
                     }
+                    return data;
                 });
         }
     );

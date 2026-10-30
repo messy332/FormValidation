@@ -362,6 +362,16 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
                 exit;
             }
+            $reason = trim($_POST['reason'] ?? '');
+            if (!isValidActionReason($reason)) {
+                echo json_encode([
+                    'status' => 'error',
+                    'field' => 'reason',
+                    'message' => 'Enter a reason starting with a capital letter; subsequent letters must be lowercase.'
+                ]);
+                exit;
+            }
+            requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
             $targetStmt = $pdo_conn->prepare(
                 "SELECT role, status, force_setup, email_address, first_name, middle_initial, last_name, ex_name
                  FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
@@ -502,7 +512,7 @@ try {
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                 $_SESSION['user_role'] ?? 'super_admin', 'User Updated', 'User profile edited',
-                'update', ($_SESSION['username'] ?? 'Admin') . ' updated user ID: ' . $user_id);
+                'update', ($_SESSION['username'] ?? 'Admin') . ' updated user ID: ' . $user_id, $reason);
 
             $fullName = trim(implode(' ', array_filter([
                 $first_name,
@@ -514,7 +524,8 @@ try {
                 [$targetAccount['email_address'], $email_address],
                 $fullName,
                 'Account Updated - Prem Fitness Gym',
-                'Your account information was updated. If you did not request this change, please contact the gym administration.'
+                'Your account information was updated. If you did not request this change, please contact the gym administration.',
+                $reason
             );
             if ($handoff) destroyCurrentSession();
             echo json_encode([
@@ -578,6 +589,7 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'A valid user ID and a reason starting with a capital letter are required.']);
                 exit;
             }
+            requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
 
             // Fetch target user info
             $uStmt = $pdo_conn->prepare(
@@ -707,6 +719,7 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
                 exit;
             }
+            requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
             if (!$req_id) {
                 echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']);
                 exit;
@@ -792,6 +805,7 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
                 exit;
             }
+            requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
             if (!$req_id) {
                 echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']);
                 exit;
@@ -863,6 +877,7 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
                 exit;
             }
+            requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
 
             // Pending accounts have not been approved — they cannot be deleted from user management
             $pendChk2 = $pdo_conn->prepare(
@@ -948,6 +963,7 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
                 exit;
             }
+            requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
 
             // Pending accounts have not been approved yet — they cannot be blocked
             $statusChk = $pdo_conn->prepare(
@@ -1020,6 +1036,7 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
                 exit;
             }
+            requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
 
             // Get the role of the account being unblocked
             $targetRoleStmt = $pdo_conn->prepare(

@@ -378,20 +378,21 @@ function executeAction() {
     confirmSensitiveAction(
         'Are you sure you want to ' + action + ' the account of "' + userName + '"?',
         action === 'approve' ? 'Approve Account' : 'Reject Account',
-        function() {
+        function(actorPassword) {
             closeConfirmModal();
-            submitApprovalAction(action, user_id, adminMsg);
+            return submitApprovalAction(action, user_id, adminMsg, actorPassword);
         }
     );
 }
 
-function submitApprovalAction(action, user_id, adminMsg) {
+function submitApprovalAction(action, user_id, adminMsg, actorPassword) {
     var form = new FormData();
     form.append('action',        action);
     form.append('user_id',       user_id);
     form.append('admin_message', adminMsg); // include the required decision reason in the notification email
+    form.append('actor_password', actorPassword);
 
-    fetch('../../db/db_approval.php', { method: 'POST', body: form })
+    return fetch('../../db/db_approval.php', { method: 'POST', body: form })
         .then(function(r) {
             var contentType = r.headers.get('content-type') || '';
             if (!contentType.includes('application/json')) {
@@ -405,13 +406,12 @@ function submitApprovalAction(action, user_id, adminMsg) {
             if (data.status === 'success') {
                 showToast(data.message, data.email_sent === false ? 'error' : (action === 'approve' ? 'success' : 'reject'));
                 fetchPending(currentPage); // refresh table after action
-            } else {
-                showToast(data.message || 'Something went wrong.', 'error');
             }
+            return data;
         })
         .catch(function(err) {
             console.error('Approval action failed:', err);
-            showToast('Request failed: ' + (err.message || 'Unknown error'), 'error');
+            throw err;
         });
 }
 

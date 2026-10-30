@@ -7,6 +7,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../lib/CsrfToken.php';
 require_once __DIR__ . '/../lib/PasswordPolicy.php';
+require_once __DIR__ . '/../lib/AccountId.php';
 
 function respond($payload, $status = 200) { http_response_code($status); echo json_encode($payload); exit; }
 function postValue($key) { return is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : ''; }
@@ -122,17 +123,8 @@ try {
     $duplicate->execute([':email' => $data['email'], ':username' => $data['username'], ':email2' => $data['email'], ':username2' => $data['username']]);
     if ($duplicate->fetchColumn()) respond(['status' => 'error', 'message' => 'That email address or username is already registered.'], 409);
     $pdo_conn->beginTransaction();
-    // Use MAX across both tables (including soft-deleted rows in signup) so that
-    // deleted IDs are never reused and pending IDs are never duplicated.
-    // FOR UPDATE on the subqueries prevents two concurrent transactions from
-    // claiming the same sequence number.
-    $sequence = $pdo_conn->query("
-        SELECT GREATEST(
-            IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE()) FOR UPDATE), 0),
-            IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE()) FOR UPDATE), 0)
-        ) + 1 AS next_sequence
-    ")->fetchColumn();
-    $id = date('Y') . '-' . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT); $birthdate = new DateTime($data['birthdate']);
+    $id = AccountId::reserveNextId($pdo_conn);
+    $birthdate = new DateTime($data['birthdate']);
     $insert = $pdo_conn->prepare('INSERT INTO pending_registrations (id, first_name, middle_initial, last_name, ex_name, sex, birthdate, age, purok, barangay, city, province, country, zip_code, email_address, username, password, auth1, auth2, auth3, sq1_id, sq2_id, sq3_id) VALUES (:id, :first_name, :middle_initial, :last_name, :extension_name, :sex, :birthdate, :age, :purok, :barangay, :city, :province, :country, :zipcode, :email, :username, :password, :auth1, :auth2, :auth3, :sq1_id, :sq2_id, :sq3_id)');
     $insert->execute([':id' => $id, ':first_name' => $data['first_name'], ':middle_initial' => $data['middle_initial'], ':last_name' => $data['last_name'], ':extension_name' => $data['extension_name'], ':sex' => $data['sex'], ':birthdate' => $data['birthdate'], ':age' => $birthdate->diff(new DateTime('today'))->y, ':purok' => $data['purok'], ':barangay' => $data['barangay'], ':city' => $data['city'], ':province' => $data['province'], ':country' => $data['country'], ':zipcode' => $data['zipcode'], ':email' => $data['email'], ':username' => $data['username'], ':password' => password_hash($data['password'], PASSWORD_DEFAULT), ':auth1' => password_hash($data['auth1'], PASSWORD_DEFAULT), ':auth2' => password_hash($data['auth2'], PASSWORD_DEFAULT), ':auth3' => password_hash($data['auth3'], PASSWORD_DEFAULT), ':sq1_id' => (int)$data['sq1_id'], ':sq2_id' => (int)$data['sq2_id'], ':sq3_id' => (int)$data['sq3_id']]);
     $pdo_conn->commit(); unset($_SESSION['registration_data']); CsrfToken::regenerate();

@@ -1,24 +1,9 @@
 <?php
 require_once __DIR__ . '/../../db/db_connection.php'; // Directory for the connection of db
 require_once __DIR__ . '/../../lib/CsrfToken.php';
+require_once __DIR__ . '/../../lib/AccountId.php';
 
-// Use MAX across both signup (including soft-deleted) and pending_registrations
-// so that deleted IDs are never reused and pending IDs are never duplicated.
-// This matches the before_signup_insert trigger exactly.
-$stmt = $pdo_conn->query("
-  SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(
-    GREATEST(
-      IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0),
-      IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0)
-    ) + 1,
-  4, '0')) AS next_id
-");
-
-// only looks at id for the current year
-$row = $stmt->fetch();
-
-// Contain new id
-$next_id = $row['next_id'] ?? '';
+$next_id = AccountId::previewNextId($pdo_conn);
 ?>
 
 <form action="../db/db_register.php" method="POST" class="form-reg w-full" name="form-reg" id="form-reg">

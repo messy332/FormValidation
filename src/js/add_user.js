@@ -610,7 +610,6 @@ function submitAdd(e) {
 
     var form = new FormData();
     form.append('action',      'add');
-    form.append('id',          document.getElementById('af_id').value.trim());
     form.append('username',    document.getElementById('af_username').value.trim());
     form.append('password',    document.getElementById('af_password').value);
     form.append('re_password', document.getElementById('af_repassword').value);
@@ -646,7 +645,6 @@ function submitAdd(e) {
             } else {
                 var msg = data.message || '';
                 var serverFields = {
-                    id:         { input: 'af_id',         error: 'af_err_id' },
                     username:   { input: 'af_username',   error: 'af_err_username' },
                     password:   { input: 'af_password',   error: 'af_err_password' },
                     repassword: { input: 'af_repassword', error: 'af_err_repassword' },

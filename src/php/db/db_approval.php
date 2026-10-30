@@ -119,6 +119,28 @@ try {
         $email_user = $pending['username'];
 
         if ($action === 'approve') {
+            $pdo_conn->beginTransaction();
+            $pendingLock = $pdo_conn->prepare(
+                'SELECT id FROM pending_registrations WHERE id = :id FOR UPDATE'
+            );
+            $pendingLock->execute([':id' => $user_id]);
+            if (!$pendingLock->fetchColumn()) {
+                $pdo_conn->rollBack();
+                echo json_encode(['status' => 'error', 'message' => 'Pending registration not found or already processed.']);
+                exit;
+            }
+
+            $idConflict = $pdo_conn->prepare('SELECT 1 FROM signup WHERE id = :id LIMIT 1');
+            $idConflict->execute([':id' => $pending['id']]);
+            if ($idConflict->fetchColumn()) {
+                $pdo_conn->rollBack();
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'This pending registration ID conflicts with an existing account. The records were left unchanged and require review.'
+                ]);
+                exit;
+            }
+
             // Move the record into signup with status = approved
             $insert = $pdo_conn->prepare(
                 "INSERT INTO `signup`
@@ -167,6 +189,7 @@ try {
             $del = $pdo_conn->prepare("DELETE FROM pending_registrations WHERE id = :id");
             $del->bindValue(':id', $user_id);
             $del->execute();
+            $pdo_conn->commit();
 
             // Log action
             require_once __DIR__ . '/db_activity_log.php';
@@ -226,6 +249,9 @@ try {
     echo json_encode(['status' => 'error', 'message' => 'Invalid request method.']);
 
 } catch (PDOException $e) {
+    if (isset($pdo_conn) && $pdo_conn->inTransaction()) {
+        $pdo_conn->rollBack();
+    }
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 } finally {
     $pdo_conn = null;

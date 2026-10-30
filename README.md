@@ -101,7 +101,7 @@ mysql/
 ## Setup
 
 1. Import `mysql/prem_fitness_gym.sql` into your MySQL server.
-   For an existing installation, run `mysql/migrations/permanent_delete_user_ids.sql` to keep permanently deleted user IDs reserved.
+   For an existing installation, run `mysql/migrations/centralized_account_ids.sql` before enabling account creation. It removes the legacy ID trigger and reserves IDs found in account records and retained history without changing existing IDs.
    The per-account Admin privilege tables are created automatically when the application first loads Admin access.
 2. Update credentials in `src/php/db/db_connection.php`:
    ```php

@@ -6,6 +6,7 @@ session_start();
 require_once __DIR__ . '/roles.php';
 requireMinRole('admin'); // admin and above only
 require_once __DIR__ . '/../lib/Grants.php';
+require_once __DIR__ . '/../lib/AccountId.php';
 
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
@@ -51,21 +52,7 @@ try {
     // ── GET: fetch next auto-generated user ID ────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['next_id'])) {
         requireFeaturePrivilege($pdo_conn, 'user_management', 'add');
-        // Keep deleted IDs reserved in access_requests so IDs are never reused.
-        // This mirrors exactly what the before_signup_insert trigger does.
-        $stmt = $pdo_conn->query("
-            SELECT CONCAT(YEAR(CURDATE()), '-', LPAD(
-                GREATEST(
-                    IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM signup              WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0),
-                    IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = YEAR(CURDATE())), 0),
-                    IFNULL((SELECT MAX(CAST(SUBSTRING(role, 6) AS UNSIGNED)) FROM access_requests
-                            WHERE requested_feature IN ('delete_user', 'deleted_user_id')
-                              AND SUBSTRING(role, 1, 4) = YEAR(CURDATE())), 0)
-                ) + 1,
-            4, '0')) AS next_id
-        ");
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        echo json_encode(['status' => 'success', 'next_id' => $row['next_id'] ?? '']);
+        echo json_encode(['status' => 'success', 'next_id' => AccountId::previewNextId($pdo_conn)]);
         exit;
     }
 
@@ -219,17 +206,12 @@ try {
                 exit;
             }
             requireNotSuspended($pdo_conn);
-            $id          = htmlspecialchars(trim($_POST['id']       ?? ''));
             $username    = htmlspecialchars(trim($_POST['username']  ?? ''));
             $password    = trim($_POST['password']    ?? '');
             $re_password = trim($_POST['re_password'] ?? '');
             $role        = trim($_POST['role']        ?? 'user');
             $email       = htmlspecialchars(trim($_POST['email']     ?? ''));
 
-            if (empty($id)) {
-                echo json_encode(['status' => 'error', 'field' => 'id', 'message' => 'Account ID could not be generated. Please reload the page and try again.']);
-                exit;
-            }
             if (empty($username)) {
                 echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username is required.']);
                 exit;
@@ -295,9 +277,6 @@ try {
                 exit;
             }
 
-            $hpass         = password_hash($password, PASSWORD_DEFAULT);
-            // Placeholder hashes for security questions — user sets these in settings on first login
-            $placeholder   = password_hash('__SETUP_REQUIRED__' . $id, PASSWORD_DEFAULT);
             $approved_by   = $_SESSION['username'] ?? 'super_admin';
             $approved_time = date('Y-m-d H:i:s');
 
@@ -306,6 +285,10 @@ try {
                 Grants::ensureAdminAccessSchema($pdo_conn);
             }
             $pdo_conn->beginTransaction();
+            $id = AccountId::reserveNextId($pdo_conn);
+            $hpass = password_hash($password, PASSWORD_DEFAULT);
+            // The account sets these security answers during first-login setup.
+            $placeholder = password_hash('__SETUP_REQUIRED__' . $id, PASSWORD_DEFAULT);
             $stmt = $pdo_conn->prepare(
                 "INSERT INTO `signup`
                     (`id`,`first_name`,`middle_initial`,`last_name`,`ex_name`,`sex`,
@@ -331,22 +314,10 @@ try {
             $stmt->bindValue(':reviewed_by',  $approved_by);
             $stmt->bindValue(':approved_by',  $approved_by);
             $stmt->bindValue(':reviewed_time',$approved_time);
-            $stmt->bindValue(':approval_time',$approved_time);
-
-
+            $stmt->bindValue(':approval_time',$approved_time            );
             $stmt->execute();
 
-            // The database trigger assigns the final ID during INSERT.
-            $createdStmt = $pdo_conn->prepare(
-                "SELECT id FROM signup
-                 WHERE username = :username AND email_address = :email AND is_deleted = 0
-                 LIMIT 1"
-            );
-            $createdStmt->execute([':username' => $username, ':email' => $email]);
-            $createdId = (string)$createdStmt->fetchColumn();
-            if ($createdId === '') {
-                throw new RuntimeException('The new account could not be found after creation.');
-            }
+            $createdId = $id;
 
             if ($role === 'admin' && $sessionRole === 'super_admin') {
                 $additionalPrivileges = $_POST['additional_privileges'] ?? [];
@@ -356,18 +327,6 @@ try {
                 }
                 Grants::saveAdminAccess($pdo_conn, $createdId, $additionalPrivileges, $assignableRoles);
             }
-
-            // Match first-login setup validation to the trigger-assigned ID.
-            $setupHash = password_hash('__SETUP_REQUIRED__' . $createdId, PASSWORD_DEFAULT);
-            $setupStmt = $pdo_conn->prepare(
-                "UPDATE signup SET auth1 = :auth1, auth2 = :auth2, auth3 = :auth3 WHERE id = :id"
-            );
-            $setupStmt->execute([
-                ':auth1' => $setupHash,
-                ':auth2' => $setupHash,
-                ':auth3' => $setupHash,
-                ':id' => $createdId,
-            ]);
 
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',

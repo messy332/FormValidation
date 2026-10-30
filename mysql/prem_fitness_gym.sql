@@ -995,6 +995,33 @@ CREATE TABLE `pending_registrations` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `account_id_sequence`
+--
+
+CREATE TABLE `account_id_sequence` (
+  `id_year` smallint unsigned NOT NULL,
+  `last_number` int unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id_year`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `account_id_registry`
+--
+
+CREATE TABLE `account_id_registry` (
+  `id` varchar(10) NOT NULL,
+  `id_year` smallint unsigned NOT NULL,
+  `id_number` int unsigned NOT NULL,
+  `assigned_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_account_id_year_number` (`id_year`, `id_number`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `promotion_requests`
 --
 
@@ -1085,28 +1112,6 @@ INSERT INTO `signup` (`id`, `first_name`, `middle_initial`, `last_name`, `ex_nam
 ('2026-0015', 'Super', '', 'Admin', '', 'Male', '2005-04-19', 21, 'Purok-2', 'Mabini', 'Cabdabaran', 'Agusan Del Nort', 'Philippines', '8605', 'parminder.cristoria@csucc.edu.ph', 'Super_1', '$2y$10$U8VVhWXR3oNXksR0owaVf.j01oO2QEcz8zWJF6oh.gnK.1Ep4R3NS', '$2y$10$.y9rb.iE38O6/vx9VegT7uNPa8R0a2vrZOAFSYpUdJjdZEwS8yPfi', '$2y$10$FHxlSV5hJVpmnBHbWCIK4.naQmIGj4s.2B8JngE9reVAJ39EbYHCS', '$2y$10$rwqT20vFTS.WQz0OB7I/NONaow6wowlLh7HVa5WFK5gD7Fei8wnsC', 'super_admin', 'approved', 0, 'Admin_1', 'Admin_1', '2026-08-22 04:35:01', '2026-08-22 04:35:01', 0, NULL, '2026-08-22 10:35:01');
 
 --
--- Triggers `signup`
---
-DELIMITER $$
-CREATE TRIGGER `before_signup_insert` BEFORE INSERT ON `signup` FOR EACH ROW BEGIN
-  DECLARE next_number INT;
-  DECLARE year_part CHAR(4);
-  SET year_part = YEAR(CURDATE());
-  -- Keep permanently deleted IDs reserved in access_requests.
-  SELECT GREATEST(
-    IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM signup              WHERE SUBSTRING(id, 1, 4) = year_part), 0),
-    IFNULL((SELECT MAX(CAST(SUBSTRING(id, 6) AS UNSIGNED)) FROM pending_registrations WHERE SUBSTRING(id, 1, 4) = year_part), 0),
-    IFNULL((SELECT MAX(CAST(SUBSTRING(role, 6) AS UNSIGNED)) FROM access_requests
-            WHERE requested_feature IN ('delete_user', 'deleted_user_id')
-              AND SUBSTRING(role, 1, 4) = year_part), 0)
-  ) + 1
-  INTO next_number;
-  -- Format the new ID (e.g., 2026-0001)
-  SET NEW.id = CONCAT(year_part, '-', LPAD(next_number, 4, '0'));
-END
-$$
-DELIMITER ;
-
 -- --------------------------------------------------------
 
 --
@@ -1298,6 +1303,44 @@ ALTER TABLE `payments`
 --
 ALTER TABLE `weight_logs`
   ADD CONSTRAINT `weight_logs_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `signup` (`id`) ON DELETE CASCADE;
+
+-- Reserve IDs from existing records and retained history without changing
+-- existing account IDs. Sequence high-water marks make deleted IDs permanent.
+INSERT IGNORE INTO `account_id_registry` (`id`, `id_year`, `id_number`)
+SELECT assigned_ids.account_id,
+       CAST(SUBSTRING(assigned_ids.account_id, 1, 4) AS UNSIGNED),
+       CAST(SUBSTRING(assigned_ids.account_id, 6) AS UNSIGNED)
+FROM (
+  SELECT `id` AS account_id FROM `signup`
+  UNION
+  SELECT `id` FROM `pending_registrations`
+  UNION
+  SELECT `user_id` FROM `access_requests`
+  UNION
+  SELECT `role` FROM `access_requests`
+  UNION
+  SELECT `admin_id` FROM `admin_privileges`
+  UNION
+  SELECT `user_id` FROM `class_enrollments`
+  UNION
+  SELECT `user_id` FROM `payments`
+  UNION
+  SELECT `user_id` FROM `promotion_requests`
+  UNION
+  SELECT `user_id` FROM `weight_logs`
+  UNION
+  SELECT REGEXP_SUBSTR(`action_description`, '[0-9]{4}-[0-9]{3,5}')
+  FROM `activity_logs`
+  WHERE `action_description` REGEXP '[0-9]{4}-[0-9]{3,5}'
+) AS assigned_ids
+WHERE assigned_ids.account_id REGEXP '^[0-9]{4}-[0-9]{3,5}$';
+
+INSERT INTO `account_id_sequence` (`id_year`, `last_number`)
+SELECT `id_year`, MAX(`id_number`)
+FROM `account_id_registry`
+GROUP BY `id_year`
+ON DUPLICATE KEY UPDATE
+  `last_number` = GREATEST(`last_number`, VALUES(`last_number`));
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

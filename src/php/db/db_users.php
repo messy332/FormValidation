@@ -5,6 +5,7 @@
 session_start();
 require_once __DIR__ . '/roles.php';
 requireMinRole('admin'); // admin and above only
+require_once __DIR__ . '/../lib/Grants.php';
 
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
@@ -15,6 +16,7 @@ try {
 
     // ── POST: check email/username uniqueness (no CSRF required — admin only) ──
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['check_email']) || isset($_POST['check_username']))) {
+        requireFeaturePrivilege($pdo_conn, 'user_management', 'add');
         $isEmail  = isset($_POST['check_email']);
         $value    = trim($_POST[$isEmail ? 'email' : 'username'] ?? '');
         $column   = $isEmail ? 'email_address' : 'username';
@@ -36,6 +38,7 @@ try {
     // Fetches all bcrypt hashes and runs password_verify() — needed because
     // bcrypt hashes are non-deterministic and cannot be compared with SQL alone.
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['check_password'])) {        $plain = trim($_GET['password'] ?? '');
+        requireFeaturePrivilege($pdo_conn, 'user_management', 'add');
         if ($plain === '') {
             echo json_encode(['status' => 'success', 'exists' => false]);
             exit;
@@ -47,6 +50,7 @@ try {
 
     // ── GET: fetch next auto-generated user ID ────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['next_id'])) {
+        requireFeaturePrivilege($pdo_conn, 'user_management', 'add');
         // Keep deleted IDs reserved in access_requests so IDs are never reused.
         // This mirrors exactly what the before_signup_insert trigger does.
         $stmt = $pdo_conn->query("
@@ -67,6 +71,7 @@ try {
 
     // ── GET: fetch single user by ID ──────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['get'])) {
+        requireFeaturePrivilege($pdo_conn, 'user_management', 'view');
         $id = trim($_GET['id'] ?? '');
         if (empty($id)) {
             echo json_encode(['status' => 'error', 'message' => 'Missing ID.']);
@@ -87,12 +92,24 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'User not found.']);
             exit;
         }
-        echo json_encode(['status' => 'success', 'user' => $user]);
+        if (($_SESSION['user_role'] ?? '') === 'admin' && $user['role'] === 'super_admin') {
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'message' => 'Admins cannot view Super Admin accounts.']);
+            exit;
+        }
+        $response = ['status' => 'success', 'user' => $user];
+        if (($_SESSION['user_role'] ?? '') === 'super_admin' && $user['role'] === 'admin') {
+            $adminGrants = new Grants($pdo_conn, $id, 'admin');
+            $response['additional_privileges'] = $adminGrants->additionalPrivileges();
+            $response['assignable_roles'] = $adminGrants->assignableRoles();
+        }
+        echo json_encode($response);
         exit;
     }
 
     // ── GET: fetch paginated + filtered list ──────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['fetch'])) {
+        requireFeaturePrivilege($pdo_conn, 'user_management', 'view');
         $page     = max(1, (int)($_GET['page'] ?? 1)); // current page
         $per_page = max(1, min(99999, (int)($_GET['limit'] ?? 10))); // rows per page, default 10
         $offset   = ($page - 1) * $per_page;
@@ -191,9 +208,14 @@ try {
 
         // ── Add new user (minimal: ID, username, temp password, role) ──────
         if ($action === 'add') {
-            // Only super_admin can add users
-            if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
-                echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
+            requireFeaturePrivilege($pdo_conn, 'user_management', 'add');
+            $sessionRole = $_SESSION['user_role'] ?? '';
+            $hasAdminAccessInput = isset($_POST['manage_admin_access'])
+                || array_key_exists('additional_privileges', $_POST)
+                || array_key_exists('assignable_roles', $_POST);
+            if ($sessionRole !== 'super_admin' && $hasAdminAccessInput) {
+                http_response_code(403);
+                echo json_encode(['status' => 'error', 'message' => 'Only the Super Admin can manage additional Admin privileges.']);
                 exit;
             }
             requireNotSuspended($pdo_conn);
@@ -235,6 +257,17 @@ try {
                 echo json_encode(['status' => 'error', 'field' => 'role', 'message' => 'Please select a valid role.']);
                 exit;
             }
+            $actorGrants = new Grants($pdo_conn, (string)($_SESSION['user_id'] ?? ''), $sessionRole);
+            if ($sessionRole !== 'super_admin' && !$actorGrants->canAssignRole($role)) {
+                http_response_code(403);
+                echo json_encode(['status' => 'error', 'field' => 'role', 'message' => 'You are not allowed to assign this role.']);
+                exit;
+            }
+            if ($hasAdminAccessInput && ($role !== 'admin' || $sessionRole !== 'super_admin')) {
+                http_response_code(400);
+                echo json_encode(['status' => 'error', 'message' => 'Additional privileges can only be set by the Super Admin when creating an Admin account.']);
+                exit;
+            }
 
             // Check if the plain-text password is already used by any existing account
             if (passwordIsUsed($pdo_conn, $password)) {
@@ -269,6 +302,9 @@ try {
             $approved_time = date('Y-m-d H:i:s');
 
             // Require the new account to complete its profile setup before using features.
+            if ($role === 'admin') {
+                Grants::ensureAdminAccessSchema($pdo_conn);
+            }
             $pdo_conn->beginTransaction();
             $stmt = $pdo_conn->prepare(
                 "INSERT INTO `signup`
@@ -312,6 +348,15 @@ try {
                 throw new RuntimeException('The new account could not be found after creation.');
             }
 
+            if ($role === 'admin' && $sessionRole === 'super_admin') {
+                $additionalPrivileges = $_POST['additional_privileges'] ?? [];
+                $assignableRoles = $_POST['assignable_roles'] ?? [];
+                if (!is_array($additionalPrivileges) || !is_array($assignableRoles)) {
+                    throw new InvalidArgumentException('Admin privileges must be submitted as valid selections.');
+                }
+                Grants::saveAdminAccess($pdo_conn, $createdId, $additionalPrivileges, $assignableRoles);
+            }
+
             // Match first-login setup validation to the trigger-assigned ID.
             $setupHash = password_hash('__SETUP_REQUIRED__' . $createdId, PASSWORD_DEFAULT);
             $setupStmt = $pdo_conn->prepare(
@@ -329,7 +374,7 @@ try {
                 $_SESSION['user_role'] ?? 'super_admin', 'User Created', 'New account created — requires first-time setup',
                 'insert', ($_SESSION['username'] ?? 'Super Admin') . ' created account for user: ' . $username);
 
-            $handoff = $role === 'super_admin';
+            $handoff = $role === 'super_admin' && $sessionRole === 'super_admin';
             if ($handoff) {
                 replaceActiveSuperAdmin($pdo_conn, $createdId, (string)$_SESSION['user_id']);
             }
@@ -351,6 +396,7 @@ try {
 
         // ── Edit existing user ────────────────────────────────────────────
         if ($action === 'edit') {
+            requireFeaturePrivilege($pdo_conn, 'user_management', 'edit');
             requireNotSuspended($pdo_conn);
             if (empty($user_id)) {
                 echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
@@ -372,6 +418,14 @@ try {
                 exit;
             }
             requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
+            $hasAdminAccessInput = isset($_POST['manage_admin_access'])
+                || array_key_exists('additional_privileges', $_POST)
+                || array_key_exists('assignable_roles', $_POST);
+            if ($sessionRole !== 'super_admin' && $hasAdminAccessInput) {
+                http_response_code(403);
+                echo json_encode(['status' => 'error', 'message' => 'Only the Super Admin can manage additional Admin privileges.']);
+                exit;
+            }
             $targetStmt = $pdo_conn->prepare(
                 "SELECT role, status, force_setup, email_address, first_name, middle_initial, last_name, ex_name
                  FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
@@ -419,13 +473,28 @@ try {
             $status         = trim($_POST['status'] ?? 'pending');
 
             // Validate role and status against allowed values
-            $allowedRoles = ($sessionRole === 'super_admin') ? ['user', 'admin', 'super_admin'] : ['user', 'admin'];
-            if (!in_array($role, $allowedRoles))                                     $role   = 'user';
+            $allowedRoles = ['user', 'admin', 'super_admin'];
+            if (!in_array($role, $allowedRoles, true)) {
+                echo json_encode(['status' => 'error', 'field' => 'role', 'message' => 'Please select a valid role.']);
+                exit;
+            }
             if (!in_array($status, ['pending', 'approved', 'rejected', 'blocked'])) $status = 'pending';
 
-            // Admins cannot change role or status — always preserve the existing DB values
+            // Admin role changes are limited to roles explicitly assigned by the Super Admin.
             if ($sessionRole === 'admin') {
-                $role   = $targetAccount['role'];
+                if ($role !== $targetAccount['role']) {
+                    if ($user_id === (string)($_SESSION['user_id'] ?? '')) {
+                        http_response_code(403);
+                        echo json_encode(['status' => 'error', 'field' => 'role', 'message' => 'You cannot change your own account role.']);
+                        exit;
+                    }
+                    $actorGrants = new Grants($pdo_conn, (string)($_SESSION['user_id'] ?? ''), $sessionRole);
+                    if (!$actorGrants->canAssignRole($role)) {
+                        http_response_code(403);
+                        echo json_encode(['status' => 'error', 'field' => 'role', 'message' => 'You are not allowed to assign this role.']);
+                        exit;
+                    }
+                }
                 $status = $targetAccount['status'];
             }
 
@@ -434,9 +503,28 @@ try {
                 $role = $targetAccount['role'];
             }
 
+            if ($hasAdminAccessInput && ($role !== 'admin' || $user_id === (string)($_SESSION['user_id'] ?? ''))) {
+                http_response_code(400);
+                echo json_encode(['status' => 'error', 'message' => 'Additional privileges can only be managed for another Admin account.']);
+                exit;
+            }
+            if (isset($_POST['manage_admin_access'])) {
+                $additionalPrivileges = $_POST['additional_privileges'] ?? [];
+                $assignableRoles = $_POST['assignable_roles'] ?? [];
+                if (!is_array($additionalPrivileges) || !is_array($assignableRoles)) {
+                    http_response_code(400);
+                    echo json_encode(['status' => 'error', 'message' => 'Admin privileges must be submitted as valid selections.']);
+                    exit;
+                }
+            } elseif (array_key_exists('additional_privileges', $_POST) || array_key_exists('assignable_roles', $_POST)) {
+                http_response_code(400);
+                echo json_encode(['status' => 'error', 'message' => 'Admin privilege selections require an explicit access-management request.']);
+                exit;
+            }
+
             $currentRole = $targetAccount['role'];
             $currentStatus = $targetAccount['status'];
-            $handoff = $role === 'super_admin' && (
+            $handoff = $sessionRole === 'super_admin' && $role === 'super_admin' && (
                 $currentRole !== 'super_admin'
                 || ($currentStatus === 'blocked' && $status === 'approved')
             );
@@ -494,6 +582,10 @@ try {
                 $hashed = password_hash($new_password, PASSWORD_DEFAULT);
             }
 
+            if ($role === 'admin' || $currentRole === 'admin') {
+                Grants::ensureAdminAccessSchema($pdo_conn);
+            }
+            $pdo_conn->beginTransaction();
             $stmt->execute();
             if ($hashed !== null) {
                 $pwStmt = $pdo_conn->prepare(
@@ -502,6 +594,12 @@ try {
                 $pwStmt->bindValue(':password', $hashed);
                 $pwStmt->bindValue(':id',       $user_id);
                 $pwStmt->execute();
+            }
+
+            if (isset($_POST['manage_admin_access'])) {
+                Grants::saveAdminAccess($pdo_conn, $user_id, $additionalPrivileges, $assignableRoles);
+            } elseif ($role !== 'admin' || $currentRole !== 'admin') {
+                Grants::clearAdminAccess($pdo_conn, $user_id);
             }
 
             if ($handoff) {
@@ -513,6 +611,7 @@ try {
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                 $_SESSION['user_role'] ?? 'super_admin', 'User Updated', 'User profile edited',
                 'update', ($_SESSION['username'] ?? 'Admin') . ' updated user ID: ' . $user_id, $reason);
+            $pdo_conn->commit();
 
             $fullName = trim(implode(' ', array_filter([
                 $first_name,
@@ -546,6 +645,7 @@ try {
         //   role      = target user's ID (the user to be deleted)
         //   message   = admin's reason/comment
         if ($action === 'requestDelete') {
+            requireFeaturePrivilege($pdo_conn, 'user_management', 'delete');
             // Only regular admins go through this flow; super_admin uses 'delete' directly
             if (($_SESSION['user_role'] ?? '') !== 'admin') {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
@@ -862,10 +962,7 @@ try {
 
         // ── Super admin: direct permanent delete (no approval needed) ────
         if ($action === 'delete') {
-            if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
-                echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
-                exit;
-            }
+            requireFeaturePrivilege($pdo_conn, 'user_management', 'delete_permanently');
             if (empty($user_id)) {
                 echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
                 exit;
@@ -881,7 +978,7 @@ try {
 
             // Pending accounts have not been approved — they cannot be deleted from user management
             $pendChk2 = $pdo_conn->prepare(
-                "SELECT status, email_address, first_name, middle_initial, last_name, ex_name
+                "SELECT status, role, email_address, first_name, middle_initial, last_name, ex_name
                  FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
             );
             $pendChk2->execute([':id' => $user_id]);
@@ -892,6 +989,12 @@ try {
             }
             if ($targetAccount['status'] === 'pending') {
                 echo json_encode(['status' => 'error', 'message' => 'Pending accounts cannot be deleted from user management.']);
+                exit;
+            }
+            if (($_SESSION['user_role'] ?? '') === 'admin'
+                && ($targetAccount['role'] !== 'user' || $user_id === (string)($_SESSION['user_id'] ?? ''))) {
+                http_response_code(403);
+                echo json_encode(['status' => 'error', 'message' => 'Admins with permanent-delete access may delete member accounts only, not their own or other Admin accounts.']);
                 exit;
             }
             $pdo_conn->beginTransaction();
@@ -946,6 +1049,7 @@ try {
 
         // ── Block user ────────────────────────────────────────────────────
         if ($action === 'block') {
+            requireFeaturePrivilege($pdo_conn, 'user_management', 'block_unblock');
             if (empty($user_id)) {
                 echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
                 exit;
@@ -1025,6 +1129,7 @@ try {
 
         // ── Unblock user ──────────────────────────────────────────────────
         if ($action === 'unblock') {
+            requireFeaturePrivilege($pdo_conn, 'user_management', 'block_unblock');
             if (empty($user_id)) {
                 echo json_encode(['status' => 'error', 'message' => 'Missing user ID.']);
                 exit;
@@ -1107,6 +1212,11 @@ try {
         $pdo_conn->rollBack();
     }
     error_log('User management request failed: ' . $e->getMessage());
+    if ($e instanceof InvalidArgumentException) {
+        http_response_code(400);
+        echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        exit;
+    }
     if ($e instanceof PDOException && (string)$e->getCode() === '23000') {
         $databaseError = $e->errorInfo[2] ?? $e->getMessage();
         foreach (['email_address' => 'Email already exists.', 'username' => 'Username already exists.'] as $field => $message) {

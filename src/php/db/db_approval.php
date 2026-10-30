@@ -9,10 +9,12 @@ requireMinRole('admin');
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
 require_once __DIR__ . '/../lib/AccountEmail.php';
+require_once __DIR__ . '/../lib/Grants.php';
 
 try {
     // GET — fetch paginated list from pending_registrations
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['fetch'])) {
+        requireFeaturePrivilege($pdo_conn, 'account_approvals', 'view');
         $page     = max(1, (int)($_GET['page']  ?? 1));
         $per_page = max(1, min(100, (int)($_GET['limit'] ?? 10)));
         $offset   = ($page - 1) * $per_page;
@@ -90,6 +92,7 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Invalid request.']);
             exit;
         }
+        requireFeaturePrivilege($pdo_conn, 'account_approvals', $action);
         if (!isValidActionReason($admin_message)) {
             echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
             exit;

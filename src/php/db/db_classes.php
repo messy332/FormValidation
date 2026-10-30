@@ -4,12 +4,14 @@ require_once __DIR__ . '/roles.php';
 requireMinRole('admin');
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
+require_once __DIR__ . '/../lib/Grants.php';
 
 $action = $_GET['action'] ?? '';
 
 try {
     // ── GET all classes ──────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'list') {
+        requireFeaturePrivilege($pdo_conn, 'gym_classes', 'view');
         $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `gym_classes` (
             `id` int(11) NOT NULL AUTO_INCREMENT,
             `class_name` varchar(100) NOT NULL,
@@ -55,6 +57,7 @@ try {
 
     // ── GET single class ─────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'get') {
+        requireFeaturePrivilege($pdo_conn, 'gym_classes', 'view');
         $id = (int)($_GET['id'] ?? 0);
         $stmt = $pdo_conn->prepare("SELECT * FROM gym_classes WHERE id = :id");
         $stmt->execute([':id' => $id]);
@@ -65,6 +68,7 @@ try {
 
     // ── SEARCH users (for enroll dropdown) ──────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'search_users') {
+        requireFeaturePrivilege($pdo_conn, 'gym_classes', 'view');
         $q = '%' . trim($_GET['q'] ?? '') . '%';
         $stmt = $pdo_conn->prepare(
             "SELECT id, username, first_name, last_name FROM signup
@@ -79,6 +83,7 @@ try {
 
     // ── LIST enrollees for a class ───────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'enrollees') {
+        requireFeaturePrivilege($pdo_conn, 'gym_classes', 'view');
         $id = (int)($_GET['id'] ?? 0);
         $stmt = $pdo_conn->prepare(
             "SELECT s.id, s.username, s.first_name, s.last_name
@@ -94,6 +99,7 @@ try {
 
     // ── ENROLL user into class ───────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'enroll') {
+        requireFeaturePrivilege($pdo_conn, 'gym_classes', 'edit');
         requireNotSuspended($pdo_conn);
         $d        = json_decode(file_get_contents('php://input'), true);
         $class_id = (int)($d['class_id'] ?? 0);
@@ -128,10 +134,8 @@ try {
 
     // ── ADD class ────────────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'add') {
+        requireFeaturePrivilege($pdo_conn, 'gym_classes', 'add');
         requireNotSuspended($pdo_conn);
-        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
-            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
-        }
         $d = json_decode(file_get_contents('php://input'), true);
         $stmt = $pdo_conn->prepare(
             "INSERT INTO gym_classes (class_name, coach_name, schedule_day, schedule_time, schedule_end_time, description, max_slots, is_active)
@@ -157,6 +161,7 @@ try {
 
     // ── EDIT class ───────────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'edit') {
+        requireFeaturePrivilege($pdo_conn, 'gym_classes', 'edit');
         requireNotSuspended($pdo_conn);
         $d = json_decode(file_get_contents('php://input'), true);
         $id = (int)($d['id'] ?? 0);
@@ -187,9 +192,7 @@ try {
 
     // ── DELETE class permanently ─────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'delete') {
-        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
-            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
-        }
+        requireFeaturePrivilege($pdo_conn, 'gym_classes', 'delete_permanently');
         $d = json_decode(file_get_contents('php://input'), true);
         $id = (int)($d['id'] ?? 0);
         $reason = trim($d['reason'] ?? '');
@@ -214,6 +217,7 @@ try {
 
     // ── Admin: submit delete request for a class ────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'requestDelete') {
+        requireFeaturePrivilege($pdo_conn, 'gym_classes', 'delete');
         if (($_SESSION['user_role'] ?? '') !== 'admin') {
             echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
         }

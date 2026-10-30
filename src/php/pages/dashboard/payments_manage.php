@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../db/db_connection.php';
 require_once __DIR__ . '/../../lib/Grants.php';
 $grants = new Grants($pdo_conn, $_SESSION['user_id'] ?? '', $_SESSION['user_role'] ?? 'user');
 
-if (!$grants->hasFeature('payment_management')) {
+if (!$grants->can('payment_management', 'view')) {
     http_response_code(403);
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Access Denied</title><style>*{margin:0;padding:0;box-sizing:border-box;}body{font-family:sans-serif;background:#f3f4f6;display:flex;align-items:center;justify-content:center;min-height:100vh;}.card{background:#fff;border-radius:16px;box-shadow:0 4px 32px rgba(0,0,0,.10);padding:48px 40px;text-align:center;max-width:400px;width:90%;}.logo{width:72px;height:72px;object-fit:contain;margin-bottom:20px;}.icon-wrap{width:72px;height:72px;border-radius:50%;background:#fee2e2;border:2px solid #dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px;font-weight:700;color:#dc2626;}h1{font-size:22px;font-weight:700;color:#7f1d1d;margin-bottom:10px;}p{font-size:14px;color:#6b7280;margin-bottom:28px;line-height:1.6;}.btn{display:inline-block;padding:10px 28px;background:#7f1d1d;color:#fff;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;}</style></head><body><div class="card"><img src="../../../images/logo/logo.png" alt="Logo" class="logo" onerror="this.style.display=\'none\'"><div class="icon-wrap">!</div><h1>Access Denied</h1><p>You do not have permission to view Payment Management.</p><a href="dashboard.php" class="btn">Go to Dashboard</a></div></body></html>';
     exit;
@@ -17,6 +17,7 @@ if (!$grants->hasFeature('payment_management')) {
 $can_add_pay    = $grants->can('payment_management', 'add');
 $can_edit_pay   = $grants->can('payment_management', 'edit');
 $can_delete_pay = $grants->can('payment_management', 'delete');
+$can_delete_permanently_pay = $grants->can('payment_management', 'delete_permanently');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -243,6 +244,7 @@ var payGrants = {
     canAdd:    <?php echo $can_add_pay    ? 'true' : 'false'; ?>,
     canEdit:   <?php echo $can_edit_pay   ? 'true' : 'false'; ?>,
     canDelete: <?php echo $can_delete_pay ? 'true' : 'false'; ?>,
+    canDeletePermanently: <?php echo $can_delete_permanently_pay ? 'true' : 'false'; ?>,
 };
 </script>
 <script src="../../../js/dashboard.js?v=<?php echo time(); ?>"></script>

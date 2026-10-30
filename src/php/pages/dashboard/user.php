@@ -11,8 +11,8 @@ requireSetupComplete($pdo_conn);
 require_once __DIR__ . '/../../lib/Grants.php';
 $grants = new Grants($pdo_conn, $_SESSION['user_id'] ?? '', $_SESSION['user_role'] ?? 'user');
 
-// Block access if not super_admin and has no view grant
-if (!$grants->hasFeature('user_management')) {
+// Block access if the account has no explicit User Management view permission.
+if (!$grants->can('user_management', 'view')) {
     http_response_code(403);
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Access Denied</title><style>*{margin:0;padding:0;box-sizing:border-box;}body{font-family:sans-serif;background:#f3f4f6;display:flex;align-items:center;justify-content:center;min-height:100vh;}.card{background:#fff;border-radius:16px;box-shadow:0 4px 32px rgba(0,0,0,.10);padding:48px 40px;text-align:center;max-width:400px;width:90%;}.logo{width:72px;height:72px;object-fit:contain;margin-bottom:20px;}.icon-wrap{width:72px;height:72px;border-radius:50%;background:#fee2e2;border:2px solid #dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px;font-weight:700;color:#dc2626;}h1{font-size:22px;font-weight:700;color:#7f1d1d;margin-bottom:10px;}p{font-size:14px;color:#6b7280;margin-bottom:28px;line-height:1.6;}.btn{display:inline-block;padding:10px 28px;background:#7f1d1d;color:#fff;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;}</style></head><body><div class="card"><img src="../../../images/logo/logo.png" alt="Logo" class="logo" onerror="this.style.display=\'none\'"><div class="icon-wrap">!</div><h1>Access Denied</h1><p>You do not have permission to view User Management.</p><a href="dashboard.php" class="btn">Go to Dashboard</a></div></body></html>';
     exit;
@@ -22,6 +22,10 @@ $can_add          = $grants->can('user_management', 'add');
 $can_edit         = $grants->can('user_management', 'edit');
 $can_block        = $grants->can('user_management', 'block_unblock');
 $can_delete       = $grants->can('user_management', 'delete');
+$can_delete_permanently = $grants->can('user_management', 'delete_permanently');
+$can_assign_roles = ($_SESSION['user_role'] ?? '') === 'super_admin'
+    || count($grants->assignableRoles()) > 0;
+$can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -216,7 +220,7 @@ $can_delete       = $grants->can('user_management', 'delete');
                             <option value="super_admin">Super Admin</option>
                             <option value="admin">Admin</option>
                             <?php endif; ?>
-                            <option value="user">Member</option>
+                            <option value="user">User</option>
                         </select>
                         <div id="af_err_role" class="af-err"></div>
                     </div>
@@ -410,8 +414,8 @@ $can_delete       = $grants->can('user_management', 'delete');
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
                     <div>
                         <label class="af-label">Role<span class="af-required">*</span></label>
-                        <select id="ef_role" class="af-input" style="appearance:auto;">
-                            <option value="user">Member</option>
+                        <select id="ef_role" class="af-input" style="appearance:auto;" onchange="efUpdateAdminAccess()">
+                            <option value="user">User</option>
                             <option value="admin">Admin</option>
                             <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
                             <option value="super_admin">Super Admin</option>
@@ -428,6 +432,12 @@ $can_delete       = $grants->can('user_management', 'delete');
                         </select>
                     </div>
                 </div>
+
+                <?php if ($can_manage_admin_access): ?>
+                <div id="ef_admin_access_wrap" style="display:none;margin-bottom:16px;border:1px solid #e5e7eb;border-radius:8px;padding:12px;background:#fff;">
+                    <div id="ef_admin_access_content"></div>
+                </div>
+                <?php endif; ?>
 
                 <div style="display:flex;gap:10px;">
                     <button type="button" onclick="closeModal('editModal')" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid black;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
@@ -512,6 +522,20 @@ var userGrants = {
     canEdit:   <?php echo $can_edit   ? 'true' : 'false'; ?>,
     canBlock:  <?php echo $can_block  ? 'true' : 'false'; ?>,
     canDelete: <?php echo $can_delete ? 'true' : 'false'; ?>,
+    canDeletePermanently: <?php echo $can_delete_permanently ? 'true' : 'false'; ?>,
+    canAssignRoles: <?php echo $can_assign_roles ? 'true' : 'false'; ?>,
+    canManageAdminAccess: <?php echo $can_manage_admin_access ? 'true' : 'false'; ?>,
+    assignableRoles: <?php echo json_encode(
+        ($_SESSION['user_role'] ?? '') === 'super_admin'
+            ? array_keys(Grants::assignableRoleOptions())
+            : $grants->assignableRoles(),
+        JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+    ); ?>,
+    adminAccessConfig: <?php echo json_encode([
+        'defaults' => Grants::adminDefaultPrivileges(),
+        'additional' => Grants::additionalPrivilegeOptions(),
+        'roles' => Grants::assignableRoleOptions(),
+    ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>,
 };
 </script>
 <script src="../../../js/validation/validation.js?v=<?php echo time(); ?>"></script>

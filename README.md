@@ -32,8 +32,12 @@ Three roles with increasing privileges:
 | `admin` | 2 | Staff / administrator |
 | `super_admin` | 3 | Full system access |
 
-Admins have granular permissions managed via `admin_privileges`:
-- Manage users, approve accounts, view logs, manage payments, deletions, settings, and more.
+Admins keep the role's default permissions. Super Admins can separately grant optional,
+per-account privileges (adding users, classes, payments; permanently deleting users,
+classes, or payments) and select which roles each Admin may assign.
+These grants are stored in `admin_privilege_grants` and `admin_assignable_roles`; they do
+not change the Admin role defaults. Admins can assign only the roles selected for their
+account, and feature permissions are checked by the backend as well as the dashboard UI.
 
 ### Dashboard
 - **Admin view:** stat cards (approved, pending, suspended, logins, total users), 6 charts (registrations trend, daily logins, user status donut, role distribution, approval rate, cumulative growth)
@@ -70,7 +74,7 @@ Admins have granular permissions managed via `admin_privileges`:
 ### Settings & Profile
 - Profile management
 - Password and security question updates
-- Admin privilege configuration
+- Super Admin configuration of per-account Admin privileges
 
 ---
 
@@ -98,6 +102,7 @@ mysql/
 
 1. Import `mysql/prem_fitness_gym.sql` into your MySQL server.
    For an existing installation, run `mysql/migrations/permanent_delete_user_ids.sql` to keep permanently deleted user IDs reserved.
+   The per-account Admin privilege tables are created automatically when the application first loads Admin access.
 2. Update credentials in `src/php/db/db_connection.php`:
    ```php
    $servername = 'mysql:host=localhost;dbname=prem_fitness_gym';

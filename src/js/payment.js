@@ -183,7 +183,7 @@ function renderTable(list, offset) {
                             ? '<button class="is-edit" onclick="editPayment(' + p.id + ')">Edit</button>'
                             : '') +
                         ((!window.payGrants || window.payGrants.canDelete)
-                            ? (sessionRole === 'super_admin'
+                            ? (sessionRole === 'super_admin' || (window.payGrants && window.payGrants.canDeletePermanently)
                                 ? '<button class="is-danger" onclick="askDelete(' + p.id + ',\'' + esc(name) + '\')">Delete</button>'
                                 : '<button class="is-danger" onclick="askDeleteRequest(' + p.id + ',\'' + esc(name) + '\',\'' + esc(p.plan_name) + '\')">Delete</button>')
                             : '') +

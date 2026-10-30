@@ -117,6 +117,20 @@ function requireMinRole($requiredRole) {
 }
 
 /**
+ * Enforce a feature grant for JSON endpoints as well as dashboard controls.
+ */
+function requireFeaturePrivilege(PDO $pdo, string $feature, string $privilege): void {
+    require_once __DIR__ . '/../lib/Grants.php';
+    $grants = new Grants($pdo, (string)($_SESSION['user_id'] ?? ''), (string)($_SESSION['user_role'] ?? 'user'));
+    if (!$grants->can($feature, $privilege)) {
+        http_response_code(403);
+        header('Content-Type: application/json');
+        echo json_encode(['status' => 'error', 'message' => 'You do not have permission to perform this action.']);
+        exit;
+    }
+}
+
+/**
  * Abort with a JSON error if the currently logged-in user is blocked/suspended.
  */
 function requireNotSuspended(PDO $pdo): void {

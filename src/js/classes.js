@@ -142,7 +142,7 @@ function renderTable(list, offset) {
                             ? '<button class="is-edit" onclick="editClass(' + c.id + ')">Edit</button>'
                             : '') +
                         ((!window.classGrants || window.classGrants.canDelete)
-                            ? (sessionRole === 'super_admin'
+                            ? (sessionRole === 'super_admin' || (window.classGrants && window.classGrants.canDeletePermanently)
                                 ? '<button class="is-danger" onclick="askDelete(' + c.id + ',\'' + esc(c.class_name) + '\')">Delete</button>'
                                 : '<button class="is-danger" onclick="askDeleteRequest(' + c.id + ',\'' + esc(c.class_name) + '\')">Delete</button>')
                             : '') +

@@ -4,12 +4,14 @@ require_once __DIR__ . '/roles.php';
 requireMinRole('admin');
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
+require_once __DIR__ . '/../lib/Grants.php';
 
 $action = $_GET['action'] ?? '';
 
 try {
     // ── LIST all payments with member info ───────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'list') {
+        requireFeaturePrivilege($pdo_conn, 'payment_management', 'view');
         $stmt = $pdo_conn->query(
             "SELECT p.id, p.user_id, p.plan_name, p.amount, p.status, p.paid_at, p.due_date, p.created_at,
                     CONCAT(COALESCE(s.first_name,''), ' ', COALESCE(s.last_name,'')) AS full_name,
@@ -25,6 +27,7 @@ try {
 
     // ── LIST members for dropdown ────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'members') {
+        requireFeaturePrivilege($pdo_conn, 'payment_management', 'view');
         $stmt = $pdo_conn->query(
             "SELECT id, username, CONCAT(COALESCE(first_name,''), ' ', COALESCE(last_name,'')) AS full_name
              FROM signup WHERE role='user' AND status='approved' AND is_deleted=0
@@ -36,6 +39,7 @@ try {
 
     // ── GET single payment ───────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'get') {
+        requireFeaturePrivilege($pdo_conn, 'payment_management', 'view');
         $id = (int)($_GET['id'] ?? 0);
         $stmt = $pdo_conn->prepare(
             "SELECT p.*, CONCAT(COALESCE(s.first_name,''), ' ', COALESCE(s.last_name,'')) AS full_name, s.username
@@ -49,10 +53,8 @@ try {
 
     // ── ADD payment ──────────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'add') {
+        requireFeaturePrivilege($pdo_conn, 'payment_management', 'add');
         requireNotSuspended($pdo_conn);
-        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
-            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
-        }
         $d = json_decode(file_get_contents('php://input'), true);
         $paid_at = ($d['status'] === 'paid' && !empty($d['paid_at'])) ? $d['paid_at'] : null;
         $stmt = $pdo_conn->prepare(
@@ -77,6 +79,7 @@ try {
 
     // ── EDIT payment ─────────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'edit') {
+        requireFeaturePrivilege($pdo_conn, 'payment_management', 'edit');
         requireNotSuspended($pdo_conn);
         $d  = json_decode(file_get_contents('php://input'), true);
         $id = (int)($d['id'] ?? 0);
@@ -105,9 +108,7 @@ try {
 
     // ── DELETE payment ───────────────────────────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'delete') {
-        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
-            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
-        }
+        requireFeaturePrivilege($pdo_conn, 'payment_management', 'delete_permanently');
         $d  = json_decode(file_get_contents('php://input'), true);
         $id = (int)($d['id'] ?? 0);
         $reason = trim($d['reason'] ?? '');
@@ -128,6 +129,7 @@ try {
 
     // ── Admin: submit delete request for a payment ──────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'requestDelete') {
+        requireFeaturePrivilege($pdo_conn, 'payment_management', 'delete');
         if (($_SESSION['user_role'] ?? '') !== 'admin') {
             echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']); exit;
         }

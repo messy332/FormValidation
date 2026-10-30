@@ -3,10 +3,12 @@
 var afUsernameTaken = false;
 var afPasswordTaken = false;
 var afEmailTaken    = false;
+var efAdminAccessState = { privileges: [], roles: [] };
 
 // ── Open / Close ─────────────────────────────────────────────────────────
 function openAddModal() {
     document.getElementById('addForm').reset();
+    afConfigureAddRoleOptions();
     document.getElementById('af_id').value = '';
     document.getElementById('af_pass_strength').textContent = '';
     document.getElementById('af_pass_match').textContent    = '';
@@ -614,6 +616,13 @@ function submitAdd(e) {
     form.append('re_password', document.getElementById('af_repassword').value);
     form.append('role',        role);
     form.append('email',       document.getElementById('af_email').value.trim());
+    if (window.userGrants && userGrants.canManageAdminAccess && role === 'admin') {
+        form.append('manage_admin_access', '1');
+        document.querySelectorAll('#af_access_content [data-access-privilege]:checked').forEach(function(input) {
+            form.append('additional_privileges[]', input.value);
+        });
+        form.append('assignable_roles[]', 'user');
+    }
 
     fetch('../../db/db_users.php', { method: 'POST', body: form })
         .then(function(r) {
@@ -871,15 +880,22 @@ function openEditModal(userId) {
             document.getElementById('ef_role').value       = u.role           || 'user';
             document.getElementById('ef_status').value     = u.status         || 'pending';
 
-            // Admins cannot change role or status — disable those fields
-            var adminRestricted = (window.sessionRole === 'admin');
+            var roleSelect = document.getElementById('ef_role');
+            afConfigureEditRoleOptions(roleSelect, u.role || 'user');
             var isBlocked = u.status === 'blocked';
-            document.getElementById('ef_role').disabled   = adminRestricted || isBlocked;
-            document.getElementById('ef_status').disabled = adminRestricted;
+            var canAssignRoles = window.sessionRole === 'super_admin'
+                || (window.userGrants && userGrants.canAssignRoles);
+            roleSelect.disabled = isBlocked || (window.sessionRole === 'admin' && !canAssignRoles);
+            document.getElementById('ef_status').disabled = window.sessionRole === 'admin';
 
             // Show a note when role is locked due to blocked status
             var roleNote = document.getElementById('ef_role_blocked_note');
             if (roleNote) roleNote.style.display = isBlocked ? 'block' : 'none';
+            efAdminAccessState = {
+                privileges: data.additional_privileges || [],
+                roles: data.assignable_roles || []
+            };
+            efRenderAdminAccess(u.role || 'user', data.additional_privileges || [], data.assignable_roles || []);
 
             openModal('editModal');
         });
@@ -945,6 +961,13 @@ function submitEdit(e) {
     if (newPass.length > 0) { form.append('password', newPass); }
     form.append('role',          document.getElementById('ef_role').value);
     form.append('status',        document.getElementById('ef_status').value);
+    if (window.userGrants && userGrants.canManageAdminAccess && document.getElementById('ef_role').value === 'admin') {
+        form.append('manage_admin_access', '1');
+        document.querySelectorAll('#ef_admin_access_content [data-access-privilege]:checked').forEach(function(input) {
+            form.append('additional_privileges[]', input.value);
+        });
+        form.append('assignable_roles[]', 'user');
+    }
 
     showActionReasonModal(function(reason) {
         form.append('reason', reason);
@@ -1306,18 +1329,19 @@ function openDeleteModal(userId, name) {
     pendingDelete = userId;
     pendingDeleteName = name;
 
-    var isSuperAdmin = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin');
+    var canDeletePermanently = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin')
+        || (window.userGrants && userGrants.canDeletePermanently);
     var titleEl  = document.getElementById('deleteModalTitle');
     var msgEl    = document.getElementById('deleteMsg');
     var noteEl   = document.getElementById('deleteAdminNote');
     var confirmBtn = document.getElementById('deleteConfirmBtn');
 
-    if (titleEl) titleEl.textContent = isSuperAdmin ? 'Remove User' : 'Request User Deletion';
-    msgEl.textContent = isSuperAdmin
+    if (titleEl) titleEl.textContent = canDeletePermanently ? 'Remove User' : 'Request User Deletion';
+    msgEl.textContent = canDeletePermanently
         ? 'This will permanently delete "' + name + '" and their related records. This cannot be undone.'
         : 'Submit a deletion request for "' + name + '". The super admin will review your reason.';
-    if (noteEl) noteEl.style.display = isSuperAdmin ? 'none' : 'block';
-    if (confirmBtn) confirmBtn.textContent = isSuperAdmin ? 'Yes, Remove' : 'Submit Request';
+    if (noteEl) noteEl.style.display = canDeletePermanently ? 'none' : 'block';
+    if (confirmBtn) confirmBtn.textContent = canDeletePermanently ? 'Yes, Remove' : 'Submit Request';
 
     // Always show the reason field for all roles
     var reasonWrap = document.getElementById('deleteReasonWrap');
@@ -1337,17 +1361,18 @@ function executeDelete() {
     var reason = document.getElementById('deleteReason').value.trim();
 
     if (!pendingDelete) return;
-    var isSuperAdmin = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin');
+    var canDeletePermanently = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin')
+        || (window.userGrants && userGrants.canDeletePermanently);
     var userId = pendingDelete;
     var userName = pendingDeleteName;
     confirmSensitiveAction(
-        isSuperAdmin
+        canDeletePermanently
             ? 'Permanently delete "' + userName + '" and their related records? This cannot be undone.'
             : 'Submit a deletion request for "' + userName + '" to the super admin?',
-        isSuperAdmin ? 'Delete Permanently' : 'Submit Request',
+        canDeletePermanently ? 'Delete Permanently' : 'Submit Request',
         function(actorPassword) {
             var form = new FormData();
-            form.append('action', isSuperAdmin ? 'delete' : 'requestDelete');
+            form.append('action', canDeletePermanently ? 'delete' : 'requestDelete');
             form.append('user_id', userId);
             form.append('reason', reason);
             form.append('actor_password', actorPassword);
@@ -1541,6 +1566,108 @@ var AF_ROLE_FEATURES = {
     }
 };
 
+function afRoleLabel(role) {
+    var labels = { user: 'User', admin: 'Admin', super_admin: 'Super Admin' };
+    return labels[role] || role;
+}
+
+function afConfigureAddRoleOptions() {
+    var select = document.getElementById('af_role');
+    if (!select || !window.userGrants) return;
+    var roles = window.sessionRole === 'super_admin'
+        ? Object.keys(userGrants.adminAccessConfig.roles)
+        : (userGrants.assignableRoles || []).filter(function(role) { return role === 'user'; });
+    select.innerHTML = '<option value="">Select Role</option>';
+    roles.forEach(function(role) {
+        var option = document.createElement('option');
+        option.value = role;
+        option.textContent = afRoleLabel(role);
+        select.appendChild(option);
+    });
+}
+
+function afConfigureEditRoleOptions(select, currentRole) {
+    if (!select || !window.userGrants) return;
+    var roles = window.sessionRole === 'super_admin'
+        ? Object.keys(userGrants.adminAccessConfig.roles)
+        : (userGrants.assignableRoles || []).filter(function(role) { return role === 'user'; });
+    if (roles.indexOf(currentRole) === -1) roles.push(currentRole);
+    roles.forEach(function(role) {
+        if (!Array.prototype.some.call(select.options, function(option) { return option.value === role; })) {
+            var option = document.createElement('option');
+            option.value = role;
+            option.textContent = afRoleLabel(role);
+            select.appendChild(option);
+        }
+    });
+    Array.prototype.forEach.call(select.options, function(option) {
+        option.disabled = option.value !== currentRole && roles.indexOf(option.value) === -1;
+    });
+}
+
+function afBuildAdminAccessHtml(prefix, selectedPrivileges) {
+    var config = userGrants.adminAccessConfig;
+    var html = '<p style="font-size:12px;font-weight:700;color:#374151;margin:0 0 6px;">Default Privileges</p>';
+    AF_ROLE_FEATURES.admin.sections.forEach(function(section) {
+        section.features.forEach(function(feature) {
+            html += '<div style="display:flex;align-items:flex-start;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f3f4f6;">'
+                + '<span style="font-size:12px;font-weight:600;color:#374151;min-width:140px;">' + esc(feature.name) + '</span>'
+                + '<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;flex:1;">';
+            feature.perms.forEach(function(permission) {
+                html += '<span style="font-size:10px;padding:2px 6px;border-radius:12px;background:#dcfce7;color:#166534;font-weight:600;text-align:center;white-space:nowrap;">'
+                    + esc(permission) + '</span>';
+            });
+            html += '</div></div>';
+        });
+    });
+    html += '<p style="font-size:12px;font-weight:700;color:#374151;margin:12px 0 6px;">Additional Privileges</p>'
+        + '<p style="font-size:11px;color:#6b7280;margin:0 0 6px;">Select only the extra access this Admin account should receive.</p>';
+    Object.keys(config.additional).forEach(function(key) {
+        var checked = selectedPrivileges.indexOf(key) !== -1 ? ' checked' : '';
+        html += '<label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#374151;padding:4px 0;">'
+            + '<input type="checkbox" id="' + prefix + '_priv_' + esc(key.replace(/[^a-z0-9]+/gi, '_')) + '"'
+            + ' data-access-privilege value="' + esc(key) + '"' + checked + '>'
+            + esc(config.additional[key]) + '</label>';
+    });
+    return html;
+}
+
+function afRenderAdminAccess(role, selectedPrivileges, selectedRoles) {
+    var wrap = document.getElementById('ef_admin_access_wrap');
+    var content = document.getElementById('ef_admin_access_content');
+    if (!wrap || !content) return;
+    var visible = window.userGrants && userGrants.canManageAdminAccess && role === 'admin';
+    wrap.style.display = visible ? 'block' : 'none';
+    if (!visible) {
+        content.innerHTML = '';
+        return;
+    }
+    efAdminAccessState = {
+        privileges: selectedPrivileges.slice(),
+        roles: selectedRoles.slice()
+    };
+    content.innerHTML = afBuildAdminAccessHtml('ef', selectedPrivileges);
+}
+
+function efUpdateAdminAccess() {
+    var wrap = document.getElementById('ef_admin_access_wrap');
+    if (wrap && wrap.style.display !== 'none') {
+        efAdminAccessState.privileges = Array.prototype.map.call(
+            document.querySelectorAll('#ef_admin_access_content [data-access-privilege]:checked'),
+            function(input) { return input.value; }
+        );
+        efAdminAccessState.roles = Array.prototype.map.call(
+            document.querySelectorAll('#ef_admin_access_content [data-assignable-role]:checked'),
+            function(input) { return input.value; }
+        );
+    }
+    afRenderAdminAccess(
+        document.getElementById('ef_role').value,
+        efAdminAccessState.privileges,
+        efAdminAccessState.roles
+    );
+}
+
 function afUpdateRoleFeatures() {
     var role = document.getElementById('af_role').value;
     var wrap = document.getElementById('af_access_wrap');
@@ -1555,6 +1682,7 @@ function afUpdateRoleFeatures() {
 
     var data = AF_ROLE_FEATURES[role];
     if (!data) { wrap.style.display = 'none'; return; }
+    var showAdminConfig = role === 'admin' && window.userGrants && userGrants.canManageAdminAccess;
 
     var html = '';
 
@@ -1565,28 +1693,35 @@ function afUpdateRoleFeatures() {
           +   '<span style="font-size:12px;color:#6b7280;">' + esc(data.description) + '</span>'
           + '</div>';
 
-    // Sections
-    data.sections.forEach(function(section) {
-        html += '<p style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px;">' + esc(section.title) + '</p>';
-        section.features.forEach(function(feat) {
-            html += '<div style="display:flex;align-items:flex-start;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f3f4f6;">'
-                  +   '<span style="font-size:12px;font-weight:600;color:#374151;min-width:140px;">' + esc(feat.name) + '</span>'
-                  +   '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;flex:1;">';
-            feat.perms.forEach(function(p) {
-                html += '<span style="font-size:10px;padding:2px 4px;border-radius:12px;background:#dcfce7;color:#166534;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(p) + '</span>';
+    if (!showAdminConfig) {
+        data.sections.forEach(function(section) {
+            html += '<p style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px;">' + esc(section.title) + '</p>';
+            section.features.forEach(function(feat) {
+                html += '<div style="display:flex;align-items:flex-start;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f3f4f6;">'
+                      +   '<span style="font-size:12px;font-weight:600;color:#374151;min-width:140px;">' + esc(feat.name) + '</span>'
+                      +   '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;flex:1;">';
+                feat.perms.forEach(function(p) {
+                    html += '<span style="font-size:10px;padding:2px 4px;border-radius:12px;background:#dcfce7;color:#166534;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(p) + '</span>';
+                });
+                html += '</div></div>';
             });
-            html += '</div></div>';
         });
-    });
+    }
 
     // Restricted features
-    if (data.restricted && data.restricted.length) {
+    if (!showAdminConfig && data.restricted && data.restricted.length) {
         html += '<p style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px;">No Access</p>';
         html += '<div style="display:flex;flex-wrap:wrap;gap:4px;">';
         data.restricted.forEach(function(r) {
             html += '<span style="font-size:10px;padding:2px 8px;border-radius:12px;background:#fee2e2;color:#991b1b;font-weight:600;">' + esc(r) + '</span>';
         });
         html += '</div>';
+    }
+
+    if (showAdminConfig) {
+        html += '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #e5e7eb;">'
+            + afBuildAdminAccessHtml('af', [])
+            + '</div>';
     }
 
     content.innerHTML = html;

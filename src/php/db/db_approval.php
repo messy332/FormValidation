@@ -91,7 +91,7 @@ try {
             exit;
         }
         if (!isValidActionReason($admin_message)) {
-            echo json_encode(['status' => 'error', 'message' => 'The reason must use uppercase letters, numbers, and single spaces only.']);
+            echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
             exit;
         }
 

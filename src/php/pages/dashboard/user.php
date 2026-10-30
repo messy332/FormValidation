@@ -454,7 +454,7 @@ $can_delete       = $grants->can('user_management', 'delete');
                 <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">
                     Reason<span style="color:#b91c1c;"> *</span>
                 </label>
-                <textarea id="blockReason" rows="3" required placeholder="EXPLAIN THE REASON FOR THIS ACTION..."
+                <textarea id="blockReason" rows="3" required placeholder="Explain the reason for this action..."
                     style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;resize:vertical;font-family:inherit;"></textarea>
                 <div id="blockReasonErr" class="field-error" role="alert" aria-live="polite"></div>
             </div>
@@ -484,7 +484,7 @@ $can_delete       = $grants->can('user_management', 'delete');
                 <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">
                     Reason for deletion<span style="color:#b91c1c;"> *</span>
                 </label>
-                <textarea id="deleteReason" rows="3" required placeholder="EXPLAIN WHY THIS USER SHOULD BE DELETED..."
+                <textarea id="deleteReason" rows="3" required placeholder="Explain why this user should be deleted..."
                     style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;resize:vertical;font-family:inherit;"></textarea>
                 <div id="deleteReasonErr" class="field-error" role="alert" aria-live="polite"></div>
             </div>

@@ -44,7 +44,7 @@ function hasMinRole($requiredRole) {
 }
 
 function isValidActionReason(string $reason): bool {
-    return preg_match('/^[\p{Lu}\p{N}]+(?: [\p{Lu}\p{N}]+)*$/u', trim($reason)) === 1;
+    return preg_match('/^\p{Lu}[\p{Ll}\p{M}\p{N}\p{P}\p{S} \r\n\t]*$/u', trim($reason)) === 1;
 }
 
 // Redirects unauthenticated visitors to the login page

@@ -575,7 +575,7 @@ try {
 
             $reason = trim($_POST['reason'] ?? '');
             if (empty($user_id) || !isValidActionReason($reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'A valid user ID and a reason using uppercase letters, numbers, and single spaces are required.']);
+                echo json_encode(['status' => 'error', 'message' => 'A valid user ID and a reason starting with a capital letter are required.']);
                 exit;
             }
 
@@ -704,7 +704,7 @@ try {
             $req_id = (int)($_POST['req_id'] ?? 0);
             $review_reason = trim($_POST['review_reason'] ?? '');
             if (!isValidActionReason($review_reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'The reason must use uppercase letters, numbers, and single spaces only.']);
+                echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
                 exit;
             }
             if (!$req_id) {
@@ -789,7 +789,7 @@ try {
             $req_id = (int)($_POST['req_id'] ?? 0);
             $review_reason = trim($_POST['review_reason'] ?? '');
             if (!isValidActionReason($review_reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'The reason must use uppercase letters, numbers, and single spaces only.']);
+                echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
                 exit;
             }
             if (!$req_id) {
@@ -860,7 +860,7 @@ try {
             // Require a non-empty reason
             $reason = trim($_POST['reason'] ?? '');
             if (!isValidActionReason($reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'The reason must use uppercase letters, numbers, and single spaces only.']);
+                echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
                 exit;
             }
 
@@ -945,7 +945,7 @@ try {
             // Require a non-empty reason
             $reason = trim($_POST['reason'] ?? '');
             if (!isValidActionReason($reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'The reason must use uppercase letters, numbers, and single spaces only.']);
+                echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
                 exit;
             }
 
@@ -1017,7 +1017,7 @@ try {
             // Require a non-empty reason
             $reason = trim($_POST['reason'] ?? '');
             if (!isValidActionReason($reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'The reason must use uppercase letters, numbers, and single spaces only.']);
+                echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
                 exit;
             }
 

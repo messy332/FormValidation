@@ -403,7 +403,7 @@ function submitApprovalAction(action, user_id, adminMsg) {
         })
         .then(function(data) {
             if (data.status === 'success') {
-                showToast(data.message, action === 'approve' ? 'success' : 'reject');
+                showToast(data.message, data.email_sent === false ? 'error' : (action === 'approve' ? 'success' : 'reject'));
                 fetchPending(currentPage); // refresh table after action
             } else {
                 showToast(data.message || 'Something went wrong.', 'error');

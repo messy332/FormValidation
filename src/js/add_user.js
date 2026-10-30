@@ -628,7 +628,7 @@ function submitAdd(e) {
         .then(function(data) {
             if (data.status === 'success') {
                 closeModal('addModal');
-                showToast(data.message || 'Account created successfully.', 'success');
+                showToast(data.message || 'Account created successfully.', data.email_sent === false ? 'error' : 'success');
                 if (data.force_logout) {
                     window.location.replace('../../pages/login.php');
                 } else {
@@ -952,7 +952,7 @@ function submitEdit(e) {
         .then(function(data) {
             if (data.status === 'success') {
                 closeModal('editModal');
-                showToast(data.message, 'success');
+                showToast(data.message, data.email_sent === false ? 'error' : 'success');
                 if (data.force_logout) {
                     window.location.replace('../../pages/login.php');
                 } else {
@@ -1126,11 +1126,13 @@ function renderTable(users) {
             +     '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>'
             +     '<div class="user-action-list">'
             +       '<button class="is-view" onclick="openViewModal(\'' + esc(u.id) + '\')">View</button>'
-            +       ((!window.userGrants || window.userGrants.canEdit)
+            +       (u.status === 'pending'
+                ? ''
+                : ((!window.userGrants || window.userGrants.canEdit)
                 ? (u.force_setup == 1
                     ? '<button class="is-edit" disabled title="Editing is unavailable until the user completes their personal information." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Edit</button>'
                     : '<button class="is-edit" onclick="openEditModal(\'' + esc(u.id) + '\')">Edit</button>')
-                : '')
+                : ''))
             +       ((!window.userGrants || window.userGrants.canBlock)
                 ? (u.status === 'pending' || (window.sessionRole === 'admin' && (u.role === 'admin' || u.role === 'super_admin'))
                     ? ''
@@ -1346,7 +1348,7 @@ function executeDelete() {
             fetch('../../db/db_users.php', { method: 'POST', body: form })
                 .then(function(r) { return r.json(); })
                 .then(function(data) {
-                    showToast(data.message || 'Done.', data.status === 'success' ? 'success' : 'error');
+                    showToast(data.message || 'Done.', data.status === 'success' && data.email_sent !== false ? 'success' : 'error');
                     if (data.status === 'success') fetchUsers(currentPage);
                 });
         }
@@ -1410,7 +1412,7 @@ function executeBlock() {
             fetch('../../db/db_users.php', { method: 'POST', body: form })
                 .then(function(r) { return r.json(); })
                 .then(function(data) {
-                    showToast(data.message || 'Done.', data.status === 'success' ? 'success' : 'error');
+                    showToast(data.message || 'Done.', data.status === 'success' && data.email_sent !== false ? 'success' : 'error');
                     if (data.status === 'success') {
                         if (data.force_logout) {
                             window.location.replace('../../pages/login.php');

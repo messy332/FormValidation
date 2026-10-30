@@ -84,7 +84,6 @@ $can_delete       = $grants->can('user_management', 'delete');
                     <option value="">All Status</option>
                     <option value="approved">Active</option>
                     <option value="pending">Pending</option>
-                    <option value="rejected">Rejected</option>
                     <option value="blocked">Blocked</option>
                 </select>
 
@@ -425,7 +424,6 @@ $can_delete       = $grants->can('user_management', 'delete');
                         <select id="ef_status" class="af-input" style="appearance:auto;">
                             <option value="approved">Active</option>
                             <option value="pending">Pending</option>
-                            <option value="rejected">Rejected</option>
                             <option value="blocked">Blocked</option>
                         </select>
                     </div>

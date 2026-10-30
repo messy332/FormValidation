@@ -8,6 +8,7 @@ requireMinRole('admin');
 
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
+require_once __DIR__ . '/../lib/AccountEmail.php';
 
 try {
     // GET — fetch paginated list from pending_registrations
@@ -177,10 +178,14 @@ try {
                 $admin_message
             );
 
-            // ── Send JSON response immediately, then send email in background ──
-            $response = json_encode(['status' => 'success', 'message' => 'Account approved.']);
-            flushResponseAndContinue($response);
-            sendApprovalEmail($email_to, $email_name, $email_user, $admin_message);
+            $emailSent = sendApprovalEmail($email_to, $email_name, $email_user, $admin_message);
+            echo json_encode([
+                'status' => 'success',
+                'message' => $emailSent
+                    ? 'Account approved and notification email sent.'
+                    : 'Account approved, but the notification email could not be sent. Check the server mail log.',
+                'email_sent' => $emailSent
+            ]);
 
         } else {
             // Reject — delete from pending_registrations
@@ -202,10 +207,14 @@ try {
                 $admin_message
             );
 
-            // ── Send JSON response immediately, then send email in background ──
-            $response = json_encode(['status' => 'success', 'message' => 'Account rejected.']);
-            flushResponseAndContinue($response);
-            sendRejectionEmail($email_to, $email_name, $admin_message);
+            $emailSent = sendRejectionEmail($email_to, $email_name, $admin_message);
+            echo json_encode([
+                'status' => 'success',
+                'message' => $emailSent
+                    ? 'Account rejected and notification email sent.'
+                    : 'Account rejected, but the notification email could not be sent. Check the server mail log.',
+                'email_sent' => $emailSent
+            ]);
         }
         exit;
     }
@@ -218,44 +227,9 @@ try {
     $pdo_conn = null;
 }
 
-// ── Background flush ──────────────────────────────────────────────────────────
-// Sends the JSON response to the browser immediately, then continues running
-// so the email is sent without the user waiting for SMTP.
-function flushResponseAndContinue(string $json): void {
-    // Disable any output compression so we can flush cleanly
-    if (function_exists('apache_setenv')) {
-        @apache_setenv('no-gzip', '1');
-    }
-    @ini_set('zlib.output_compression', '0');
-
-    ignore_user_abort(true);          // keep running even if browser disconnects
-    set_time_limit(60);               // give the email up to 60 s after flush
-
-    header('Content-Type: application/json');
-    header('Connection: close');
-    header('Content-Length: ' . strlen($json));
-
-    // Clear any existing output buffers, then write and flush our response
-    while (ob_get_level() > 0) ob_end_clean();
-    ob_start();
-    echo $json;
-    $size = ob_get_length();
-    ob_end_flush();
-    flush();
-
-    // fastcgi_finish_request() works on PHP-FPM and releases the request slot
-    if (function_exists('fastcgi_finish_request')) {
-        fastcgi_finish_request();
-    }
-}
-
 // ── Email helpers ──────────────────────────────────────────────────────────────
 
 function sendApprovalEmail($to_email, $full_name, $username, $admin_message = '') {
-    require_once __DIR__ . '/../lib/PHPMailer/PHPMailer.php';
-    require_once __DIR__ . '/../lib/PHPMailer/SMTP.php';
-    require_once __DIR__ . '/../lib/PHPMailer/Exception.php';
-
     $gym_name = 'Prem Fitness Gym';
     $year     = date('Y');
 
@@ -313,33 +287,16 @@ function sendApprovalEmail($to_email, $full_name, $username, $admin_message = ''
 </table>
 </body></html>';
 
-    $mail = new PHPMailer\PHPMailer\PHPMailer(true);
-    try {
-        $mail->isSMTP();
-        $mail->Host       = 'smtp.gmail.com';
-        $mail->SMTPAuth   = true;
-        $mail->Username   = 'parmindercristoria@gmail.com';
-        $mail->Password   = str_replace(' ', '', 'twyo ttcc wsyr dpok');
-        $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port       = 587;
-        $mail->setFrom('parmindercristoria@gmail.com', $gym_name);
-        $mail->addAddress($to_email, $full_name);
-        $mail->CharSet = 'UTF-8';
-        $mail->isHTML(true);
-        $mail->Subject = 'Account Approved! - ' . $gym_name;
-        $mail->Body    = $html;
-        $mail->AltBody = 'Hello ' . $full_name . ', your account at ' . $gym_name . ' has been approved. Your username is: ' . $username . '.';
-        $mail->send();
-    } catch (Exception $e) {
-        error_log('Approval email failed for ' . $to_email . ': ' . $mail->ErrorInfo);
-    }
+    return AccountEmail::sendHtml(
+        $to_email,
+        $full_name,
+        'Account Approved! - ' . $gym_name,
+        $html,
+        'Hello ' . $full_name . ', your account at ' . $gym_name . ' has been approved. Your username is: ' . $username . '.'
+    );
 }
 
 function sendRejectionEmail($to_email, $full_name, $admin_message = '') {
-    require_once __DIR__ . '/../lib/PHPMailer/PHPMailer.php';
-    require_once __DIR__ . '/../lib/PHPMailer/SMTP.php';
-    require_once __DIR__ . '/../lib/PHPMailer/Exception.php';
-
     $gym_name = 'Prem Fitness Gym';
     $year     = date('Y');
 
@@ -383,25 +340,12 @@ function sendRejectionEmail($to_email, $full_name, $admin_message = '') {
 </table>
 </body></html>';
 
-    $mail = new PHPMailer\PHPMailer\PHPMailer(true);
-    try {
-        $mail->isSMTP();
-        $mail->Host       = 'smtp.gmail.com';
-        $mail->SMTPAuth   = true;
-        $mail->Username   = 'parmindercristoria@gmail.com';
-        $mail->Password   = str_replace(' ', '', 'twyo ttcc wsyr dpok');
-        $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port       = 587;
-        $mail->setFrom('parmindercristoria@gmail.com', $gym_name);
-        $mail->addAddress($to_email, $full_name);
-        $mail->CharSet = 'UTF-8';
-        $mail->isHTML(true);
-        $mail->Subject = 'Registration Update - ' . $gym_name;
-        $mail->Body    = $html;
-        $mail->AltBody = 'Hello ' . $full_name . ', your registration at ' . $gym_name . ' was not approved. Please contact us for more information.';
-        $mail->send();
-    } catch (Exception $e) {
-        error_log('Rejection email failed for ' . $to_email . ': ' . $mail->ErrorInfo);
-    }
+    return AccountEmail::sendHtml(
+        $to_email,
+        $full_name,
+        'Registration Update - ' . $gym_name,
+        $html,
+        'Hello ' . $full_name . ', your registration at ' . $gym_name . ' was not approved. Please contact us for more information.'
+    );
 }
 ?>

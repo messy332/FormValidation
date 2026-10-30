@@ -9,7 +9,7 @@ A web-based gym management system built with PHP, MySQL, Tailwind CSS, and vanil
 - **Backend:** PHP (PDO, session-based auth)
 - **Database:** MySQL (`prem_fitness_gym`)
 - **Frontend:** Tailwind CSS, Chart.js, vanilla JavaScript
-- **Email:** PHPMailer (password reset / forgot password)
+- **Email:** PHPMailer (account notifications and password reset)
 - **Security:** CSRF tokens, rate limiting, progressive lockout, RBAC
 
 ---
@@ -104,7 +104,7 @@ mysql/
    $db_user    = 'your_db_user';
    $db_pass    = 'your_db_password';
    ```
-3. Configure PHPMailer in the forgot password handler for email delivery.
+3. Account notifications use PHPMailer directly. The ignored local file `src/php/config/account_mail.php` contains the sender Gmail, its existing app password, and SMTP settings; keep this file local and do not commit it. The shared mailer uses the same credentials as the existing account-creation email flow.
 4. Serve via Apache/Nginx with PHP 8+. The `.htaccess` files in `src/css/` and `src/js/` restrict direct access to assets.
 5. Log in using the default accounts listed in `ACCOUNT.md`.
 

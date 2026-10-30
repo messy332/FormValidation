@@ -9,6 +9,7 @@ requireMinRole('admin'); // admin and above only
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
 require_once __DIR__ . '/../lib/PasswordPolicy.php';
+require_once __DIR__ . '/../lib/AccountEmail.php';
 
 try {
 
@@ -335,15 +336,16 @@ try {
             $pdo_conn->commit();
             if ($handoff) destroyCurrentSession();
 
-            // Flush JSON to browser immediately, then send email in background
-            $response = json_encode([
+            $emailSent = sendApprovalEmailFromUsers($email, $username, $username, $password);
+            echo json_encode([
                 'status' => 'success',
-                'message' => 'Account created. A notification email has been sent to the user.',
+                'message' => $emailSent
+                    ? 'Account created and notification email sent.'
+                    : 'Account created, but the notification email could not be sent. Check the server mail log.',
+                'email_sent' => $emailSent,
                 'user_id' => $createdId,
                 'force_logout' => $handoff
             ]);
-            flushResponseAndContinue($response);
-            sendApprovalEmailFromUsers($email, $username, $username, $password);
             exit;
         }
 
@@ -360,11 +362,18 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
                 exit;
             }
-            $targetStmt = $pdo_conn->prepare("SELECT role, status, force_setup FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+            $targetStmt = $pdo_conn->prepare(
+                "SELECT role, status, force_setup, email_address, first_name, middle_initial, last_name, ex_name
+                 FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
+            );
             $targetStmt->execute([':id' => $user_id]);
             $targetAccount = $targetStmt->fetch(PDO::FETCH_ASSOC);
             if (!$targetAccount) {
                 echo json_encode(['status' => 'error', 'message' => 'User not found.']);
+                exit;
+            }
+            if ($targetAccount['status'] === 'pending') {
+                echo json_encode(['status' => 'error', 'message' => 'Pending accounts are view-only and cannot be edited.']);
                 exit;
             }
             // Block edit if the user has not completed their first-login setup
@@ -454,10 +463,10 @@ try {
             $stmt->bindValue(':assigned_role',  $role);
             $stmt->bindValue(':creator',        $_SESSION['username'] ?? '');
             $stmt->bindValue(':id',             $user_id);
-            $stmt->execute();
 
             // If a new password was provided, update it separately
             $new_password = trim($_POST['password'] ?? '');
+            $hashed = null;
             if (!empty($new_password)) {
                 // Prevent setting the same password that is already in use
                 $curPwStmt = $pdo_conn->prepare("SELECT password FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
@@ -473,6 +482,10 @@ try {
                     exit;
                 }
                 $hashed = password_hash($new_password, PASSWORD_DEFAULT);
+            }
+
+            $stmt->execute();
+            if ($hashed !== null) {
                 $pwStmt = $pdo_conn->prepare(
                     "UPDATE signup SET password = :password WHERE id = :id AND is_deleted = 0"
                 );
@@ -491,8 +504,27 @@ try {
                 $_SESSION['user_role'] ?? 'super_admin', 'User Updated', 'User profile edited',
                 'update', ($_SESSION['username'] ?? 'Admin') . ' updated user ID: ' . $user_id);
 
+            $fullName = trim(implode(' ', array_filter([
+                $first_name,
+                $middle_initial === '' ? '' : $middle_initial . '.',
+                $last_name,
+                $ex_name
+            ])));
+            $emailSent = AccountEmail::sendEvent(
+                [$targetAccount['email_address'], $email_address],
+                $fullName,
+                'Account Updated - Prem Fitness Gym',
+                'Your account information was updated. If you did not request this change, please contact the gym administration.'
+            );
             if ($handoff) destroyCurrentSession();
-            echo json_encode(['status' => 'success', 'message' => 'User updated.', 'force_logout' => $handoff]);
+            echo json_encode([
+                'status' => 'success',
+                'message' => $emailSent
+                    ? 'User updated and notification email sent.'
+                    : 'User updated, but the notification email could not be sent. Check the server mail log.',
+                'email_sent' => $emailSent,
+                'force_logout' => $handoff
+            ]);
             exit;
         }
  // ── Admin: submit delete request (stored in access_requests) ────────
@@ -549,7 +581,8 @@ try {
 
             // Fetch target user info
             $uStmt = $pdo_conn->prepare(
-                "SELECT username, CONCAT(first_name, ' ', last_name) AS full_name
+                "SELECT username, email_address, first_name, middle_initial, last_name, ex_name,
+                        CONCAT(first_name, ' ', last_name) AS full_name
                  FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
             );
             $uStmt->bindValue(':id', $user_id);
@@ -589,7 +622,26 @@ try {
                 $_SESSION['user_role'] ?? 'admin', 'Delete Request Submitted', 'Admin requested user deletion',
                 'delete', ($_SESSION['username'] ?? 'Admin') . ' requested deletion of user ID: ' . $user_id, $reason);
 
-            echo json_encode(['status' => 'success', 'message' => 'Delete request submitted. Awaiting super admin approval.']);
+            $emailName = trim(implode(' ', array_filter([
+                $target['first_name'],
+                empty($target['middle_initial']) ? '' : $target['middle_initial'] . '.',
+                $target['last_name'],
+                $target['ex_name']
+            ])));
+            $emailSent = AccountEmail::sendEvent(
+                [$target['email_address']],
+                $emailName,
+                'Account Deletion Requested - Prem Fitness Gym',
+                'An administrator has requested deletion of your account. The request is awaiting review.',
+                $reason
+            );
+            echo json_encode([
+                'status' => 'success',
+                'message' => $emailSent
+                    ? 'Delete request submitted and notification email sent.'
+                    : 'Delete request submitted, but the notification email could not be sent. Check the server mail log.',
+                'email_sent' => $emailSent
+            ]);
             exit;
         }
 
@@ -662,8 +714,12 @@ try {
 
             // Get the request — role column = target user ID, message = admin's reason
             $reqStmt = $pdo_conn->prepare(
-                "SELECT role AS target_user_id, message AS reason FROM access_requests
-                 WHERE id = :id AND requested_feature = 'delete_user' AND status = 'pending' LIMIT 1"
+                "SELECT ar.role AS target_user_id, ar.message AS reason,
+                        s.email_address, s.first_name, s.middle_initial, s.last_name, s.ex_name
+                 FROM access_requests ar
+                 LEFT JOIN signup s ON s.id = ar.role AND s.is_deleted = 0
+                 WHERE ar.id = :id AND ar.requested_feature = 'delete_user' AND ar.status = 'pending'
+                 LIMIT 1"
             );
             $reqStmt->bindValue(':id', $req_id, PDO::PARAM_INT);
             $reqStmt->execute();
@@ -701,7 +757,26 @@ try {
                 'Super admin approved admin delete request',
                 'delete', ($_SESSION['username'] ?? 'Super Admin') . ' approved deletion of user ID: ' . $req['target_user_id'],
                 $review_reason);
-            echo json_encode(['status' => 'success', 'message' => 'Approved. User and related records permanently deleted.']);
+            $emailName = trim(implode(' ', array_filter([
+                $req['first_name'],
+                empty($req['middle_initial']) ? '' : $req['middle_initial'] . '.',
+                $req['last_name'],
+                $req['ex_name']
+            ])));
+            $emailSent = AccountEmail::sendEvent(
+                [$req['email_address']],
+                $emailName,
+                'Account Deleted - Prem Fitness Gym',
+                'Your account has been permanently deleted.',
+                $review_reason
+            );
+            echo json_encode([
+                'status' => 'success',
+                'message' => $emailSent
+                    ? 'Approved. User deleted and notification email sent.'
+                    : 'User deleted, but the notification email could not be sent. Check the server mail log.',
+                'email_sent' => $emailSent
+            ]);
             exit;
         }
 
@@ -721,6 +796,15 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Missing request ID.']);
                 exit;
             }
+            $reqStmt = $pdo_conn->prepare(
+                "SELECT s.email_address, s.first_name, s.middle_initial, s.last_name, s.ex_name
+                 FROM access_requests ar
+                 LEFT JOIN signup s ON s.id = ar.role AND s.is_deleted = 0
+                 WHERE ar.id = :id AND ar.requested_feature = 'delete_user' AND ar.status = 'pending'
+                 LIMIT 1"
+            );
+            $reqStmt->execute([':id' => $req_id]);
+            $req = $reqStmt->fetch(PDO::FETCH_ASSOC);
             $updStmt = $pdo_conn->prepare(
                 "UPDATE access_requests SET status = 'rejected', reviewed_by = :rb, reviewed_at = :ra
                  WHERE id = :id AND requested_feature = 'delete_user' AND status = 'pending'"
@@ -736,7 +820,26 @@ try {
                     'Super admin rejected admin delete request',
                     'update', ($_SESSION['username'] ?? 'Super Admin') . ' rejected delete request ID: ' . $req_id,
                     $review_reason);
-                echo json_encode(['status' => 'success', 'message' => 'Delete request rejected.']);
+                $emailName = trim(implode(' ', array_filter([
+                    $req['first_name'] ?? '',
+                    empty($req['middle_initial']) ? '' : $req['middle_initial'] . '.',
+                    $req['last_name'] ?? '',
+                    $req['ex_name'] ?? ''
+                ])));
+                $emailSent = AccountEmail::sendEvent(
+                    [$req['email_address'] ?? ''],
+                    $emailName,
+                    'Account Deletion Request Update - Prem Fitness Gym',
+                    'The request to delete your account was reviewed and declined.',
+                    $review_reason
+                );
+                echo json_encode([
+                    'status' => 'success',
+                    'message' => $emailSent
+                        ? 'Delete request rejected and notification email sent.'
+                        : 'Delete request rejected, but the notification email could not be sent. Check the server mail log.',
+                    'email_sent' => $emailSent
+                ]);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'Request not found or already reviewed.']);
             }
@@ -762,10 +865,17 @@ try {
             }
 
             // Pending accounts have not been approved — they cannot be deleted from user management
-            $pendChk2 = $pdo_conn->prepare("SELECT status FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+            $pendChk2 = $pdo_conn->prepare(
+                "SELECT status, email_address, first_name, middle_initial, last_name, ex_name
+                 FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
+            );
             $pendChk2->execute([':id' => $user_id]);
-            $pendStatus2 = $pendChk2->fetchColumn();
-            if ($pendStatus2 === 'pending') {
+            $targetAccount = $pendChk2->fetch(PDO::FETCH_ASSOC);
+            if (!$targetAccount) {
+                echo json_encode(['status' => 'error', 'message' => 'User not found.']);
+                exit;
+            }
+            if ($targetAccount['status'] === 'pending') {
                 echo json_encode(['status' => 'error', 'message' => 'Pending accounts cannot be deleted from user management.']);
                 exit;
             }
@@ -792,7 +902,26 @@ try {
                 logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                     $_SESSION['user_role'] ?? 'super_admin', 'User Permanently Deleted', 'User and related records permanently deleted',
                     'delete', ($_SESSION['username'] ?? 'Super Admin') . ' deleted user ID: ' . $user_id, $reason);
-                echo json_encode(['status' => 'success', 'message' => 'User and related records permanently deleted.']);
+                $emailName = trim(implode(' ', array_filter([
+                    $targetAccount['first_name'],
+                    empty($targetAccount['middle_initial']) ? '' : $targetAccount['middle_initial'] . '.',
+                    $targetAccount['last_name'],
+                    $targetAccount['ex_name']
+                ])));
+                $emailSent = AccountEmail::sendEvent(
+                    [$targetAccount['email_address']],
+                    $emailName,
+                    'Account Deleted - Prem Fitness Gym',
+                    'Your account has been permanently deleted.',
+                    $reason
+                );
+                echo json_encode([
+                    'status' => 'success',
+                    'message' => $emailSent
+                        ? 'User and related records permanently deleted; notification email sent.'
+                        : 'User deleted, but the notification email could not be sent. Check the server mail log.',
+                    'email_sent' => $emailSent
+                ]);
             } else {
                 $pdo_conn->rollBack();
                 echo json_encode(['status' => 'error', 'message' => 'User not found.']);
@@ -821,7 +950,10 @@ try {
             }
 
             // Pending accounts have not been approved yet — they cannot be blocked
-            $statusChk = $pdo_conn->prepare("SELECT status, role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
+            $statusChk = $pdo_conn->prepare(
+                "SELECT status, role, email_address, first_name, middle_initial, last_name, ex_name
+                 FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
+            );
             $statusChk->execute([':id' => $user_id]);
             $statusRow = $statusChk->fetch(PDO::FETCH_ASSOC);
             if ($statusRow && $statusRow['status'] === 'pending') {
@@ -831,11 +963,7 @@ try {
 
             // Admins cannot block other admins or super admins
             if (($_SESSION['user_role'] ?? '') === 'admin') {
-                $targetRoleStmt = $pdo_conn->prepare(
-                    "SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
-                );
-                $targetRoleStmt->execute([':id' => $user_id]);
-                $targetRole = $targetRoleStmt->fetchColumn();
+                $targetRole = $statusRow['role'] ?? '';
                 if ($targetRole === 'admin' || $targetRole === 'super_admin') {
                     echo json_encode(['status' => 'error', 'message' => 'Admins cannot block other Admins or Super Admins.']);
                     exit;
@@ -853,7 +981,26 @@ try {
                 logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                     $_SESSION['user_role'] ?? 'admin', 'User Blocked', 'User account suspended',
                     'update', ($_SESSION['username'] ?? 'Admin') . ' blocked user ID: ' . $user_id, $reason);
-                echo json_encode(['status' => 'success', 'message' => 'User blocked.']);
+                $emailName = trim(implode(' ', array_filter([
+                    $statusRow['first_name'],
+                    empty($statusRow['middle_initial']) ? '' : $statusRow['middle_initial'] . '.',
+                    $statusRow['last_name'],
+                    $statusRow['ex_name']
+                ])));
+                $emailSent = AccountEmail::sendEvent(
+                    [$statusRow['email_address']],
+                    $emailName,
+                    'Account Blocked - Prem Fitness Gym',
+                    'Your account has been blocked and you can no longer sign in.',
+                    $reason
+                );
+                echo json_encode([
+                    'status' => 'success',
+                    'message' => $emailSent
+                        ? 'User blocked and notification email sent.'
+                        : 'User blocked, but the notification email could not be sent. Check the server mail log.',
+                    'email_sent' => $emailSent
+                ]);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'User not found or already blocked.']);
             }
@@ -876,10 +1023,12 @@ try {
 
             // Get the role of the account being unblocked
             $targetRoleStmt = $pdo_conn->prepare(
-                "SELECT role FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
+                "SELECT role, email_address, first_name, middle_initial, last_name, ex_name
+                 FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
             );
             $targetRoleStmt->execute([':id' => $user_id]);
-            $targetRole = $targetRoleStmt->fetchColumn();
+            $targetAccount = $targetRoleStmt->fetch(PDO::FETCH_ASSOC);
+            $targetRole = $targetAccount['role'] ?? '';
 
             if ($targetRole === 'super_admin' && ($_SESSION['user_role'] ?? '') !== 'super_admin') {
                 echo json_encode(['status' => 'error', 'message' => 'Only the current Super Admin can reactivate a Super Admin account.']);
@@ -902,8 +1051,28 @@ try {
                 logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                     $_SESSION['user_role'] ?? 'admin', 'User Unblocked', 'User account restored',
                     'update', ($_SESSION['username'] ?? 'Admin') . ' unblocked user ID: ' . $user_id, $reason);
+                $emailName = trim(implode(' ', array_filter([
+                    $targetAccount['first_name'] ?? '',
+                    empty($targetAccount['middle_initial']) ? '' : $targetAccount['middle_initial'] . '.',
+                    $targetAccount['last_name'] ?? '',
+                    $targetAccount['ex_name'] ?? ''
+                ])));
+                $emailSent = AccountEmail::sendEvent(
+                    [$targetAccount['email_address'] ?? ''],
+                    $emailName,
+                    'Account Unblocked - Prem Fitness Gym',
+                    'Your account has been unblocked and you can sign in again.',
+                    $reason
+                );
                 if ($handoff) destroyCurrentSession();
-                echo json_encode(['status' => 'success', 'message' => 'User unblocked.', 'force_logout' => $handoff]);
+                echo json_encode([
+                    'status' => 'success',
+                    'message' => $emailSent
+                        ? 'User unblocked and notification email sent.'
+                        : 'User unblocked, but the notification email could not be sent. Check the server mail log.',
+                    'email_sent' => $emailSent,
+                    'force_logout' => $handoff
+                ]);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'User not found or not blocked.']);
             }
@@ -935,29 +1104,8 @@ try {
     $pdo_conn = null; // close the DB connection
 }
 
-// ── Background flush ──────────────────────────────────────────────────────────
-function flushResponseAndContinue(string $json): void {
-    if (function_exists('apache_setenv')) @apache_setenv('no-gzip', '1');
-    @ini_set('zlib.output_compression', '0');
-    ignore_user_abort(true);
-    set_time_limit(60);
-    header('Content-Type: application/json');
-    header('Connection: close');
-    header('Content-Length: ' . strlen($json));
-    while (ob_get_level() > 0) ob_end_clean();
-    ob_start();
-    echo $json;
-    ob_end_flush();
-    flush();
-    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
-}
-
 // ── Email helper: approval notification sent when super_admin adds a user directly ──
 function sendApprovalEmailFromUsers($to_email, $full_name, $username, $plain_password = '') {
-    require_once __DIR__ . '/../lib/PHPMailer/PHPMailer.php';
-    require_once __DIR__ . '/../lib/PHPMailer/SMTP.php';
-    require_once __DIR__ . '/../lib/PHPMailer/Exception.php';
-
     $gym_name = 'Prem Fitness Gym';
     $year     = date('Y');
 
@@ -1011,25 +1159,12 @@ function sendApprovalEmailFromUsers($to_email, $full_name, $username, $plain_pas
 </table>
 </body></html>';
 
-    $mail = new PHPMailer\PHPMailer\PHPMailer(true);
-    try {
-        $mail->isSMTP();
-        $mail->Host       = 'smtp.gmail.com';
-        $mail->SMTPAuth   = true;
-        $mail->Username   = 'parmindercristoria@gmail.com';
-        $mail->Password   = str_replace(' ', '', 'twyo ttcc wsyr dpok');
-        $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port       = 587;
-        $mail->setFrom('parmindercristoria@gmail.com', $gym_name);
-        $mail->addAddress($to_email, $full_name);
-        $mail->CharSet = 'UTF-8';
-        $mail->isHTML(true);
-        $mail->Subject = 'Account Created - ' . $gym_name;
-        $mail->Body    = $html;
-        $mail->AltBody = 'Hello ' . $full_name . ', your account at ' . $gym_name . ' has been created. Username: ' . $username . ' | Password: ' . $plain_password . '. Please change your password upon first login.';
-        $mail->send();
-    } catch (Exception $e) {
-        error_log('Approval email failed for ' . $to_email . ': ' . $mail->ErrorInfo);
-    }
+    return AccountEmail::sendHtml(
+        $to_email,
+        $full_name,
+        'Account Created - ' . $gym_name,
+        $html,
+        'Hello ' . $full_name . ', your account at ' . $gym_name . ' has been created. Username: ' . $username . ' | Password: ' . $plain_password . '. Please change your password upon first login.'
+    );
 }
 ?>

@@ -411,8 +411,8 @@ function renderUserPage(filtered) {
                 ? '<details class="user-action-menu">'
                 +   '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>'
                 +   '<div class="user-action-list">'
-                +     '<button class="is-active" onclick="openReviewModal('+r.id+',\'approve\',\''+esc(targetName)+'\',\'users\')">Approve</button>'
-                +     '<button class="is-danger" onclick="openReviewModal('+r.id+',\'reject\',\''+esc(targetName)+'\',\'users\')">Reject</button>'
+                +     '<button class="is-active" data-action="approve" data-id="'+r.id+'" data-name="'+esc(targetName)+'" data-section="users">Approve</button>'
+                +     '<button class="is-danger" data-action="reject" data-id="'+r.id+'" data-name="'+esc(targetName)+'" data-section="users">Reject</button>'
                 +   '</div></details>'
                 : '<span style="font-size:12px;color:#9ca3af;">Reviewed by '+esc(r.reviewed_by||'-')+'</span>')
             +'</td></tr>';
@@ -503,8 +503,8 @@ function renderClassPage(filtered) {
                 ? '<details class="user-action-menu">'
                 +   '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>'
                 +   '<div class="user-action-list">'
-                +     '<button class="is-active" onclick="openReviewModal('+r.id+',\'approve\',\''+esc(r.class_name||'this class')+'\',\'classes\')">Approve</button>'
-                +     '<button class="is-danger" onclick="openReviewModal('+r.id+',\'reject\',\''+esc(r.class_name||'this class')+'\',\'classes\')">Reject</button>'
+                +     '<button class="is-active" data-action="approve" data-id="'+r.id+'" data-name="'+esc(r.class_name||'this class')+'" data-section="classes">Approve</button>'
+                +     '<button class="is-danger" data-action="reject" data-id="'+r.id+'" data-name="'+esc(r.class_name||'this class')+'" data-section="classes">Reject</button>'
                 +   '</div></details>'
                 : '<span style="font-size:12px;color:#9ca3af;">Reviewed by '+esc(r.reviewed_by||'-')+'</span>')
             +'</td></tr>';
@@ -597,8 +597,8 @@ function renderPayPage(filtered) {
                 ? '<details class="user-action-menu">'
                 +   '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>'
                 +   '<div class="user-action-list">'
-                +     '<button class="is-active" onclick="openReviewModal('+r.id+',\'approve\',\''+esc(memberName+' – '+r.plan_name)+'\',\'payments\')">Approve</button>'
-                +     '<button class="is-danger" onclick="openReviewModal('+r.id+',\'reject\',\''+esc(memberName+' – '+r.plan_name)+'\',\'payments\')">Reject</button>'
+                +     '<button class="is-active" data-action="approve" data-id="'+r.id+'" data-name="'+esc(memberName+' – '+r.plan_name)+'" data-section="payments">Approve</button>'
+                +     '<button class="is-danger" data-action="reject" data-id="'+r.id+'" data-name="'+esc(memberName+' – '+r.plan_name)+'" data-section="payments">Reject</button>'
                 +   '</div></details>'
                 : '<span style="font-size:12px;color:#9ca3af;">Reviewed by '+esc(r.reviewed_by||'-')+'</span>')
             +'</td></tr>';
@@ -724,6 +724,21 @@ function _pagerGo(listId, page) {
 /* ═══════════════════════════════════════════════════════════
    HELPERS
 ════════════════════════════════════════════════════════════ */
+// Delegated click handler for del_req action menu buttons
+document.addEventListener('click', function(e) {
+    if (activeUserActionMenu && activeUserActionMenu.menu.contains(e.target)) {
+        var btn = e.target.closest('button[data-action]');
+        if (btn) {
+            var act     = btn.getAttribute('data-action');
+            var id      = btn.getAttribute('data-id');
+            var name    = btn.getAttribute('data-name');
+            var section = btn.getAttribute('data-section');
+            if (act === 'approve' || act === 'reject') openReviewModal(id, act, name, section);
+            window.setTimeout(closeUserActionMenu, 0);
+        }
+    }
+});
+
 function esc(str) {
     return String(str == null ? '' : str)
         .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')

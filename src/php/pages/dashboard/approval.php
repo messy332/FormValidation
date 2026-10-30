@@ -272,10 +272,10 @@ function renderTable(users) {
             +     '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>'
             +     '<div class="user-action-list">'
             + (approvalGrants.canApprove
-                ? '<button class="is-active" onclick="openConfirmModal(\'approve\',\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')">Approve</button>'
+                ? '<button class="is-active" data-action="approve" data-id="' + esc(u.id) + '" data-name="' + esc(fullName) + '">Approve</button>'
                 : '')
             + (approvalGrants.canReject
-                ? '<button class="is-danger" onclick="openConfirmModal(\'reject\',\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')">Reject</button>'
+                ? '<button class="is-danger" data-action="reject" data-id="' + esc(u.id) + '" data-name="' + esc(fullName) + '">Reject</button>'
                 : '')
             +     '</div>'
             +   '</details>'
@@ -419,6 +419,20 @@ function submitApprovalAction(action, user_id, adminMsg, actorPassword) {
 function showToast(msg, type) {
     showSystemMessage(msg, type === 'reject' ? 'error' : type);
 }
+
+// Delegated click handler for approval action menu buttons
+document.addEventListener('click', function(e) {
+    if (activeUserActionMenu && activeUserActionMenu.menu.contains(e.target)) {
+        var btn = e.target.closest('button[data-action]');
+        if (btn) {
+            var act  = btn.getAttribute('data-action');
+            var id   = btn.getAttribute('data-id');
+            var name = btn.getAttribute('data-name');
+            if (act === 'approve' || act === 'reject') openConfirmModal(act, id, name);
+            window.setTimeout(closeUserActionMenu, 0);
+        }
+    }
+});
 
 // Escape special HTML characters to prevent XSS in dynamically built HTML
 function esc(str) {

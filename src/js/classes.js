@@ -143,8 +143,8 @@ function renderTable(list, offset) {
                             : '') +
                         ((!window.classGrants || window.classGrants.canDelete)
                             ? (sessionRole === 'super_admin' || (window.classGrants && window.classGrants.canDeletePermanently)
-                                ? '<button class="is-danger" onclick="askDelete(' + c.id + ',\'' + esc(c.class_name) + '\')">Delete</button>'
-                                : '<button class="is-danger" onclick="askDeleteRequest(' + c.id + ',\'' + esc(c.class_name) + '\')">Delete</button>')
+                                ? '<button class="is-danger" data-action="delete" data-id="' + c.id + '" data-name="' + esc(c.class_name) + '">Delete</button>'
+                                : '<button class="is-danger" data-action="delete-request" data-id="' + c.id + '" data-name="' + esc(c.class_name) + '">Delete</button>')
                             : '') +
                         '</div>' +
                     '</details>' +
@@ -549,6 +549,21 @@ function submitDeleteRequest() {
         }
     );
 }
+
+// Delegated click handler for class action menu buttons
+document.addEventListener('click', function(e) {
+    if (activeUserActionMenu && activeUserActionMenu.menu.contains(e.target)) {
+        var btn = e.target.closest('button[data-action]');
+        if (btn) {
+            var act  = btn.getAttribute('data-action');
+            var id   = btn.getAttribute('data-id');
+            var name = btn.getAttribute('data-name');
+            if (act === 'delete')         askDelete(id, name);
+            if (act === 'delete-request') askDeleteRequest(id, name);
+            window.setTimeout(closeUserActionMenu, 0);
+        }
+    }
+});
 
 function openModal(id)  { document.getElementById(id).style.display = 'flex'; }
 function closeModal(id) { document.getElementById(id).style.display = 'none'; }

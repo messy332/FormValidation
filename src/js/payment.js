@@ -184,8 +184,8 @@ function renderTable(list, offset) {
                             : '') +
                         ((!window.payGrants || window.payGrants.canDelete)
                             ? (sessionRole === 'super_admin' || (window.payGrants && window.payGrants.canDeletePermanently)
-                                ? '<button class="is-danger" onclick="askDelete(' + p.id + ',\'' + esc(name) + '\')">Delete</button>'
-                                : '<button class="is-danger" onclick="askDeleteRequest(' + p.id + ',\'' + esc(name) + '\',\'' + esc(p.plan_name) + '\')">Delete</button>')
+                                ? '<button class="is-danger" data-action="delete" data-id="' + p.id + '" data-name="' + esc(name) + '">Delete</button>'
+                                : '<button class="is-danger" data-action="delete-request" data-id="' + p.id + '" data-name="' + esc(name) + '" data-plan="' + esc(p.plan_name) + '">Delete</button>')
                             : '') +
                         '</div>' +
                     '</details>' +
@@ -478,6 +478,22 @@ function submitDeleteRequest() {
         }
     );
 }
+
+// Delegated click handler for payment action menu buttons
+document.addEventListener('click', function(e) {
+    if (activeUserActionMenu && activeUserActionMenu.menu.contains(e.target)) {
+        var btn = e.target.closest('button[data-action]');
+        if (btn) {
+            var act  = btn.getAttribute('data-action');
+            var id   = btn.getAttribute('data-id');
+            var name = btn.getAttribute('data-name');
+            var plan = btn.getAttribute('data-plan') || '';
+            if (act === 'delete')         askDelete(id, name);
+            if (act === 'delete-request') askDeleteRequest(id, name, plan);
+            window.setTimeout(closeUserActionMenu, 0);
+        }
+    }
+});
 
 function openModal(id)  { document.getElementById(id).style.display = 'flex'; }
 function closeModal(id) { document.getElementById(id).style.display = 'none'; }

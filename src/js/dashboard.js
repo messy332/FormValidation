@@ -498,16 +498,28 @@ function openUserActionMenu(details) {
 document.addEventListener('click', function(event) {
     var summary = event.target.closest && event.target.closest('.user-action-toggle');
     if (summary) {
-        window.setTimeout(function() {
-            var details = summary.closest('.user-action-menu');
-            if (details && details.open) openUserActionMenu(details);
-            else closeUserActionMenu();
-        }, 0);
+        event.preventDefault();
+        var details = summary.closest('.user-action-menu');
+        if (!details) return;
+        var isOpen = details.open;
+        closeUserActionMenu();
+        if (!isOpen) {
+            details.open = true;
+            openUserActionMenu(details);
+        }
         return;
     }
 
     if (activeUserActionMenu && activeUserActionMenu.menu.contains(event.target)) {
-        if (event.target.closest('button')) closeUserActionMenu();
+        if (event.target.closest('button')) {
+            var btn = event.target.closest('button');
+            var act = btn.getAttribute('data-action');
+            if (act === 'view')   { openViewModal(btn.getAttribute('data-id')); }
+            if (act === 'edit')   { openEditModal(btn.getAttribute('data-id')); }
+            if (act === 'block')  { openBlockModal(btn.getAttribute('data-id'), btn.getAttribute('data-status'), btn.getAttribute('data-name')); }
+            if (act === 'delete') { openDeleteModal(btn.getAttribute('data-id'), btn.getAttribute('data-name')); }
+            window.setTimeout(closeUserActionMenu, 0);
+        }
         return;
     }
     closeUserActionMenu();

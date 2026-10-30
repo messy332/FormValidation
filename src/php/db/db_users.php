@@ -495,7 +495,12 @@ try {
                         exit;
                     }
                 }
-                $status = $targetAccount['status'];
+                // Admin can only change status of regular users, not other admins or super admins
+                if ($targetAccount['role'] === 'admin' || $targetAccount['role'] === 'super_admin') {
+                    $status = $targetAccount['status'];
+                }
+                // Admin cannot change role — always lock it to the current role
+                $role = $targetAccount['role'];
             }
 
             // Blocked accounts cannot have their role changed by anyone

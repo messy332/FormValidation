@@ -883,19 +883,24 @@ function openEditModal(userId) {
             var roleSelect = document.getElementById('ef_role');
             afConfigureEditRoleOptions(roleSelect, u.role || 'user');
             var isBlocked = u.status === 'blocked';
-            var canAssignRoles = window.sessionRole === 'super_admin'
-                || (window.userGrants && userGrants.canAssignRoles);
-            roleSelect.disabled = isBlocked || (window.sessionRole === 'admin' && !canAssignRoles);
-            document.getElementById('ef_status').disabled = window.sessionRole === 'admin';
+
+            // Admin actors: role is always locked (cannot reassign roles)
+            // Super admin: role is always editable
+            roleSelect.disabled = window.sessionRole !== 'super_admin';
+
+            // Admin actors: status is editable only for regular users (not other admins/super admins)
+            // Super admin: status is always editable
+            var targetIsElevated = (u.role === 'admin' || u.role === 'super_admin');
+            document.getElementById('ef_status').disabled = (window.sessionRole === 'admin' && targetIsElevated);
 
             // Show a note when role is locked due to blocked status
             var roleNote = document.getElementById('ef_role_blocked_note');
-            if (roleNote) roleNote.style.display = isBlocked ? 'block' : 'none';
+            if (roleNote) roleNote.style.display = (isBlocked && window.sessionRole === 'super_admin') ? 'block' : 'none';
             efAdminAccessState = {
                 privileges: data.additional_privileges || [],
                 roles: data.assignable_roles || []
             };
-            efRenderAdminAccess(u.role || 'user', data.additional_privileges || [], data.assignable_roles || []);
+            afRenderAdminAccess(u.role || 'user', data.additional_privileges || [], data.assignable_roles || []);
 
             openModal('editModal');
         });
@@ -1157,23 +1162,23 @@ function renderTable(users) {
             +   '<details class="user-action-menu">'
             +     '<summary class="user-action-toggle" aria-label="Actions" title="Actions"></summary>'
             +     '<div class="user-action-list">'
-            +       '<button class="is-view" onclick="openViewModal(\'' + esc(u.id) + '\')">View</button>'
+            +       '<button class="is-view" data-action="view" data-id="' + esc(u.id) + '">View</button>'
             +       (u.status === 'pending'
                 ? ''
                 : ((!window.userGrants || window.userGrants.canEdit)
                 ? (u.force_setup == 1
                     ? '<button class="is-edit" disabled title="Editing is unavailable until the user completes their personal information." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Edit</button>'
-                    : '<button class="is-edit" onclick="openEditModal(\'' + esc(u.id) + '\')">Edit</button>')
+                    : '<button class="is-edit" data-action="edit" data-id="' + esc(u.id) + '">Edit</button>')
                 : ''))
             +       ((!window.userGrants || window.userGrants.canBlock)
                 ? (u.status === 'pending' || (window.sessionRole === 'admin' && (u.role === 'admin' || u.role === 'super_admin'))
                     ? ''
-                    : '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" onclick="openBlockModal(\'' + esc(u.id) + '\',\'' + esc(u.status) + '\',\'' + esc(fullName) + '\')">' + blockLabel + '</button>')
+                    : '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" data-action="block" data-id="' + esc(u.id) + '" data-status="' + esc(u.status) + '" data-name="' + esc(fullName) + '">' + blockLabel + '</button>')
                 : '')
             +       ((!window.userGrants || window.userGrants.canDelete)
                 ? (u.status === 'pending'
                     ? ''
-                    : '<button class="is-danger" onclick="openDeleteModal(\'' + esc(u.id) + '\',\'' + esc(fullName) + '\')">Delete</button>')
+                    : '<button class="is-danger" data-action="delete" data-id="' + esc(u.id) + '" data-name="' + esc(fullName) + '">Delete</button>')
                 : '')
             +     '</div>'
             +   '</details>'

@@ -522,6 +522,7 @@ function submitAdd(e) {
     document.querySelectorAll('#addForm .af-input').forEach(function(el) {
         el.classList.remove('form-error');
     });
+    afCheckPass();
 
     var errors = [];
 
@@ -543,6 +544,7 @@ function submitAdd(e) {
     // ── Validate password ──────────────────────────────────────────────
     var pw  = (document.getElementById('af_password').value  || '');
     var re  = (document.getElementById('af_repassword').value || '');
+    var passwordInvalid = false;
     var V   = window.Validation || {};
     var spaces_only         = V.spaces_only         || /^\s+$/;
     var repeat_seq          = V.repeat_seq          || /(.)\1{3,}/;
@@ -553,21 +555,22 @@ function submitAdd(e) {
     var reserved_word       = V.reserved_word       || /^(password|admin|user)$/i;
 
     if (!pw) {
+        passwordInvalid = true;
         errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Input field required.' });
     } else if (spaces_only.test(pw)) {
-        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Cannot be whitespace.' });
+        passwordInvalid = true;
     } else if (disable_spaces.test(pw)) {
-        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Cannot contain space.' });
+        passwordInvalid = true;
     } else if (pw.length < 8 || pw.length > 20) {
-        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Password must be 8-20 characters.' });
+        passwordInvalid = true;
     } else if (!/[A-Z]/.test(pw)) {
-        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Must contain an uppercase letter.' });
+        passwordInvalid = true;
     } else if (!/[a-z]/.test(pw)) {
-        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Must contain a lowercase letter.' });
+        passwordInvalid = true;
     } else if (!/\d/.test(pw)) {
-        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Must contain a digit.' });
+        passwordInvalid = true;
     } else if (!/[\W_]/.test(pw)) {
-        errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Must contain a special character.' });
+        passwordInvalid = true;
     }
 
     if (!re) {
@@ -601,9 +604,10 @@ function submitAdd(e) {
     if (afPasswordTaken) errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'This password is already in use. Please choose a different password.' });
     if (afEmailTaken)    errors.push({ id: 'af_email',    errId: 'af_err_email',    msg: 'Email already exists.' });
 
-    if (errors.length > 0) {
+    if (errors.length > 0 || passwordInvalid) {
         errors.forEach(function(err) { afShowErr(err.id, err.errId, err.msg); });
-        var firstEl = document.getElementById(errors[0].id);
+        if (passwordInvalid) document.getElementById('af_password').classList.add('form-error');
+        var firstEl = document.getElementById(errors.length ? errors[0].id : 'af_password');
         if (firstEl) { firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function() { firstEl.focus(); }, 300); }
         return;
     }

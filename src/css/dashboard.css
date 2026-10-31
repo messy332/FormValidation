@@ -90,12 +90,14 @@ body {
 }
 .user-action-list.is-floating { position: fixed; z-index: 1000; max-height: calc(100vh - 16px); overflow-y: auto; }
 .user-action-list button {
-  display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; border-radius: 4px;
+  display: flex; align-items: center; gap: 0; width: 100%; padding: 7px 10px; border: 0; border-radius: 4px;
   background: transparent; color: #374151; text-align: left; font-size: 12px;
   font-weight: 600; cursor: pointer;
 }
+.user-action-list button::before,
+.user-action-list button::after,
+.user-action-list button svg { display: none !important; content: none !important; }
 .user-action-list button:hover { background: #f3f4f6; }
-.user-action-list button svg { flex-shrink: 0; }
 .user-action-list button.is-view { color: #1d4ed8; }
 .user-action-list button.is-edit { color: #15803d; }
 .user-action-list button.is-active { color: #047857; }

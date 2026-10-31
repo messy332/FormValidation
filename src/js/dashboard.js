@@ -74,7 +74,7 @@ function validateRequiredTextField(inputId, errorId, focusInvalid) {
     return false;
 }
 
-function showActionReasonModal(onSubmit) {
+function showActionReasonModal(onSubmit, promptText) {
     var previous = document.getElementById('actionReasonModal');
     if (previous) previous.remove();
 
@@ -102,7 +102,7 @@ function showActionReasonModal(onSubmit) {
     body.className = 'modal-body';
 
     var description = document.createElement('p');
-    description.textContent = 'Explain why this account is being edited.';
+    description.textContent = promptText || 'Explain why this account is being edited.';
     description.style.cssText = 'margin:0 0 14px;font-size:14px;line-height:1.5;text-align:left;';
 
     var label = document.createElement('label');

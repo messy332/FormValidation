@@ -10,6 +10,7 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/db_connection.php';
 require_once __DIR__ . '/../lib/PasswordPolicy.php';
 require_once __DIR__ . '/../lib/CsrfToken.php';
+require_once __DIR__ . '/../lib/AccountEmail.php';
 
 try {
 
@@ -28,6 +29,18 @@ try {
         $readPost = static function (string $key): string {
             return is_string($_POST[$key] ?? null) ? $_POST[$key] : '';
         };
+        $reason = $readPost('reason');
+        if (trim($reason) === '') {
+            http_response_code(422);
+            echo json_encode(['status' => 'error', 'message' => 'A reason is required.']);
+            exit;
+        }
+        if (!isValidActionReason($reason)) {
+            http_response_code(422);
+            echo json_encode(['status' => 'error', 'message' => 'Special characters are not allowed']);
+            exit;
+        }
+        requireActionActorPassword($pdo_conn, $readPost('actor_password'));
         $firstName = $readPost('first_name');
         $lastName = $readPost('last_name');
         $middleInitial = $readPost('middle_initial');
@@ -283,15 +296,28 @@ try {
         require_once __DIR__ . '/db_activity_log.php';
         logActivity($pdo_conn, $userId, $_SESSION['username'], $_SESSION['user_role'] ?? 'user',
             'Profile Updated', 'Updated personal information', 'update',
-            $_SESSION['username'] . ' updated their profile');
+            $_SESSION['username'] . ' updated their profile', $reason);
         if ($changingPassword) {
             logActivity($pdo_conn, $userId, $_SESSION['username'], $_SESSION['user_role'] ?? 'user',
                 'Password Changed', 'Changed account password', 'update',
-                $_SESSION['username'] . ' changed their password');
+                $_SESSION['username'] . ' changed their password', $reason);
             sendSettingsPasswordChangedEmail($email);
         }
 
-        echo json_encode(['status' => 'success', 'message' => 'Profile updated successfully.']);
+        $emailSent = AccountEmail::sendEvent(
+            [$email],
+            trim($firstName . ' ' . $lastName),
+            'Profile Updated - Prem Fitness Gym',
+            'Your profile information has been updated successfully.',
+            $reason
+        );
+        echo json_encode([
+            'status' => 'success',
+            'message' => $emailSent
+                ? 'Profile updated successfully and a notification email was sent.'
+                : 'Profile updated successfully, but the notification email could not be sent. Check the server mail log.',
+            'email_sent' => $emailSent
+        ]);
         exit;
     }
 

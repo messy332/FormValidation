@@ -376,16 +376,14 @@
         });
     });
 
-    form.addEventListener('submit', function (event) {
-        event.preventDefault();
-        setMessage('', '');
-        if (!validateForm()) return;
-
+    function saveProfileChanges(reason, actorPassword) {
         saveButton.disabled = true;
         saveButton.textContent = 'Saving...';
         var payload = new FormData(form);
         payload.append('action', 'edit_profile_account');
-        fetch('../../db/db_profile.php', { method: 'POST', body: payload })
+        payload.append('reason', reason);
+        payload.append('actor_password', actorPassword);
+        return fetch('../../db/db_profile.php', { method: 'POST', body: payload })
             .then(function (response) {
                 return response.json().then(function (data) {
                     if (!response.ok && data.status !== 'error') {
@@ -400,22 +398,44 @@
                         Object.keys(data.errors).forEach(function (field) {
                             setFieldError(field, data.errors[field]);
                         });
-                    } else {
-                        setMessage(data.message || 'Unable to save profile changes.', 'error');
                     }
-                    return;
+                    return data;
                 }
-                setMessage(data.message || 'Profile updated successfully.', 'success', function () {
+                setMessage(data.message || 'Profile updated successfully.', data.email_sent === false ? 'warning' : 'success', function () {
                     window.location.reload();
                 });
+                return data;
             })
             .catch(function (error) {
-                setMessage(error.message || 'Request failed. Please try again.', 'error');
+                throw error;
             })
             .finally(function () {
                 saveButton.disabled = false;
                 saveButton.textContent = 'Save Changes';
             });
+    }
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        setMessage('', '');
+        if (!validateForm()) return;
+        if (typeof window.showActionReasonModal !== 'function') {
+            setMessage('The profile update reason dialog is unavailable.', 'error');
+            return;
+        }
+        window.showActionReasonModal(function (reason) {
+            if (typeof window.confirmSensitiveAction !== 'function') {
+                setMessage('The profile confirmation dialog is unavailable.', 'error');
+                return;
+            }
+            window.confirmSensitiveAction(
+                'Save your profile changes? A notification will be sent to your account email.',
+                'Save Changes',
+                function (actorPassword) {
+                    return saveProfileChanges(reason, actorPassword);
+                }
+            );
+        }, 'Explain why you need to update your profile information.');
     });
 
     loadProfile().catch(function (error) {

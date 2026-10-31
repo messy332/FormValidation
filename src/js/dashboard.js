@@ -326,7 +326,7 @@ function confirmActorPassword(onConfirm) {
 
     var submit = document.createElement('button');
     submit.type = 'submit';
-    submit.textContent = 'Confirm Action';
+    submit.textContent = 'Confirm';
     submit.className = 'btn-primary';
 
     footer.appendChild(cancel);
@@ -359,7 +359,6 @@ function confirmActorPassword(onConfirm) {
             return;
         }
         var password = input.value;
-        input.value = '';
         input.removeAttribute('aria-invalid');
         input.classList.remove('form-error');
         error.textContent = '';
@@ -383,7 +382,7 @@ function confirmActorPassword(onConfirm) {
                 passwordWrap.style.borderColor = '#dc2626';
                 submit.disabled = false;
                 cancel.disabled = false;
-                submit.textContent = 'Confirm Action';
+                submit.textContent = 'Confirm';
                 input.focus();
             })
             .catch(function(err) {
@@ -394,7 +393,7 @@ function confirmActorPassword(onConfirm) {
                 passwordWrap.style.borderColor = '#dc2626';
                 submit.disabled = false;
                 cancel.disabled = false;
-                submit.textContent = 'Confirm Action';
+                submit.textContent = 'Confirm';
                 input.focus();
             });
     });

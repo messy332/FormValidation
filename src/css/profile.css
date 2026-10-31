@@ -149,6 +149,11 @@
     text-transform: none;
 }
 
+.profile-edit-section h3 .profile-edit-optional {
+    color: #b42318;
+    font-weight: 700;
+}
+
 .profile-edit-hint {
     margin: -8px 0 12px;
     color: #6b7280;
@@ -182,16 +187,18 @@
 }
 
 .profile-edit-grid label > span:not(.profile-edit-error) {
-    color: #6b7280;
+    color: #111827;
 }
 
 .profile-edit-label-text {
-    color: #450a0a !important;
+    color: #111827 !important;
     min-height: 15px;
 }
 
-.profile-edit-label-text span {
-    color: #6b7280;
+.profile-edit-required,
+.profile-edit-optional {
+    color: #b42318 !important;
+    font-weight: 700;
 }
 
 .profile-edit-grid input,

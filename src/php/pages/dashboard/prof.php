@@ -49,25 +49,25 @@ header('Expires: 0');
                                 <section class="profile-edit-section">
                                     <h3>Personal Information</h3>
                                     <div class="profile-edit-grid profile-edit-grid-3">
-                                        <label>First Name*
+                                        <label><span class="profile-edit-label-text">First Name<span class="profile-edit-required">*</span></span>
                                             <input name="first_name" id="editFirstName" required>
                                             <span class="profile-edit-error" data-error-for="first_name"></span>
                                         </label>
-                                        <label>Last Name*
+                                        <label><span class="profile-edit-label-text">Last Name<span class="profile-edit-required">*</span></span>
                                             <input name="last_name" id="editLastName" required>
                                             <span class="profile-edit-error" data-error-for="last_name"></span>
                                         </label>
-                                        <label><span >Middle Initial <span class="profile-edit-label-text">(Optional)</span></span>
+                                        <label><span class="profile-edit-label-text">Middle Initial <span class="profile-edit-optional">(Optional)</span></span>
                                             <input name="middle_initial" id="editMiddleInitial">
                                             <span class="profile-edit-error" data-error-for="middle_initial"></span>
                                         </label>
                                     </div>
                                     <div class="profile-edit-grid profile-edit-grid-3 profile-edit-grid-row">
-                                        <label><span class="profile-edit-label-text">Extension <span class="profile-edit-label-text">(Optional)</span></span>
+                                        <label><span class="profile-edit-label-text">Extension <span class="profile-edit-optional">(Optional)</span></span>
                                             <input name="ex_name" id="editExtension">
                                             <span class="profile-edit-error" data-error-for="ex_name"></span>
                                         </label>
-                                        <label>Sex*
+                                        <label><span class="profile-edit-label-text">Sex<span class="profile-edit-required">*</span></span>
                                             <select name="sex" id="editSex" required>
                                                 <option value="">Select Sex</option>
                                                 <option value="Male">Male</option>
@@ -75,16 +75,16 @@ header('Expires: 0');
                                             </select>
                                             <span class="profile-edit-error" data-error-for="sex"></span>
                                         </label>
-                                        <label>Birthdate*
+                                        <label><span class="profile-edit-label-text">Birthdate<span class="profile-edit-required">*</span></span>
                                             <input type="date" name="birthdate" id="editBirthdate" required>
                                             <span class="profile-edit-error" data-error-for="birthdate"></span>
                                         </label>
                                     </div>
                                     <div class="profile-edit-grid profile-edit-grid-2 profile-edit-grid-row">
-                                        <label>Age*
+                                        <label><span class="profile-edit-label-text">Age<span class="profile-edit-required">*</span></span>
                                             <input name="age" id="editAge" readonly aria-readonly="true">
                                         </label>
-                                        <label>Email*
+                                        <label><span class="profile-edit-label-text">Email<span class="profile-edit-required">*</span></span>
                                             <input type="email" name="email_address" id="editEmail" required>
                                             <span class="profile-edit-error" data-error-for="email_address"></span>
                                         </label>
@@ -94,29 +94,29 @@ header('Expires: 0');
                                 <section class="profile-edit-section">
                                     <h3>Address</h3>
                                     <div class="profile-edit-grid profile-edit-grid-3">
-                                        <label>Purok*
+                                        <label><span class="profile-edit-label-text">Purok<span class="profile-edit-required">*</span></span>
                                             <input name="purok" id="editPurok" required>
                                             <span class="profile-edit-error" data-error-for="purok"></span>
                                         </label>
-                                        <label>Barangay*
+                                        <label><span class="profile-edit-label-text">Barangay<span class="profile-edit-required">*</span></span>
                                             <input name="barangay" id="editBarangay" required>
                                             <span class="profile-edit-error" data-error-for="barangay"></span>
                                         </label>
-                                        <label>City*
+                                        <label><span class="profile-edit-label-text">City<span class="profile-edit-required">*</span></span>
                                             <input name="city" id="editCity" required>
                                             <span class="profile-edit-error" data-error-for="city"></span>
                                         </label>
                                     </div>
                                     <div class="profile-edit-grid profile-edit-grid-3 profile-edit-grid-row">
-                                        <label>Province*
+                                        <label><span class="profile-edit-label-text">Province<span class="profile-edit-required">*</span></span>
                                             <input name="province" id="editProvince" required>
                                             <span class="profile-edit-error" data-error-for="province"></span>
                                         </label>
-                                        <label>Country*
+                                        <label><span class="profile-edit-label-text">Country<span class="profile-edit-required">*</span></span>
                                             <input name="country" id="editCountry" required>
                                             <span class="profile-edit-error" data-error-for="country"></span>
                                         </label>
-                                        <label>Zip Code*
+                                        <label><span class="profile-edit-label-text">Zip Code<span class="profile-edit-required">*</span></span>
                                             <input name="zip_code" id="editZipCode" required>
                                             <span class="profile-edit-error" data-error-for="zip_code"></span>
                                         </label>
@@ -124,10 +124,10 @@ header('Expires: 0');
                                 </section>
 
                                 <section class="profile-edit-section">
-                                    <h3>Change Password <span class="profile-edit-label-text">(Optional)</span></h3>
+                                    <h3>Change Password <span class="profile-edit-optional">(Optional)</span></h3>
                                     <p class="profile-edit-hint">Leave these fields blank if you do not want to change your password.</p>
                                     <div class="profile-edit-grid profile-edit-grid-3">
-                                        <label>Current Password
+                                        <label><span class="profile-edit-label-text">Current Password</span>
                                             <span class="profile-password-wrap">
                                                 <input type="password" name="current_password" id="editCurrentPassword" autocomplete="current-password">
                                                 <button type="button" class="profile-password-toggle" data-target="editCurrentPassword" aria-label="Show current password">
@@ -136,7 +136,7 @@ header('Expires: 0');
                                             </span>
                                             <span class="profile-edit-error" data-error-for="current_password"></span>
                                         </label>
-                                        <label>New Password
+                                        <label><span class="profile-edit-label-text">New Password</span>
                                             <span class="profile-password-wrap">
                                                 <input type="password" name="new_password" id="editNewPassword" autocomplete="new-password">
                                                 <button type="button" class="profile-password-toggle" data-target="editNewPassword" aria-label="Show new password">
@@ -145,7 +145,7 @@ header('Expires: 0');
                                             </span>
                                             <span class="profile-edit-error" data-error-for="new_password"></span>
                                         </label>
-                                        <label>Confirm New Password
+                                        <label><span class="profile-edit-label-text">Confirm New Password</span>
                                             <span class="profile-password-wrap">
                                                 <input type="password" name="confirm_password" id="editConfirmPassword" autocomplete="new-password">
                                                 <button type="button" class="profile-password-toggle" data-target="editConfirmPassword" aria-label="Show confirm password">

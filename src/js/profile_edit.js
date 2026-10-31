@@ -37,6 +37,38 @@
         if (input) input.classList.toggle('profile-edit-invalid', Boolean(text));
     }
 
+    function updatePasswordStrength() {
+        var password = document.getElementById('editNewPassword').value;
+        var feedback = document.getElementById('editPasswordStrength');
+        if (!feedback) return;
+        if (!password) {
+            feedback.textContent = '';
+            feedback.className = 'profile-edit-password-strength';
+            return;
+        }
+
+        var hasUpper = /[A-Z]/.test(password);
+        var hasLower = /[a-z]/.test(password);
+        var hasDigit = /\d/.test(password);
+        var hasSpecial = /[\W_]/.test(password);
+        var validLength = password.length >= 8 && password.length <= 12;
+        var hasSpace = /\s/.test(password);
+        var strengthScore = [hasUpper, hasLower, hasDigit, hasSpecial, validLength]
+            .filter(Boolean).length;
+        var strength = strengthScore >= 5 ? 'Strong' : strengthScore >= 3 ? 'Medium' : 'Weak';
+        var missing = [];
+        if (!validLength) missing.push('8-12 characters');
+        if (hasSpace) missing.push('no spaces');
+        if (!hasUpper) missing.push('uppercase letter');
+        if (!hasLower) missing.push('lowercase letter');
+        if (!hasDigit) missing.push('digit');
+        if (!hasSpecial) missing.push('special character');
+
+        feedback.textContent = 'Password strength: ' + strength
+            + (missing.length ? '. Missing: ' + missing.join(', ') : '');
+        feedback.className = 'profile-edit-password-strength ' + strength.toLowerCase();
+    }
+
     function setProfileFields(user) {
         var fields = {
             first_name: 'editFirstName',
@@ -101,6 +133,8 @@
         clearErrors();
         setMessage('', '');
         form.reset();
+        passwordTaken = false;
+        updatePasswordStrength();
         if (profile) {
             setProfileFields(profile);
         } else {
@@ -340,6 +374,7 @@
     document.getElementById('editBirthdate').addEventListener('change', calculateAge);
     document.getElementById('editNewPassword').addEventListener('input', function () {
         passwordTaken = false;
+        updatePasswordStrength();
     });
     document.getElementById('editNewPassword').addEventListener('blur', function () {
         var password = this.value;

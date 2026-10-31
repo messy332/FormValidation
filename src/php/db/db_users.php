@@ -253,6 +253,18 @@ try {
                 echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Password must be 8-12 characters.']);
                 exit;
             }
+            if (preg_match('/[A-Z]/', $password) !== 1
+                || preg_match('/[a-z]/', $password) !== 1
+                || preg_match('/\d/', $password) !== 1
+                || preg_match('/[\W_]/', $password) !== 1
+                || preg_match('/\s/', $password) === 1) {
+                echo json_encode([
+                    'status' => 'error',
+                    'field' => 'password',
+                    'message' => 'Password must include an uppercase letter, a lowercase letter, a digit, and a special character, with no spaces.'
+                ]);
+                exit;
+            }
 
             // Validate role
             $allowedRoles = ['user', 'admin', 'super_admin'];
@@ -566,6 +578,18 @@ try {
                     echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Password must be 8-12 characters.']);
                     exit;
                 }
+                if (preg_match('/[A-Z]/', $new_password) !== 1
+                    || preg_match('/[a-z]/', $new_password) !== 1
+                    || preg_match('/\d/', $new_password) !== 1
+                    || preg_match('/[\W_]/', $new_password) !== 1
+                    || preg_match('/\s/', $new_password) === 1) {
+                    echo json_encode([
+                        'status' => 'error',
+                        'field' => 'password',
+                        'message' => 'Password must include an uppercase letter, a lowercase letter, a digit, and a special character, with no spaces.'
+                    ]);
+                    exit;
+                }
                 // Prevent setting the same password that is already in use
                 $curPwStmt = $pdo_conn->prepare("SELECT password FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
                 $curPwStmt->bindValue(':id', $user_id);
@@ -734,12 +758,7 @@ try {
                 $_SESSION['user_role'] ?? 'admin', 'Delete Request Submitted', 'Admin requested user deletion',
                 'delete', ($_SESSION['username'] ?? 'Admin') . ' requested deletion of user ID: ' . $user_id, $reason);
 
-            $emailName = trim(implode(' ', array_filter([
-                $target['first_name'],
-                empty($target['middle_initial']) ? '' : $target['middle_initial'] . '.',
-                $target['last_name'],
-                $target['ex_name']
-            ])));
+            $emailName = '@' . $target['username'];
             $emailSent = AccountEmail::sendEvent(
                 [$target['email_address']],
                 $emailName,

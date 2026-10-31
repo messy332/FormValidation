@@ -543,33 +543,24 @@ function submitAdd(e) {
     // ── Validate password ──────────────────────────────────────────────
     var pw  = (document.getElementById('af_password').value  || '');
     var re  = (document.getElementById('af_repassword').value || '');
-    var passwordInvalid = false;
-    var V   = window.Validation || {};
-    var spaces_only         = V.spaces_only         || /^\s+$/;
-    var repeat_seq          = V.repeat_seq          || /(.)\1{3,}/;
-    var lead_space          = V.lead_space          || /^\s/;
-    var trailing_space      = V.trailing_space      || /\s$/;
-    var disable_spaces      = V.disable_spaces      || /\s/;
-    var consecutive_letters = V.consecutive_letters || /(.)\1\1/;
-    var reserved_word       = V.reserved_word       || /^(password|admin|user)$/i;
+    var passwordProblems = [];
 
     if (!pw) {
-        passwordInvalid = true;
         errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'Input field required.' });
-    } else if (spaces_only.test(pw)) {
-        passwordInvalid = true;
-    } else if (disable_spaces.test(pw)) {
-        passwordInvalid = true;
-    } else if (pw.length < 8 || pw.length > 12) {
-        passwordInvalid = true;
-    } else if (!/[A-Z]/.test(pw)) {
-        passwordInvalid = true;
-    } else if (!/[a-z]/.test(pw)) {
-        passwordInvalid = true;
-    } else if (!/\d/.test(pw)) {
-        passwordInvalid = true;
-    } else if (!/[\W_]/.test(pw)) {
-        passwordInvalid = true;
+    } else {
+        if (pw.length < 8 || pw.length > 12) passwordProblems.push('8-12 characters');
+        if (/\s/.test(pw)) passwordProblems.push('no spaces');
+        if (!/[A-Z]/.test(pw)) passwordProblems.push('uppercase letter');
+        if (!/[a-z]/.test(pw)) passwordProblems.push('lowercase letter');
+        if (!/\d/.test(pw)) passwordProblems.push('digit');
+        if (!/[\W_]/.test(pw)) passwordProblems.push('special character');
+        if (passwordProblems.length) {
+            errors.push({
+                id: 'af_password',
+                errId: 'af_err_password',
+                msg: 'Password requirements missing: ' + passwordProblems.join(', ') + '.'
+            });
+        }
     }
 
     if (!re) {
@@ -603,9 +594,8 @@ function submitAdd(e) {
     if (afPasswordTaken) errors.push({ id: 'af_password', errId: 'af_err_password', msg: 'This password is already in use. Please choose a different password.' });
     if (afEmailTaken)    errors.push({ id: 'af_email',    errId: 'af_err_email',    msg: 'Email already exists.' });
 
-    if (errors.length > 0 || passwordInvalid) {
+    if (errors.length > 0) {
         errors.forEach(function(err) { afShowErr(err.id, err.errId, err.msg); });
-        if (passwordInvalid) document.getElementById('af_password').classList.add('form-error');
         var firstEl = document.getElementById(errors.length ? errors[0].id : 'af_password');
         if (firstEl) { firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function() { firstEl.focus(); }, 300); }
         return;

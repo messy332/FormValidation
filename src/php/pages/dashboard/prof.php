@@ -143,6 +143,7 @@ header('Expires: 0');
                                                     <img src="../../../images/icons/eye.png" alt="">
                                                 </button>
                                             </span>
+                                            <span id="editPasswordStrength" class="profile-edit-password-strength" aria-live="polite"></span>
                                             <span class="profile-edit-error" data-error-for="new_password"></span>
                                         </label>
                                         <label><span class="profile-edit-label-text">Confirm New Password</span>

@@ -422,11 +422,11 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
                             <option value="super_admin">Super Admin</option>
                             <?php endif; ?>
                         </select>
-                        <div id="ef_role_blocked_note" style="display:none;margin-top:4px;font-size:11px;color:#dc2626;">Role cannot be changed while account is blocked.</div>
+                        <div id="ef_role_blocked_note" style="display:none;margin-top:4px;font-size:11px;color:#dc2626;">Role can only be changed when account status is Active.</div>
                     </div>
                     <div>
                         <label class="af-label">Status<span class="af-required">*</span></label>
-                        <select id="ef_status" class="af-input" style="appearance:auto;">
+                        <select id="ef_status" class="af-input" style="appearance:auto;" onchange="efUpdateRoleAvailability()">
                             <option value="approved">Active</option>
                             <option value="pending">Pending</option>
                             <option value="blocked">Blocked</option>

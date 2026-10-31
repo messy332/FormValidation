@@ -494,8 +494,8 @@ try {
                 $role = $targetAccount['role'];
             }
 
-            // Blocked accounts cannot have their role changed by anyone
-            if ($targetAccount['status'] === 'blocked') {
+            // A blocked account's role can only change as it is restored to Active.
+            if ($targetAccount['status'] === 'blocked' && $status !== 'approved') {
                 $role = $targetAccount['role'];
             }
 

@@ -864,7 +864,6 @@ function openEditModal(userId) {
 
             var roleSelect = document.getElementById('ef_role');
             afConfigureEditRoleOptions(roleSelect, u.role || 'user');
-            var isBlocked = u.status === 'blocked';
 
             // Admin actors: role is always locked (cannot reassign roles)
             // Super admin: role is always editable
@@ -875,9 +874,7 @@ function openEditModal(userId) {
             var targetIsElevated = (u.role === 'admin' || u.role === 'super_admin');
             document.getElementById('ef_status').disabled = (window.sessionRole === 'admin' && targetIsElevated);
 
-            // Show a note when role is locked due to blocked status
-            var roleNote = document.getElementById('ef_role_blocked_note');
-            if (roleNote) roleNote.style.display = (isBlocked && window.sessionRole === 'super_admin') ? 'block' : 'none';
+            efUpdateRoleAvailability();
             efAdminAccessState = {
                 privileges: data.additional_privileges || [],
                 roles: data.assignable_roles || []
@@ -886,6 +883,19 @@ function openEditModal(userId) {
 
             openModal('editModal');
         });
+}
+
+function efUpdateRoleAvailability() {
+    var roleSelect = document.getElementById('ef_role');
+    var statusSelect = document.getElementById('ef_status');
+    var roleNote = document.getElementById('ef_role_blocked_note');
+    if (!roleSelect || !statusSelect) return;
+
+    var statusIsActive = statusSelect.value === 'approved';
+    roleSelect.disabled = window.sessionRole !== 'super_admin' || !statusIsActive;
+    if (roleNote) {
+        roleNote.style.display = (!statusIsActive && window.sessionRole === 'super_admin') ? 'block' : 'none';
+    }
 }
 
 function submitEdit(e) {

@@ -141,7 +141,8 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
                         </select>
                     </span>
                     <nav aria-label="User pagination">
-                        <ul id="pagination-list" style="display:flex;list-style:none;margin:0;padding:0;gap:0;"></ul>
+                        <ul id="pagination-list" class="flex -space-x-px text-sm"
+                            style="display:flex;list-style:none;margin:0;padding:0;gap:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;width:420px;max-width:55vw;min-width:0;box-sizing:border-box;flex:0 1 420px;"></ul>
                     </nav>
                 </div>
             </div>

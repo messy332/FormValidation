@@ -185,20 +185,20 @@ var currentLimit   = 5;
 var currentFilters = { search: '', role: '', action_type: '', date_from: '', date_to: '' };
 
 function changeLogsLimit(val) {
-    currentLimit = Math.min(100, parseInt(val, 10) || 5);
+    currentLimit = val === 'all' ? 'all' : Math.max(5, parseInt(val, 10) || 5);
     fetchLogs(1);
 }
 
 function buildLogsLimitOptions(total) {
     var sel = document.getElementById('logsRowsPerPage');
     if (!sel) return;
-    var current = String(currentLimit);
-    var ceiling = Math.min(100, Math.max(10, currentLimit, Math.ceil(total / 5) * 5));
-    if (ceiling < 5) ceiling = 5;
+    var current = currentLimit === 'all' ? 'all' : String(currentLimit);
+    var ceiling = Math.max(5, currentLimit === 'all' ? 5 : currentLimit, Math.ceil(total / 5) * 5);
     var html = '';
     for (var n = 5; n <= ceiling; n += 5) {
         html += '<option value="' + n + '"' + (current === String(n) ? ' selected' : '') + '>' + n + '</option>';
     }
+    html += '<option value="all"' + (current === 'all' ? ' selected' : '') + '>All</option>';
     sel.innerHTML = html;
 }
 
@@ -222,8 +222,9 @@ function applyFilters() {
 // Fetch logs from the backend
 function fetchLogs(page) {
     currentPage = page;
+    var limitParam = currentLimit === 'all' ? 99999 : currentLimit;
     var params = '?fetch=1&page=' + page
-        + '&limit='       + currentLimit
+        + '&limit='       + limitParam
         + '&search='      + encodeURIComponent(currentFilters.search)
         + '&role='        + encodeURIComponent(currentFilters.role)
         + '&action_type=' + encodeURIComponent(currentFilters.action_type)
@@ -250,9 +251,10 @@ function fetchLogs(page) {
             buildLogsLimitOptions(data.total);
             renderTable(data.logs);
             renderPagination(data.page, data.total_pages);
-            document.getElementById('pagination-info').textContent =
-                'Page ' + data.page + ' of ' + (data.total_pages || 1) +
-                ' (' + data.total + ' record' + (data.total !== 1 ? 's' : '') + ')';
+            document.getElementById('pagination-info').textContent = currentLimit === 'all'
+                ? 'Showing all ' + data.total + ' record' + (data.total !== 1 ? 's' : '')
+                : 'Page ' + data.page + ' of ' + (data.total_pages || 1) +
+                    ' (' + data.total + ' record' + (data.total !== 1 ? 's' : '') + ')';
         })
         .catch(function() { showToast('Failed to load logs.', 'error'); });
 }

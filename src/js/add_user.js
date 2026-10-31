@@ -1029,7 +1029,7 @@ function buildLimitOptions(total) {
     if (!sel) return;
     var current = currentLimit === 'all' ? 'all' : String(currentLimit);
     var html = '';
-    var ceiling = Math.ceil(total / 5) * 5;
+    var ceiling = Math.max(5, currentLimit === 'all' ? 5 : currentLimit, Math.ceil(total / 5) * 5);
     if (ceiling < 5) ceiling = 5;
     for (var n = 5; n <= ceiling; n += 5) {
         html += '<option value="' + n + '"' + (current === String(n) ? ' selected' : '') + '>' + n + '</option>';
@@ -1192,45 +1192,24 @@ function renderTable(users) {
 // Build pagination controls
 function renderPagination(page, totalPages) {
     var list = document.getElementById('pagination-list');
-    // Hide pagination nav when all records fit on one page
     if (totalPages <= 1) { list.innerHTML = ''; return; }
 
-    var btn      = 'display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;text-decoration:none;cursor:pointer;';
-    var activBtn = 'display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;';
-    var disBtn   = 'display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;background:#fff;color:#d1d5db;border:1px solid #e5e7eb;font-size:13px;font-weight:500;text-decoration:none;cursor:default;pointer-events:none;';
+    var btn      = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;text-decoration:none;';
+    var activBtn = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;text-decoration:none;';
     var html = '';
 
-    // Prev arrow
-    html += '<li><a href="#" onclick="fetchUsers(' + (page - 1) + ');return false;" style="' + (page === 1 ? disBtn : btn) + 'border-radius:6px 0 0 6px;">'
+    var prevDis = page === 1 ? 'pointer-events:none;opacity:.4;' : '';
+    html += '<li><a href="#" onclick="fetchUsers(' + (page - 1) + ');return false;" style="' + btn + 'border-radius:6px 0 0 6px;' + prevDis + '">'
           + '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>'
           + '</a></li>';
 
-    // Page numbers with ellipsis
-    var pages = [];
-    if (totalPages <= 7) {
-        for (var i = 1; i <= totalPages; i++) pages.push(i);
-    } else {
-        pages.push(1);
-        if (page > 4) pages.push('…');
-        var from = Math.max(2, page - 1);
-        var to   = Math.min(totalPages - 1, page + 1);
-        for (var i = from; i <= to; i++) pages.push(i);
-        if (page < totalPages - 3) pages.push('…');
-        pages.push(totalPages);
+    for (var p = 1; p <= totalPages; p++) {
+        html += '<li style="flex-shrink:0;"><a href="#" onclick="fetchUsers(' + p + ');return false;" style="' + (p === page ? activBtn : btn) + '"' +
+            (p === page ? ' aria-current="page"' : '') + '>' + p + '</a></li>';
     }
 
-    for (var i = 0; i < pages.length; i++) {
-        var p = pages[i];
-        if (p === '…') {
-            html += '<li><span style="' + btn + 'cursor:default;color:#9ca3af;">…</span></li>';
-        } else {
-            html += '<li><a href="#" onclick="fetchUsers(' + p + ');return false;" style="' + (p === page ? activBtn : btn) + '"'
-                  + (p === page ? ' aria-current="page"' : '') + '>' + p + '</a></li>';
-        }
-    }
-
-    // Next arrow
-    html += '<li><a href="#" onclick="fetchUsers(' + (page + 1) + ');return false;" style="' + (page === totalPages ? disBtn : btn) + 'border-radius:0 6px 6px 0;">'
+    var nextDis = page === totalPages ? 'pointer-events:none;opacity:.4;' : '';
+    html += '<li><a href="#" onclick="fetchUsers(' + (page + 1) + ');return false;" style="' + btn + 'border-radius:0 6px 6px 0;' + nextDis + '">'
           + '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>'
           + '</a></li>';
 

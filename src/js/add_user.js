@@ -1087,14 +1087,10 @@ function fetchUsers(page) {
             buildLimitOptions(data.total);
             renderTable(data.users);
             renderPagination(data.page, data.total_pages, data.total);
-            var infoEl = document.getElementById('pagination-info');
-            if (currentLimit === 'all' || data.total_pages <= 1) {
-                infoEl.textContent = data.total > 0 ? 'Showing all ' + data.total + ' record' + (data.total !== 1 ? 's' : '') : 'No users found';
-            } else {
-                var start = (data.page - 1) * currentLimit + 1;
-                var end   = Math.min(data.page * currentLimit, data.total);
-                infoEl.textContent = data.total > 0 ? 'Showing ' + start + '–' + end + ' of ' + data.total : 'No users found';
-            }
+            document.getElementById('pagination-info').textContent = data.total > 0
+                ? 'Page ' + data.page + ' of ' + (data.total_pages || 1) +
+                    ' (' + data.total + ' record' + (data.total !== 1 ? 's' : '') + ')'
+                : 'No users found';
         })
         .catch(function() { showToast('Failed to load users.', 'error'); });
 }
@@ -1194,8 +1190,9 @@ function renderPagination(page, totalPages) {
     var list = document.getElementById('pagination-list');
     if (totalPages <= 1) { list.innerHTML = ''; return; }
 
-    var btn      = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;text-decoration:none;';
-    var activBtn = 'display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;text-decoration:none;';
+    var btn      = 'display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:#fff;color:#374151;border:1px solid #d1d5db;font-size:13px;font-weight:500;text-decoration:none;';
+    var activBtn = 'display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:#fff;color:#7f1d1d;border:1px solid #d1d5db;font-size:13px;font-weight:700;text-decoration:none;';
+    var ellipsis = 'display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:#6b7280;font-size:13px;';
     var html = '';
 
     var prevDis = page === 1 ? 'pointer-events:none;opacity:.4;' : '';
@@ -1203,9 +1200,21 @@ function renderPagination(page, totalPages) {
           + '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>'
           + '</a></li>';
 
-    for (var p = 1; p <= totalPages; p++) {
-        html += '<li style="flex-shrink:0;"><a href="#" onclick="fetchUsers(' + p + ');return false;" style="' + (p === page ? activBtn : btn) + '"' +
+    function appendPage(p) {
+        html += '<li><a href="#" onclick="fetchUsers(' + p + ');return false;" style="' + (p === page ? activBtn : btn) + '"' +
             (p === page ? ' aria-current="page"' : '') + '>' + p + '</a></li>';
+    }
+
+    if (totalPages <= 7) {
+        for (var p = 1; p <= totalPages; p++) appendPage(p);
+    } else {
+        appendPage(1);
+        if (page > 4) html += '<li><span style="' + ellipsis + '">...</span></li>';
+        var start = Math.max(2, page - 1);
+        var end = Math.min(totalPages - 1, page + 1);
+        for (var p = start; p <= end; p++) appendPage(p);
+        if (page < totalPages - 3) html += '<li><span style="' + ellipsis + '">...</span></li>';
+        appendPage(totalPages);
     }
 
     var nextDis = page === totalPages ? 'pointer-events:none;opacity:.4;' : '';

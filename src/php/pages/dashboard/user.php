@@ -131,7 +131,7 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
                 </div>
 
                 <!-- Pagination -->
-                <div class="table-footer" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #e5e7eb;">
+                <div class="table-footer">
                     <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;">
                         <span id="pagination-info"></span>
                         &nbsp;|&nbsp; Rows per page:
@@ -140,9 +140,9 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
                             <option value="5" selected>5</option>
                         </select>
                     </span>
-                    <nav aria-label="User pagination">
+                    <nav aria-label="User pagination" style="display:flex;justify-content:flex-end;margin-left:auto;">
                         <ul id="pagination-list" class="flex -space-x-px text-sm"
-                            style="display:flex;list-style:none;margin:0;padding:0;gap:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;width:420px;max-width:55vw;min-width:0;box-sizing:border-box;flex:0 1 420px;"></ul>
+                            style="display:flex;list-style:none;margin:0;padding:0;gap:0;white-space:nowrap;"></ul>
                     </nav>
                 </div>
             </div>

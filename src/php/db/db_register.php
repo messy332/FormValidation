@@ -14,7 +14,7 @@ function postValue($key) { return is_string($_POST[$key] ?? null) ? trim($_POST[
 
 function registrationErrors(array $data, $includeAddress) {
     $errors = [];
-    foreach (['first_name' => 10, 'last_name' => 10, 'middle_initial' => 2, 'extension_name' => 10, 'username' => 10] as $field => $limit) {
+    foreach (['first_name' => 10, 'last_name' => 10, 'middle_initial' => 2, 'extension_name' => 10, 'username' => 15] as $field => $limit) {
         if (($field === 'middle_initial' || $field === 'extension_name') && $data[$field] === '') continue;
         if ($data[$field] === '') $errors[$field] = 'This field is required.';
         elseif (mb_strlen($data[$field]) > $limit) $errors[$field] = "Maximum {$limit} characters allowed.";
@@ -27,7 +27,8 @@ function registrationErrors(array $data, $includeAddress) {
     if (!$birthdate || $birthdate->format('Y-m-d') !== $data['birthdate'] || $birthdate > new DateTime('today')) $errors['birthdate'] = 'Enter a valid birthdate.';
     elseif (($age = $birthdate->diff(new DateTime('today'))->y) < 13 || $age > 120) $errors['birthdate'] = 'You must be between 13 and 120 years old.';
     if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($data['email']) > 45) $errors['email'] = 'Enter a valid email address.';
-    if (!preg_match('/^[A-Za-z][A-Za-z0-9_]{2,9}$/', $data['username'])) $errors['username'] = 'Username must be 3–10 characters and use only letters, numbers, or underscores.';
+    if (!preg_match('/^[A-Za-z][A-Za-z0-9_]{2,14}$/', $data['username'])) $errors['username'] = 'Username must be 3–15 characters and use only letters, numbers, or underscores.';
+    elseif (!preg_match('/^[A-Za-z][A-Za-z0-9]*_\d{3}$/', $data['username'])) $errors['username'] = 'Username must end with an underscore followed by exactly 3 digits.';
     if (strlen($data['password']) < 8 || strlen($data['password']) > 72) $errors['password'] = 'Password must be 8–72 characters.';
     elseif (!preg_match('/[A-Z]/', $data['password']) || !preg_match('/[a-z]/', $data['password']) || !preg_match('/\d/', $data['password'])) $errors['password'] = 'Password must include uppercase, lowercase, and a number.';
     if (!hash_equals($data['password'], $data['re_password'])) $errors['re_password'] = 'Passwords do not match.';
@@ -73,7 +74,7 @@ try {
         last_name varchar(10) NOT NULL, ex_name varchar(10) NOT NULL, sex varchar(8) NOT NULL, birthdate date NOT NULL,
         age int NOT NULL, purok varchar(50) NOT NULL, barangay varchar(50) NOT NULL, city varchar(50) NOT NULL,
         province varchar(50) NOT NULL, country varchar(50) NOT NULL, zip_code varchar(10) NOT NULL,
-        email_address varchar(45) NOT NULL, username varchar(10) NOT NULL, password varchar(255) NOT NULL,
+        email_address varchar(45) NOT NULL, username varchar(15) NOT NULL, password varchar(255) NOT NULL,
         auth1 varchar(255) NOT NULL, auth2 varchar(255) NOT NULL, auth3 varchar(255) NOT NULL,
         sq1_id int NOT NULL DEFAULT 1, sq2_id int NOT NULL DEFAULT 2, sq3_id int NOT NULL DEFAULT 3,
         submitted_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -84,17 +85,19 @@ try {
         MODIFY COLUMN barangay varchar(50) NOT NULL,
         MODIFY COLUMN city     varchar(50) NOT NULL,
         MODIFY COLUMN province varchar(50) NOT NULL,
-        MODIFY COLUMN country  varchar(50) NOT NULL");
+        MODIFY COLUMN country  varchar(50) NOT NULL,
+        MODIFY COLUMN username varchar(15) NOT NULL");
     // Also widen the same columns on the main signup table
     $pdo_conn->exec("ALTER TABLE signup
         MODIFY COLUMN purok    varchar(50) NOT NULL,
         MODIFY COLUMN barangay varchar(50) NOT NULL,
         MODIFY COLUMN city     varchar(50) NOT NULL,
         MODIFY COLUMN province varchar(50) NOT NULL,
-        MODIFY COLUMN country  varchar(50) NOT NULL");
+        MODIFY COLUMN country  varchar(50) NOT NULL,
+        MODIFY COLUMN username varchar(15) NOT NULL");
     if (isset($_POST['check_email']) || isset($_POST['check_username'])) {
         $field = isset($_POST['check_email']) ? 'email' : 'username'; $value = postValue($field);
-        if (($field === 'email' && !filter_var($value, FILTER_VALIDATE_EMAIL)) || ($field === 'username' && !preg_match('/^[A-Za-z][A-Za-z0-9_]{2,9}$/', $value))) respond(['status' => 'success', 'valid' => false, 'exists' => false]);
+        if (($field === 'email' && !filter_var($value, FILTER_VALIDATE_EMAIL)) || ($field === 'username' && (!preg_match('/^[A-Za-z][A-Za-z0-9_]{2,14}$/', $value) || !preg_match('/^[A-Za-z][A-Za-z0-9]*_\d{3}$/', $value)))) respond(['status' => 'success', 'valid' => false, 'exists' => false]);
         $column = $field === 'email' ? 'email_address' : 'username'; $comparison = $field === 'username' ? "BINARY {$column}" : $column;
         $stmt = $pdo_conn->prepare("SELECT 1 FROM signup WHERE {$comparison} = :value UNION ALL SELECT 1 FROM pending_registrations WHERE {$comparison} = :value2 LIMIT 1");
         $stmt->execute([':value' => $value, ':value2' => $value]); respond(['status' => 'success', 'valid' => true, 'exists' => (bool) $stmt->fetchColumn()]);

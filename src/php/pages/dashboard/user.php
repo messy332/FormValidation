@@ -179,7 +179,7 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
                     </div>
                     <div>
                         <label class="af-label">Username<span class="af-required">*</span></label>
-                        <input id="af_username" class="af-input" type="text" placeholder="ex., Xxxxx_1" autocomplete="off">
+                        <input id="af_username" class="af-input" type="text" maxlength="15" placeholder="ex., Username_123" autocomplete="off">
                         <div id="af_err_username" class="af-err"></div>
                     </div>
                 </div>
@@ -341,7 +341,7 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
                     </div>
                     <div>
                         <label class="af-label">Username<span class="af-required">*</span></label>
-                        <input id="ef_username" class="af-input" type="text" placeholder="ex., Xxxxx_1">
+                        <input id="ef_username" class="af-input" type="text" maxlength="15" placeholder="ex., Username_123">
                         <div id="ef_err_username" class="af-err"></div>
                     </div>
                 </div>

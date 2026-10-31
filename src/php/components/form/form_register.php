@@ -89,8 +89,8 @@ $next_id = AccountId::previewNextId($pdo_conn);
 
         <div>
             <label for="username" class="block -mt-1 text-sm font-semibold text-slate-700">Username<span class="text-red-700 font-2xl">*</span></label>
-            <input id="username" name="username" type="text" autocomplete="username" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none
-            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Xxxxx">
+            <input id="username" name="username" type="text" maxlength="15" autocomplete="username" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none
+            focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" placeholder="ex., Xxxxx_123">
         </div>
 
         <div>

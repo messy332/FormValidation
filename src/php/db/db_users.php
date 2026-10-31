@@ -216,10 +216,16 @@ try {
                 echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username is required.']);
                 exit;
             }
-            if (mb_strlen($username) > 10) {
-                echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username must not exceed 10 characters.']);
+            if (mb_strlen($username) > 15) {
+                echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username must not exceed 15 characters.']);
                 exit;
             }
+            if (!preg_match('/^[A-Za-z][A-Za-z0-9]*_\d{3}$/', $username)) {
+                echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username must end with an underscore followed by exactly 3 digits.']);
+                exit;
+            }
+            $pdo_conn->exec('ALTER TABLE signup MODIFY COLUMN username VARCHAR(15) NOT NULL');
+            $pdo_conn->exec('ALTER TABLE pending_registrations MODIFY COLUMN username VARCHAR(15) NOT NULL');
             if (empty($password)) {
                 echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Password is required.']);
                 exit;
@@ -430,6 +436,17 @@ try {
             $username       = htmlspecialchars(trim($_POST['username']       ?? ''));
             $role           = trim($_POST['role']   ?? 'user');
             $status         = trim($_POST['status'] ?? 'pending');
+
+            if (mb_strlen($username) > 15) {
+                echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username must not exceed 15 characters.']);
+                exit;
+            }
+            if (!preg_match('/^[A-Za-z][A-Za-z0-9]*_\d{3}$/', $username)) {
+                echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username must end with an underscore followed by exactly 3 digits.']);
+                exit;
+            }
+            $pdo_conn->exec('ALTER TABLE signup MODIFY COLUMN username VARCHAR(15) NOT NULL');
+            $pdo_conn->exec('ALTER TABLE pending_registrations MODIFY COLUMN username VARCHAR(15) NOT NULL');
 
             // Validate role and status against allowed values
             $allowedRoles = ['user', 'admin', 'super_admin'];

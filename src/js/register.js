@@ -864,14 +864,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     // { test: (val) => /^[\p{L}\d_]+$/u.test(val), msg: 'Special characters Not allowed.' },
                     { test: (val) => !consecutive_letters.test(val), msg: 'Cannot contain repeated letters.' },
                     { test: (val) => !/^[_]/.test(val.trim()), msg: 'Must not start with underscore.' },
-                    { test: (val) => !/[_]$/.test(val.trim()), msg: 'Must not end with underscore.' },
                     { test: (val) => !/_.*_/.test(val), msg: 'Only one _ symbol allowed.' },
                     {
                         test: (val) => !/__/.test(val),
                         msg: 'Consecutive underscores are not allowed.'
                     },
                     { test: (val) => /_/.test(val), msg: 'Must contain an underscore.' },
-                    { test: (val) => /_\d+$/.test(val), msg: 'Underscore must not follow by character.' },
+                    { test: (val) => /_\d{3}$/.test(val), msg: 'Underscore must be followed by exactly 3 digits.' },
                     {
                         test: (val) => {
                             const words = val.split(/\s+/);

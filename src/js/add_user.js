@@ -186,7 +186,7 @@ function afGetChecks() {
             { test: function(v) { return !/[-]$/.test(v.trim()); },                         msg: 'Must not end with hyphen.' },
             { test: function(v) { return !/[']$/.test(v.trim()); },                         msg: 'Must not end with apostrophe.' },
             { test: function(v) { return /^[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*(?:\s+[A-Z][a-z']*(?:-[A-Z]?[a-z']+)*)*$/.test(v); }, msg: 'Subsequent letters must be lowercase.' },
-            { test: function(v) { return v.trim().length <= 10; },                           msg: 'Maximum 10 characters allowed.' }
+            { test: function(v) { return v.trim().length <= 15; },                           msg: 'Maximum 15 characters allowed.' }
         ]},
         // ── Middle Initial ────────────────────────────────────────────────
         { id: 'af_middle', errId: 'af_err_middle', validations: [
@@ -297,11 +297,10 @@ function afGetChecks() {
             { test: function(v) { return /^[\p{L}\d_]+$/u.test(v); },                      msg: 'Special characters not allowed.' },
             { test: function(v) { return !consecutive_letters.test(v); },                   msg: 'Cannot contain repeated letters.' },
             { test: function(v) { return !/^[_]/.test(v.trim()); },                         msg: 'Must not start with underscore.' },
-            { test: function(v) { return !/[_]$/.test(v.trim()); },                         msg: 'Must not end with underscore.' },
             { test: function(v) { return !/_.*_/.test(v); },                                msg: 'Only one _ symbol allowed.' },
             { test: function(v) { return !/__/.test(v); },                                   msg: 'Consecutive underscores are not allowed.' },
             { test: function(v) { return /_/.test(v); },                                     msg: 'Must contain an underscore.' },
-            { test: function(v) { return /_\d+$/.test(v); },                                msg: 'Underscore must be followed by digits.' },
+            { test: function(v) { return /_\d{3}$/.test(v); },                               msg: 'Underscore must be followed by exactly 3 digits.' },
             { test: function(v) { return /^[A-Z][a-z0-9_]*(?:_[A-Z]?[a-z0-9_]+)*(?:\s+[A-Z][a-z0-9_]*(?:_[A-Z]?[a-z0-9_]+)*)*$/.test(v); }, msg: 'Subsequent letters must be lowercase.' },
             { test: function(v) { return v.trim().length <= 15; },                           msg: 'Maximum 15 characters allowed.' }
         ]},

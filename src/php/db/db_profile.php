@@ -746,7 +746,7 @@ function sendSettingsPasswordChangedEmail(string $toEmail): void {
       <tr><td style='padding:32px 32px 8px;'>
         <h2 style='margin:0 0 8px;font-size:20px;color:#111827;'>Password Changed</h2>
         <p style='margin:0;font-size:14px;color:#374151;line-height:1.7;'>Your password for <strong>{$gymName}</strong> has been changed successfully.</p>
-        <p style='margin:12px 0 0;font-size:14px;color:#374151;line-height:1.7;'>The change was made on <strong>" . date('F j, Y \a\t g:i A') . "</strong>.</p>
+        <p style='margin:12px 0 0;font-size:14px;color:#374151;line-height:1.7;'>The change was made on <strong>" . date('F j, Y') . "</strong>.</p>
       </td></tr>
       <tr><td style='padding:8px 32px 24px;'>
         <div style='background:#f9fafb;border-left:4px solid #7f1d1d;border-radius:6px;padding:14px 16px;'>
@@ -760,7 +760,7 @@ function sendSettingsPasswordChangedEmail(string $toEmail): void {
   </td></tr>
 </table>
 </body></html>";
-        $mail->AltBody = "Your password for {$gymName} was changed on " . date('F j, Y \a\t g:i A') . ". If you did not do this, contact support immediately.";
+        $mail->AltBody = "Your password for {$gymName} was changed on " . date('F j, Y') . ". If you did not do this, contact support immediately.";
         $mail->send();
     } catch (\Exception $e) {
         error_log('[Settings Password Change Mailer Error] ' . $e->getMessage());

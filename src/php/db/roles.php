@@ -45,7 +45,7 @@ function hasMinRole($requiredRole) {
 
 function isValidActionReason(string $reason): bool {
     $reason = trim($reason);
-    return preg_match('/\A[\p{L}\p{M}\p{N}\s]+\z/u', $reason) === 1
+    return preg_match('/\A\p{Lu}[\p{L}\p{M}\p{N}\s]*\z/u', $reason) === 1
         && preg_match('/[\p{L}\p{N}]/u', $reason) === 1;
 }
 

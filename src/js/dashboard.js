@@ -1,5 +1,31 @@
 let sidebarOpen = true;
 
+function capitalizeReasonInitial(input) {
+    var match = input.value.match(/^(\s*)(\p{Ll})/u);
+    if (!match) return;
+
+    var upperInitial = match[2].toLocaleUpperCase();
+    var initialOffset = match[1].length;
+    var selectionStart = input.selectionStart;
+    var selectionEnd = input.selectionEnd;
+    input.value = input.value.slice(0, initialOffset) + upperInitial + input.value.slice(initialOffset + match[2].length);
+
+    if (selectionStart !== null && selectionEnd !== null) {
+        var selectionDelta = upperInitial.length - match[2].length;
+        input.setSelectionRange(
+            selectionStart > initialOffset ? selectionStart + selectionDelta : selectionStart,
+            selectionEnd > initialOffset ? selectionEnd + selectionDelta : selectionEnd
+        );
+    }
+}
+
+document.addEventListener('input', function(event) {
+    var input = event.target;
+    if (input instanceof HTMLTextAreaElement && /(reason|message)/i.test(input.id)) {
+        capitalizeReasonInitial(input);
+    }
+});
+
 function showSystemMessage(message, type, onClose) {
     var existing = document.getElementById('systemMessageModal');
     if (existing) existing.remove();
@@ -58,8 +84,9 @@ function validateRequiredTextField(inputId, errorId, focusInvalid) {
     var elements = getRequiredFieldValidationElements(inputId, errorId);
     var value = elements.input.value.trim();
     var hasValue = value !== '';
+    var startsWithCapital = /^\p{Lu}/u.test(value);
     var validCharacters = /^[\p{L}\p{M}\p{N}\s]+$/u.test(value);
-    if (hasValue && validCharacters) {
+    if (hasValue && startsWithCapital && validCharacters) {
         clearRequiredFieldValidation(inputId, errorId);
         return true;
     }
@@ -69,7 +96,9 @@ function validateRequiredTextField(inputId, errorId, focusInvalid) {
     elements.input.setAttribute('aria-describedby', errorId);
     elements.error.textContent = !hasValue
         ? 'This field is required.'
-        : 'Special characters are not allowed';
+        : !validCharacters
+            ? 'Special characters are not allowed'
+            : 'The first letter must be capitalized.';
     if (focusInvalid !== false) elements.input.focus();
     return false;
 }

@@ -372,7 +372,7 @@ try {
                 echo json_encode([
                     'status' => 'error',
                     'field' => 'reason',
-                    'message' => 'Enter a reason starting with a capital letter; subsequent letters must be lowercase.'
+                    'message' => 'Special characters are not allowed'
                 ]);
                 exit;
             }
@@ -650,7 +650,7 @@ try {
 
             $reason = trim($_POST['reason'] ?? '');
             if (empty($user_id) || !isValidActionReason($reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'A valid user ID and a reason starting with a capital letter are required.']);
+                echo json_encode(['status' => 'error', 'message' => 'Special characters are not allowed']);
                 exit;
             }
             requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
@@ -780,7 +780,7 @@ try {
             $req_id = (int)($_POST['req_id'] ?? 0);
             $review_reason = trim($_POST['review_reason'] ?? '');
             if (!isValidActionReason($review_reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
+                echo json_encode(['status' => 'error', 'message' => 'Special characters are not allowed']);
                 exit;
             }
             requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
@@ -866,7 +866,7 @@ try {
             $req_id = (int)($_POST['req_id'] ?? 0);
             $review_reason = trim($_POST['review_reason'] ?? '');
             if (!isValidActionReason($review_reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
+                echo json_encode(['status' => 'error', 'message' => 'Special characters are not allowed']);
                 exit;
             }
             requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
@@ -935,7 +935,7 @@ try {
             // Require a non-empty reason
             $reason = trim($_POST['reason'] ?? '');
             if (!isValidActionReason($reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
+                echo json_encode(['status' => 'error', 'message' => 'Special characters are not allowed']);
                 exit;
             }
             requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
@@ -1028,7 +1028,7 @@ try {
             // Require a non-empty reason
             $reason = trim($_POST['reason'] ?? '');
             if (!isValidActionReason($reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
+                echo json_encode(['status' => 'error', 'message' => 'Special characters are not allowed']);
                 exit;
             }
             requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
@@ -1102,7 +1102,7 @@ try {
             // Require a non-empty reason
             $reason = trim($_POST['reason'] ?? '');
             if (!isValidActionReason($reason)) {
-                echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
+                echo json_encode(['status' => 'error', 'message' => 'Special characters are not allowed']);
                 exit;
             }
             requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');

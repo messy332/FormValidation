@@ -94,7 +94,7 @@ try {
         }
         requireFeaturePrivilege($pdo_conn, 'account_approvals', $action);
         if (!isValidActionReason($admin_message)) {
-            echo json_encode(['status' => 'error', 'message' => 'Start the reason with a capital letter. Normal sentence case is accepted.']);
+            echo json_encode(['status' => 'error', 'message' => 'Special characters are not allowed']);
             exit;
         }
         requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');

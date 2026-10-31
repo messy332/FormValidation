@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^php -l src/php/db/roles\\.php; php -l src/php/db/db_approval\\.php; php -l src/php/db/db_classes\\.php; php -l src/php/db/db_payments\\.php; php -l src/php/db/db_users\\.php$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

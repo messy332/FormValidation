@@ -196,7 +196,7 @@ try {
         $d = json_decode(file_get_contents('php://input'), true);
         $id = (int)($d['id'] ?? 0);
         $reason = trim($d['reason'] ?? '');
-        if (!$id || !isValidActionReason($reason)) { echo json_encode(['status' => 'error', 'message' => 'A valid class ID and a reason starting with a capital letter are required.']); exit; }
+        if (!$id || !isValidActionReason($reason)) { echo json_encode(['status' => 'error', 'message' => 'Special characters are not allowed']); exit; }
         requireActionActorPassword($pdo_conn, $d['actor_password'] ?? '');
         $pdo_conn->beginTransaction();
         $pdo_conn->prepare("DELETE FROM class_enrollments WHERE class_id=:id")->execute([':id' => $id]);
@@ -225,7 +225,7 @@ try {
         $class_id = (int)($d['class_id'] ?? 0);
         $reason   = trim($d['reason'] ?? '');
         if (!$class_id || !isValidActionReason($reason)) {
-            echo json_encode(['status' => 'error', 'message' => 'A valid class ID and a reason starting with a capital letter are required.']); exit;
+            echo json_encode(['status' => 'error', 'message' => 'Special characters are not allowed']); exit;
         }
         requireActionActorPassword($pdo_conn, $d['actor_password'] ?? '');
 
@@ -323,7 +323,7 @@ try {
         $d      = json_decode(file_get_contents('php://input'), true);
         $req_id = (int)($d['req_id'] ?? 0);
         $review_reason = trim($d['review_reason'] ?? '');
-        if (!$req_id || !isValidActionReason($review_reason)) { echo json_encode(['status' => 'error', 'message' => 'A valid request ID and a reason starting with a capital letter are required.']); exit; }
+        if (!$req_id || !isValidActionReason($review_reason)) { echo json_encode(['status' => 'error', 'message' => 'Special characters are not allowed']); exit; }
         requireActionActorPassword($pdo_conn, $d['actor_password'] ?? '');
         $reqStmt = $pdo_conn->prepare("SELECT role AS class_id FROM access_requests WHERE id=:id AND requested_feature='delete_class' AND status='pending' LIMIT 1");
         $reqStmt->execute([':id' => $req_id]);
@@ -358,7 +358,7 @@ try {
         $d      = json_decode(file_get_contents('php://input'), true);
         $req_id = (int)($d['req_id'] ?? 0);
         $review_reason = trim($d['review_reason'] ?? '');
-        if (!$req_id || !isValidActionReason($review_reason)) { echo json_encode(['status' => 'error', 'message' => 'A valid request ID and a reason starting with a capital letter are required.']); exit; }
+        if (!$req_id || !isValidActionReason($review_reason)) { echo json_encode(['status' => 'error', 'message' => 'Special characters are not allowed']); exit; }
         requireActionActorPassword($pdo_conn, $d['actor_password'] ?? '');
         $upd = $pdo_conn->prepare("UPDATE access_requests SET status='rejected', reviewed_by=:rb, reviewed_at=:ra WHERE id=:id AND requested_feature='delete_class' AND status='pending'");
         $upd->execute([':rb' => $_SESSION['username'] ?? '', ':ra' => date('Y-m-d H:i:s'), ':id' => $req_id]);

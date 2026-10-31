@@ -57,13 +57,13 @@ header('Expires: 0');
                                             <input name="last_name" id="editLastName" required>
                                             <span class="profile-edit-error" data-error-for="last_name"></span>
                                         </label>
-                                        <label><span class="profile-edit-label-text">Middle Initial <span>(Optional)</span></span>
+                                        <label><span >Middle Initial <span class="profile-edit-label-text">(Optional)</span></span>
                                             <input name="middle_initial" id="editMiddleInitial">
                                             <span class="profile-edit-error" data-error-for="middle_initial"></span>
                                         </label>
                                     </div>
                                     <div class="profile-edit-grid profile-edit-grid-3 profile-edit-grid-row">
-                                        <label><span class="profile-edit-label-text">Extension <span>(Optional)</span></span>
+                                        <label><span class="profile-edit-label-text">Extension <span class="profile-edit-label-text">(Optional)</span></span>
                                             <input name="ex_name" id="editExtension">
                                             <span class="profile-edit-error" data-error-for="ex_name"></span>
                                         </label>
@@ -124,7 +124,7 @@ header('Expires: 0');
                                 </section>
 
                                 <section class="profile-edit-section">
-                                    <h3>Change Password <span>(Optional)</span></h3>
+                                    <h3>Change Password <span class="profile-edit-label-text">(Optional)</span></h3>
                                     <p class="profile-edit-hint">Leave these fields blank if you do not want to change your password.</p>
                                     <div class="profile-edit-grid profile-edit-grid-3">
                                         <label>Current Password

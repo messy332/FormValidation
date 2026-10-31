@@ -1,33 +1,5 @@
 let sidebarOpen = true;
 
-function capitalizeReasonInitial(input) {
-    var match = input.value.match(/^(\s*)(\p{Ll})/u);
-    if (!match) return;
-
-    var upperInitial = match[2].toLocaleUpperCase();
-    var initialOffset = match[1].length;
-    var selectionStart = input.selectionStart;
-    var selectionEnd = input.selectionEnd;
-    input.value = input.value.slice(0, initialOffset) + upperInitial + input.value.slice(initialOffset + match[2].length);
-
-    if (selectionStart !== null && selectionEnd !== null) {
-        var selectionDelta = upperInitial.length - match[2].length;
-        input.setSelectionRange(
-            selectionStart > initialOffset ? selectionStart + selectionDelta : selectionStart,
-            selectionEnd > initialOffset ? selectionEnd + selectionDelta : selectionEnd
-        );
-    }
-}
-
-document.addEventListener('input', function(event) {
-    var input = event.target;
-    if (input instanceof HTMLTextAreaElement
-        && input.closest('.modal-box')
-        && /(reason|message)/i.test(input.id)) {
-        capitalizeReasonInitial(input);
-    }
-});
-
 function showSystemMessage(message, type, onClose) {
     var existing = document.getElementById('systemMessageModal');
     if (existing) existing.remove();
@@ -85,12 +57,9 @@ function clearRequiredFieldValidation(inputId, errorId) {
 function validateRequiredTextField(inputId, errorId, focusInvalid) {
     var elements = getRequiredFieldValidationElements(inputId, errorId);
     var value = elements.input.value.trim();
-    var startsWithCapital = /^\p{Lu}/u.test(value);
-    var hasUppercaseAfterInitial = startsWithCapital && /^\p{Lu}[\s\S]*\p{Lu}/u.test(value);
-    var valid = startsWithCapital
-        && !hasUppercaseAfterInitial
-        && /^\p{Lu}[\p{Ll}\p{M}\p{N}\p{P}\p{S} \r\n\t]*$/u.test(value);
-    if (valid) {
+    var hasValue = value !== '';
+    var validCharacters = /^[\p{L}\p{M}\p{N}\s]+$/u.test(value);
+    if (hasValue && validCharacters) {
         clearRequiredFieldValidation(inputId, errorId);
         return true;
     }
@@ -98,13 +67,9 @@ function validateRequiredTextField(inputId, errorId, focusInvalid) {
     elements.input.classList.add('form-error');
     elements.input.setAttribute('aria-invalid', 'true');
     elements.input.setAttribute('aria-describedby', errorId);
-    elements.error.textContent = !value
+    elements.error.textContent = !hasValue
         ? 'This field is required.'
-        : !startsWithCapital
-            ? 'Start with a capital letter.'
-            : hasUppercaseAfterInitial
-                ? 'Subsequent letters must be lowercase.'
-                : 'Use letters, numbers, punctuation, and spaces only.';
+        : 'Special characters are not allowed';
     if (focusInvalid !== false) elements.input.focus();
     return false;
 }

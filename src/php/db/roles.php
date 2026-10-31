@@ -44,7 +44,9 @@ function hasMinRole($requiredRole) {
 }
 
 function isValidActionReason(string $reason): bool {
-    return preg_match('/^\p{Lu}[\p{Ll}\p{M}\p{N}\p{P}\p{S} \r\n\t]*$/u', trim($reason)) === 1;
+    $reason = trim($reason);
+    return preg_match('/\A[\p{L}\p{M}\p{N}\s]+\z/u', $reason) === 1
+        && preg_match('/[\p{L}\p{N}]/u', $reason) === 1;
 }
 
 function requireActionActorPassword(PDO $pdo, $password): void {

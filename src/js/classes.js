@@ -399,35 +399,55 @@ function submitForm() {
     };
 
     var url = editMode ? '../../db/db_classes.php?action=edit' : '../../db/db_classes.php?action=add';
-    fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })
-        .then(function(r) { return r.json(); })
-        .then(function(d) {
-            showToast(d.message, d.status === 'success' ? 'success' : 'error');
-            if (d.status === 'success') {
-                closeModal('form-modal');
-                // If adding and a client was selected, enroll them
-                if (!editMode) {
-                    var clientId = document.getElementById('f-client-id').value;
-                    if (clientId) {
-                        // Re-fetch list to get the new class id, then enroll
-                        fetch('../../db/db_classes.php?action=list')
-                            .then(function(r) { return r.json(); })
-                            .then(function(ld) {
-                                if (ld.status !== 'success') { load(); return; }
-                                var newest = ld.classes.reduce(function(a, b) { return a.id > b.id ? a : b; });
-                                fetch('../../db/db_classes.php?action=enroll', {
-                                    method:'POST', headers:{'Content-Type':'application/json'},
-                                    body: JSON.stringify({ class_id: newest.id, user_id: parseInt(clientId) })
-                                })
+    function saveClass() {
+        return fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                showToast(d.message, d.status === 'success' ? 'success' : 'error');
+                if (d.status === 'success') {
+                    closeModal('form-modal');
+                    // If adding and a client was selected, enroll them
+                    if (!editMode) {
+                        var clientId = document.getElementById('f-client-id').value;
+                        if (clientId) {
+                            // Re-fetch list to get the new class id, then enroll
+                            fetch('../../db/db_classes.php?action=list')
                                 .then(function(r) { return r.json(); })
-                                .then(function(ed) { showToast(ed.message, ed.status === 'success' ? 'success' : 'error'); load(); });
-                            });
-                        return;
+                                .then(function(ld) {
+                                    if (ld.status !== 'success') { load(); return; }
+                                    var newest = ld.classes.reduce(function(a, b) { return a.id > b.id ? a : b; });
+                                    fetch('../../db/db_classes.php?action=enroll', {
+                                        method:'POST', headers:{'Content-Type':'application/json'},
+                                        body: JSON.stringify({ class_id: newest.id, user_id: parseInt(clientId) })
+                                    })
+                                    .then(function(r) { return r.json(); })
+                                    .then(function(ed) { showToast(ed.message, ed.status === 'success' ? 'success' : 'error'); load(); });
+                                });
+                            return d;
+                        }
                     }
+                    load();
                 }
-                load();
+                return d;
+            });
+    }
+
+    if (editMode) {
+        saveClass();
+        return;
+    }
+
+    showActionReasonModal(function(reason) {
+        payload.reason = reason;
+        confirmSensitiveAction(
+            'Add the "' + payload.class_name + '" class with this schedule?',
+            'Add Class',
+            function(actorPassword) {
+                payload.actor_password = actorPassword;
+                return saveClass();
             }
-        });
+        );
+    }, 'Enter the reason for adding this class.');
 }
 
 

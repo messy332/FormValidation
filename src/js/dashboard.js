@@ -124,7 +124,7 @@ function showActionReasonModal(onSubmit, promptText) {
     var title = document.createElement('h2');
     title.id = 'actionReasonTitle';
     title.className = 'modal-title';
-    title.textContent = 'Reason for Editing';
+    title.textContent = 'Reason for This Action';
     header.appendChild(title);
 
     var body = document.createElement('div');
@@ -144,7 +144,7 @@ function showActionReasonModal(onSubmit, promptText) {
     input.rows = 4;
     input.required = true;
     input.maxLength = 500;
-    input.placeholder = 'Enter the reason for editing this account...';
+    input.placeholder = 'Enter a reason for this action...';
     input.className = 'form-input';
     input.style.cssText = 'resize:vertical;';
 

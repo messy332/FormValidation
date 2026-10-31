@@ -211,6 +211,17 @@ try {
             $re_password = trim($_POST['re_password'] ?? '');
             $role        = trim($_POST['role']        ?? 'user');
             $email       = htmlspecialchars(trim($_POST['email']     ?? ''));
+            $reason      = trim($_POST['reason']       ?? '');
+
+            if (!isValidActionReason($reason)) {
+                echo json_encode([
+                    'status' => 'error',
+                    'field' => 'reason',
+                    'message' => 'Special characters are not allowed'
+                ]);
+                exit;
+            }
+            requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
 
             if (empty($username)) {
                 echo json_encode(['status' => 'error', 'field' => 'username', 'message' => 'Username is required.']);
@@ -341,7 +352,7 @@ try {
             require_once __DIR__ . '/db_activity_log.php';
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                 $_SESSION['user_role'] ?? 'super_admin', 'User Created', 'New account created — requires first-time setup',
-                'insert', ($_SESSION['username'] ?? 'Super Admin') . ' created account for user: ' . $username);
+                'insert', ($_SESSION['username'] ?? 'Super Admin') . ' created account for user: ' . $username, $reason);
 
             $handoff = $role === 'super_admin' && $sessionRole === 'super_admin';
             if ($handoff) {

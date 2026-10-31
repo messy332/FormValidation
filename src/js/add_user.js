@@ -626,57 +626,38 @@ function submitAdd(e) {
         form.append('assignable_roles[]', 'user');
     }
 
-    fetch('../../db/db_users.php', { method: 'POST', body: form })
-        .then(function(r) {
-            var contentType = r.headers.get('content-type') || '';
-            if (!contentType.includes('application/json')) {
-                return r.text().then(function(text) {
-                    throw new Error('Server returned non-JSON: ' + text.substring(0, 200));
-                });
+    showActionReasonModal(function(reason) {
+        form.set('reason', reason);
+        confirmSensitiveAction(
+            'Create this account with the selected role and access? A notification email will be sent to the account email address.',
+            'Create Account',
+            function(actorPassword) {
+                form.set('actor_password', actorPassword);
+                return fetch('../../db/db_users.php', { method: 'POST', body: form })
+                    .then(function(r) {
+                        var contentType = r.headers.get('content-type') || '';
+                        if (!contentType.includes('application/json')) {
+                            return r.text().then(function(text) {
+                                throw new Error('Server returned non-JSON: ' + text.substring(0, 200));
+                            });
+                        }
+                        return r.json();
+                    })
+                    .then(function(data) {
+                        if (data.status === 'success') {
+                            closeModal('addModal');
+                            showToast(data.message || 'Account created successfully.', data.email_sent === false ? 'error' : 'success');
+                            if (data.force_logout) {
+                                window.location.replace('../../pages/login.php');
+                            } else {
+                                fetchUsers(currentPage);
+                            }
+                        }
+                        return data;
+                    });
             }
-            return r.json();
-        })
-        .then(function(data) {
-            if (data.status === 'success') {
-                closeModal('addModal');
-                showToast(data.message || 'Account created successfully.', data.email_sent === false ? 'error' : 'success');
-                if (data.force_logout) {
-                    window.location.replace('../../pages/login.php');
-                } else {
-                    fetchUsers(currentPage);
-                }
-            } else {
-                var msg = data.message || '';
-                var serverFields = {
-                    username:   { input: 'af_username',   error: 'af_err_username' },
-                    password:   { input: 'af_password',   error: 'af_err_password' },
-                    repassword: { input: 'af_repassword', error: 'af_err_repassword' },
-                    role:       { input: 'af_role',       error: 'af_err_role' },
-                    email:      { input: 'af_email',      error: 'af_err_email' }
-                };
-                var field = serverFields[data.field];
-                if (field) {
-                    afShowErr(field.input, field.error, msg || 'Please check this field.');
-                    var el = document.getElementById(field.input);
-                    if (el) {
-                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        setTimeout(function() { el.focus(); }, 300);
-                    }
-                } else if (msg.toLowerCase().includes('username')) {
-                    afShowErr('af_username', 'af_err_username', msg);
-                } else if (msg.toLowerCase().includes('email')) {
-                    afShowErr('af_email', 'af_err_email', msg);
-                } else if (msg.toLowerCase().includes('password')) {
-                    afShowErr('af_password', 'af_err_password', msg);
-                } else {
-                    showToast(msg || 'Failed to create account.', 'error');
-                }
-            }
-        })
-        .catch(function(err) {
-            console.error('Add user failed:', err);
-            showToast('Request failed: ' + (err.message || 'Unknown error'), 'error');
-        });
+        );
+    }, 'Enter the reason for creating this account.');
 }
 
 // ── DOMContentLoaded — eye toggles + blur duplicate checks ───────────────
@@ -1128,6 +1109,7 @@ function renderTable(users) {
         var u = users[i];
         var fullName = [u.first_name, u.middle_initial ? u.middle_initial + '.' : '', u.last_name]
             .filter(Boolean).join(' ') || '-';
+        var actionName = fullName === '-' ? u.username : fullName;
         var isBlocked = u.status === 'blocked';
         var blockLabel  = isBlocked ? 'Unblock' : 'Block';
         var blockColor  = isBlocked ? '#059669' : '#d97706';
@@ -1170,12 +1152,12 @@ function renderTable(users) {
             +       ((!window.userGrants || window.userGrants.canBlock)
                 ? (u.status === 'pending' || (window.sessionRole === 'admin' && (u.role === 'admin' || u.role === 'super_admin'))
                     ? ''
-                    : '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" data-action="block" data-id="' + esc(u.id) + '" data-status="' + esc(u.status) + '" data-name="' + esc(fullName) + '">' + blockLabel + '</button>')
+                    : '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" data-action="block" data-id="' + esc(u.id) + '" data-status="' + esc(u.status) + '" data-name="' + esc(actionName) + '">' + blockLabel + '</button>')
                 : '')
             +       ((!window.userGrants || window.userGrants.canDelete)
                 ? (u.status === 'pending'
                     ? ''
-                    : '<button class="is-danger" data-action="delete" data-id="' + esc(u.id) + '" data-name="' + esc(fullName) + '">Delete</button>')
+                    : '<button class="is-danger" data-action="delete" data-id="' + esc(u.id) + '" data-name="' + esc(actionName) + '">Delete</button>')
                 : '')
             +     '</div>'
             +   '</details>'

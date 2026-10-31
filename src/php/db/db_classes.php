@@ -137,6 +137,12 @@ try {
         requireFeaturePrivilege($pdo_conn, 'gym_classes', 'add');
         requireNotSuspended($pdo_conn);
         $d = json_decode(file_get_contents('php://input'), true);
+        $reason = trim($d['reason'] ?? '');
+        if (!isValidActionReason($reason)) {
+            echo json_encode(['status' => 'error', 'field' => 'reason', 'message' => 'Please enter a valid reason.']);
+            exit;
+        }
+        requireActionActorPassword($pdo_conn, $d['actor_password'] ?? '');
         $stmt = $pdo_conn->prepare(
             "INSERT INTO gym_classes (class_name, coach_name, schedule_day, schedule_time, schedule_end_time, description, max_slots, is_active)
              VALUES (:name, :coach, :day, :start, :end, :desc, :slots, :active)"
@@ -154,7 +160,7 @@ try {
         require_once __DIR__ . '/db_activity_log.php';
         logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
             $_SESSION['user_role'] ?? 'admin', 'Class Added', 'New gym class created',
-            'insert', ($_SESSION['username'] ?? 'Admin') . ' added class: ' . trim($d['class_name'] ?? ''));
+            'insert', ($_SESSION['username'] ?? 'Admin') . ' added class: ' . trim($d['class_name'] ?? ''), $reason);
         echo json_encode(['status' => 'success', 'message' => 'Class added successfully.']);
         exit;
     }

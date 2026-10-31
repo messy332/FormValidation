@@ -68,8 +68,14 @@ function getClientIP() {
 function logActivity($pdo, $user_id, $username, $user_role, $action, $description, $action_type, $action_description, $reason = null) {
     $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
     try {
-        // Ensure the reason column exists (added in v2 — safe to run every time)
-        $pdo->exec("ALTER TABLE activity_logs ADD COLUMN IF NOT EXISTS reason TEXT DEFAULT NULL AFTER action_description");
+        // Avoid MySQL DDL here: ALTER TABLE implicitly commits active transactions.
+        $reasonColumn = $pdo->query("SHOW COLUMNS FROM activity_logs LIKE 'reason'")->fetch(PDO::FETCH_ASSOC);
+        if (!$reasonColumn) {
+            if ($pdo->inTransaction()) {
+                throw new RuntimeException('The activity_logs.reason column must be added before starting a transaction.');
+            }
+            $pdo->exec("ALTER TABLE activity_logs ADD COLUMN reason TEXT DEFAULT NULL AFTER action_description");
+        }
 
         $stmt = $pdo->prepare(
             "INSERT INTO activity_logs

@@ -1,4 +1,9 @@
 # Prem Fitness Gym
+| Field    | Value                        |
+|----------|------------------------------|
+| Username | `Rene_123`                    |
+| Password | `Rene_123`                  |
+|
 
 ## Default Super Admin Accounts
 | Field    | Value                        |

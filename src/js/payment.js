@@ -376,12 +376,34 @@ function submitForm() {
     };
 
     var url = editMode ? '../../db/db_payments.php?action=edit' : '../../db/db_payments.php?action=add';
-    fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })
-        .then(function(r){ return r.json(); })
-        .then(function(d){
-            showToast(d.message, d.status === 'success' ? 'success' : 'error');
-            if (d.status === 'success') { closeModal('form-modal'); load(); }
-        });
+    function savePayment() {
+        return fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                showToast(d.message, d.status === 'success' ? 'success' : 'error');
+                if (d.status === 'success') { closeModal('form-modal'); load(); }
+                return d;
+            });
+    }
+
+    if (editMode) {
+        savePayment();
+        return;
+    }
+
+    var memberOption = document.getElementById('f-member').selectedOptions[0];
+    var memberName = memberOption ? memberOption.textContent : 'selected member';
+    showActionReasonModal(function(reason) {
+        payload.reason = reason;
+        confirmSensitiveAction(
+            'Add a payment for ' + memberName + ' under the "' + payload.plan_name + '" plan?',
+            'Add Payment',
+            function(actorPassword) {
+                payload.actor_password = actorPassword;
+                return savePayment();
+            }
+        );
+    }, 'Enter the reason for adding this payment.');
 }
 
 // Payment Modal

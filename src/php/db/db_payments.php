@@ -56,6 +56,12 @@ try {
         requireFeaturePrivilege($pdo_conn, 'payment_management', 'add');
         requireNotSuspended($pdo_conn);
         $d = json_decode(file_get_contents('php://input'), true);
+        $reason = trim($d['reason'] ?? '');
+        if (!isValidActionReason($reason)) {
+            echo json_encode(['status' => 'error', 'field' => 'reason', 'message' => 'Please enter a valid reason.']);
+            exit;
+        }
+        requireActionActorPassword($pdo_conn, $d['actor_password'] ?? '');
         $paid_at = ($d['status'] === 'paid' && !empty($d['paid_at'])) ? $d['paid_at'] : null;
         $stmt = $pdo_conn->prepare(
             "INSERT INTO payments (user_id, plan_name, amount, status, paid_at, due_date)
@@ -72,7 +78,7 @@ try {
         require_once __DIR__ . '/db_activity_log.php';
         logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
             $_SESSION['user_role'] ?? 'super_admin', 'Payment Added', 'New payment record created',
-            'insert', ($_SESSION['username'] ?? 'Admin') . ' added payment for user ID: ' . $d['user_id']);
+            'insert', ($_SESSION['username'] ?? 'Admin') . ' added payment for user ID: ' . $d['user_id'], $reason);
         echo json_encode(['status' => 'success', 'message' => 'Payment record added.']);
         exit;
     }

@@ -29,7 +29,7 @@ function registrationErrors(array $data, $includeAddress) {
     if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($data['email']) > 45) $errors['email'] = 'Enter a valid email address.';
     if (!preg_match('/^[A-Za-z][A-Za-z0-9_]{2,14}$/', $data['username'])) $errors['username'] = 'Username must be 3–15 characters and use only letters, numbers, or underscores.';
     elseif (!preg_match('/^[A-Za-z][A-Za-z0-9]*_\d{3}$/', $data['username'])) $errors['username'] = 'Username must end with an underscore followed by exactly 3 digits.';
-    if (strlen($data['password']) < 8 || strlen($data['password']) > 72) $errors['password'] = 'Password must be 8–72 characters.';
+    if (strlen($data['password']) < 8 || strlen($data['password']) > 12) $errors['password'] = 'Password must be 8-12 characters.';
     elseif (!preg_match('/[A-Z]/', $data['password']) || !preg_match('/[a-z]/', $data['password']) || !preg_match('/\d/', $data['password'])) $errors['password'] = 'Password must include uppercase, lowercase, and a number.';
     if (!hash_equals($data['password'], $data['re_password'])) $errors['re_password'] = 'Passwords do not match.';
     if ($includeAddress) {

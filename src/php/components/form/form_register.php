@@ -102,7 +102,7 @@ $next_id = AccountId::previewNextId($pdo_conn);
             </button>
             <label for="password" class="block -mt-1 text-sm font-semibold text-slate-700">Password<span class="text-red-700 font-2xl">*</span></label>
             <!-- Using the Function to get the missing requirement of the password and the strength of the length -->
-            <input id="password" name="password" type="password" autocomplete="new-password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none
+            <input id="password" name="password" type="password" maxlength="12" autocomplete="new-password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:outline-none
             focus:shadow-md shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full" oninput="passWord()">
         </div>
 
@@ -113,7 +113,7 @@ $next_id = AccountId::previewNextId($pdo_conn);
                 <span><img class="h-[25px] w-[25px] ml-[30px] mt-[22px]" id="eyeIcon" src="../../images/icons/eye.png" alt="Toggle visibility"></span>
             </button>
             <label for="re_password" class="block -mt-1 text-sm font-semibold text-slate-700">Re-enter Password<span class="text-red-700 font-2xl">*</span></label>
-            <input id="re_password" name="re_password" type="password" autocomplete="new-password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md
+            <input id="re_password" name="re_password" type="password" maxlength="12" autocomplete="new-password" class="border-2 border-red-950 p-1 rounded-lg shadow-2xl focus:outline-none focus:shadow-md
             shadow-black-500/50 focus:border-none focus:ring ring-red-950 w-full">
         </div>
     </div>

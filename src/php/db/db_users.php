@@ -238,6 +238,10 @@ try {
                 echo json_encode(['status' => 'error', 'field' => 'repassword', 'message' => 'Passwords do not match.']);
                 exit;
             }
+            if (strlen($password) < 8 || strlen($password) > 12) {
+                echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Password must be 8-12 characters.']);
+                exit;
+            }
 
             // Validate role
             $allowedRoles = ['user', 'admin', 'super_admin'];
@@ -547,6 +551,10 @@ try {
             $new_password = trim($_POST['password'] ?? '');
             $hashed = null;
             if (!empty($new_password)) {
+                if (strlen($new_password) < 8 || strlen($new_password) > 12) {
+                    echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Password must be 8-12 characters.']);
+                    exit;
+                }
                 // Prevent setting the same password that is already in use
                 $curPwStmt = $pdo_conn->prepare("SELECT password FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1");
                 $curPwStmt->bindValue(':id', $user_id);

@@ -64,7 +64,7 @@
             var password = field('new_password').value;
             var confirm = field('confirm_password').value;
             if (!password) errors.new_password = 'Input field required.';
-            else if (password.length < 8 || password.length > 20 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password) || !/[\W_]/.test(password) || /\s/.test(password)) errors.new_password = 'Password must be 8-20 characters with uppercase, lowercase, number, and special character.';
+            else if (password.length < 8 || password.length > 12 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password) || !/[\W_]/.test(password) || /\s/.test(password)) errors.new_password = 'Password must be 8-12 characters with uppercase, lowercase, number, and special character.';
             if (!confirm) errors.confirm_password = 'Input field required.';
             else if (password !== confirm) errors.confirm_password = 'Passwords do not match.';
         }

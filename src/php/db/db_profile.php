@@ -233,8 +233,8 @@ try {
                 $errors['new_password'] = 'Cannot be a reserved word.';
             } elseif (preg_match('/^(.)\\1+$/u', $newPassword)) {
                 $errors['new_password'] = 'Cannot be all the same character.';
-            } elseif (strlen($newPassword) < 8 || strlen($newPassword) > 20) {
-                $errors['new_password'] = 'Password must be 8-20 characters.';
+            } elseif (strlen($newPassword) < 8 || strlen($newPassword) > 12) {
+                $errors['new_password'] = 'Password must be 8-12 characters.';
             } elseif (!preg_match('/[A-Z]/', $newPassword)) {
                 $errors['new_password'] = 'Must contain an uppercase letter.';
             } elseif (!preg_match('/[a-z]/', $newPassword)) {
@@ -368,8 +368,8 @@ try {
             $emailStmt->execute([':email' => $email, ':id' => $userId]);
             if ($emailStmt->fetchColumn()) $errors['email'] = 'Email already exists.';
         }
-        if (strlen($newPassword) < 8 || strlen($newPassword) > 20 || !preg_match('/[A-Z]/', $newPassword) || !preg_match('/[a-z]/', $newPassword) || !preg_match('/\d/', $newPassword) || !preg_match('/[\W_]/', $newPassword) || preg_match('/\s/', $newPassword)) {
-            $errors['new_password'] = 'Password must be 8-20 characters with uppercase, lowercase, number, and special character.';
+        if (strlen($newPassword) < 8 || strlen($newPassword) > 12 || !preg_match('/[A-Z]/', $newPassword) || !preg_match('/[a-z]/', $newPassword) || !preg_match('/\d/', $newPassword) || !preg_match('/[\W_]/', $newPassword) || preg_match('/\s/', $newPassword)) {
+            $errors['new_password'] = 'Password must be 8-12 characters with uppercase, lowercase, number, and special character.';
         }
         if ($newPassword !== $confirmPassword) $errors['confirm_password'] = 'Passwords do not match.';
         $duplicateQuestionIds = [];
@@ -638,10 +638,10 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'New passwords do not match.']);
             exit;
         }
-        if (strlen($new) < 8 || strlen($new) > 20 ||
+        if (strlen($new) < 8 || strlen($new) > 12 ||
             !preg_match('/[A-Z]/', $new) || !preg_match('/[a-z]/', $new) ||
             !preg_match('/\d/', $new) || !preg_match('/[\W_]/', $new) || preg_match('/\s/', $new)) {
-            echo json_encode(['status' => 'error', 'message' => 'Password must be 8-20 characters with uppercase, lowercase, number, and special character.']);
+            echo json_encode(['status' => 'error', 'message' => 'Password must be 8-12 characters with uppercase, lowercase, number, and special character.']);
             exit;
         }
 

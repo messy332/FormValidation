@@ -130,11 +130,11 @@ const passwordRules = {
     hasNumber: (pwd) => /\d/.test(pwd),
     hasSpecialChar: (pwd) => /[\W_]/.test(pwd),
     hasNoSpaces: (pwd) => !/\s/.test(pwd),
-    isCorrectLength: (pwd) => pwd.length >= 8 && pwd.length <= 20,
+    isCorrectLength: (pwd) => pwd.length >= 8 && pwd.length <= 12,
     // Get list of missing requirements
     getMissingRequirements: function (password) {
         const missing = [];
-        if (!this.isCorrectLength(password)) missing.push('8-20 characters');
+        if (!this.isCorrectLength(password)) missing.push('8-12 characters');
         if (!this.hasNoSpaces(password)) missing.push('no spaces');
         if (!this.hasUppercase(password)) missing.push('uppercase letter');
         if (!this.hasLowercase(password)) missing.push('lowercase letter');

@@ -291,7 +291,7 @@
                 else if (/(.)\1\1/.test(newPassword)) errors.new_password = 'Cannot contain repeated letters.';
                 else if (/^(password|admin|user)$/i.test(newPassword.trim())) errors.new_password = 'Cannot be a reserved word.';
                 else if (/^(.)\1+$/.test(newPassword)) errors.new_password = 'Cannot be all the same character.';
-                else if (newPassword.length < 8 || newPassword.length > 20) errors.new_password = 'Password must be 8-20 characters.';
+                else if (newPassword.length < 8 || newPassword.length > 12) errors.new_password = 'Password must be 8-12 characters.';
                 else if (!/[A-Z]/.test(newPassword)) errors.new_password = 'Must contain an uppercase letter.';
                 else if (!/[a-z]/.test(newPassword)) errors.new_password = 'Must contain a lowercase letter.';
                 else if (!/\d/.test(newPassword)) errors.new_password = 'Must contain a digit.';

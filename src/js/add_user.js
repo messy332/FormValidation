@@ -56,10 +56,10 @@ function afCheckPass() {
     var lower   = /[a-z]/.test(pw);
     var hasDigit= /\d/.test(pw);
     var special = /[\W_]/.test(pw);
-    var len     = pw.length >= 8 && pw.length <= 20;
+    var len     = pw.length >= 8 && pw.length <= 12;
     var noSpace = !/\s/.test(pw);
     var missing = [];
-    if (!len)     missing.push('8-20 characters');
+    if (!len)     missing.push('8-12 characters');
     if (!noSpace) missing.push('no spaces');
     if (!upper)   missing.push('uppercase letter');
     if (!lower)   missing.push('lowercase letter');
@@ -560,7 +560,7 @@ function submitAdd(e) {
         passwordInvalid = true;
     } else if (disable_spaces.test(pw)) {
         passwordInvalid = true;
-    } else if (pw.length < 8 || pw.length > 20) {
+    } else if (pw.length < 8 || pw.length > 12) {
         passwordInvalid = true;
     } else if (!/[A-Z]/.test(pw)) {
         passwordInvalid = true;
@@ -756,7 +756,7 @@ function efGetChecks() {
     var passRule = mapped.find(function(r) { return r.id === 'ef_password'; });
     if (passRule) {
         passRule.validations = [
-            { test: function(v) { if (!anyFilled()) return true; return v.length >= 8 && v.length <= 20; }, msg: '8–20 characters required.' },
+            { test: function(v) { if (!anyFilled()) return true; return v.length >= 8 && v.length <= 12; }, msg: '8–12 characters required.' },
             { test: function(v) { if (!anyFilled()) return true; return /[A-Z]/.test(v); }, msg: 'Needs an uppercase letter.' },
             { test: function(v) { if (!anyFilled()) return true; return /[a-z]/.test(v); }, msg: 'Needs a lowercase letter.' },
             { test: function(v) { if (!anyFilled()) return true; return /\d/.test(v); }, msg: 'Needs a digit.' },
@@ -790,9 +790,9 @@ function efCheckPass() {
     if (!pw) { el.textContent = ''; return; }
     var upper = /[A-Z]/.test(pw), lower = /[a-z]/.test(pw),
         hasD  = /\d/.test(pw),    spec  = /[\W_]/.test(pw),
-        len   = pw.length >= 8 && pw.length <= 20, noSp = !/\s/.test(pw);
+        len   = pw.length >= 8 && pw.length <= 12, noSp = !/\s/.test(pw);
     var missing = [];
-    if (!len)  missing.push('8-20 characters');
+    if (!len)  missing.push('8-12 characters');
     if (!noSp) missing.push('no spaces');
     if (!upper)missing.push('uppercase letter');
     if (!lower)missing.push('lowercase letter');

@@ -48,6 +48,14 @@ try {
         // Sanitize input data
         $password = trim($_POST['password']);
         $re_password = trim($_POST['re-password']);
+        if (strlen($password) < 8 || strlen($password) > 12) {
+            echo json_encode(['status' => 'error', 'field' => 'password', 'message' => 'Password must be 8-12 characters.']);
+            exit;
+        }
+        if ($password !== $re_password) {
+            echo json_encode(['status' => 'error', 'field' => 're-password', 'message' => 'Passwords do not match.']);
+            exit;
+        }
         // Prevent password reuse (security measure)
         $stmt = $pdo_conn->prepare("SELECT password FROM signup WHERE id = :id");
         $stmt->bindValue(':id', $user_id, PDO::PARAM_STR);

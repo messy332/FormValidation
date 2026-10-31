@@ -109,7 +109,7 @@
         <div>
             <label for="password" class="block text-sm font-semibold text-slate-700 mb-1">New Password<span class="text-red-700 text-xl">*</span></label>
             <div class="relative">
-                <input id="password" name="password" type="password" class="border-2 border-red-950 p-2 pr-10 shadow-2xl rounded-lg 
+                <input id="password" name="password" type="password" maxlength="12" class="border-2 border-red-950 p-2 pr-10 shadow-2xl rounded-lg
                 focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-2 focus:ring-red-950 focus:border-red-950 w-full h-[42px]" 
                 placeholder="Enter New Password">
                 <button type="button" id="togglePassword" class="absolute right-2 top-[11px] text-red-950">
@@ -121,7 +121,7 @@
             <label for="re-password" class="block text-sm font-semibold text-slate-700 mb-1">Confirm Password<span class="text-red-700 
             text-xl">*</span></label>
             <div class="relative">
-                <input id="re-password" name="re-password" type="password" class="border-2 border-red-950 p-2 pr-10 shadow-2xl rounded-lg 
+                <input id="re-password" name="re-password" type="password" maxlength="12" class="border-2 border-red-950 p-2 pr-10 shadow-2xl rounded-lg
                 focus:outline-none focus:shadow-md shadow-black-500/50 focus:ring-2 focus:ring-red-950 focus:border-red-950 w-full h-[42px]"
                  placeholder="Re-enter Password">
                 <button type="button" id="togglePassword1" class="absolute right-2 top-[11px] text-red-950">

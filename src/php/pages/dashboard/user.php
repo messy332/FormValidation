@@ -189,7 +189,7 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
                     <div>
                         <label class="af-label">Password<span class="af-required">*</span></label>
                         <div class="af-eye-wrap">
-                            <input id="af_password" class="af-input" type="password" style="padding-right:30px;" oninput="afCheckPass()" autocomplete="new-password">
+                            <input id="af_password" class="af-input" type="password" maxlength="12" style="padding-right:30px;" oninput="afCheckPass()" autocomplete="new-password">
                             <button type="button" class="af-eye-btn" id="af_tog_pass">
                                 <img id="af_eye_pass" src="../../../images/icons/eye.png" style="width:18px;height:18px;" alt="toggle">
                             </button>
@@ -200,7 +200,7 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
                     <div>
                         <label class="af-label">Re-type Password<span class="af-required">*</span></label>
                         <div class="af-eye-wrap">
-                            <input id="af_repassword" class="af-input" type="password" style="padding-right:30px;" oninput="afCheckPassMatch()" autocomplete="new-password">
+                            <input id="af_repassword" class="af-input" type="password" maxlength="12" style="padding-right:30px;" oninput="afCheckPassMatch()" autocomplete="new-password">
                             <button type="button" class="af-eye-btn" id="af_tog_repass">
                                 <img id="af_eye_repass" src="../../../images/icons/eye.png" style="width:18px;height:18px;" alt="toggle">
                             </button>
@@ -350,7 +350,7 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
                     <div>
                         <label class="af-label">New Password<span class="af-optional">(Leave blank to keep current)</span></label>
                         <div class="af-eye-wrap">
-                            <input id="ef_password" class="af-input" type="password" style="padding-right:30px;" placeholder="Leave blank to keep current" oninput="efCheckPass()">
+                            <input id="ef_password" class="af-input" type="password" maxlength="12" style="padding-right:30px;" placeholder="Leave blank to keep current" oninput="efCheckPass()">
                             <button type="button" class="af-eye-btn" id="ef_tog_pass">
                                 <img id="ef_eye_pass" src="../../../images/icons/eye.png" style="width:18px;height:18px;" alt="toggle">
                             </button>
@@ -361,7 +361,7 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
                     <div>
                         <label class="af-label">Retype New Password<span class="af-optional">*</span></label>
                         <div class="af-eye-wrap">
-                            <input id="ef_repassword" class="af-input" type="password" style="padding-right:30px;" placeholder="Retype new password" oninput="efCheckPassMatch()">
+                            <input id="ef_repassword" class="af-input" type="password" maxlength="12" style="padding-right:30px;" placeholder="Retype new password" oninput="efCheckPassMatch()">
                             <button type="button" class="af-eye-btn" id="ef_tog_repass">
                                 <img id="ef_eye_repass" src="../../../images/icons/eye.png" style="width:18px;height:18px;" alt="toggle">
                             </button>

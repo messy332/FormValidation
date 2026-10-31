@@ -48,10 +48,10 @@ function pwCheckPass() {
     var lower   = /[a-z]/.test(pw);
     var hasDigit= /\d/.test(pw);
     var special = /[\W_]/.test(pw);
-    var len     = pw.length >= 8 && pw.length <= 20;
+    var len     = pw.length >= 8 && pw.length <= 12;
     var noSpace = !/\s/.test(pw);
     var missing = [];
-    if (!len)     missing.push('8-20 characters');
+    if (!len)     missing.push('8-12 characters');
     if (!noSpace) missing.push('no spaces');
     if (!upper)   missing.push('uppercase letter');
     if (!lower)   missing.push('lowercase letter');
@@ -378,7 +378,7 @@ function pwGetChecks() {
             { test: function(v) { return !consecutive_letters.test(v); },                   msg: 'Cannot contain repeated letters.' },
             { test: function(v) { return !reserved_word.test(v.trim()); },                  msg: 'Cannot be a reserved word.' },
             { test: function(v) { return !/^(.)\1+$/.test(v); },                            msg: 'Cannot be all the same character.' },
-            { test: function(v) { return v.length >= 8 && v.length <= 20; },                msg: 'Password must be 8-20 characters.' },
+            { test: function(v) { return v.length >= 8 && v.length <= 12; },                msg: 'Password must be 8-12 characters.' },
             { test: function(v) { return /[A-Z]/.test(v); },                                 msg: 'Must contain an uppercase letter.' },
             { test: function(v) { return /[a-z]/.test(v); },                                 msg: 'Must contain a lowercase letter.' },
             { test: function(v) { return /\d/.test(v); },                                    msg: 'Must contain a digit.' },

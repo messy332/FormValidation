@@ -123,8 +123,8 @@ if ($_role === 'admin') {
                                 <th style="width:120px;">ID Number</th>
                                 <th style="width:140px;">Username</th>
                                 <th style="width:180px;">User</th>
-                                <th>Action</th>
-                                <th style="width:30%;">Reason</th>
+                                <th style="width:30%;">Action</th>
+                                <th style="width:20%;">Reason</th>
                                 <th style="width:160px;">Source</th>
                                 <th style="width:160px;">Timestamp</th>
                             </tr>

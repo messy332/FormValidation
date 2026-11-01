@@ -12,7 +12,7 @@ require_once __DIR__ . '/../lib/AccountEmail.php';
 require_once __DIR__ . '/../lib/Grants.php';
 
 try {
-    // GET — fetch paginated list from pending_registrations
+    // GET — fetch paginated list from pending_registrations AND signup accounts set back to pending
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['fetch'])) {
         requireFeaturePrivilege($pdo_conn, 'account_approvals', 'view');
         $page     = max(1, (int)($_GET['page']  ?? 1));
@@ -24,11 +24,12 @@ try {
         $date_from = trim($_GET['date_from'] ?? '');
         $date_to   = trim($_GET['date_to']   ?? '');
 
-        $where  = 'WHERE 1=1';
+        // Build filter conditions applied to both sub-queries in the UNION
+        $filterWhere  = '';
         $params = [];
 
         if (trim($_GET['search'] ?? '') !== '') {
-            $where .= ' AND (id LIKE :search OR first_name LIKE :search2 OR last_name LIKE :search3
+            $filterWhere .= ' AND (id LIKE :search OR first_name LIKE :search2 OR last_name LIKE :search3
                           OR username LIKE :search4 OR email_address LIKE :search5)';
             $params[':search']  = $search;
             $params[':search2'] = $search;
@@ -38,34 +39,62 @@ try {
         }
 
         if ($sex !== '') {
-            $where .= ' AND sex = :sex';
+            $filterWhere .= ' AND sex = :sex';
             $params[':sex'] = $sex;
         }
 
         if ($date_from !== '') {
-            $where .= ' AND DATE(submitted_at) >= :date_from';
+            $filterWhere .= ' AND DATE(submitted_at) >= :date_from';
             $params[':date_from'] = $date_from;
         }
 
         if ($date_to !== '') {
-            $where .= ' AND DATE(submitted_at) <= :date_to';
+            $filterWhere .= ' AND DATE(submitted_at) <= :date_to';
             $params[':date_to'] = $date_to;
         }
 
-        $count_stmt = $pdo_conn->prepare("SELECT COUNT(*) FROM pending_registrations $where");
-        foreach ($params as $k => $v) $count_stmt->bindValue($k, $v);
+        // UNION: new registrations from pending_registrations + accounts set back to pending in signup
+        // Each side needs its own filter with separate param names to avoid PDO named-param conflicts.
+        $params1 = [];
+        $params2 = [];
+        foreach ($params as $k => $v) {
+            $params1[$k]        = $v;
+            $params2[$k . '_b'] = $v;
+        }
+
+        // Build the signup side filter — uses created_time instead of submitted_at
+        $filterWhere1 = $filterWhere;
+        $filterWhere2 = str_replace(
+            array_keys($params),
+            array_keys($params2),
+            str_replace('submitted_at', 'created_time', $filterWhere)
+        );
+
+        $unionSql = "
+            (SELECT id, first_name, middle_initial, last_name, email_address, username,
+                    submitted_at AS created_time, 'new' AS source
+             FROM pending_registrations WHERE 1=1 $filterWhere1)
+            UNION ALL
+            (SELECT id, first_name, middle_initial, last_name, email_address, username,
+                    created_time, 'resubmit' AS source
+             FROM signup WHERE status = 'pending' AND is_deleted = 0 $filterWhere2)
+        ";
+
+        $allParams = array_merge($params1, $params2);
+
+        $count_stmt = $pdo_conn->prepare("SELECT COUNT(*) FROM ($unionSql) AS combined");
+        foreach ($allParams as $k => $v) $count_stmt->bindValue($k, $v);
         $count_stmt->execute();
         $total       = (int)$count_stmt->fetchColumn();
         $total_pages = (int)ceil($total / $per_page);
 
         $stmt = $pdo_conn->prepare(
-            "SELECT id, first_name, middle_initial, last_name, email_address, username, submitted_at AS created_time
-             FROM pending_registrations
-             $where
-             ORDER BY submitted_at ASC
+            "SELECT id, first_name, middle_initial, last_name, email_address, username, created_time, source
+             FROM ($unionSql) AS combined
+             ORDER BY created_time ASC
              LIMIT :limit OFFSET :offset"
         );
-        foreach ($params as $k => $v) $stmt->bindValue($k, $v);
+        foreach ($allParams as $k => $v) $stmt->bindValue($k, $v);
         $stmt->bindValue(':limit',  $per_page, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset,   PDO::PARAM_INT);
         $stmt->execute();
@@ -99,11 +128,23 @@ try {
         }
         requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
 
-        // Fetch the pending record
+        // Fetch the pending record — check pending_registrations first, then signup (status=pending)
         $fetch = $pdo_conn->prepare("SELECT * FROM pending_registrations WHERE id = :id LIMIT 1");
         $fetch->bindValue(':id', $user_id);
         $fetch->execute();
         $pending = $fetch->fetch(PDO::FETCH_ASSOC);
+        $fromSignup = false;
+
+        if (!$pending) {
+            // Check if this is an already-approved account set back to pending
+            $fetch2 = $pdo_conn->prepare("SELECT * FROM signup WHERE id = :id AND status = 'pending' AND is_deleted = 0 LIMIT 1");
+            $fetch2->bindValue(':id', $user_id);
+            $fetch2->execute();
+            $pending = $fetch2->fetch(PDO::FETCH_ASSOC);
+            if ($pending) {
+                $fromSignup = true;
+            }
+        }
 
         if (!$pending) {
             echo json_encode(['status' => 'error', 'message' => 'Pending registration not found or already processed.']);
@@ -120,6 +161,26 @@ try {
 
         if ($action === 'approve') {
             $pdo_conn->beginTransaction();
+
+            if ($fromSignup) {
+                // Account already exists in signup — just set it back to approved
+                $upd = $pdo_conn->prepare(
+                    "UPDATE signup SET status = 'approved', reviewed_by = :reviewed_by, approved_by = :approved_by,
+                     reviewed_time = :reviewed_time, approval_time = :approval_time
+                     WHERE id = :id AND status = 'pending' AND is_deleted = 0"
+                );
+                $upd->bindValue(':reviewed_by',   $reviewed_by);
+                $upd->bindValue(':approved_by',   $reviewed_by);
+                $upd->bindValue(':reviewed_time', $reviewed_time);
+                $upd->bindValue(':approval_time', $reviewed_time);
+                $upd->bindValue(':id',            $user_id);
+                $upd->execute();
+                if ($upd->rowCount() === 0) {
+                    $pdo_conn->rollBack();
+                    echo json_encode(['status' => 'error', 'message' => 'Account not found or already processed.']);
+                    exit;
+                }
+            } else {
             $pendingLock = $pdo_conn->prepare(
                 'SELECT id FROM pending_registrations WHERE id = :id FOR UPDATE'
             );
@@ -189,6 +250,7 @@ try {
             $del = $pdo_conn->prepare("DELETE FROM pending_registrations WHERE id = :id");
             $del->bindValue(':id', $user_id);
             $del->execute();
+            } // end else (from pending_registrations)
             $pdo_conn->commit();
 
             // Log action
@@ -215,10 +277,23 @@ try {
             ]);
 
         } else {
+            // Reject
+            if ($fromSignup) {
+                // Account is in signup — set status to rejected
+                $upd = $pdo_conn->prepare(
+                    "UPDATE signup SET status = 'rejected', reviewed_by = :reviewed_by, reviewed_time = :reviewed_time
+                     WHERE id = :id AND status = 'pending' AND is_deleted = 0"
+                );
+                $upd->bindValue(':reviewed_by',   $reviewed_by);
+                $upd->bindValue(':reviewed_time', $reviewed_time);
+                $upd->bindValue(':id',            $user_id);
+                $upd->execute();
+            } else {
             // Reject — delete from pending_registrations
             $del = $pdo_conn->prepare("DELETE FROM pending_registrations WHERE id = :id");
             $del->bindValue(':id', $user_id);
             $del->execute();
+            }
 
             // Log action
             require_once __DIR__ . '/db_activity_log.php';

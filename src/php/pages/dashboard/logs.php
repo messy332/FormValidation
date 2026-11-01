@@ -326,6 +326,11 @@ function renderTable(logs) {
             +     '<span style="font-weight:700;color:#111827;font-size:13px;">' + esc(l.action || '-') + '</span>'
             +   '</div>'
             +   '<div style="color:#6b7280;font-size:12px;margin-top:2px;">' + esc(l.action_description || '') + '</div>'
+            +   (l.deletion_attachment_id
+                ? '<a href="../../db/db_users.php?download_deletion_attachment=' + encodeURIComponent(l.deletion_attachment_id)
+                    + '" onclick="event.stopPropagation()" target="_blank" rel="noopener" style="display:inline-block;margin-top:5px;color:#7f1d1d;font-size:12px;text-decoration:underline;">Evidence: '
+                    + esc(l.deletion_attachment_name || 'Download file') + '</a>'
+                : '')
             + '</td>'
             // REASON: independent reason column
             + '<td style="padding:12px 16px;color:#7f1d1d;font-size:12px;vertical-align:top;word-break:break-word;">' + esc(l.reason || '-') + '</td>'

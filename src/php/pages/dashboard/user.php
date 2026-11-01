@@ -451,7 +451,7 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
 
 <!-- Block Confirm Modal -->
 <div id="blockModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
-    <div class="modal-box" style="width:90%;max-width:420px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
+    <div class="modal-box" style="width:90%;max-width:480px;padding:0;border:2px solid #7f1d1d;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;">
         <div style="background:#7f1d1d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
             <span id="blockHeaderTitle" style="color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Block User</span>
             <button onclick="closeModal('blockModal')" style="background:none;border:none;cursor:pointer;color:#fff;font-size:22px;line-height:1;">&times;</button>
@@ -498,6 +498,14 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
                 <textarea id="deleteReason" rows="3" required placeholder="Explain why this user should be deleted..."
                     style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;resize:vertical;font-family:inherit;"></textarea>
                 <div id="deleteReasonErr" class="field-error" role="alert" aria-live="polite"></div>
+            </div>
+            <div id="deleteEvidenceWrap" style="display:none;text-align:left;margin-bottom:20px;">
+                <label for="deleteEvidence" style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">
+                    Supporting file (PDF, JPG, or PNG; max 5 MB)<span style="color:#b91c1c;"> *</span>
+                </label>
+                <input id="deleteEvidence" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                    style="width:100%;box-sizing:border-box;font-size:12px;">
+                <div id="deleteEvidenceErr" class="field-error" role="alert" aria-live="polite"></div>
             </div>
             <div id="deleteAdminNote" style="display:none;background:#fef3c7;border:1px solid #fbbf24;border-radius:8px;padding:10px 14px;margin-bottom:20px;text-align:left;">
                 <span style="font-size:12px;color:#92400e;">Your request will be sent to the super admin for review before the user is deleted.</span>

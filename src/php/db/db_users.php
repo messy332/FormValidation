@@ -13,7 +13,137 @@ require_once __DIR__ . '/db_connection.php';
 require_once __DIR__ . '/../lib/PasswordPolicy.php';
 require_once __DIR__ . '/../lib/AccountEmail.php';
 
+function ensureDeletionAttachmentsTable(PDO $pdo): void {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `deletion_attachments` (
+        `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        `request_id` INT NOT NULL,
+        `original_name` VARCHAR(255) NOT NULL,
+        `mime_type` VARCHAR(100) NOT NULL,
+        `file_size` INT UNSIGNED NOT NULL,
+        `file_data` MEDIUMBLOB NOT NULL,
+        `created_by` VARCHAR(10) NOT NULL,
+        `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY `uq_deletion_attachments_request` (`request_id`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+
+function validateDeletionAttachment(array $file): array {
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        throw new InvalidArgumentException('Attach a supporting file before confirming the deletion.');
+    }
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        throw new InvalidArgumentException('The supporting file could not be uploaded. Please try again.');
+    }
+
+    $tmpName = $file['tmp_name'] ?? '';
+    if ($tmpName === '' || !is_uploaded_file($tmpName)) {
+        throw new InvalidArgumentException('Select a valid supporting file.');
+    }
+    $fileSize = filesize($tmpName);
+    if ($fileSize === false || $fileSize < 1) {
+        throw new InvalidArgumentException('Select a valid supporting file.');
+    }
+    if ($fileSize > 5 * 1024 * 1024) {
+        throw new InvalidArgumentException('The supporting file must be 5 MB or smaller.');
+    }
+
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    if ($finfo === false) {
+        throw new RuntimeException('Unable to verify the supporting file type.');
+    }
+    $mimeType = finfo_file($finfo, $tmpName);
+    finfo_close($finfo);
+
+    $allowedTypes = [
+        'application/pdf' => ['pdf'],
+        'image/jpeg' => ['jpg', 'jpeg'],
+        'image/png' => ['png'],
+    ];
+    $extension = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
+    if (!is_string($mimeType) || !isset($allowedTypes[$mimeType]) || !in_array($extension, $allowedTypes[$mimeType], true)) {
+        throw new InvalidArgumentException('Attach a PDF, JPG, or PNG file.');
+    }
+
+    $contents = file_get_contents($tmpName);
+    if ($contents === false) {
+        throw new RuntimeException('Unable to read the supporting file.');
+    }
+
+    $originalName = basename((string)$file['name']);
+    $originalName = preg_replace('/[\x00-\x1F\x7F]/', '', $originalName);
+    $originalName = substr($originalName, 0, 255);
+
+    return [
+        'original_name' => $originalName,
+        'mime_type' => $mimeType,
+        'file_size' => $fileSize,
+        'file_data' => $contents,
+    ];
+}
+
+function saveDeletionAttachment(PDO $pdo, int $requestId, array $attachment): void {
+    $stmt = $pdo->prepare(
+        "INSERT INTO deletion_attachments
+            (request_id, original_name, mime_type, file_size, file_data, created_by)
+         VALUES (:request_id, :original_name, :mime_type, :file_size, :file_data, :created_by)"
+    );
+    $stmt->bindValue(':request_id', $requestId, PDO::PARAM_INT);
+    $stmt->bindValue(':original_name', $attachment['original_name']);
+    $stmt->bindValue(':mime_type', $attachment['mime_type']);
+    $stmt->bindValue(':file_size', $attachment['file_size'], PDO::PARAM_INT);
+    $stmt->bindValue(':file_data', $attachment['file_data'], PDO::PARAM_LOB);
+    $stmt->bindValue(':created_by', (string)($_SESSION['user_id'] ?? ''));
+    $stmt->execute();
+}
+
 try {
+
+    // ── GET: securely download retained deletion evidence ────────────────
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['download_deletion_attachment'])) {
+        if (($_SESSION['user_role'] ?? '') !== 'super_admin') {
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
+            exit;
+        }
+
+        $attachmentId = filter_var($_GET['download_deletion_attachment'], FILTER_VALIDATE_INT);
+        if (!$attachmentId || $attachmentId < 1) {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'Invalid attachment ID.']);
+            exit;
+        }
+
+        ensureDeletionAttachmentsTable($pdo_conn);
+        $stmt = $pdo_conn->prepare(
+            "SELECT da.original_name, da.mime_type, da.file_data
+             FROM deletion_attachments da
+             INNER JOIN access_requests ar ON ar.id = da.request_id
+             WHERE da.id = :id AND ar.requested_feature IN ('delete_user', 'deleted_user_id')
+             LIMIT 1"
+        );
+        $stmt->execute([':id' => $attachmentId]);
+        $attachment = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$attachment) {
+            http_response_code(404);
+            echo json_encode(['status' => 'error', 'message' => 'Attachment not found.']);
+            exit;
+        }
+
+        $fileData = $attachment['file_data'];
+        if (is_resource($fileData)) {
+            $fileData = stream_get_contents($fileData);
+        }
+        if (!is_string($fileData)) {
+            throw new RuntimeException('Unable to read the stored supporting file.');
+        }
+
+        header('Content-Type: ' . $attachment['mime_type']);
+        header('Content-Length: ' . strlen($fileData));
+        header('Content-Disposition: attachment; filename="evidence"; filename*=UTF-8\'\'' . rawurlencode($attachment['original_name']));
+        header('X-Content-Type-Options: nosniff');
+        echo $fileData;
+        exit;
+    }
 
     // ── POST: check email/username uniqueness (no CSRF required — admin only) ──
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['check_email']) || isset($_POST['check_username']))) {
@@ -782,6 +912,7 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Insufficient permissions.']);
                 exit;
             }
+            ensureDeletionAttachmentsTable($pdo_conn);
 
             // Ensure table exists before querying
             $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `access_requests` (
@@ -813,9 +944,11 @@ try {
                         ar.full_name AS target_full_name, ar.role AS target_user_id,
                         ar.message AS reason, ar.status, ar.reviewed_by, ar.reviewed_at, ar.created_at,
                         s.username AS target_username, s.role AS target_role,
+                        da.id AS attachment_id, da.original_name AS attachment_name,
                         s.first_name, s.last_name
                  FROM access_requests ar
                  LEFT JOIN signup s ON s.id = ar.role
+                 LEFT JOIN deletion_attachments da ON da.request_id = ar.id
                  $where
                  ORDER BY ar.created_at DESC"
             );
@@ -861,6 +994,8 @@ try {
                 exit;
             }
 
+            ensureDeletionAttachmentsTable($pdo_conn);
+            $attachment = validateDeletionAttachment($_FILES['deletion_attachment'] ?? []);
             $pdo_conn->beginTransaction();
             $delStmt = $pdo_conn->prepare(
                 "DELETE FROM signup WHERE id = :id AND is_deleted = 0"
@@ -881,6 +1016,7 @@ try {
             $updStmt->bindValue(':ra', date('Y-m-d H:i:s'));
             $updStmt->bindValue(':id', $req_id, PDO::PARAM_INT);
             $updStmt->execute();
+            saveDeletionAttachment($pdo_conn, $req_id, $attachment);
             $pdo_conn->commit();
 
             require_once __DIR__ . '/db_activity_log.php';
@@ -1016,6 +1152,8 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Admins with permanent-delete access may delete member accounts only, not their own or other Admin accounts.']);
                 exit;
             }
+            ensureDeletionAttachmentsTable($pdo_conn);
+            $attachment = validateDeletionAttachment($_FILES['deletion_attachment'] ?? []);
             $pdo_conn->beginTransaction();
             $reservation = $pdo_conn->prepare(
                 "INSERT INTO access_requests (user_id, username, full_name, role, requested_feature, message, status)
@@ -1028,6 +1166,7 @@ try {
                 ':reason' => $reason,
                 ':id' => $user_id,
             ]);
+            saveDeletionAttachment($pdo_conn, (int)$pdo_conn->lastInsertId(), $attachment);
             $stmt = $pdo_conn->prepare(
                 "DELETE FROM signup WHERE id = :id AND is_deleted = 0"
             );

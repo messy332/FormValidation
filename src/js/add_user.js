@@ -1311,6 +1311,9 @@ function openDeleteModal(userId, name) {
     var msgEl    = document.getElementById('deleteMsg');
     var noteEl   = document.getElementById('deleteAdminNote');
     var confirmBtn = document.getElementById('deleteConfirmBtn');
+    var evidenceWrap = document.getElementById('deleteEvidenceWrap');
+    var evidenceInput = document.getElementById('deleteEvidence');
+    var evidenceError = document.getElementById('deleteEvidenceErr');
 
     if (titleEl) titleEl.textContent = canDeletePermanently ? 'Remove User' : 'Request User Deletion';
     msgEl.textContent = canDeletePermanently
@@ -1318,6 +1321,9 @@ function openDeleteModal(userId, name) {
         : 'Submit a deletion request for "' + name + '". The super admin will review your reason.';
     if (noteEl) noteEl.style.display = canDeletePermanently ? 'none' : 'block';
     if (confirmBtn) confirmBtn.textContent = canDeletePermanently ? 'Yes, Remove' : 'Submit Request';
+    if (evidenceWrap) evidenceWrap.style.display = canDeletePermanently ? 'block' : 'none';
+    if (evidenceInput) evidenceInput.value = '';
+    if (evidenceError) evidenceError.textContent = '';
 
     // Always show the reason field for all roles
     var reasonWrap = document.getElementById('deleteReasonWrap');
@@ -1339,8 +1345,17 @@ function executeDelete() {
     if (!pendingDelete) return;
     var canDeletePermanently = (typeof sessionRole !== 'undefined' && sessionRole === 'super_admin')
         || (window.userGrants && userGrants.canDeletePermanently);
+    var evidenceInput = document.getElementById('deleteEvidence');
+    var evidenceError = document.getElementById('deleteEvidenceErr');
+    if (canDeletePermanently && (!evidenceInput || !evidenceInput.files.length)) {
+        if (evidenceError) evidenceError.textContent = 'Attach a supporting file before deleting the user.';
+        if (evidenceInput) evidenceInput.focus();
+        return;
+    }
+    if (evidenceError) evidenceError.textContent = '';
     var userId = pendingDelete;
     var userName = pendingDeleteName;
+    var deletionEvidence = canDeletePermanently ? evidenceInput.files[0] : null;
     confirmSensitiveAction(
         canDeletePermanently
             ? 'Permanently delete "' + userName + '" and their related records? This cannot be undone.'
@@ -1352,6 +1367,7 @@ function executeDelete() {
             form.append('user_id', userId);
             form.append('reason', reason);
             form.append('actor_password', actorPassword);
+            if (deletionEvidence) form.append('deletion_attachment', deletionEvidence);
             pendingDelete = null;
             pendingDeleteName = '';
             closeModal('deleteModal');

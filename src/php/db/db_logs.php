@@ -138,10 +138,25 @@ try {
         $total_pages = (int)ceil($total / $per_page);
 
         // Fetch current page
+        $attachmentSelect = 'NULL AS deletion_attachment_id, NULL AS deletion_attachment_name';
+        $attachmentJoins = '';
+        $attachmentTableExists = $pdo_conn->query("SHOW TABLES LIKE 'deletion_attachments'")->fetchColumn();
+        if (($_SESSION['user_role'] ?? '') === 'super_admin' && $attachmentTableExists) {
+            $attachmentSelect = 'da.id AS deletion_attachment_id, da.original_name AS deletion_attachment_name';
+            $attachmentJoins = "
+             LEFT JOIN access_requests dar
+               ON dar.role = SUBSTRING_INDEX(al.action_description, 'ID: ', -1)
+              AND (
+                    (al.action = 'User Permanently Deleted' AND dar.requested_feature = 'deleted_user_id')
+                 OR (al.action = 'Delete Request Approved' AND dar.requested_feature = 'delete_user' AND dar.status = 'approved')
+              )
+             LEFT JOIN deletion_attachments da ON da.request_id = dar.id";
+        }
         $stmt = $pdo_conn->prepare(
             "SELECT al.id, al.user_id, s.id AS id_number, al.username, al.user_role, al.action, al.action_type,
                     al.action_description, al.description, al.reason, al.ip_address,
                     al.browser, al.device, al.operating_system, al.created_at, al.logout_at,
+                    $attachmentSelect,
                     TRIM(CONCAT(
                         COALESCE(s.first_name, ''), ' ',
                         IF(s.middle_initial != '', CONCAT(s.middle_initial, '. '), ''),
@@ -150,6 +165,7 @@ try {
                     )) AS full_name
              FROM activity_logs al
              LEFT JOIN signup s ON s.username = al.username AND s.is_deleted = 0
+             $attachmentJoins
              $where
              ORDER BY al.created_at DESC
              LIMIT :limit OFFSET :offset"

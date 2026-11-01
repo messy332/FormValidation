@@ -995,6 +995,25 @@ CREATE TABLE `pending_registrations` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `deletion_attachments`
+--
+
+CREATE TABLE `deletion_attachments` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `request_id` int(11) NOT NULL,
+  `original_name` varchar(255) NOT NULL,
+  `mime_type` varchar(100) NOT NULL,
+  `file_size` int(10) UNSIGNED NOT NULL,
+  `file_data` mediumblob NOT NULL,
+  `created_by` varchar(10) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_deletion_attachments_request` (`request_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `account_id_sequence`
 --
 

@@ -74,11 +74,12 @@ header('Expires: 0');
                                     <th>Reason</th>
                                     <th>Submitted</th>
                                     <th>Status</th>
+                                    <th>Evidence</th>
                                     <th class="center" aria-label="Action" title="Action">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="user-tbody">
-                                <tr><td colspan="7" style="padding:40px;text-align:center;color:#6b7280;">Loading...</td></tr>
+                                <tr><td colspan="8" style="padding:40px;text-align:center;color:#6b7280;">Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -254,6 +255,14 @@ header('Expires: 0');
                     style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;font-size:13px;resize:vertical;"></textarea>
                 <div id="reviewReasonError" class="field-error" role="alert" aria-live="polite" style="text-align:left;"></div>
             </div>
+            <div id="reviewEvidenceWrap" style="display:none;margin-bottom:18px;text-align:left;">
+                <label for="reviewEvidence" style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:#374151;">
+                    Supporting file (PDF, JPG, or PNG; max 5 MB) <span style="color:#dc2626;">*</span>
+                </label>
+                <input id="reviewEvidence" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                    style="width:100%;box-sizing:border-box;font-size:12px;">
+                <div id="reviewEvidenceError" class="field-error" role="alert" aria-live="polite" style="text-align:left;"></div>
+            </div>
             <div style="display:flex;gap:12px;">
                 <button onclick="closeReviewModal()" style="flex:1;padding:12px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">Cancel</button>
                 <button id="reviewConfirmBtn" style="flex:1;padding:12px;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;"></button>
@@ -335,12 +344,12 @@ function fetchUserRequests() {
             var d;
             try { d = JSON.parse(text); } catch(e) {
                 console.error('Non-JSON response from db_users.php (getDeleteRequests):', text);
-                document.getElementById('user-tbody').innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:#dc2626;">Server error loading requests. Check console.</td></tr>';
+                document.getElementById('user-tbody').innerHTML = '<tr><td colspan="8" style="padding:40px;text-align:center;color:#dc2626;">Server error loading requests. Check console.</td></tr>';
                 return;
             }
             if (d.status !== 'success') {
                 console.error('getDeleteRequests error:', d.message);
-                document.getElementById('user-tbody').innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:#dc2626;">'+esc(d.message||'Unknown error')+'</td></tr>';
+                document.getElementById('user-tbody').innerHTML = '<tr><td colspan="8" style="padding:40px;text-align:center;color:#dc2626;">'+esc(d.message||'Unknown error')+'</td></tr>';
                 return;
             }
             allUserReqs = d.requests || [];
@@ -383,7 +392,7 @@ function renderUserPage(filtered) {
         : 'Showing '+(start+1)+'–'+Math.min(start+lim,total)+' of '+total;
 
     if (!slice.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:#6b7280;">No user deletion requests found.</td></tr>';
+        tbody.innerHTML = '        <tr><td colspan="8" style="padding:40px;text-align:center;color:#6b7280;">No user deletion requests found.</td></tr>';
         renderPager('user-page-list', totalPages, userPage, function(p){ userPage=p; renderUserPage(filtered); });
         return;
     }
@@ -406,6 +415,9 @@ function renderUserPage(filtered) {
             +'<td style="padding:12px 16px;max-width:200px;"><div style="font-size:12px;color:#374151;padding:6px 10px;word-break:break-word;">'+esc(r.reason)+'</div></td>'
             +'<td style="padding:12px 16px;font-size:12px;color:#6b7280;">'+date+'</td>'
             +'<td style="padding:12px 16px;"><span style="'+sStyle+'padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;">'+sLabel+'</span></td>'
+            +'<td style="padding:12px 16px;font-size:12px;">'+(r.attachment_id
+                ? '<a href="../../db/db_users.php?download_deletion_attachment='+encodeURIComponent(r.attachment_id)+'" target="_blank" rel="noopener" style="color:#7f1d1d;text-decoration:underline;">'+esc(r.attachment_name||'Download file')+'</a>'
+                : '<span style="color:#9ca3af;">-</span>')+'</td>'
             +'<td style="padding:12px 16px;text-align:center;">'
             +(isPending
                 ? '<details class="user-action-menu">'
@@ -628,6 +640,12 @@ function openReviewModal(reqId, type, label, section) {
     btn.onclick          = executeReview;
     document.getElementById('reviewReason').value = '';
     clearRequiredFieldValidation('reviewReason', 'reviewReasonError');
+    var evidenceWrap = document.getElementById('reviewEvidenceWrap');
+    var evidenceInput = document.getElementById('reviewEvidence');
+    var evidenceError = document.getElementById('reviewEvidenceError');
+    if (evidenceWrap) evidenceWrap.style.display = section === 'users' && isApprove ? 'block' : 'none';
+    if (evidenceInput) evidenceInput.value = '';
+    if (evidenceError) evidenceError.textContent = '';
     document.getElementById('reviewModal').style.display = 'flex';
 }
 
@@ -644,6 +662,15 @@ function executeReview() {
     var label     = pendingReqLabel;
     if (!validateRequiredTextField('reviewReason', 'reviewReasonError')) return;
     var reason    = document.getElementById('reviewReason').value.trim();
+    var evidenceInput = document.getElementById('reviewEvidence');
+    var evidenceError = document.getElementById('reviewEvidenceError');
+    if (section === 'users' && isApprove && (!evidenceInput || !evidenceInput.files.length)) {
+        if (evidenceError) evidenceError.textContent = 'Attach a supporting file before approving deletion.';
+        if (evidenceInput) evidenceInput.focus();
+        return;
+    }
+    if (evidenceError) evidenceError.textContent = '';
+    var deletionEvidence = section === 'users' && isApprove ? evidenceInput.files[0] : null;
     var sectionLabel = section === 'users' ? 'user' : (section === 'classes' ? 'class' : 'payment');
     var message = isApprove
         ? 'Permanently delete "' + label + '" after approval? This cannot be undone.'
@@ -651,17 +678,18 @@ function executeReview() {
 
     confirmSensitiveAction(message, isApprove ? 'Approve & Delete' : 'Reject Request', function(actorPassword) {
         closeReviewModal();
-        return submitReviewAction(reqId, isApprove, section, reason, actorPassword);
+        return submitReviewAction(reqId, isApprove, section, reason, actorPassword, deletionEvidence);
     });
 }
 
-function submitReviewAction(reqId, isApprove, section, reason, actorPassword) {
+function submitReviewAction(reqId, isApprove, section, reason, actorPassword, deletionEvidence) {
     if (section === 'users') {
         var form = new FormData();
         form.append('action', isApprove ? 'approveDeleteRequest' : 'rejectDeleteRequest');
         form.append('req_id', reqId);
         form.append('review_reason', reason);
         form.append('actor_password', actorPassword);
+        if (deletionEvidence) form.append('deletion_attachment', deletionEvidence);
         return fetch('../../db/db_users.php', { method:'POST', body:form })
             .then(function(r){ return r.json(); })
             .then(function(d){

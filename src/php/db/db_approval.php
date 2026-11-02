@@ -279,9 +279,11 @@ try {
         } else {
             // Reject
             if ($fromSignup) {
-                // Account is in signup — set status to rejected
+                // Account is in signup — soft-delete it so it no longer appears in the system.
+                // The rejection reason is preserved in the activity log.
                 $upd = $pdo_conn->prepare(
-                    "UPDATE signup SET status = 'rejected', reviewed_by = :reviewed_by, reviewed_time = :reviewed_time
+                    "UPDATE signup SET status = 'rejected', is_deleted = 1,
+                     reviewed_by = :reviewed_by, reviewed_time = :reviewed_time
                      WHERE id = :id AND status = 'pending' AND is_deleted = 0"
                 );
                 $upd->bindValue(':reviewed_by',   $reviewed_by);

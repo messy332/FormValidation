@@ -1147,17 +1147,21 @@ function renderTable(users) {
                 : ((!window.userGrants || window.userGrants.canEdit)
                 ? (u.force_setup == 1
                     ? '<button class="is-edit" disabled title="Editing is unavailable until the user completes their personal information." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Edit</button>'
-                    : '<button class="is-edit" data-action="edit" data-id="' + esc(u.id) + '">Edit</button>')
+                    : (isBlocked
+                        ? '<button class="is-edit" disabled title="Blocked accounts cannot be edited until unblocked." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Edit</button>'
+                        : '<button class="is-edit" data-action="edit" data-id="' + esc(u.id) + '">Edit</button>'))
                 : ''))
             +       ((!window.userGrants || window.userGrants.canBlock)
                 ? (u.status === 'pending' || (window.sessionRole === 'admin' && (u.role === 'admin' || u.role === 'super_admin'))
                     ? ''
-                    : '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" data-action="block" data-id="' + esc(u.id) + '" data-status="' + esc(u.status) + '" data-name="' + esc(actionName) + '">' + blockLabel + '</button>')
+                    : '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" data-action="block" data-id="' + esc(u.id) + '" data-status="' + esc(u.status) + '" data-role="' + esc(u.role) + '" data-name="' + esc(actionName) + '">' + blockLabel + '</button>')
                 : '')
             +       ((!window.userGrants || window.userGrants.canDelete)
                 ? (u.status === 'pending'
                     ? ''
-                    : '<button class="is-danger" data-action="delete" data-id="' + esc(u.id) + '" data-name="' + esc(actionName) + '">Delete</button>')
+                    : (window.sessionRole === 'admin' && Number(u.pending_delete_request) === 1
+                        ? '<button class="is-danger" disabled title="A deletion request for this user is already pending." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Request Pending</button>'
+                        : '<button class="is-danger" data-action="delete" data-id="' + esc(u.id) + '" data-name="' + esc(actionName) + '">' + (window.sessionRole === 'admin' ? 'Request Delete' : 'Delete') + '</button>'))
                 : '')
             +     '</div>'
             +   '</details>'
@@ -1386,16 +1390,20 @@ function executeDelete() {
 }
 
 // ── Block / Unblock Modal ────────────────────────────────────────────────
-function openBlockModal(userId, currentStatus, name) {
+function openBlockModal(userId, currentStatus, name, currentRole) {
     var isBlocked  = currentStatus === 'blocked';
     var action     = isBlocked ? 'unblock' : 'block';
-    pendingBlock   = { user_id: userId, action: action, name: name };
+    pendingBlock   = { user_id: userId, action: action, name: name, role: currentRole };
 
     var icon  = document.getElementById('blockIcon');
     var title = document.getElementById('blockTitle');
     var msg   = document.getElementById('blockMsg');
     var btn   = document.getElementById('blockConfirmBtn');
     var reasonEl = document.getElementById('blockReason');
+    var roleWrap = document.getElementById('unblockRoleWrap');
+    var roleSelect = document.getElementById('unblockRole');
+    if (roleWrap) roleWrap.style.display = isBlocked && currentRole === 'super_admin' ? 'block' : 'none';
+    if (roleSelect) roleSelect.value = 'super_admin';
 
     icon.style.background = isBlocked ? '#dcfce7' : '#fef3c7';
     icon.innerHTML = isBlocked
@@ -1428,6 +1436,10 @@ function executeBlock() {
     var action = pendingBlock.action;
     var userId = pendingBlock.user_id;
     var userName = pendingBlock.name;
+    var targetRole = pendingBlock.role;
+    var unblockRole = targetRole === 'super_admin'
+        ? (document.getElementById('unblockRole') || {}).value || 'super_admin'
+        : '';
     var actionLabel = action === 'block' ? 'Block' : 'Unblock';
     confirmSensitiveAction(
         'Are you sure you want to ' + action + ' "' + userName + '"?',
@@ -1438,6 +1450,9 @@ function executeBlock() {
             form.append('user_id', userId);
             form.append('reason', reason);
             form.append('actor_password', actorPassword);
+            if (action === 'unblock' && targetRole === 'super_admin') {
+                form.append('unblock_role', unblockRole);
+            }
             pendingBlock = null;
             closeModal('blockModal');
             return fetch('../../db/db_users.php', { method: 'POST', body: form })

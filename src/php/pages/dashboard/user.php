@@ -469,6 +469,17 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
                     style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;resize:vertical;font-family:inherit;"></textarea>
                 <div id="blockReasonErr" class="field-error" role="alert" aria-live="polite"></div>
             </div>
+            <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
+            <div id="unblockRoleWrap" style="display:none;text-align:left;margin-bottom:20px;">
+                <label for="unblockRole" style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Role after unblock</label>
+                <select id="unblockRole" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:#fff;">
+                    <option value="super_admin">Remain Super Admin</option>
+                    <option value="admin">Demote to Admin</option>
+                    <option value="user">Demote to Member/User</option>
+                </select>
+                <div style="margin-top:5px;font-size:11px;color:#6b7280;">Keeping Super Admin transfers active access to this account and signs out your current account.</div>
+            </div>
+            <?php endif; ?>
             <div style="display:flex;gap:12px;">
                 <button onclick="closeModal('blockModal')" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1px solid black;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
                 <button id="blockConfirmBtn" style="flex:1;padding:10px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:#fff;"></button>

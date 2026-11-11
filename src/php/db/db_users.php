@@ -27,6 +27,25 @@ function ensureDeletionAttachmentsTable(PDO $pdo): void {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
+function ensureAccessRequestsTable(PDO $pdo): void {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `access_requests` (
+        `id` INT AUTO_INCREMENT PRIMARY KEY,
+        `user_id` VARCHAR(10) NOT NULL,
+        `username` VARCHAR(100) NOT NULL,
+        `full_name` VARCHAR(200) DEFAULT NULL,
+        `role` VARCHAR(20) NOT NULL DEFAULT 'user',
+        `requested_feature` VARCHAR(120) NOT NULL,
+        `message` TEXT DEFAULT NULL,
+        `status` VARCHAR(20) NOT NULL DEFAULT 'pending',
+        `reviewed_by` VARCHAR(100) DEFAULT NULL,
+        `reviewed_at` DATETIME DEFAULT NULL,
+        `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX `idx_access_requests_status` (`status`),
+        INDEX `idx_access_requests_user_id` (`user_id`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+
 function validateDeletionAttachment(array $file): array {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
         throw new InvalidArgumentException('Attach a supporting file before confirming the deletion.');
@@ -227,6 +246,7 @@ try {
     // ── GET: fetch paginated + filtered list ──────────────────────────────
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['fetch'])) {
         requireFeaturePrivilege($pdo_conn, 'user_management', 'view');
+        ensureAccessRequestsTable($pdo_conn);
         $page     = max(1, (int)($_GET['page'] ?? 1)); // current page
         $per_page = max(1, min(99999, (int)($_GET['limit'] ?? 10))); // rows per page, default 10
         $offset   = ($page - 1) * $per_page;
@@ -297,7 +317,13 @@ try {
         $stmt = $pdo_conn->prepare(
             "SELECT id, first_name, middle_initial, last_name, sex, age,
                     email_address, username, city, province, role, status, created_time,
-                    force_setup
+                    force_setup,
+                    EXISTS (
+                        SELECT 1 FROM access_requests ar
+                        WHERE ar.role = signup.id
+                          AND ar.requested_feature = 'delete_user'
+                          AND ar.status = 'pending'
+                    ) AS pending_delete_request
              FROM signup $where
              ORDER BY created_time DESC
              LIMIT :limit OFFSET :offset"
@@ -556,6 +582,11 @@ try {
             $targetAccount = $targetStmt->fetch(PDO::FETCH_ASSOC);
             if (!$targetAccount) {
                 echo json_encode(['status' => 'error', 'message' => 'User not found.']);
+                exit;
+            }
+            if ($targetAccount['status'] === 'blocked') {
+                http_response_code(409);
+                echo json_encode(['status' => 'error', 'message' => 'Blocked accounts cannot be edited until they are unblocked.']);
                 exit;
             }
             if ($targetAccount['status'] === 'pending') {
@@ -820,23 +851,7 @@ try {
                 exit;
             }
 
-            // Ensure the access_requests table exists before inserting
-            $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `access_requests` (
-                `id` INT AUTO_INCREMENT PRIMARY KEY,
-                `user_id` VARCHAR(10) NOT NULL,
-                `username` VARCHAR(100) NOT NULL,
-                `full_name` VARCHAR(200) DEFAULT NULL,
-                `role` VARCHAR(20) NOT NULL DEFAULT 'user',
-                `requested_feature` VARCHAR(120) NOT NULL,
-                `message` TEXT DEFAULT NULL,
-                `status` VARCHAR(20) NOT NULL DEFAULT 'pending',
-                `reviewed_by` VARCHAR(100) DEFAULT NULL,
-                `reviewed_at` DATETIME DEFAULT NULL,
-                `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                INDEX `idx_access_requests_status` (`status`),
-                INDEX `idx_access_requests_user_id` (`user_id`)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            ensureAccessRequestsTable($pdo_conn);
 
             $reason = trim($_POST['reason'] ?? '');
             if (empty($user_id) || !isValidActionReason($reason)) {
@@ -845,16 +860,18 @@ try {
             }
             requireActionActorPassword($pdo_conn, $_POST['actor_password'] ?? '');
 
-            // Fetch target user info
+            $pdo_conn->beginTransaction();
+            // Lock the target so concurrent admins cannot submit duplicate pending requests.
             $uStmt = $pdo_conn->prepare(
                 "SELECT username, email_address, first_name, middle_initial, last_name, ex_name,
                         CONCAT(first_name, ' ', last_name) AS full_name
-                 FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1"
+                 FROM signup WHERE id = :id AND is_deleted = 0 LIMIT 1 FOR UPDATE"
             );
             $uStmt->bindValue(':id', $user_id);
             $uStmt->execute();
             $target = $uStmt->fetch(PDO::FETCH_ASSOC);
             if (!$target) {
+                $pdo_conn->rollBack();
                 echo json_encode(['status' => 'error', 'message' => 'User not found.']);
                 exit;
             }
@@ -867,6 +884,7 @@ try {
             $chkStmt->bindValue(':target_id', $user_id);
             $chkStmt->execute();
             if ($chkStmt->fetch()) {
+                $pdo_conn->rollBack();
                 echo json_encode(['status' => 'error', 'message' => 'A delete request for this user is already pending.']);
                 exit;
             }
@@ -887,6 +905,7 @@ try {
             logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                 $_SESSION['user_role'] ?? 'admin', 'Delete Request Submitted', 'Admin requested user deletion',
                 'delete', ($_SESSION['username'] ?? 'Admin') . ' requested deletion of user ID: ' . $user_id, $reason);
+            $pdo_conn->commit();
 
             $emailName = '@' . $target['username'];
             $emailSent = AccountEmail::sendEvent(
@@ -914,23 +933,7 @@ try {
             }
             ensureDeletionAttachmentsTable($pdo_conn);
 
-            // Ensure table exists before querying
-            $pdo_conn->exec("CREATE TABLE IF NOT EXISTS `access_requests` (
-                `id` INT AUTO_INCREMENT PRIMARY KEY,
-                `user_id` VARCHAR(10) NOT NULL,
-                `username` VARCHAR(100) NOT NULL,
-                `full_name` VARCHAR(200) DEFAULT NULL,
-                `role` VARCHAR(20) NOT NULL DEFAULT 'user',
-                `requested_feature` VARCHAR(120) NOT NULL,
-                `message` TEXT DEFAULT NULL,
-                `status` VARCHAR(20) NOT NULL DEFAULT 'pending',
-                `reviewed_by` VARCHAR(100) DEFAULT NULL,
-                `reviewed_at` DATETIME DEFAULT NULL,
-                `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                INDEX `idx_access_requests_status` (`status`),
-                INDEX `idx_access_requests_user_id` (`user_id`)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            ensureAccessRequestsTable($pdo_conn);
 
             $filter = trim($_POST['filter'] ?? 'pending');
             $allowed = ['pending','approved','rejected','all'];
@@ -1308,29 +1311,56 @@ try {
             );
             $targetRoleStmt->execute([':id' => $user_id]);
             $targetAccount = $targetRoleStmt->fetch(PDO::FETCH_ASSOC);
-            $targetRole = $targetAccount['role'] ?? '';
+            if (!$targetAccount) {
+                echo json_encode(['status' => 'error', 'message' => 'User not found or not blocked.']);
+                exit;
+            }
+            $targetRole = $targetAccount['role'];
 
             if ($targetRole === 'super_admin' && ($_SESSION['user_role'] ?? '') !== 'super_admin') {
                 echo json_encode(['status' => 'error', 'message' => 'Only the current Super Admin can reactivate a Super Admin account.']);
                 exit;
             }
 
-            // Restore the account to approved
+            $unblockRole = $targetRole;
+            if ($targetRole === 'super_admin') {
+                $unblockRole = trim($_POST['unblock_role'] ?? 'super_admin');
+                if (!in_array($unblockRole, ['super_admin', 'admin', 'user'], true)) {
+                    echo json_encode(['status' => 'error', 'message' => 'Select a valid role for the unblocked Super Admin.']);
+                    exit;
+                }
+            } elseif (isset($_POST['unblock_role'])) {
+                echo json_encode(['status' => 'error', 'message' => 'Role changes are only allowed when unblocking a Super Admin.']);
+                exit;
+            }
+
+            if ($targetRole !== $unblockRole) {
+                Grants::ensureAdminAccessSchema($pdo_conn);
+            }
+            $pdo_conn->beginTransaction();
             $stmt = $pdo_conn->prepare(
-                "UPDATE signup SET status = 'approved' WHERE id = :id AND is_deleted = 0 AND status = 'blocked'"
+                "UPDATE signup SET role = :role, status = 'approved'
+                 WHERE id = :id AND is_deleted = 0 AND status = 'blocked' AND role = :current_role"
             );
+            $stmt->bindValue(':role', $unblockRole);
             $stmt->bindValue(':id', $user_id);
+            $stmt->bindValue(':current_role', $targetRole);
             $stmt->execute();
 
             if ($stmt->rowCount() > 0) {
-                $handoff = $targetRole === 'super_admin';
+                $handoff = $unblockRole === 'super_admin';
                 if ($handoff) {
                     replaceActiveSuperAdmin($pdo_conn, $user_id, (string)$_SESSION['user_id']);
+                }
+                if ($targetRole !== $unblockRole) {
+                    Grants::clearAdminAccess($pdo_conn, $user_id);
                 }
                 require_once __DIR__ . '/db_activity_log.php';
                 logActivity($pdo_conn, $_SESSION['user_id'] ?? 0, $_SESSION['username'] ?? 'system',
                     $_SESSION['user_role'] ?? 'admin', 'User Unblocked', 'User account restored',
-                    'update', ($_SESSION['username'] ?? 'Admin') . ' unblocked user ID: ' . $user_id, $reason);
+                    'update', ($_SESSION['username'] ?? 'Admin') . ' unblocked user ID: ' . $user_id
+                        . ($targetRole !== $unblockRole ? ' and changed role from ' . $targetRole . ' to ' . $unblockRole : ''), $reason);
+                $pdo_conn->commit();
                 $emailName = trim(implode(' ', array_filter([
                     $targetAccount['first_name'] ?? '',
                     empty($targetAccount['middle_initial']) ? '' : $targetAccount['middle_initial'] . '.',
@@ -1345,15 +1375,22 @@ try {
                     $reason
                 );
                 if ($handoff) destroyCurrentSession();
+                $roleLabels = ['super_admin' => 'Super Admin', 'admin' => 'Admin', 'user' => 'Member/User'];
+                $message = 'User unblocked.';
+                if ($targetRole !== $unblockRole) {
+                    $message = 'User unblocked and role changed to ' . $roleLabels[$unblockRole] . '.';
+                }
+                $message .= $emailSent
+                    ? ' Notification email sent.'
+                    : ' Notification email could not be sent. Check the server mail log.';
                 echo json_encode([
                     'status' => 'success',
-                    'message' => $emailSent
-                        ? 'User unblocked and notification email sent.'
-                        : 'User unblocked, but the notification email could not be sent. Check the server mail log.',
+                    'message' => $message,
                     'email_sent' => $emailSent,
                     'force_logout' => $handoff
                 ]);
             } else {
+                $pdo_conn->rollBack();
                 echo json_encode(['status' => 'error', 'message' => 'User not found or not blocked.']);
             }
             exit;

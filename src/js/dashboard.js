@@ -509,7 +509,7 @@ document.addEventListener('click', function(event) {
             var act = btn.getAttribute('data-action');
             if (act === 'view')   { openViewModal(btn.getAttribute('data-id')); }
             if (act === 'edit')   { openEditModal(btn.getAttribute('data-id')); }
-            if (act === 'block')  { openBlockModal(btn.getAttribute('data-id'), btn.getAttribute('data-status'), btn.getAttribute('data-name')); }
+            if (act === 'block')  { openBlockModal(btn.getAttribute('data-id'), btn.getAttribute('data-status'), btn.getAttribute('data-name'), btn.getAttribute('data-role')); }
             if (act === 'delete') { openDeleteModal(btn.getAttribute('data-id'), btn.getAttribute('data-name')); }
             window.setTimeout(closeUserActionMenu, 0);
         }

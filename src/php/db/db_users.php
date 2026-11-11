@@ -736,9 +736,9 @@ try {
                 $hashed = password_hash($new_password, PASSWORD_DEFAULT);
             }
 
-            if ($role === 'admin' || $currentRole === 'admin') {
-                Grants::ensureAdminAccessSchema($pdo_conn);
-            }
+            // clearAdminAccess() is also used for non-admin targets and may create
+            // these tables, so ensure the schema before opening the transaction.
+            Grants::ensureAdminAccessSchema($pdo_conn);
             $pdo_conn->beginTransaction();
             $stmt->execute();
             if ($hashed !== null) {
@@ -1384,7 +1384,7 @@ try {
             }
         }
     }
-    echo json_encode(['status' => 'error', 'message' => 'The account could not be created or updated. Please try again.']);
+    echo json_encode(['status' => 'error', 'message' => 'The request could not be completed. Please try again.']);
 } finally {
     $pdo_conn = null; // close the DB connection
 }

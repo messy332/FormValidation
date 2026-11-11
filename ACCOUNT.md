@@ -1,9 +1,18 @@
 # Prem Fitness Gym
+
+## Admin Accounts
 | Field    | Value                        |
 |----------|------------------------------|
-| Username | `Rene_123`                    |
-| Password | `Rene_123`                  |
-|
+| Username | `Rene_123`                   |
+| Password | `Rene# 123`                   |
+|Security  | `1,2,3 - Cristoria`          |
+|----------|------------------------------|
+## Default Super Admin Accounts
+| Field    | Value                        |
+|----------|------------------------------|
+| Username | `Elsa_123`                    |
+| Password | `Elsa_123`                  |
+|----------|------------------------------|
 
 ## Default Super Admin Accounts
 | Field    | Value                        |

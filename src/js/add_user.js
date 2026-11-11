@@ -1166,8 +1166,8 @@ function renderTable(users) {
             +       ((!window.userGrants || window.userGrants.canDelete)
                 ? (u.status === 'pending'
                     ? ''
-                    : (!canDeletePermanently && window.sessionRole === 'admin' && deleteRequestPending
-                        ? '<button class="is-danger" disabled title="A deletion request for this user is already pending." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Request Pending</button>'
+                    : (deleteRequestPending
+                        ? '<button class="is-danger" disabled title="A deletion request for this user is already pending." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Request Pending Delete</button>'
                         : '<button class="is-danger" data-action="delete" data-id="' + esc(u.id) + '" data-name="' + esc(actionName) + '">' + (canDeletePermanently ? 'Delete' : 'Request Delete') + '</button>'))
                 : '')
             +     '</div>'

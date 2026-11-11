@@ -1165,6 +1165,11 @@ try {
                 echo json_encode(['status' => 'error', 'message' => 'Pending accounts cannot be deleted from user management.']);
                 exit;
             }
+            if (hasPendingDeleteRequest($pdo_conn, $user_id)) {
+                http_response_code(409);
+                echo json_encode(['status' => 'error', 'message' => 'A deletion request for this user is already pending.']);
+                exit;
+            }
             if (($_SESSION['user_role'] ?? '') === 'admin'
                 && ($targetAccount['role'] !== 'user' || $user_id === (string)($_SESSION['user_id'] ?? ''))) {
                 http_response_code(403);

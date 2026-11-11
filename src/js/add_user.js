@@ -1112,6 +1112,8 @@ function renderTable(users) {
         var actionName = fullName === '-' ? u.username : fullName;
         var isBlocked = u.status === 'blocked';
         var deleteRequestPending = Number(u.pending_delete_request) === 1;
+        var canDeletePermanently = window.sessionRole === 'super_admin'
+            || Boolean(window.userGrants && window.userGrants.canDeletePermanently);
         var blockLabel  = isBlocked ? 'Unblock' : 'Block';
         var blockColor  = isBlocked ? '#059669' : '#d97706';
 
@@ -1164,9 +1166,9 @@ function renderTable(users) {
             +       ((!window.userGrants || window.userGrants.canDelete)
                 ? (u.status === 'pending'
                     ? ''
-                    : (window.sessionRole === 'admin' && deleteRequestPending
+                    : (!canDeletePermanently && window.sessionRole === 'admin' && deleteRequestPending
                         ? '<button class="is-danger" disabled title="A deletion request for this user is already pending." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Request Pending</button>'
-                        : '<button class="is-danger" data-action="delete" data-id="' + esc(u.id) + '" data-name="' + esc(actionName) + '">' + (window.sessionRole === 'admin' ? 'Request Delete' : 'Delete') + '</button>'))
+                        : '<button class="is-danger" data-action="delete" data-id="' + esc(u.id) + '" data-name="' + esc(actionName) + '">' + (canDeletePermanently ? 'Delete' : 'Request Delete') + '</button>'))
                 : '')
             +     '</div>'
             +   '</details>'

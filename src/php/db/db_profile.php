@@ -333,7 +333,6 @@ try {
         $sex = trim($_POST['sex'] ?? '');
         $birthdate = trim($_POST['birthdate'] ?? '');
         $age = (int) ($_POST['age'] ?? 0);
-        $email = trim($_POST['email'] ?? '');
         $purok = trim($_POST['purok'] ?? '');
         $barangay = trim($_POST['barangay'] ?? '');
         $city = trim($_POST['city'] ?? '');
@@ -347,10 +346,15 @@ try {
         $errors = [];
 
         foreach (['first_name' => $firstName, 'last_name' => $lastName, 'sex' => $sex, 'birthdate' => $birthdate,
-                  'email' => $email, 'purok' => $purok, 'barangay' => $barangay, 'city' => $city,
+                  'purok' => $purok, 'barangay' => $barangay, 'city' => $city,
                   'province' => $province, 'country' => $country, 'zip_code' => $zip,
                   'new_password' => $newPassword, 'confirm_password' => $confirmPassword] as $field => $value) {
             if ($value === '') $errors[$field] = 'Input field required.';
+        }
+        if ($middleInitial !== '') {
+            if (mb_strlen($middleInitial) > 1) $errors['middle_initial'] = 'Maximum 1 character allowed.';
+            elseif (preg_match('/^[a-z]/u', $middleInitial)) $errors['middle_initial'] = 'Must be capitalized.';
+            elseif (!preg_match('/^\p{Lu}$/u', $middleInitial)) $errors['middle_initial'] = 'Enter one uppercase letter.';
         }
         if ($extensionName !== '' && !in_array($extensionName, ['Jr', 'Sr', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'], true)) {
             $errors['extension_name'] = 'Enter a valid extension without punctuation, such as Jr or Sr.';
@@ -362,12 +366,6 @@ try {
             $age = $birth->diff(new DateTime('today'))->y;
         }
         if ($age < 18 || $age > 120) $errors['age'] = 'Age must be between 18 and 120.';
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Enter a valid email address.';
-        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $emailStmt = $pdo_conn->prepare('SELECT 1 FROM signup WHERE email_address = :email AND id != :id AND is_deleted = 0 LIMIT 1');
-            $emailStmt->execute([':email' => $email, ':id' => $userId]);
-            if ($emailStmt->fetchColumn()) $errors['email'] = 'Email already exists.';
-        }
         if (strlen($newPassword) < 8 || strlen($newPassword) > 12 || !preg_match('/[A-Z]/', $newPassword) || !preg_match('/[a-z]/', $newPassword) || !preg_match('/\d/', $newPassword) || !preg_match('/[\W_]/', $newPassword) || preg_match('/\s/', $newPassword)) {
             $errors['new_password'] = 'Password must be 8-12 characters with uppercase, lowercase, number, and special character.';
         }
@@ -408,9 +406,9 @@ try {
         }
 
         $pdo_conn->beginTransaction();
-        $update = $pdo_conn->prepare('UPDATE signup SET first_name = :first_name, last_name = :last_name, middle_initial = :middle_initial, ex_name = :extension_name, sex = :sex, birthdate = :birthdate, age = :age, email_address = :email, purok = :purok, barangay = :barangay, city = :city, province = :province, country = :country, zip_code = :zip, password = :password, auth1 = :auth1, auth2 = :auth2, auth3 = :auth3, sq1_id = :sq1_id, sq2_id = :sq2_id, sq3_id = :sq3_id, force_setup = 0 WHERE id = :id AND is_deleted = 0 AND force_setup = 1');
+        $update = $pdo_conn->prepare('UPDATE signup SET first_name = :first_name, last_name = :last_name, middle_initial = :middle_initial, ex_name = :extension_name, sex = :sex, birthdate = :birthdate, age = :age, purok = :purok, barangay = :barangay, city = :city, province = :province, country = :country, zip_code = :zip, password = :password, auth1 = :auth1, auth2 = :auth2, auth3 = :auth3, sq1_id = :sq1_id, sq2_id = :sq2_id, sq3_id = :sq3_id, force_setup = 0 WHERE id = :id AND is_deleted = 0 AND force_setup = 1');
         $update->execute([
-            ':first_name' => htmlspecialchars($firstName), ':last_name' => htmlspecialchars($lastName), ':middle_initial' => htmlspecialchars($middleInitial), ':extension_name' => htmlspecialchars($extensionName), ':sex' => $sex, ':birthdate' => $birthdate, ':age' => $age, ':email' => htmlspecialchars($email), ':purok' => htmlspecialchars($purok), ':barangay' => htmlspecialchars($barangay), ':city' => htmlspecialchars($city), ':province' => htmlspecialchars($province), ':country' => htmlspecialchars($country), ':zip' => htmlspecialchars($zip), ':password' => password_hash($newPassword, PASSWORD_DEFAULT), ':auth1' => password_hash($answers[0], PASSWORD_DEFAULT), ':auth2' => password_hash($answers[1], PASSWORD_DEFAULT), ':auth3' => password_hash($answers[2], PASSWORD_DEFAULT), ':sq1_id' => $questionIds[0], ':sq2_id' => $questionIds[1], ':sq3_id' => $questionIds[2], ':id' => $userId
+            ':first_name' => htmlspecialchars($firstName), ':last_name' => htmlspecialchars($lastName), ':middle_initial' => htmlspecialchars($middleInitial), ':extension_name' => htmlspecialchars($extensionName), ':sex' => $sex, ':birthdate' => $birthdate, ':age' => $age, ':purok' => htmlspecialchars($purok), ':barangay' => htmlspecialchars($barangay), ':city' => htmlspecialchars($city), ':province' => htmlspecialchars($province), ':country' => htmlspecialchars($country), ':zip' => htmlspecialchars($zip), ':password' => password_hash($newPassword, PASSWORD_DEFAULT), ':auth1' => password_hash($answers[0], PASSWORD_DEFAULT), ':auth2' => password_hash($answers[1], PASSWORD_DEFAULT), ':auth3' => password_hash($answers[2], PASSWORD_DEFAULT), ':sq1_id' => $questionIds[0], ':sq2_id' => $questionIds[1], ':sq3_id' => $questionIds[2], ':id' => $userId
         ]);
         $pdo_conn->commit();
         require_once __DIR__ . '/db_activity_log.php';

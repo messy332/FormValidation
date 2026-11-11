@@ -41,15 +41,20 @@
         clearStepErrors(step);
         var errors = {};
         if (step === 1) {
-            ['first_name', 'last_name', 'sex', 'birthdate', 'email'].forEach(function (name) {
+            ['first_name', 'last_name', 'sex', 'birthdate'].forEach(function (name) {
                 if (!field(name).value.trim()) errors[name] = 'Input field required.';
             });
+            var middleInitial = field('middle_initial').value.trim();
+            if (middleInitial && Array.from(middleInitial).length > 1) {
+                errors.middle_initial = 'Maximum 1 character allowed.';
+            } else if (middleInitial && !/^\p{Lu}$/u.test(middleInitial)) {
+                errors.middle_initial = 'Enter one uppercase letter.';
+            }
             var extensionName = field('extension_name').value.trim();
             if (extensionName && !['Jr', 'Sr', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].includes(extensionName)) {
                 errors.extension_name = 'Enter a valid extension without punctuation, such as Jr or Sr.';
             }
             if (field('sex').value && !['Male', 'Female'].includes(field('sex').value)) errors.sex = 'Please select a valid Sex.';
-            if (field('email').value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field('email').value)) errors.email = 'Enter a valid email address.';
             if (field('birthdate').value) {
                 var birthdate = new Date(field('birthdate').value);
                 if (Number.isNaN(birthdate.getTime()) || birthdate > new Date()) errors.birthdate = 'Please enter a valid birthdate.';
@@ -139,7 +144,7 @@
             .then(function (result) {
                 if (result.status !== 'success') return;
                 var user = result.user;
-                ['first_name', 'middle_initial', 'last_name', 'extension_name', 'sex', 'birthdate', 'age', 'email', 'purok', 'barangay', 'city', 'province', 'country', 'zip_code'].forEach(function (name) {
+                ['first_name', 'middle_initial', 'last_name', 'extension_name', 'sex', 'birthdate', 'age', 'purok', 'barangay', 'city', 'province', 'country', 'zip_code'].forEach(function (name) {
                     if (!field(name)) return;
                     var value = user[name] || '';
                     if (name === 'birthdate' && value === '2000-01-01') value = '';

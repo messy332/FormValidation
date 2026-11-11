@@ -85,23 +85,17 @@ header('Expires: 0');
                     <form id="firstLoginForm" novalidate>
                         <div class="setup-panel" data-step="1">
                             <h3 class="text-font text-xl text-red-950 mb-3">Personal Information</h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                                <?php foreach ([['first_name','First Name'],['middle_initial','Middle Initial'],['last_name','Last Name'],['extension_name','Extension Name'],['sex','Sex'],['birthdate','Birthdate']] as $field): ?>
-                                    <div><label for="setup_<?php echo $field[0]; ?>" class="block text-sm font-semibold text-slate-700"><?php echo $field[1]; ?><span class="text-red-700">*</span></label>
-                                    <?php if ($field[0] === 'sex'): ?>
-                                    <select id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" autocomplete="off" class="border-2 border-red-950 p-1 rounded-lg w-full setup-sex-select empty">
-                                        <option value="" disabled selected>Select Sex</option>
-                                        <option value="Male">Male</option>
-                                        <option value="Female">Female</option>
-                                    </select>
-                                    <?php else: ?><input id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" type="<?php echo $field[0] === 'birthdate' ? 'date' : ($field[0] === 'age' ? 'number' : ($field[0] === 'email' ? 'email' : 'text')); ?>" placeholder="<?php echo ['first_name'=>'ex., Parminder','middle_initial'=>'ex., C','last_name'=>'ex., Cristoria','extension_name'=>'Jr, Sr, I-X','birthdate'=>'mm/dd/yyyy','email'=>'ex., xxxxxxx@gmail.com'][$field[0]] ?? ''; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full" <?php echo $field[0] === 'age' ? 'readonly' : ''; ?>><?php endif; ?>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <?php foreach ([['first_name','First Name'],['middle_initial','Middle Initial'],['last_name','Last Name'],['extension_name','Extension Name']] as $field): ?>
+                                    <div><label for="setup_<?php echo $field[0]; ?>" class="block text-sm font-semibold text-slate-700"><?php echo $field[1]; ?><?php if ($field[0] !== 'middle_initial'): ?><span class="text-red-700">*</span><?php else: ?><span class="text-slate-500">(Optional)</span><?php endif; ?></label>
+                                    <input id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" type="text" <?php if ($field[0] === 'middle_initial') echo 'maxlength="1"'; ?> placeholder="<?php echo ['first_name'=>'ex., Parminder','middle_initial'=>'ex., C','last_name'=>'ex., Cristoria','extension_name'=>'Jr, Sr, I-X'][$field[0]]; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full">
                                     <div class="setup-error" data-error-for="<?php echo $field[0]; ?>"></div></div>
                                 <?php endforeach; ?>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-                                <?php foreach ([['age','Age'],['email','Email']] as $field): ?>
-                                    <div><label for="setup_<?php echo $field[0]; ?>" class="block text-sm font-semibold text-slate-700"><?php echo $field[1]; ?><span class="text-red-700">*</span></label><input id="setup_<?php echo $field[0]; ?>" name="<?php echo $field[0]; ?>" type="<?php echo $field[0] === 'age' ? 'number' : 'email'; ?>" placeholder="<?php echo $field[0] === 'email' ? 'ex., xxxxxxx@gmail.com' : ''; ?>" class="border-2 border-red-950 p-1 rounded-lg w-full <?php echo $field[0] === 'age' ? 'bg-gray-200 pointer-events-none select-none cursor-default' : ''; ?>" <?php echo $field[0] === 'age' ? 'readonly tabindex="-1" aria-readonly="true"' : ''; ?>><div class="setup-error" data-error-for="<?php echo $field[0]; ?>"></div></div>
-                                <?php endforeach; ?>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+                                <div><label for="setup_sex" class="block text-sm font-semibold text-slate-700">Sex<span class="text-red-700">*</span></label><select id="setup_sex" name="sex" autocomplete="off" class="border-2 border-red-950 p-1 rounded-lg w-full setup-sex-select empty"><option value="" disabled selected>Select Sex</option><option value="Male">Male</option><option value="Female">Female</option></select><div class="setup-error" data-error-for="sex"></div></div>
+                                <div><label for="setup_birthdate" class="block text-sm font-semibold text-slate-700">Birthdate<span class="text-red-700">*</span></label><input id="setup_birthdate" name="birthdate" type="date" class="border-2 border-red-950 p-1 rounded-lg w-full"><div class="setup-error" data-error-for="birthdate"></div></div>
+                                <div><label for="setup_age" class="block text-sm font-semibold text-slate-700">Age<span class="text-red-700">*</span></label><input id="setup_age" name="age" type="number" class="border-2 border-red-950 p-1 rounded-lg w-full bg-gray-200 pointer-events-none select-none cursor-default" readonly tabindex="-1" aria-readonly="true"><div class="setup-error" data-error-for="age"></div></div>
                             </div>
                         </div>
                         <div class="setup-panel" data-step="2" hidden>

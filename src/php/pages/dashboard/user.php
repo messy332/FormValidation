@@ -471,13 +471,12 @@ $can_manage_admin_access = ($_SESSION['user_role'] ?? '') === 'super_admin';
             </div>
             <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
             <div id="unblockRoleWrap" style="display:none;text-align:left;margin-bottom:20px;">
-                <label for="unblockRole" style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Role after unblock</label>
+                <label for="unblockRole" style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Role</label>
                 <select id="unblockRole" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:#fff;">
                     <option value="super_admin">Remain Super Admin</option>
                     <option value="admin">Demote to Admin</option>
-                    <option value="user">Demote to Member/User</option>
+                    <option value="user">Demote to Member</option>
                 </select>
-                <div style="margin-top:5px;font-size:11px;color:#6b7280;">Keeping Super Admin transfers active access to this account and signs out your current account.</div>
             </div>
             <?php endif; ?>
             <div style="display:flex;gap:12px;">

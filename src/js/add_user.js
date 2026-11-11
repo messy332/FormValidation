@@ -1111,6 +1111,7 @@ function renderTable(users) {
             .filter(Boolean).join(' ') || '-';
         var actionName = fullName === '-' ? u.username : fullName;
         var isBlocked = u.status === 'blocked';
+        var deleteRequestPending = Number(u.pending_delete_request) === 1;
         var blockLabel  = isBlocked ? 'Unblock' : 'Block';
         var blockColor  = isBlocked ? '#059669' : '#d97706';
 
@@ -1147,19 +1148,23 @@ function renderTable(users) {
                 : ((!window.userGrants || window.userGrants.canEdit)
                 ? (u.force_setup == 1
                     ? '<button class="is-edit" disabled title="Editing is unavailable until the user completes their personal information." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Edit</button>'
-                    : (isBlocked
+                    : (deleteRequestPending
+                        ? '<button class="is-edit" disabled title="Accounts with a pending deletion request cannot be edited." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Edit</button>'
+                        : (isBlocked
                         ? '<button class="is-edit" disabled title="Blocked accounts cannot be edited until unblocked." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Edit</button>'
-                        : '<button class="is-edit" data-action="edit" data-id="' + esc(u.id) + '">Edit</button>'))
+                        : '<button class="is-edit" data-action="edit" data-id="' + esc(u.id) + '">Edit</button>')))
                 : ''))
             +       ((!window.userGrants || window.userGrants.canBlock)
                 ? (u.status === 'pending' || (window.sessionRole === 'admin' && (u.role === 'admin' || u.role === 'super_admin'))
                     ? ''
-                    : '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" data-action="block" data-id="' + esc(u.id) + '" data-status="' + esc(u.status) + '" data-role="' + esc(u.role) + '" data-name="' + esc(actionName) + '">' + blockLabel + '</button>')
+                    : (deleteRequestPending
+                        ? '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" disabled title="Accounts with a pending deletion request cannot be blocked or unblocked." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">' + blockLabel + '</button>'
+                        : '<button class="' + (isBlocked ? 'is-active' : 'is-warning') + '" data-action="block" data-id="' + esc(u.id) + '" data-status="' + esc(u.status) + '" data-role="' + esc(u.role) + '" data-name="' + esc(actionName) + '">' + blockLabel + '</button>'))
                 : '')
             +       ((!window.userGrants || window.userGrants.canDelete)
                 ? (u.status === 'pending'
                     ? ''
-                    : (window.sessionRole === 'admin' && Number(u.pending_delete_request) === 1
+                    : (window.sessionRole === 'admin' && deleteRequestPending
                         ? '<button class="is-danger" disabled title="A deletion request for this user is already pending." style="opacity:0.45;cursor:not-allowed;pointer-events:none;" aria-disabled="true">Request Pending</button>'
                         : '<button class="is-danger" data-action="delete" data-id="' + esc(u.id) + '" data-name="' + esc(actionName) + '">' + (window.sessionRole === 'admin' ? 'Request Delete' : 'Delete') + '</button>'))
                 : '')

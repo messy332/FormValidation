@@ -46,6 +46,17 @@ function ensureAccessRequestsTable(PDO $pdo): void {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
+function hasPendingDeleteRequest(PDO $pdo, string $targetUserId): bool {
+    ensureAccessRequestsTable($pdo);
+    $stmt = $pdo->prepare(
+        "SELECT 1 FROM access_requests
+         WHERE role = :target_id AND requested_feature = 'delete_user' AND status = 'pending'
+         LIMIT 1"
+    );
+    $stmt->execute([':target_id' => $targetUserId]);
+    return (bool)$stmt->fetchColumn();
+}
+
 function validateDeletionAttachment(array $file): array {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
         throw new InvalidArgumentException('Attach a supporting file before confirming the deletion.');
@@ -582,6 +593,11 @@ try {
             $targetAccount = $targetStmt->fetch(PDO::FETCH_ASSOC);
             if (!$targetAccount) {
                 echo json_encode(['status' => 'error', 'message' => 'User not found.']);
+                exit;
+            }
+            if (hasPendingDeleteRequest($pdo_conn, $user_id)) {
+                http_response_code(409);
+                echo json_encode(['status' => 'error', 'message' => 'This account cannot be edited while a deletion request is pending.']);
                 exit;
             }
             if ($targetAccount['status'] === 'blocked') {
@@ -1237,6 +1253,11 @@ try {
             );
             $statusChk->execute([':id' => $user_id]);
             $statusRow = $statusChk->fetch(PDO::FETCH_ASSOC);
+            if ($statusRow && hasPendingDeleteRequest($pdo_conn, $user_id)) {
+                http_response_code(409);
+                echo json_encode(['status' => 'error', 'message' => 'This account cannot be blocked or unblocked while a deletion request is pending.']);
+                exit;
+            }
             if ($statusRow && $statusRow['status'] === 'pending') {
                 echo json_encode(['status' => 'error', 'message' => 'Pending accounts cannot be blocked.']);
                 exit;
@@ -1313,6 +1334,11 @@ try {
             $targetAccount = $targetRoleStmt->fetch(PDO::FETCH_ASSOC);
             if (!$targetAccount) {
                 echo json_encode(['status' => 'error', 'message' => 'User not found or not blocked.']);
+                exit;
+            }
+            if (hasPendingDeleteRequest($pdo_conn, $user_id)) {
+                http_response_code(409);
+                echo json_encode(['status' => 'error', 'message' => 'This account cannot be blocked or unblocked while a deletion request is pending.']);
                 exit;
             }
             $targetRole = $targetAccount['role'];
